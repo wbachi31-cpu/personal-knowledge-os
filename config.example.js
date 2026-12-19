@@ -9,7 +9,7 @@
 window.PKOS_CONFIG = {
   // 배포한 Google Apps Script 웹 앱 URL (선택 사항)
   // 비워두면 내장 검증 스냅샷 + 브라우저 localStorage 캐시 모드로 안전하게 동작합니다.
-  APPS_SCRIPT_WEBAPP_URL: '',
+  APPS_SCRIPT_WEBAPP_URL: 'https://script.google.com/macros/s/AKfycbzS33i--OwIXoU0J2q6oCKtKGWWorBrCiBG12whQXxJqn8pYItIyCzxtS35lG812JUo/exec',
 
   // 캐시 유효 시간(분). 연동 실패 시 이전 캐시/스냅샷으로 자동 폴백됩니다.
   CACHE_TTL_MINUTES: 60,

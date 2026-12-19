@@ -79,7 +79,7 @@
       selectedArticleId: 'art-1',
       reportPeriod: 'weekly',
       dataSourceStatus: 'snapshot',
-      dataSourceNote: '내장 검증 스냅샷 사용 중 (Apps Script URL 미설정 — 안전 오프라인 모드)',
+      dataSourceNote: '초기화 중...',
       readIds: {},
       savedArticleIds: { 'art-1': true, 'art-2': true },
       savedExprSetIds: { 'set-1': true },
@@ -104,10 +104,14 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return def;
       const p = JSON.parse(raw);
-      return Object.assign(def, p, {
+      const merged = Object.assign(def, p, {
         filters: Object.assign(def.filters, p.filters || {}),
         domainLevels: Object.assign(def.domainLevels, p.domainLevels || {})
       });
+      // Always re-evaluate runtime config URL & status on page load
+      merged.dataSourceStatus = 'snapshot';
+      merged.dataSourceNote = '초기화 중...';
+      return merged;
     } catch (e) {
       return def;
     }
@@ -294,12 +298,15 @@
 
   /* ---------- Views ---------- */
   function renderSourceBanner() {
-    const isFb = state.dataSourceStatus === 'fallback';
-    return `<div class="status-banner ${isFb ? 'fallback' : ''}">
+    const st = state.dataSourceStatus;
+    const isWarn = st === 'fallback' || st === 'error';
+    const badgeLabel = st === 'remote' ? '실시간 연동됨' : (st === 'connecting' ? '연결 시도 중' : (isWarn ? '오류 폴백' : '스냅샷'));
+    const badgeClass = st === 'remote' ? 'badge-green' : (st === 'connecting' ? 'badge-blue' : (isWarn ? 'badge-amber' : 'badge-gray'));
+    return `<div class="status-banner ${isWarn ? 'fallback' : ''}">
       <span><strong>데이터 상태:</strong> ${esc(state.dataSourceNote)}</span>
       <div class="row">
-        <span class="badge ${isFb ? 'badge-amber' : 'badge-green'}">Phase 2 · My_Growth_OS v3.2</span>
-        <button type="button" class="btn btn-sm" id="syncRemoteBtn">연동 점검</button>
+        <span class="badge ${badgeClass}">${badgeLabel}</span>
+        <button type="button" class="btn btn-sm" id="syncRemoteBtn">${st === 'connecting' ? '연결 중...' : '연동 점검'}</button>
       </div>
     </div>`;
   }
@@ -1134,7 +1141,7 @@
       downloadFile('personal-knowledge-os-articles.csv', '\uFEFF' + rows.join('\n'), 'text/csv;charset=utf-8');
     });
     bindId('btnExpTxt', () => downloadFile('personal-knowledge-os-summary.txt', buildObsidianWeeklyReport(), 'text/plain;charset=utf-8'));
-    bindId('syncRemoteBtn', () => showToast('현재 안전 스냅샷/localStorage 모드입니다. config.example.js에 웹 앱 URL을 입력하면 연동됩니다.'));
+    bindId('syncRemoteBtn', () => tryRemoteSync(true));
 
     const ep = document.getElementById('exportArtPicker');
     if (ep) ep.addEventListener('change', () => { state.exportTargetArtId = ep.value; saveState(); render(); });
@@ -1150,6 +1157,122 @@
     });
   }
 
+  function getConfiguredWebAppUrl() {
+    const cfg = window.PKOS_CONFIG || {};
+    return String(cfg.APPS_SCRIPT_WEBAPP_URL || '').trim();
+  }
+
+  function applyInitialSourceStatus() {
+    const url = getConfiguredWebAppUrl();
+    if (!url) {
+      state.dataSourceStatus = 'snapshot';
+      state.dataSourceNote = '내장 검증 스냅샷 사용 중 (Apps Script URL 미설정 — 안전 오프라인 모드)';
+      return false;
+    }
+    state.dataSourceStatus = 'connecting';
+    state.dataSourceNote = 'Apps Script 웹 앱 URL 감지됨 — 연결 시도 중...';
+    return true;
+  }
+
+  async function tryRemoteSync(manual) {
+    const url = getConfiguredWebAppUrl();
+    if (!url) {
+      state.dataSourceStatus = 'snapshot';
+      state.dataSourceNote = '내장 검증 스냅샷 사용 중 (Apps Script URL 미설정 — 안전 오프라인 모드)';
+      render();
+      if (manual) showToast('config.example.js에 APPS_SCRIPT_WEBAPP_URL이 비어 있습니다.');
+      return;
+    }
+
+    state.dataSourceStatus = 'connecting';
+    state.dataSourceNote = 'Apps Script 웹 앱에 연결 시도 중...';
+    render();
+
+    const fetchUrl = url + (url.includes('?') ? '&' : '?') + 'fresh=' + (manual ? '1' : '0') + '&t=' + Date.now();
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 12000) : null;
+
+    try {
+      const res = await fetch(fetchUrl, {
+        method: 'GET',
+        mode: 'cors',
+        redirect: 'follow',
+        signal: controller ? controller.signal : undefined
+      });
+      if (timer) clearTimeout(timer);
+
+      if (!res.ok) {
+        throw new Error('HTTP ' + res.status + ' 응답 오류');
+      }
+
+      const rawText = await res.text();
+      let remote;
+      try {
+        remote = JSON.parse(rawText);
+      } catch (parseErr) {
+        throw new Error('JSON 파싱 실패 (Apps Script 웹 앱 액세스 권한이 "모든 사용자"인지 확인하세요)');
+      }
+
+      if (remote && remote.error) {
+        throw new Error('Apps Script 오류: ' + remote.error);
+      }
+
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), remote: remote }));
+      } catch (e) {}
+
+      const remoteArts = Array.isArray(remote && remote.articles) ? remote.articles.length : 0;
+      const remoteLinks = Array.isArray(remote && remote.knowledgeLinks) ? remote.knowledgeLinks.length : 0;
+      const updatedLabel = (remote && remote.meta && remote.meta.updatedAt)
+        ? String(remote.meta.updatedAt).slice(0, 16).replace('T', ' ')
+        : new Date().toISOString().slice(0, 16).replace('T', ' ');
+
+      if (Array.isArray(remote && remote.knowledgeLinks) && remoteLinks > 0) {
+        const existingIds = new Set(state.knowledgeLinks.map(l => l.id));
+        remote.knowledgeLinks.forEach(l => {
+          const lid = l.linkId || l.id;
+          if (lid && !existingIds.has(lid)) {
+            state.knowledgeLinks.push({
+              id: lid,
+              articleId: l.articleId || '',
+              articleTitle: l.articleTitle || '',
+              knowledgeB: l.knowledgeB || '',
+              insightC: l.insightC || '',
+              tags: String(l.tags || '').split(',').map(x => x.trim()).filter(Boolean),
+              createdAt: String(l.createdAt || '').slice(0, 10) || '2026-12-19'
+            });
+          }
+        });
+      }
+
+      state.dataSourceStatus = 'remote';
+      state.dataSourceNote = remoteArts > 0
+        ? 'Google Apps Script 실시간 연동됨 (' + updatedLabel + ' · 시트 기사 ' + remoteArts + '건, 연결 ' + remoteLinks + '건)'
+        : 'Google Apps Script 실시간 연동됨 (' + updatedLabel + ' · 현재 시트 기사 0건, 내장 스냅샷 병행 표시)';
+      saveState();
+      render();
+      if (manual) showToast('실시간 연동에 성공했습니다.');
+    } catch (err) {
+      if (timer) clearTimeout(timer);
+      const errMsg = (err && err.name === 'AbortError')
+        ? '연결 시간 초과(12초)'
+        : (err && err.message ? err.message : 'CORS 또는 네트워크 오류');
+      let hasCache = false;
+      try { hasCache = !!localStorage.getItem(CACHE_KEY); } catch (e) {}
+      state.dataSourceStatus = 'fallback';
+      state.dataSourceNote = '연동 실패(' + errMsg + ') → ' + (hasCache ? '이전 캐시' : '내장 검증 스냅샷') + '으로 안전 폴백됨';
+      render();
+      if (manual) showToast('연동 오류: ' + errMsg);
+    }
+  }
+
+  // Expose helper only for safe runtime debugging if needed
+  window.PKOS_SYNC = { check: function () { return tryRemoteSync(true); } };
+
+  const hasRemoteUrl = applyInitialSourceStatus();
   bindGlobalEvents();
   render();
+  if (hasRemoteUrl) {
+    tryRemoteSync(false);
+  }
 })();

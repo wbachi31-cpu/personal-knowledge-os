@@ -94,7 +94,37 @@
       domainLevels: domainLevels,
       srsCards: JSON.parse(JSON.stringify(SEED_DATA.srsCards)),
       srsRevealed: {},
-      exportTargetArtId: 'art-1'
+      exportTargetArtId: 'art-1',
+      // Phase 3 state (all localStorage-persisted)
+      debateSessions: [
+        {
+          id: 'deb-seed-1',
+          topic: '신세계 강남점 연매출 4조 원 성과는 온라인 중심 시대에도 지속 가능할까?',
+          articleId: 'art-1',
+          createdAt: '2026-12-19',
+          steps: {
+            0: '초고소득 VIP와 목적지(팝업·공간) 전략 덕분에 단기 방어력은 높지만, 비서울권·VIP 집중도가 높은 만큼 경기 둔화 시 변동성 대비가 필수다.',
+            1: '오프라인 백화점의 경쟁력은 단순 상품 가격이 아니라 대체 불가능한 경험·희소성에 있다.'
+          },
+          coachLog: []
+        }
+      ],
+      activeDebateId: 'deb-seed-1',
+      activeDebateStep: 0,
+      fusionLogs: [],
+      activeThinkingId: 'tm-1',
+      thinkingLogs: {},
+      thinkingRevealed: {},
+      expressTargetArtId: 'art-1',
+      expressLogs: {},
+      expressRevealed: {},
+      langStudied: {},
+      activeGrowthTopicId: 'gr-1',
+      growthLogs: [],
+      contextGoal: '취업 준비(쉬었음 청년 전환기) — 실무 감각 회복, 논리적 말하기·글쓰기, AI 활용 생산성 강화',
+      contextPrefTone: '결론 먼저, 과장 없이 [사실]/[해석]/[추론] 구분, 실생활·면접 적용 예시 포함',
+      graphFilter: 'all',
+      graphSelectedId: ''
     };
   }
 
@@ -106,7 +136,12 @@
       const p = JSON.parse(raw);
       const merged = Object.assign(def, p, {
         filters: Object.assign(def.filters, p.filters || {}),
-        domainLevels: Object.assign(def.domainLevels, p.domainLevels || {})
+        domainLevels: Object.assign(def.domainLevels, p.domainLevels || {}),
+        thinkingLogs: Object.assign({}, def.thinkingLogs, p.thinkingLogs || {}),
+        thinkingRevealed: Object.assign({}, def.thinkingRevealed, p.thinkingRevealed || {}),
+        expressLogs: Object.assign({}, def.expressLogs, p.expressLogs || {}),
+        expressRevealed: Object.assign({}, def.expressRevealed, p.expressRevealed || {}),
+        langStudied: Object.assign({}, def.langStudied, p.langStudied || {})
       });
       // Always re-evaluate runtime config URL & status on page load
       merged.dataSourceStatus = 'snapshot';
@@ -1007,32 +1042,1266 @@
     </div>`;
   }
 
+
+  /* =========================================================
+   * Phase 3: Navigation Groups, Verified Data, Global Search & 8 Modules
+   * ========================================================= */
+  const NAV_GROUPS = [
+    {
+      id: 'brief',
+      label: '핵심 브리핑',
+      tabs: [
+        { id: 'home', label: '오늘의 브리핑' },
+        { id: 'news', label: '뉴스레터' },
+        { id: 'detail', label: '상세·A→B→C' },
+        { id: 'reports', label: '동향 리포트' },
+        { id: 'opinions', label: 'OPINION 3선' },
+        { id: 'history', label: '역사·맥락' }
+      ]
+    },
+    {
+      id: 'p3',
+      label: '사고·융합 P3',
+      tabs: [
+        { id: 'debate', label: '토론 채팅', p3: true },
+        { id: 'fusion', label: '융합·전이', p3: true },
+        { id: 'thinking', label: '사고력 훈련', p3: true },
+        { id: 'graph', label: '지식 그래프', p3: true },
+        { id: 'growth', label: '성장 기록', p3: true }
+      ]
+    },
+    {
+      id: 'learn',
+      label: '언어·표현',
+      tabs: [
+        { id: 'expr', label: '사자성어·표현' },
+        { id: 'expressLab', label: '표현력 훈련', p3: true },
+        { id: 'lang', label: '언어 학습실', p3: true },
+        { id: 'map', label: '지식 지도' },
+        { id: 'review', label: '복습·퀴즈' }
+      ]
+    },
+    {
+      id: 'tools',
+      label: '도구·저장',
+      tabs: [
+        { id: 'contextGen', label: 'AI 컨텍스트', p3: true },
+        { id: 'insta', label: '인스타 작업실' },
+        { id: 'vault', label: '보관함' },
+        { id: 'dashboard', label: '관심사 대시보드' },
+        { id: 'export', label: 'Obsidian·내보내기' }
+      ]
+    }
+  ];
+
+  function getGroupForTab(tabId) {
+    for (let i = 0; i < NAV_GROUPS.length; i++) {
+      if (NAV_GROUPS[i].tabs.some(t => t.id === tabId)) return NAV_GROUPS[i].id;
+    }
+    return 'brief';
+  }
+
+  const PHASE3_DATA = {
+    debateSteps: [
+      { key: 0, label: '내 주장 요약', prompt: '이 주제에 대한 현재 내 입장을 한 문장으로 명확히 적어보세요.', coachHint: '찬성/반대/조건부 중 하나로 선명하게 시작하고 모호한 표현("글쎄요", "어느 정도")을 줄여보세요.' },
+      { key: 1, label: '핵심 전제', prompt: '내 주장이 참이 되기 위해 반드시 깔려 있는 가정 1~2가지는 무엇인가요?', coachHint: '전제가 틀리면 결론 전체가 흔들립니다. "소비 패턴이 유지된다", "기술 검증이 끝났다" 같은 숨은 가정을 찾아보세요.' },
+      { key: 2, label: '논리적 강점', prompt: '내 주장에서 가장 설득력 있는 이유나 구조적 연결고리는 무엇인가요?', coachHint: '단순 감정이나 호불호보다 비용·인센티브·시간 축에서 설명하면 강점이 선명해집니다.' },
+      { key: 3, label: '논리적 약점·맹점', prompt: '상대방이 가장 먼저 공격할 만한 취약점이나 빠뜨린 변수는 무엇인가요?', coachHint: '샘플 편향, 단기 성과 과대평가, 예외 사례 누락 여부를 스스로 점검해 보세요.' },
+      { key: 4, label: '찬성 근거', prompt: '내 주장을 뒷받침하는 검증된 기사 사실([FACT])이나 사례를 적어보세요.', coachHint: '12/15~19 브리핑의 수치나 출처가 있는 사실 1~2개를 직접 연결해 보세요.' },
+      { key: 5, label: '반대 근거', prompt: '내 입장과 충돌하는 유력한 반론이나 데이터는 무엇인가요?', coachHint: '상대방 입장을 가장 강한 버전(Steelman)으로 대신 써 보면 논리가 단단해집니다.' },
+      { key: 6, label: '다른 관점', prompt: '기업·소비자·노동자·규제당국 등 다른 이해관계자는 이 문제를 어떻게 볼까요?', coachHint: '같은 사건도 위치에 따라 기회로도, 비용으로도 보입니다. 2개 이상의 시선을 적어보세요.' },
+      { key: 7, label: '실제 사례', prompt: '최근 브리핑이나 역사적 사례에서 유사한 패턴을 하나 연결해 보세요.', coachHint: '비슷한 점과 다른 점을 한 줄씩 비교하면 단순 유추 오류를 피할 수 있습니다.' },
+      { key: 8, label: '사실 vs 추정 구분', prompt: '지금까지 적은 내용 중 확인된 [FACT]와 내 해석·추정([INFERENCE]/[UNCERTAIN])을 분리해 보세요.', coachHint: '아직 확인되지 않은 미래 예측은 단정 대신 조건문("~라면")으로 바꿔 써 보세요.' },
+      { key: 9, label: '최종 판단 & 실행', prompt: '모든 검토를 마친 뒤 수정된 최종 결론과 앞으로 확인할 체크포인트 1가지를 적으세요.', coachHint: '좋은 토론은 이기는 것이 아니라 더 정교한 판단 기준으로 업데이트하는 과정입니다.' }
+    ],
+    debateTopics: [
+      { id: 'dt-1', articleId: 'art-1', title: '신세계 강남점 연매출 4조 원 성과는 온라인 중심 시대에도 지속 가능할까?' },
+      { id: 'dt-2', articleId: 'art-2', title: 'Anthropic "Claude Conjectures" 같은 AI 가설 대량 생성은 과학 발전을 가속할까, 검증 병목을 키울까?' },
+      { id: 'dt-3', articleId: 'art-2', title: 'AI 확산은 일자리 대체 위험보다 역량 증강·신규 소득 기회가 더 클까?' },
+      { id: 'dt-4', articleId: 'art-1', title: '의료·법률 등 고위험 분야에서 AI 학습·보조의 최종 책임은 누구에게 있어야 할까?' }
+    ],
+    fusionCards: [
+      {
+        id: 'fus-1',
+        title: 'AI × 노동경제 × 조직문화',
+        domains: ['AI·과학', '노동경제', '조직문화'],
+        commonPrinciple: '도구가 생산 비용을 급감시키면 핵심 가치는 "직접 실행"에서 "무엇을 묻고 검증할 것인가(문제 정의·판단)"로 이동합니다.',
+        differences: '과학 연구(Claude Conjectures)에서는 검증 병목이, 노동시장(David Autor)에서는 중숙련 보완 여부가, 일반 대중 인식(YouGov)에서는 통제 상실 불안이 가장 먼저 드러납니다.',
+        evidence: [
+          { label: 'Anthropic Claude Conjectures (270개 가설)', tab: 'detail', id: 'art-2' },
+          { label: 'David Autor: AI와 일자리·소득 (OPINION)', tab: 'opinions', id: 'op-1' },
+          { label: 'YouGov AI 사회 인식 조사 (OPINION)', tab: 'opinions', id: 'op-3' }
+        ],
+        application: '취업·이직 준비 시 "AI를 쓸 줄 안다"가 아니라 "AI가 만든 초안의 오류를 검증하고 실무 기준에 맞게 다듬은 경험"으로 포트폴리오를 재구성하세요.'
+      },
+      {
+        id: 'fus-2',
+        title: '유통·리테일 × 공간심리 × 지역경제',
+        domains: ['리테일·비즈니스', '공간심리', '지역경제'],
+        commonPrinciple: '디지털이 탐색 비용을 0에 가깝게 만들수록, 오프라인 공간은 "구매 장소"가 아닌 "경험·신뢰·상징적 목적지"일 때만 선택받습니다.',
+        differences: '온라인은 효율·최저가 중심의 거래 공간이고, 초대형 랜드마크 백화점은 체류·발견·사회적 증명을 판매하는 목적지입니다.',
+        evidence: [
+          { label: '신세계 강남점 국내 최초 연매출 4조 원 돌파', tab: 'detail', id: 'art-1' },
+          { label: '역사적 맥락: 파리 봉마르셰 → 신세계 강남점', tab: 'history', id: 'his-1' }
+        ],
+        application: '내 강점이나 콘텐츠도 "범용 정보 모음"이 아니라 "특정 독자가 일부러 다시 찾는 목적지(명확한 관점·정리 포맷)"로 설계할 때 재방문율이 올라갑니다.'
+      },
+      {
+        id: 'fus-3',
+        title: '역사 × 과학방법론 × AI 검증',
+        domains: ['역사·맥락', '과학방법론', '형식 검증'],
+        commonPrinciple: '대규모 생성 능력의 폭발 뒤에는 반드시 "신뢰할 수 있는 검증 인프라"가 병목이자 승부처가 됩니다.',
+        differences: '과거 인쇄술·계산혁명은 인간 동료평가 중심의 느린 검증이 가능했지만, AI 시대에는 Lean 같은 기계적 형식 검증·재현성 기준이 필수로 떠오릅니다.',
+        evidence: [
+          { label: 'Science 2026: AI 수학·Lean 1,700만 줄 형식 증명', tab: 'reports', id: 'reports' },
+          { label: '사자성어 세트 2: 실사구시 · The proof is in the pudding', tab: 'expr', id: 'set-2' }
+        ],
+        application: '학습·글쓰기에서도 "많이 모으기(수집)"보다 "원문 출처 확인·수치 검증·[FACT]/[INFERENCE] 분리" 루틴이 신뢰도를 만듭니다.'
+      },
+      {
+        id: 'fus-4',
+        title: '의료·보안 × 신뢰 거버넌스 × 교육',
+        domains: ['보안·신뢰', '거버넌스', '교육'],
+        commonPrinciple: '불확실성이 큰 영역일수록 기술 정확도만큼이나 "책임 소재의 명확성"과 "초보자 교육 설계"가 도입 속도를 결정합니다.',
+        differences: '단순 생산성 도구는 오류를 즉시 고치면 되지만, 의료·보안에서는 1%의 오판이 치명적 비용과 신뢰 붕괴로 이어집니다.',
+        evidence: [
+          { label: 'The Guardian: AI를 학습시키는 의사들 (OPINION)', tab: 'opinions', id: 'op-2' },
+          { label: '사자성어 세트 5: 유비무환 · 신뢰 구축 원칙', tab: 'expr', id: 'set-5' }
+        ],
+        application: '조직이나 팀 프로젝트에서 AI 결과를 공유할 때 "어디까지 확인했고 어디가 불확실한지" 한 줄 표시하는 습관만으로도 실무 신뢰도가 크게 높아집니다.'
+      }
+    ],
+    thinkingModels: [
+      { id: 'tm-1', name: '제1원칙 사고', en: 'First Principles', caseArtId: 'art-1', problem: '오프라인 백화점이 온라인 쇼핑에 밀려 쇠퇴한다는 통념 속에서, 신세계 강남점은 왜 단일 점포 연매출 4조 원을 달성했을까?', questions: ['사람들이 "물건을 사는 이유"와 "매장에 직접 가는 이유"를 끝까지 쪼개면 무엇이 남는가?', '온라인이 절대 복제하기 어려운 물리적·심리적 요소는 무엇인가?'], approach: '관성("백화점=물건 파는 곳")을 해체해 희소 럭셔리 접근권·직접 체험·목적지형 팝업이라는 근본 요소로 재조립하면, 왜 비서울권 방문객 비중이 절반을 넘는지 구조적으로 보입니다.' },
+      { id: 'tm-2', name: '시스템 사고', en: 'Systems Thinking', caseArtId: 'art-2', problem: 'AI가 연구 가설을 270개 단위로 대량 생산하기 시작하면 전체 과학 생태계에서는 어떤 지연 효과와 병목이 생길까?', questions: ['가설 생성 속도가 빨라질 때 다음 단계(실험·동료평가·재현성)는 어떤 피드백 루프를 겪는가?', '양의 폭발이 오히려 전체 신뢰를 떨어뜨릴 수 있는 조건은?'], approach: '부분 최적화(생성 속도↑)가 전체 병목(검증 용량 한계)을 악화시키는 전형적 시스템 지연입니다. 보상·검증 인프라가 함께 커져야 순기능이 유지됩니다.' },
+      { id: 'tm-3', name: '비판적 사고', en: 'Critical Thinking', caseArtId: 'art-1', problem: '"단일 점포 4조 원 돌파"라는 헤드라인만 보고 투자나 커리어 판단을 내릴 때 놓치기 쉬운 맹점은?', questions: ['이 수치에서 VIP 의존도와 외부 변수(환율·관광객·소비양극화)를 빼면 기초체력은 얼마인가?', '확인된 사실과 홍보성 해석이 섞여 있지는 않은가?'], approach: '화려한 총량(매출)을 비중·집중도(VIP 52%, 비서울 50.1%)와 지속 가능성으로 분해해 읽어야 과장이나 착시를 피할 수 있습니다.' },
+      { id: 'tm-4', name: '역발상 사고', en: 'Inversion', caseArtId: 'art-1', problem: '성공 전략을 찾는 대신, "어떻게 하면 최고 랜드마크 점포가 3년 안에 경쟁력을 잃을까?"를 거꾸로 생각해 보자.', questions: ['핵심 VIP와 팝업 화제성을 가장 빠르게 망가뜨리는 선택은 무엇인가?', '그 실패 조건을 막는 최소 방어선은?'], approach: '성공 공식을 나열하기보다 실패 요인(대기 피로·차별화 상실·운영 품질 저하·경기 급랭 시 고정비 부담)을 제거하는 쪽이 실행 가능한 리스크 관리로 이어집니다.' },
+      { id: 'tm-5', name: '확률적 사고', en: 'Probabilistic', caseArtId: 'art-2', problem: 'AI 일자리 영향에 대해 "다 사라진다"와 "오히려 는다"가 팽팽히 맞설 때, 불확실성 속에서 어떻게 판단해야 할까?', questions: ['극단적 이분법 대신 3가지 시나리오(고용 감소 / 역할 전환 / 수요 확대)의 가능성과 조건은?', '어떤 선행 지표가 바뀌면 내 확률 추정을 업데이트해야 하는가?'], approach: '100% 예언을 포기하고 시나리오별 조건부 확률과 트리거 지표(실제 채용 공고 요건, 초임 직무 비중 등)를 추적하는 것이 합리적입니다.' },
+      { id: 'tm-6', name: '귀납·연역 사고', en: 'Inductive & Deductive', caseArtId: 'art-2', problem: '개별 AI 성공 사례 몇 건(귀납)만으로 "우리 팀도 즉시 효과가 난다"고 결론 내리기 위험한 이유는?', questions: ['그 사례의 전제 조건(데이터 품질·예산·규제)이 우리 상황에 성립하는가?', '반례 1개가 나오면 일반화 주장은 어떻게 수정되는가?'], approach: '사례(귀납)는 가설을 세우는 데 쓰고, 실제 적용 전에는 전제 조건과 제약(연역)을 점검해야 성급한 일반화를 피할 수 있습니다.' },
+      { id: 'tm-7', name: '역사적 사고', en: 'Historical Thinking', caseArtId: 'art-1', problem: '19세기 파리 봉마르셰 백화점 탄생과 2026년 신세계 강남점 4조 원 돌파 사이에서 변하지 않은 것과 완전히 달라진 것은?', questions: ['도시 랜드마크로서의 역할은 어떻게 이어졌는가?', '디지털·SNS·글로벌 관광 환경이 바꾼 결정적 차이는 무엇인가?'], approach: '과거를 그대로 복제(단순 비유)하는 대신 "연속된 원리(목적지·신뢰)"와 "단절된 변수(디지털 대체재·글로벌 유동성)"를 분리해 보아야 합니다.' },
+      { id: 'tm-8', name: '전략적 사고', en: 'Strategic Thinking', caseArtId: 'art-1', problem: '취업 준비생·주니어 입장에서 AI·리테일 변화 속에 "남들이 쉽게 따라 하지 못하는 나만의 포지션"은 어디일까?', questions: ['단순 반복 작업 영역과 교차 판단 영역 중 내 시간의 80%를 어디에 투자할 것인가?', '단기 성과와 장기 자산이 동시에 쌓이는 행동은?'], approach: '경쟁이 몰리는 "도구 단순 사용" 대신, 도메인 맥락 + 검증 습관 + 글쓰기·말하기 통합 역량처럼 복리로 쌓이는 희소 조합을 택하는 것이 전략적입니다.' },
+      { id: 'tm-9', name: '디자인 씽킹', en: 'Design Thinking', caseArtId: 'art-2', problem: '일반 사용자가 AI에 대해 "자주 쓰지만 통제 불능이 걱정된다"고 답할 때(YouGov 조사), 제품을 어떻게 다시 설계해야 할까?', questions: ['사용자가 불안을 느끼는 정확한 순간(근거 불명, 오류 책임, 변화 속도)은 언제인가?', '작고 안전한 실험으로 신뢰를 회복하는 UX는?'], approach: '기능을 더 넣는 대신 [출처 표시], [확실/불확실 구분], [사용자 승인 단계]처럼 사용자가 통제감을 회복하는 인터페이스부터 설계하는 것이 핵심입니다.' },
+      { id: 'tm-10', name: '게임 이론', en: 'Game Theory', caseArtId: 'art-2', problem: 'AI 기업들이 안전 검증을 천천히 하고 싶어도 속도 경쟁을 멈추기 어려운 구조적 이유는 무엇일까?', questions: ['선발 주자 이득(네트워크·데이터)과 후발 불이익이 플레이어 행동을 어떻게 밀어붙이는가?', '개별 기업이 아닌 공동 규칙이 작동하는 조건은?'], approach: '선의나 호소만으로는 죄수의 딜레마가 풀리지 않습니다. 검증 인센티브·공개 평가·책임 구조 같은 게임의 규칙을 설계해야 균형점이 이동합니다.' },
+      { id: 'tm-11', name: '인과적 사고', en: 'Causal Thinking', caseArtId: 'art-1', problem: '"팝업스토어를 많이 열어서 매출이 올랐다"는 문장에서 상관관계와 인과관계를 어떻게 구분할 수 있을까?', questions: ['원래 유동인구가 많은 핵심 점포라서 팝업도 잘된 것(역인과/교란변수)은 아닐까?', '팝업이 없는 대조군 기간과 비교할 수 있는가?'], approach: '두 지표가 함께 움직인다고 원인-결과는 아닙니다. 시간 순서·교란변수(입지·경기·VIP 마케팅)·대조군을 따져야 진짜 레버를 찾을 수 있습니다.' },
+      { id: 'tm-12', name: '메타인지', en: 'Metacognition', caseArtId: 'art-2', problem: '오늘 기사를 읽고 고개를 끄덕였을 때, "정말 내가 이해한 것"과 "이해한 것 같은 착각"을 어떻게 구분할까?', questions: ['자료를 덮고 12세 아이에게 30초 안에 설명할 수 있는가?', '내가 아직 모르는 핵심 빈칸 1개는 무엇인가?'], approach: '읽기(입력)와 이해(출력)는 다릅니다. 백지에 A→B→C를 써 보고, 막히는 지점·질문하지 못하는 지점을 찾는 것이 가장 빠른 메타인지 훈련입니다.' }
+    ],
+    expressChecklists: [
+      { id: 'ec-1', name: '말하기 (PREP)', items: ['결론(Point)을 첫 문장에 말했는가?', '이유(Reason)를 1~2개로 압축했는가?', '구체적 사례·수치(Example)를 1개 넣었는가?', '다시 결론과 행동(Point)으로 닫았는가?'] },
+      { id: 'ec-2', name: '글쓰기 (두괄식 3단)', items: ['제목만 보고 핵심 주장이 보이는가?', '[사실]과 [내 생각]이 문장상 구분되는가?', '한 문장이 60자를 넘어 늘어지지 않는가?'] },
+      { id: 'ec-3', name: '발표·면접 (1분 피치)', items: ['듣는 사람의 관심사(문제)로 시작했는가?', '내 역할·검증 과정·배운 점이 드러나는가?', '예상 반론 1개에 대비한 한 줄 답변이 있는가?'] },
+      { id: 'ec-4', name: '토론 (균형·존중)', items: ['상대방 핵심 주장을 왜곡 없이 요약했는가?', '사람이 아닌 전제와 근거를 반박했는가?', '불확실한 지점을 솔직히 인정했는가?'] }
+    ],
+    langCards: [
+      {
+        id: 'lc-1',
+        theme: '성공할 때의 대비 (거안사위 · art-1 연계)',
+        ko: '호황일 때일수록 다음 위기와 변동성을 미리 준비한다.',
+        enNatural: "Success breeds complacency, so we should prepare for the downturn while things are still going well.",
+        enSimple: "Even when we are winning today, we should save energy and get ready for hard days.",
+        enLiteral: "성공은 안주함을 낳으므로, 일이 아직 잘될 때 침체기에 대비해야 한다.",
+        enFree: "잘나갈 때 방심하지 말고 미리 대비해야 합니다.",
+        enNuance: "'breed complacency(안주를 낳다)'는 비즈니스 리포트·면접에서 매우 자연스럽고 절제된 표현입니다.",
+        enContext: "분기 회고, 프로젝트 리스크 점검, 면접에서 '위기관리 태도' 설명 시",
+        zhText: '居安思危 (jū ān sī wēi)',
+        zhPinyin: 'jū ān sī wēi',
+        zhMeaning: '편안한 곳에 있을 때도 위험을 생각한다.',
+        zhExample: '公司业绩虽然很好，但我们要居安思危，提前做好风险准备。',
+        zhCulture: '《춘추좌씨전》에서 유래한 고전 표현으로, 오늘날 중국 비즈니스 회의·연설에서도 리스크 관리의 핵심 사자성어로 자주 쓰입니다.'
+      },
+      {
+        id: 'lc-2',
+        theme: '말보다 검증된 결과 (실사구시 · art-2 연계)',
+        ko: '그럴듯한 가설이나 계획보다 실제 데이터와 검증된 결과가 진실을 증명한다.',
+        enNatural: "Ideas are cheap; the proof is in the pudding when it comes to real-world verification.",
+        enSimple: "Anyone can talk about a cool idea, but you only know if it works when you test it.",
+        enLiteral: "아이디어는 싸다. 현실 검증에 있어 증명은 푸딩 속에 들어 있다.",
+        enFree: "말로 하는 계획보다 직접 검증된 결과가 답입니다.",
+        enNuance: "'The proof is in the pudding'은 구어·에세이에서 '결과를 봐야 안다'는 뜻으로 쓰이며, 격식 있는 문서에서는 'empirical evidence speaks for itself'로 바꿔 씁니다.",
+        enContext: "AI 결과물 검증, 포트폴리오 성과 강조, 실험 문화 설명 시",
+        zhText: '纸上谈兵 (zhǐ shàng tán bīng)',
+        zhPinyin: 'zhǐ shàng tán bīng',
+        zhMeaning: '종이 위에서만 병법을 논한다(실전 없는 탁상공론).',
+        zhExample: '光有理论不够，我们要避免纸上谈兵，必须通过实验来验证。',
+        zhCulture: '중국 조나라 장군 조괄의 고사에서 유래했으며, 현대에도 실행·검증 없는 기획안을 경계할 때 널리 쓰입니다.'
+      },
+      {
+        id: 'lc-3',
+        theme: 'AI와 인간의 역할·불안 (OPINION 3선 연계)',
+        ko: '사람들은 AI를 더 자주 쓰지만, 통제력 상실과 일자리 변화에 대한 우려도 함께 커지고 있다.',
+        enNatural: "People are adopting AI more frequently, yet concerns over losing control and job displacement are growing.",
+        enSimple: "More people use AI every day, but many still worry it could change too fast or take away jobs.",
+        enLiteral: "사람들은 AI를 더 자주 도입하고 있지만, 통제 상실과 일자리 대체에 대한 우려가 커지고 있다.",
+        enFree: "AI 활용은 늘지만 불안감도 동시에 확대되고 있습니다.",
+        enNuance: "'job displacement'는 단순 해고(layoff)보다 기술 변화에 따른 '직무 대체·이동'을 중립적으로 가리키는 경제 용어입니다.",
+        enContext: "시장 동향 요약, AI 도입 윤리 토론, 영어 자기소개/인터뷰",
+        zhText: '未雨绸缪 (wèi yǔ chóu móu)',
+        zhPinyin: 'wèi yǔ chóu móu',
+        zhMeaning: '비가 오기 전에 뽕나무 뿌리 껍질로 둥지를 엮는다(유비무환).',
+        zhExample: '面对AI带来的变化，我们应该未雨绸缪，持续提升自己的核心能力。',
+        zhCulture: '《시경》에서 유래한 표현으로, 한국의 "유비무환"과 가장 결이 가까운 중국어 상용 성어입니다.'
+      }
+    ],
+    growthTopics: [
+      { id: 'gr-1', week: '1주차', title: '신념 vs 고집', desc: '끝까지 지켜야 할 원칙과, 새로운 사실 앞에서 기꺼이 수정해야 할 아집의 경계를 점검합니다.', prompt: '최근 내 생각이 틀렸을 수 있다는 신호를 보았을 때, 나는 방어적으로 반응했나요 아니면 호기심으로 확인했나요?' },
+      { id: 'gr-2', week: '2주차', title: '친절 vs 자기희생', desc: '타인을 돕는 따뜻함과, 내 에너지를 소진시키지 않는 건강한 경계선의 균형을 돌아봅니다.', prompt: '거절하고 싶었지만 미안해서 받아들였던 순간이 있었나요? 다음에는 어떻게 정중하게 경계를 세울까요?' },
+      { id: 'gr-3', week: '3주차', title: '겸손과 자신감의 균형', desc: '모르는 것은 솔직히 인정하면서도, 내가 쌓아온 경험과 가능성을 스스로 깎아내리지 않는 태도.', prompt: '최근 스스로를 지나치게 낮춰 말하거나, 반대로 잘 모르는 것을 아는 척했던 순간은?' },
+      { id: 'gr-4', week: '4주차', title: '갈등 조정과 경청', desc: '상대방의 말을 반박 준비가 아닌 이해의 목적으로 듣는 연습.', prompt: '의견이 달랐던 대화에서 상대방이 진짜로 걱정하거나 지키고 싶어 했던 핵심은 무엇이었을까요?' },
+      { id: 'gr-5', week: '5주차', title: '실패 수용과 회복탄력성', desc: '결과에 내 전체 가치를 묶지 않고, 다음 실험을 위한 데이터로 분리해서 받아들이기.', prompt: '아쉬웠던 경험 하나를 "내 부족함"이 아니라 "다음 번에 바꿀 수 있는 조건" 한 줄로 바꿔 적는다면?' },
+      { id: 'gr-6', week: '6주차', title: '비교 심리와 나만의 속도', desc: '전환기(쉬었음·취업 준비)에 타인의 타임라인과 나를 비교하며 흔들릴 때 중심을 잡는 기록.', prompt: '오늘 내가 남과 비교하느라 놓친, 작지만 분명히 나아진 나만의 한 걸음은 무엇인가요?' }
+    ]
+  };
+
+  /* ---------- Global Unified Search Engine ---------- */
+  function highlightText(text, query) {
+    const raw = String(text || '');
+    if (!query) return esc(raw);
+    const safeQ = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    try {
+      const re = new RegExp('(' + safeQ + ')', 'gi');
+      return raw.split(re).map((part, i) => i % 2 === 1 ? '<mark class="search-hl">' + esc(part) + '</mark>' : esc(part)).join('');
+    } catch (e) {
+      return esc(raw);
+    }
+  }
+
+  function trimSnippet(text, query, maxLen) {
+    const raw = String(text || '').replace(/\s+/g, ' ').trim();
+    const limit = maxLen || 96;
+    if (!query) return raw.slice(0, limit) + (raw.length > limit ? '…' : '');
+    const idx = raw.toLowerCase().indexOf(query.toLowerCase());
+    if (idx === -1) return raw.slice(0, limit) + (raw.length > limit ? '…' : '');
+    const start = Math.max(0, idx - 28);
+    const end = Math.min(raw.length, idx + query.length + 62);
+    return (start > 0 ? '…' : '') + raw.slice(start, end) + (end < raw.length ? '…' : '');
+  }
+
+  function buildSearchIndex() {
+    const docs = [];
+    // 1. 기사
+    data.articles.forEach(a => {
+      docs.push({
+        type: '기사',
+        badge: 'badge-green',
+        tab: 'detail',
+        targetId: a.id,
+        title: a.title,
+        subtitle: (a.archiveDate || '') + ' · ' + (a.category || '') + ' · ' + (a.sourceDisplay || a.source || ''),
+        haystack: [a.title, a.subtitle, a.category, a.sourceDisplay, a.source, a.codeId, (a.tags || []).join(' '), (a.summary3 || []).join(' '), (a.summary4 || []).join(' '), a.coreClaim].join(' ')
+      });
+    });
+    // 2. A→B→C 지식 연결 메모
+    state.knowledgeLinks.forEach(l => {
+      docs.push({
+        type: 'A→B→C',
+        badge: 'badge-mint',
+        tab: 'detail',
+        targetId: l.articleId || 'art-1',
+        title: (l.articleTitle || '지식 연결') + ' → ' + (l.insightC || '').slice(0, 28),
+        subtitle: '내 지식 연결 메모 · ' + (l.createdAt || ''),
+        haystack: [l.articleTitle, l.knowledgeB, l.insightC, (l.tags || []).join(' ')].join(' ')
+      });
+    });
+    // 3. 표현 5세트
+    data.expressionSets.forEach(s => {
+      const itemsText = (s.items || []).map(it => [it.kind, it.title, it.reading, it.meaning, it.example, it.source].join(' ')).join(' ');
+      docs.push({
+        type: '표현',
+        badge: 'badge-amber',
+        tab: 'expr',
+        targetId: s.setId,
+        title: '세트 ' + s.setNumber + ' · ' + s.theme,
+        subtitle: s.linkedArticleLabel || s.date,
+        haystack: [s.theme, s.whyFit, s.lesson, s.dailyExample, itemsText].join(' ')
+      });
+    });
+    // 4. OPINION 3선
+    data.opinions.forEach(op => {
+      docs.push({
+        type: 'OPINION',
+        badge: 'badge-blue',
+        tab: 'opinions',
+        targetId: op.id,
+        title: op.title,
+        subtitle: op.author + ' · ' + op.source,
+        haystack: [op.title, op.author, op.source, op.coreClaim, op.grounds, op.takeaway, op.counterargument, op.easyEn, op.koTrans].join(' ')
+      });
+    });
+    // 5. 역사적 맥락 DB
+    data.historyCases.forEach(h => {
+      docs.push({
+        type: '역사·맥락',
+        badge: 'badge-gray',
+        tab: 'history',
+        targetId: h.id,
+        title: h.title,
+        subtitle: h.era,
+        haystack: [h.title, h.era, h.background, (h.events || []).join(' '), h.actors, h.causal, h.similarity, h.difference, h.futureImpact].join(' ')
+      });
+    });
+    // 6. 동향 리포트
+    if (typeof TREND_DATA !== 'undefined' && TREND_DATA) {
+      (TREND_DATA.megaTrends || []).forEach((m, i) => {
+        docs.push({
+          type: '동향 리포트',
+          badge: 'badge-green',
+          tab: 'reports',
+          targetId: 'mega-' + i,
+          title: m.title,
+          subtitle: '공통 방향성 · ' + (m.categories || []).join(', '),
+          haystack: [m.title, m.body, m.interpretation, (m.categories || []).join(' ')].join(' ')
+        });
+      });
+      (TREND_DATA.categories || []).forEach(c => {
+        docs.push({
+          type: '동향 리포트',
+          badge: 'badge-green',
+          tab: 'reports',
+          targetId: 'cat-' + c.name,
+          title: '[카테고리 동향] ' + c.name,
+          subtitle: '서술형 시장 흐름 분석',
+          haystack: [c.name, c.flow, c.watchpoint].join(' ')
+        });
+      });
+    }
+    // 7. Phase 3 융합·사고법·언어·성장 기록
+    PHASE3_DATA.fusionCards.forEach(f => {
+      docs.push({
+        type: '융합·전이',
+        badge: 'badge-mint',
+        tab: 'fusion',
+        targetId: f.id,
+        title: f.title,
+        subtitle: (f.domains || []).join(' · '),
+        haystack: [f.title, (f.domains || []).join(' '), f.commonPrinciple, f.differences, f.application].join(' ')
+      });
+    });
+    (state.fusionLogs || []).forEach(f => {
+      docs.push({
+        type: '융합·전이',
+        badge: 'badge-mint',
+        tab: 'fusion',
+        targetId: f.id,
+        title: '[내 융합] ' + (f.domains || []).join(' × '),
+        subtitle: f.createdAt || '',
+        haystack: [(f.domains || []).join(' '), f.commonPrinciple, f.differences, f.application].join(' ')
+      });
+    });
+    PHASE3_DATA.thinkingModels.forEach(m => {
+      docs.push({
+        type: '사고법',
+        badge: 'badge-amber',
+        tab: 'thinking',
+        targetId: m.id,
+        title: m.name + ' (' + m.en + ')',
+        subtitle: '12대 사고력 훈련실',
+        haystack: [m.name, m.en, m.problem, (m.questions || []).join(' '), m.approach].join(' ')
+      });
+    });
+    PHASE3_DATA.langCards.forEach(c => {
+      docs.push({
+        type: '언어 학습',
+        badge: 'badge-blue',
+        tab: 'lang',
+        targetId: c.id,
+        title: c.theme,
+        subtitle: '한·영·중 3개 언어 표현 비교',
+        haystack: [c.theme, c.ko, c.enNatural, c.enSimple, c.zhText, c.zhMeaning, c.zhCulture].join(' ')
+      });
+    });
+    PHASE3_DATA.growthTopics.forEach(g => {
+      docs.push({
+        type: '성장 기록',
+        badge: 'badge-gray',
+        tab: 'growth',
+        targetId: g.id,
+        title: g.week + ' · ' + g.title,
+        subtitle: '인격·신념·인간관계 성장 기록',
+        haystack: [g.title, g.desc, g.prompt].join(' ')
+      });
+    });
+    (state.growthLogs || []).forEach(g => {
+      docs.push({
+        type: '성장 기록',
+        badge: 'badge-gray',
+        tab: 'growth',
+        targetId: g.id,
+        title: '[내 기록] ' + (g.topic || '성찰 메모'),
+        subtitle: g.createdAt || '',
+        haystack: [g.topic, g.situation, g.reaction, g.nextChoice, g.principle].join(' ')
+      });
+    });
+    return docs;
+  }
+
+  function renderGlobalSearchDropdown(query) {
+    const dd = document.getElementById('globalSearchDropdown');
+    const inp = document.getElementById('globalSearchInput');
+    const clearBtn = document.getElementById('globalSearchClear');
+    if (!dd || !inp) return;
+    const q = String(query || '').trim();
+    if (clearBtn) clearBtn.classList.toggle('show', q.length > 0);
+    if (!q) {
+      dd.classList.remove('open');
+      inp.setAttribute('aria-expanded', 'false');
+      dd.innerHTML = '';
+      return;
+    }
+
+    const qLower = q.toLowerCase();
+    const matches = buildSearchIndex().filter(doc =>
+      doc.haystack.toLowerCase().includes(qLower) || doc.title.toLowerCase().includes(qLower)
+    );
+
+    dd.classList.add('open');
+    inp.setAttribute('aria-expanded', 'true');
+
+    if (matches.length === 0) {
+      dd.innerHTML = '<div class="search-dd-empty">"' + esc(q) + '"에 일치하는 지식이 없습니다. 다른 키워드(예: 신세계, AI, 거안사위, 제1원칙)로 검색해 보세요.</div>';
+      return;
+    }
+
+    // Group by type, preserving clean order
+    const order = ['기사', 'A→B→C', '동향 리포트', 'OPINION', '역사·맥락', '표현', '융합·전이', '사고법', '언어 학습', '성장 기록'];
+    const grouped = {};
+    matches.forEach(m => {
+      if (!grouped[m.type]) grouped[m.type] = [];
+      grouped[m.type].push(m);
+    });
+
+    let html = '<div class="search-dd-head"><span>"' + esc(q) + '" 검색 결과</span><span>총 ' + matches.length + '건 (클릭 시 이동)</span></div>';
+    order.forEach(type => {
+      const list = grouped[type];
+      if (!list || !list.length) return;
+      const shown = list.slice(0, 5);
+      html += '<div class="search-group-title"><span>' + esc(type) + '</span><span>' + list.length + '건</span></div>';
+      shown.forEach(item => {
+        const snip = trimSnippet(item.haystack, q, 92);
+        html += '<button type="button" class="search-item" data-search-tab="' + esc(item.tab) + '" data-search-id="' + esc(item.targetId) + '">' +
+          '<span class="search-item-title"><span class="badge ' + item.badge + '">' + esc(item.type) + '</span>' + highlightText(item.title, q) + '</span>' +
+          '<span class="search-item-snippet">' + highlightText(snip, q) + '</span>' +
+        '</button>';
+      });
+      if (list.length > 5) {
+        html += '<div class="meta" style="padding:2px 10px 6px;">외 ' + (list.length - 5) + '건 더 있음</div>';
+      }
+    });
+    dd.innerHTML = html;
+
+    dd.querySelectorAll('[data-search-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        jumpToSearchResult(btn.dataset.searchTab, btn.dataset.searchId);
+      });
+    });
+  }
+
+  function jumpToSearchResult(tab, targetId) {
+    const dd = document.getElementById('globalSearchDropdown');
+    const inp = document.getElementById('globalSearchInput');
+    if (dd) dd.classList.remove('open');
+    if (inp) inp.setAttribute('aria-expanded', 'false');
+
+    state.activeTab = tab;
+    if (tab === 'detail' && targetId) state.selectedArticleId = targetId;
+    if (tab === 'expr' && targetId && targetId.startsWith('set-')) state.activeExprSet = targetId;
+    if (tab === 'thinking' && targetId) state.activeThinkingId = targetId;
+    if (tab === 'growth' && targetId && targetId.startsWith('gr-')) state.activeGrowthTopicId = targetId;
+    if (tab === 'reports') state.reportPeriod = 'weekly';
+
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => {
+      const targetEl = document.getElementById('target-' + targetId) || document.querySelector('.card');
+      if (targetEl) {
+        targetEl.classList.remove('pkos-flash');
+        void targetEl.offsetWidth;
+        targetEl.classList.add('pkos-flash');
+      }
+    }, 120);
+  }
+
+  /* ---------- Phase 3 View 1: 토론 채팅 (PART 17 · 10단계) ---------- */
+  function viewDebate() {
+    const session = (state.debateSessions || []).find(s => s.id === state.activeDebateId) || state.debateSessions[0];
+    const stepIdx = Math.max(0, Math.min(9, Number(state.activeDebateStep) || 0));
+    const stepObj = PHASE3_DATA.debateSteps[stepIdx];
+    const filledCount = PHASE3_DATA.debateSteps.filter(s => (session.steps[s.key] || '').trim().length > 0).length;
+    const hasRemote = !!getConfiguredWebAppUrl();
+
+    return `<div class="stack fade-in">
+      ${renderSourceBanner()}
+      <section class="card stack">
+        <div class="row-between">
+          <div>
+            <span class="badge badge-mint">Phase 3 · PART 17</span>
+            <h1 class="h1" style="margin-top:6px;">토론 채팅 — 10단계 구조화 사고 워크벤치</h1>
+            <p class="p">오프라인 자기 토론 모드로 즉시 동작하며, Apps Script가 연결된 경우 선택적으로 Gemini 실시간 코칭(<code>action=debate</code>)을 호출합니다.</p>
+          </div>
+          <span class="badge ${hasRemote ? 'badge-green' : 'badge-gray'}">${hasRemote ? '라이브 코칭 선택 가능' : '오프라인 코칭 모드'}</span>
+        </div>
+
+        <div class="row-wrap">
+          <select id="debateSessionSelect" class="select" style="flex:1 1 260px;">
+            ${(state.debateSessions || []).map(s => `<option value="${esc(s.id)}" ${s.id === session.id ? 'selected' : ''}>${esc(s.topic)} (${s.createdAt})</option>`).join('')}
+          </select>
+          <button type="button" class="btn btn-sm" id="exportDebateMdBtn">토론 기록 MD 복사</button>
+        </div>
+
+        <div class="subcard stack-sm">
+          <div class="meta" style="font-weight:700;">새 토론 주제 시작 (기사 연동 또는 자유 입력)</div>
+          <div class="row-wrap">
+            <select id="debatePresetTopic" class="select" style="flex:1 1 240px;">
+              ${PHASE3_DATA.debateTopics.map(t => `<option value="${esc(t.title)}">${esc(t.title)}</option>`).join('')}
+            </select>
+            <button type="button" class="btn btn-sm" id="startPresetDebateBtn">추천 주제 시작</button>
+          </div>
+          <div class="row-wrap">
+            <input type="text" id="debateCustomTopic" class="input" placeholder="직접 토론 주제를 입력해 새 세션을 만드세요…" style="flex:1 1 240px;" />
+            <button type="button" class="btn btn-sm btn-primary" id="startCustomDebateBtn">직접 시작</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card stack">
+        <div class="row-between">
+          <div>
+            <h2 class="h2">${esc(session.topic)}</h2>
+            <p class="meta">진행률: ${filledCount}/10 단계 완료</p>
+          </div>
+          <div style="width:160px;">
+            <div class="progress-track"><div class="progress-fill" style="width:${filledCount * 10}%;"></div></div>
+          </div>
+        </div>
+
+        <div class="step-grid">
+          ${PHASE3_DATA.debateSteps.map(s => {
+            const done = (session.steps[s.key] || '').trim().length > 0;
+            const active = s.key === stepIdx;
+            return `<button type="button" class="step-pill ${active ? 'active' : (done ? 'done' : '')}" data-debate-step="${s.key}">
+              <span class="step-num">${done && !active ? '✓' : (s.key + 1)}</span>
+              <span>${esc(s.label)}</span>
+            </button>`;
+          }).join('')}
+        </div>
+
+        <div class="subcard stack">
+          <div class="row-between">
+            <h3 class="h3">Step ${stepIdx + 1}. ${esc(stepObj.label)}</h3>
+            <span class="badge badge-green">오프라인 가이드 내장</span>
+          </div>
+          <p class="p" style="font-weight:600; color:var(--text-ink);">${esc(stepObj.prompt)}</p>
+          <p class="meta">💡 코칭 포인트: ${esc(stepObj.coachHint)}</p>
+          <textarea id="debateStepInput" class="textarea" rows="4" placeholder="여기에 생각을 자유롭게 적어보세요…">${esc(session.steps[stepIdx] || '')}</textarea>
+          <div class="row-wrap">
+            <button type="button" class="btn btn-primary" id="saveDebateStepBtn">단계 저장</button>
+            <button type="button" class="btn" id="askDebateCoachBtn">${hasRemote ? '코치 피드백 받기 (Apps Script/폴백)' : '오프라인 코치 질문 생성'}</button>
+            ${stepIdx > 0 ? `<button type="button" class="btn btn-sm" data-debate-step="${stepIdx - 1}">← 이전</button>` : ''}
+            ${stepIdx < 9 ? `<button type="button" class="btn btn-sm" data-debate-step="${stepIdx + 1}">다음 →</button>` : ''}
+          </div>
+        </div>
+
+        <div class="stack-sm">
+          <h3 class="h3">토론 코치 대화 로그</h3>
+          ${(session.coachLog && session.coachLog.length)
+            ? `<div class="stack-sm">${session.coachLog.slice().reverse().map(msg => `
+                <div class="chat-bubble ${msg.role === 'user' ? 'user' : 'coach'}">
+                  <div class="meta" style="margin-bottom:4px; font-weight:700;">${esc(msg.label)}</div>
+                  <div>${esc(msg.text)}</div>
+                </div>`).join('')}</div>`
+            : `<p class="meta">아직 코치 로그가 없습니다. 답변을 저장하고 "코치 피드백 받기"를 눌러보세요.</p>`}
+        </div>
+      </section>
+    </div>`;
+  }
+
+  /* ---------- Phase 3 View 2: 분야 간 융합 & 지식 전이 (PART 9-3, 9-4) ---------- */
+  function viewFusion() {
+    return `<div class="stack fade-in">
+      ${renderSourceBanner()}
+      <section class="card stack-sm">
+        <span class="badge badge-mint">Phase 3 · PART 9-3, 9-4</span>
+        <h1 class="h1">분야 간 융합 & 지식 전이 훈련</h1>
+        <p class="p">서로 다른 3개 이상의 분야를 실제 12/15~19 브리핑 기사와 연결해 공통 원리·차이점·실생활 적용을 뽑아봅니다.</p>
+      </section>
+
+      <div class="grid-2">
+        ${PHASE3_DATA.fusionCards.map(c => `
+          <article class="card stack-sm" id="target-${esc(c.id)}">
+            <div class="row-wrap">
+              ${c.domains.map(d => `<span class="badge badge-mint">${esc(d)}</span>`).join('')}
+            </div>
+            <h2 class="h2">${esc(c.title)}</h2>
+            <div class="subcard stack-sm">
+              <div class="meta" style="font-weight:700; color:var(--naver-dark);">공통 원리</div>
+              <p class="p">${esc(c.commonPrinciple)}</p>
+              <div class="meta" style="font-weight:700;">영역 간 차이</div>
+              <p class="p">${esc(c.differences)}</p>
+            </div>
+            <div class="stack-sm">
+              <div class="meta" style="font-weight:700;">실제 사례 연결 (클릭 시 이동)</div>
+              <div class="row-wrap">
+                ${c.evidence.map(ev => `<button type="button" class="btn btn-sm" data-fusion-jump-tab="${esc(ev.tab)}" data-fusion-jump-id="${esc(ev.id)}">↗ ${esc(ev.label)}</button>`).join('')}
+              </div>
+            </div>
+            <div class="subcard" style="background:var(--naver-soft); border-color:rgba(3,199,90,0.2);">
+              <div class="meta" style="font-weight:700; color:var(--naver-dark);">실생활·면접 적용</div>
+              <p class="p" style="margin-top:4px;">${esc(c.application)}</p>
+            </div>
+          </article>`).join('')}
+      </div>
+
+      <section class="card stack">
+        <h2 class="h2">나만의 융합·전이 카드 만들기 (localStorage 저장)</h2>
+        <div class="grid-3">
+          <input type="text" id="fusDom1" class="input" placeholder="분야 1 (예: 마케팅)" />
+          <input type="text" id="fusDom2" class="input" placeholder="분야 2 (예: 심리학)" />
+          <input type="text" id="fusDom3" class="input" placeholder="분야 3 (예: AI 도구)" />
+        </div>
+        <textarea id="fusCommon" class="textarea" rows="2" placeholder="공통 원리: 세 분야를 관통하는 하나의 법칙은?"></textarea>
+        <textarea id="fusDiff" class="textarea" rows="2" placeholder="차이점: 적용할 때 조심해야 할 맥락 차이는?"></textarea>
+        <textarea id="fusApply" class="textarea" rows="2" placeholder="실생활 적용: 내 일·취업 준비·습관에 어떻게 써먹을까?"></textarea>
+        <div><button type="button" class="btn btn-primary" id="saveFusionBtn">융합 카드 저장</button></div>
+
+        ${(state.fusionLogs && state.fusionLogs.length) ? `
+          <div class="stack-sm" style="margin-top:8px;">
+            <h3 class="h3">내가 만든 융합 기록 (${state.fusionLogs.length}건)</h3>
+            ${state.fusionLogs.slice().reverse().map(f => `
+              <div class="subcard stack-sm" id="target-${esc(f.id)}">
+                <div class="row-between">
+                  <div class="row-wrap">${f.domains.map(d => `<span class="badge badge-green">${esc(d)}</span>`).join('')}</div>
+                  <button type="button" class="btn btn-sm" data-del-fusion="${esc(f.id)}">삭제</button>
+                </div>
+                <p class="p"><strong>공통 원리:</strong> ${esc(f.commonPrinciple)}</p>
+                ${f.differences ? `<p class="p"><strong>차이점:</strong> ${esc(f.differences)}</p>` : ''}
+                ${f.application ? `<p class="p"><strong>적용:</strong> ${esc(f.application)}</p>` : ''}
+              </div>`).join('')}
+          </div>` : ''}
+      </section>
+    </div>`;
+  }
+
+  /* ---------- Phase 3 View 3: 사고력 훈련실 (PART 10 · 12대 사고 모델) ---------- */
+  function viewThinking() {
+    const models = PHASE3_DATA.thinkingModels;
+    const active = models.find(m => m.id === state.activeThinkingId) || models[0];
+    const log = state.thinkingLogs[active.id] || { draft: '', mastered: false };
+    const revealed = !!state.thinkingRevealed[active.id];
+    const doneCount = models.filter(m => state.thinkingLogs[m.id] && (state.thinkingLogs[m.id].draft || '').trim().length > 0).length;
+    const masterCount = models.filter(m => state.thinkingLogs[m.id] && state.thinkingLogs[m.id].mastered).length;
+    const linkedArt = getArticle(active.caseArtId);
+
+    return `<div class="stack fade-in">
+      ${renderSourceBanner()}
+      <section class="card stack">
+        <div class="row-between">
+          <div>
+            <span class="badge badge-amber">Phase 3 · PART 10</span>
+            <h1 class="h1" style="margin-top:6px;">사고력 훈련실 — 12대 사고 모델 블라인드 훈련</h1>
+            <p class="p">모델의 해법을 먼저 보지 않고, 실제 문제와 질문만 보고 내 생각을 먼저 적은 뒤 해법을 열어보세요.</p>
+          </div>
+          <div style="text-align:right;">
+            <div class="meta" style="font-weight:700;">작성 ${doneCount}/12 · 체득 ${masterCount}/12</div>
+            <div class="progress-track" style="width:160px; margin-top:6px;"><div class="progress-fill" style="width:${Math.round(doneCount / 12 * 100)}%;"></div></div>
+          </div>
+        </div>
+
+        <div class="model-grid">
+          ${models.map(m => {
+            const st = state.thinkingLogs[m.id];
+            const isDone = st && (st.draft || '').trim().length > 0;
+            return `<button type="button" class="model-tile ${m.id === active.id ? 'active' : (isDone ? 'done' : '')}" data-think-select="${esc(m.id)}">
+              <div class="row-between">
+                <strong style="font-size:12.5px;">${esc(m.name)}</strong>
+                ${st && st.mastered ? '<span class="badge badge-green">체득</span>' : (isDone ? '<span class="badge badge-mint">작성</span>' : '')}
+              </div>
+              <span class="meta">${esc(m.en)}</span>
+            </button>`;
+          }).join('')}
+        </div>
+      </section>
+
+      <section class="card stack" id="target-${esc(active.id)}">
+        <div class="row-between">
+          <div>
+            <h2 class="h2">${esc(active.name)} <span class="meta">(${esc(active.en)})</span></h2>
+            <p class="meta">연결 기사: <button type="button" class="btn btn-sm" data-open-detail="${esc(linkedArt.id)}">${esc(linkedArt.title.slice(0, 38))}…</button></p>
+          </div>
+          <label class="badge ${log.mastered ? 'badge-green' : 'badge-gray'}" style="cursor:pointer;">
+            <input type="checkbox" id="thinkMasteredChk" ${log.mastered ? 'checked' : ''} style="margin-right:4px;" /> 체득 완료
+          </label>
+        </div>
+
+        <div class="subcard stack-sm">
+          <div class="meta" style="font-weight:700; color:var(--text-ink);">실제 문제 상황</div>
+          <p class="p" style="font-weight:600; color:var(--text-ink);">${esc(active.problem)}</p>
+          <div class="meta" style="font-weight:700; margin-top:4px;">스스로에게 던질 질문</div>
+          <ul class="p" style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:4px;">
+            ${active.questions.map(q => `<li>${esc(q)}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="stack-sm">
+          <label class="meta" style="font-weight:700;" for="thinkDraftInput">내 생각 먼저 적기 (블라인드 단계)</label>
+          <textarea id="thinkDraftInput" class="textarea" rows="4" placeholder="해법을 보기 전에 나만의 논리를 먼저 써 보세요…">${esc(log.draft || '')}</textarea>
+          <div class="row-wrap">
+            <button type="button" class="btn btn-primary" id="saveThinkBtn">내 생각 저장</button>
+            <button type="button" class="btn" id="toggleThinkRevealBtn">${revealed ? '모델 해법 숨기기' : '모델 해법 보기'}</button>
+          </div>
+        </div>
+
+        ${revealed ? `
+          <div class="subcard" style="background:var(--mint-soft); border-color:rgba(42,193,188,0.35);">
+            <div class="meta" style="font-weight:700; color:var(--mint-dark);">모델 관점 해법</div>
+            <p class="p" style="margin-top:6px;">${esc(active.approach)}</p>
+          </div>` : `<div class="subcard"><p class="meta">🔒 내 생각을 먼저 적은 뒤 <strong>"모델 해법 보기"</strong> 버튼을 눌러 비교해 보세요.</p></div>`}
+      </section>
+    </div>`;
+  }
+
+  /* ---------- Phase 3 View 4: 표현력 훈련실 (PART 11) ---------- */
+  function viewExpressLab() {
+    const coreArts = data.articles.filter(a => a.isCore).slice(0, 12);
+    const art = getArticle(state.expressTargetArtId || (coreArts[0] && coreArts[0].id) || 'art-1');
+    const saved = state.expressLogs[art.id] || { kid: '', adult: '', pro: '' };
+    const rev = !!state.expressRevealed[art.id];
+    const refSummary = (art.summary3 && art.summary3[0]) || (art.summary4 && art.summary4[0]) || art.subtitle || art.title;
+
+    return `<div class="stack fade-in">
+      ${renderSourceBanner()}
+      <section class="card stack">
+        <span class="badge badge-mint">Phase 3 · PART 11</span>
+        <h1 class="h1">표현력 훈련실 — 말하기·글쓰기·발표·토론</h1>
+        <p class="p">같은 기사를 <strong>12세 어린이 / 일반 성인 / 실무자·면접관</strong> 3단계로 바꿔 써 보며 설명력과 구조화 감각을 훈련합니다.</p>
+        <div class="row-wrap">
+          <select id="expressArtSelect" class="select" style="flex:1 1 300px;">
+            ${coreArts.map(a => `<option value="${esc(a.id)}" ${a.id === art.id ? 'selected' : ''}>[${esc(a.category)}] ${esc(a.title)}</option>`).join('')}
+          </select>
+          <button type="button" class="btn btn-sm" data-open-detail="${esc(art.id)}">원문 분석 보기</button>
+        </div>
+      </section>
+
+      <section class="card stack">
+        <div class="grid-3">
+          <div class="stack-sm">
+            <label class="meta" style="font-weight:700; color:var(--naver-dark);">1단계 · 12세 어린이에게 (쉬운 비유)</label>
+            <textarea id="expKid" class="textarea" rows="5" placeholder="어려운 용어 없이 비유와 짧은 문장으로 설명해 보세요…">${esc(saved.kid || '')}</textarea>
+          </div>
+          <div class="stack-sm">
+            <label class="meta" style="font-weight:700; color:var(--mint-dark);">2단계 · 일반 성인에게 (일상 맥락)</label>
+            <textarea id="expAdult" class="textarea" rows="5" placeholder="우리 생활이나 뉴스 맥락에서 핵심만 2~3문장으로…">${esc(saved.adult || '')}</textarea>
+          </div>
+          <div class="stack-sm">
+            <label class="meta" style="font-weight:700; color:var(--text-ink);">3단계 · 실무자·면접관에게 (수치·함의)</label>
+            <textarea id="expPro" class="textarea" rows="5" placeholder="수치·전제·리스크·의사결정 함의를 담아…">${esc(saved.pro || '')}</textarea>
+          </div>
+        </div>
+        <div class="row-wrap">
+          <button type="button" class="btn btn-primary" id="saveExpressBtn">3단계 초안 저장</button>
+          <button type="button" class="btn" id="toggleExpressRevealBtn">${rev ? '기사 참고 요약 숨기기' : '기사 참고 요약 비교'}</button>
+        </div>
+        ${rev ? `<div class="subcard" style="background:var(--naver-soft);">
+          <div class="meta" style="font-weight:700; color:var(--naver-dark);">참고 요약 (비교용)</div>
+          <p class="p" style="margin-top:4px;">${esc(refSummary)}</p>
+        </div>` : ''}
+      </section>
+
+      <section class="card stack">
+        <h2 class="h2">말하기 · 글쓰기 · 발표 · 토론 구조 체크리스트</h2>
+        <div class="grid-2">
+          ${PHASE3_DATA.expressChecklists.map(cl => `
+            <div class="subcard stack-sm">
+              <h3 class="h3">${esc(cl.name)}</h3>
+              <ul class="p" style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:5px;">
+                ${cl.items.map(it => `<li>${esc(it)}</li>`).join('')}
+              </ul>
+            </div>`).join('')}
+        </div>
+      </section>
+    </div>`;
+  }
+
+  /* ---------- Phase 3 View 5: 언어 학습실 — 영어·중국어 (PART 12) ---------- */
+  function viewLangLab() {
+    const studiedCount = PHASE3_DATA.langCards.filter(c => state.langStudied[c.id]).length;
+    return `<div class="stack fade-in">
+      ${renderSourceBanner()}
+      <section class="card stack-sm">
+        <div class="row-between">
+          <div>
+            <span class="badge badge-blue">Phase 3 · PART 12</span>
+            <h1 class="h1" style="margin-top:6px;">언어 학습실 — 영어·중국어 & 한·영·중 비교</h1>
+            <p class="p">오늘의 검증된 기사·표현 5세트와 연결해 자연스러운 원어민 표현, 12세 쉬운 영어, 직역·의역·뉘앙스, 중국어 병음·문화적 배경을 함께 익힙니다.</p>
+          </div>
+          <span class="badge badge-green">학습 완료 ${studiedCount}/${PHASE3_DATA.langCards.length}</span>
+        </div>
+      </section>
+
+      ${PHASE3_DATA.langCards.map(c => {
+        const done = !!state.langStudied[c.id];
+        return `<article class="card stack" id="target-${esc(c.id)}">
+          <div class="row-between">
+            <h2 class="h2">${esc(c.theme)}</h2>
+            <button type="button" class="btn btn-sm ${done ? 'btn-primary' : ''}" data-lang-toggle="${esc(c.id)}">${done ? '학습 완료 ✓' : '학습 완료 표시'}</button>
+          </div>
+
+          <div class="lang-compare-grid">
+            <div class="lang-card ko">
+              <span class="badge badge-green" style="align-self:flex-start;">한국어 핵심</span>
+              <p class="p" style="font-weight:600; color:var(--text-ink);">${esc(c.ko)}</p>
+            </div>
+            <div class="lang-card en">
+              <span class="badge badge-mint" style="align-self:flex-start;">English (자연 vs 12세)</span>
+              <p class="p" style="font-weight:700; color:var(--text-ink);">${esc(c.enNatural)}</p>
+              <p class="meta">🧒 12세 버전: ${esc(c.enSimple)}</p>
+            </div>
+            <div class="lang-card zh">
+              <span class="badge badge-amber" style="align-self:flex-start;">中文 (${esc(c.zhPinyin)})</span>
+              <p class="p" style="font-weight:700; font-size:15px; color:var(--text-ink);">${esc(c.zhText)}</p>
+              <p class="meta">뜻: ${esc(c.zhMeaning)}</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="subcard stack-sm">
+              <div class="meta" style="font-weight:700;">영어 상세 (직역 · 의역 · 뉘앙스 · 상황)</div>
+              <p class="p"><strong>직역:</strong> ${esc(c.enLiteral)}</p>
+              <p class="p"><strong>의역:</strong> ${esc(c.enFree)}</p>
+              <p class="p"><strong>뉘앙스:</strong> ${esc(c.enNuance)}</p>
+              <p class="meta">사용 상황: ${esc(c.enContext)}</p>
+            </div>
+            <div class="subcard stack-sm">
+              <div class="meta" style="font-weight:700;">중국어 상세 (예문 · 문화적 배경)</div>
+              <p class="p"><strong>예문:</strong> ${esc(c.zhExample)}</p>
+              <p class="p"><strong>문화적 배경:</strong> ${esc(c.zhCulture)}</p>
+              <div class="row-wrap" style="margin-top:4px;">
+                <button type="button" class="btn btn-sm" data-copy="${esc(c.enNatural)}">영어 복사</button>
+                <button type="button" class="btn btn-sm" data-copy="${esc(c.zhText + ' - ' + c.zhMeaning)}">중국어 복사</button>
+              </div>
+            </div>
+          </div>
+        </article>`;
+      }).join('')}
+    </div>`;
+  }
+
+  /* ---------- Phase 3 View 6: 인격·신념·인간관계 성장 기록 (PART 16) ---------- */
+  function viewGrowth() {
+    const active = PHASE3_DATA.growthTopics.find(g => g.id === state.activeGrowthTopicId) || PHASE3_DATA.growthTopics[0];
+    return `<div class="stack fade-in">
+      ${renderSourceBanner()}
+      <section class="card stack">
+        <span class="badge badge-gray">Phase 3 · PART 16</span>
+        <h1 class="h1">인격·신념·인간관계 성장 기록</h1>
+        <p class="p">속도보다 방향을 점검하는 조용한 주간 성찰 공간입니다. 모든 기록은 내 브라우저(<code>localStorage</code>)에만 안전하게 저장됩니다.</p>
+        <div class="row-wrap">
+          ${PHASE3_DATA.growthTopics.map(g => `<button type="button" class="btn btn-sm ${g.id === active.id ? 'btn-primary' : ''}" data-growth-topic="${esc(g.id)}">${esc(g.week)} · ${esc(g.title)}</button>`).join('')}
+        </div>
+      </section>
+
+      <section class="card stack" id="target-${esc(active.id)}">
+        <h2 class="h2">${esc(active.week)} 주제: ${esc(active.title)}</h2>
+        <p class="p">${esc(active.desc)}</p>
+        <div class="subcard" style="background:var(--naver-soft); border-color:rgba(3,199,90,0.2);">
+          <div class="meta" style="font-weight:700; color:var(--naver-dark);">이번 주 성찰 질문</div>
+          <p class="p" style="font-weight:600; color:var(--text-ink); margin-top:4px;">${esc(active.prompt)}</p>
+        </div>
+        <textarea id="grSituation" class="textarea" rows="2" placeholder="상황: 어떤 일이 있었나요?"></textarea>
+        <textarea id="grReaction" class="textarea" rows="2" placeholder="내 반응: 그때 나는 어떻게 생각하고 반응했나요?"></textarea>
+        <textarea id="grNext" class="textarea" rows="2" placeholder="다시 선택한다면: 다음에는 어떤 태도로 대응하고 싶나요?"></textarea>
+        <input type="text" id="grPrinciple" class="input" placeholder="한 줄 원칙: 앞으로 기억하고 싶은 나만의 기준 한 줄" />
+        <div><button type="button" class="btn btn-primary" id="saveGrowthBtn">성찰 기록 저장</button></div>
+      </section>
+
+      <section class="card stack">
+        <div class="row-between">
+          <h2 class="h2">누적 성장 기록 (${(state.growthLogs || []).length}건)</h2>
+          ${(state.growthLogs || []).length ? `<button type="button" class="btn btn-sm" id="exportGrowthMdBtn">기록 MD 복사</button>` : ''}
+        </div>
+        ${(state.growthLogs && state.growthLogs.length) ? state.growthLogs.slice().reverse().map(g => `
+          <div class="subcard stack-sm" id="target-${esc(g.id)}">
+            <div class="row-between">
+              <div><span class="badge badge-mint">${esc(g.topic)}</span> <span class="meta">${esc(g.createdAt)}</span></div>
+              <button type="button" class="btn btn-sm" data-del-growth="${esc(g.id)}">삭제</button>
+            </div>
+            ${g.situation ? `<p class="p"><strong>상황:</strong> ${esc(g.situation)}</p>` : ''}
+            ${g.reaction ? `<p class="p"><strong>내 반응:</strong> ${esc(g.reaction)}</p>` : ''}
+            ${g.nextChoice ? `<p class="p"><strong>다음 선택:</strong> ${esc(g.nextChoice)}</p>` : ''}
+            ${g.principle ? `<p class="p" style="color:var(--naver-dark); font-weight:700;">원칙: "${esc(g.principle)}"</p>` : ''}
+          </div>`).join('') : `<p class="meta">아직 저장된 성찰 기록이 없습니다. 오늘 마음을 스친 짧은 장면 하나부터 적어보세요.</p>`}
+      </section>
+    </div>`;
+  }
+
+  /* ---------- Phase 3 View 7: 다중 AI 호환 컨텍스트 생성기 (PART 14-3) ---------- */
+  function buildPersonalContextObj() {
+    const catCounts = countBy(data.articles, a => a.category || '기타');
+    const topCats = Object.entries(catCounts).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => k + '(' + v + '건)');
+    const weakDomains = data.knowledgeDomains.filter(d => ((state.domainLevels[d.id] && state.domainLevels[d.id].level) || d.level) <= 2).map(d => d.name);
+    const strongDomains = data.knowledgeDomains.filter(d => ((state.domainLevels[d.id] && state.domainLevels[d.id].level) || d.level) >= 4).map(d => d.name);
+    const thinkingDone = PHASE3_DATA.thinkingModels.filter(m => state.thinkingLogs[m.id] && (state.thinkingLogs[m.id].draft || '').trim()).map(m => m.name);
+    return {
+      generatedAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+      profile: {
+        mode: state.mode === 'prep' ? '취업 준비 모드' : '재직자 전환 모드',
+        pace: state.pace === 'core' ? '핵심 20분' : '전체 45~60분',
+        goal: state.contextGoal || '',
+        preferredAnswerStyle: state.contextPrefTone || ''
+      },
+      knowledgeStatus: {
+        topCategories: topCats,
+        strongDomains: strongDomains,
+        weakDomains: weakDomains,
+        totalArticlesLoaded: data.articles.length,
+        knowledgeLinksCount: state.knowledgeLinks.length,
+        fusionLogsCount: (state.fusionLogs || []).length,
+        thinkingModelsPracticed: thinkingDone,
+        debateSessionsCount: (state.debateSessions || []).length,
+        growthJournalCount: (state.growthLogs || []).length
+      },
+      recentLinks: state.knowledgeLinks.slice(-5).map(l => ({
+        article: l.articleTitle,
+        knowledgeB: l.knowledgeB,
+        insightC: l.insightC
+      }))
+    };
+  }
+
+  function formatContextText(fmt) {
+    const c = buildPersonalContextObj();
+    if (fmt === 'json') return JSON.stringify(c, null, 2);
+    if (fmt === 'txt') {
+      return [
+        '[개인 지식 OS 컨텍스트 요약] (' + c.generatedAt + ')',
+        '모드: ' + c.profile.mode + ' / ' + c.profile.pace,
+        '목표: ' + c.profile.goal,
+        '선호 답변 방식: ' + c.profile.preferredAnswerStyle,
+        '관심 분야(상위): ' + c.knowledgeStatus.topCategories.join(', '),
+        '보완 필요(LEVEL<=2): ' + (c.knowledgeStatus.weakDomains.join(', ') || '없음'),
+        '훈련한 사고 모델: ' + (c.knowledgeStatus.thinkingModelsPracticed.join(', ') || '아직 없음'),
+        '최근 A→B→C 연결 (' + c.recentLinks.length + '건):',
+        ...c.recentLinks.map(l => '- ' + l.article + ' | B: ' + l.knowledgeB + ' | C: ' + l.insightC)
+      ].join('\n');
+    }
+    return [
+      '# 개인 지식 OS 컨텍스트 요약 (Gemini · Claude · ChatGPT 공용)',
+      '- 생성 시각: ' + c.generatedAt,
+      '- 커리어 모드: ' + c.profile.mode + ' · 학습 페이스: ' + c.profile.pace,
+      '- 현재 목표: ' + c.profile.goal,
+      '- 선호 답변 방식: ' + c.profile.preferredAnswerStyle,
+      '',
+      '## 관심 분야 및 학습 현황',
+      '- 주요 카테고리: ' + c.knowledgeStatus.topCategories.join(', '),
+      '- 보완 필요 영역(LEVEL ≤ 2): ' + (c.knowledgeStatus.weakDomains.join(', ') || '없음'),
+      '- 강점 영역(LEVEL ≥ 4): ' + (c.knowledgeStatus.strongDomains.join(', ') || '진행 중'),
+      '- 누적 기사 ' + c.knowledgeStatus.totalArticlesLoaded + '건 · A→B→C ' + c.knowledgeStatus.knowledgeLinksCount + '건 · 융합 ' + c.knowledgeStatus.fusionLogsCount + '건 · 토론 ' + c.knowledgeStatus.debateSessionsCount + '건 · 성장 기록 ' + c.knowledgeStatus.growthJournalCount + '건',
+      '- 작성한 사고 모델: ' + (c.knowledgeStatus.thinkingModelsPracticed.join(', ') || '없음'),
+      '',
+      '## 최근 A→B→C 지식 연결',
+      ...c.recentLinks.map(l => '- **' + l.article + '** → B: ' + l.knowledgeB + ' → C: ' + l.insightC),
+      '',
+      '> 위 컨텍스트를 참고해 과장 없이 간결하게, [사실]/[해석]/[추론]을 구분하여 답변해 주세요.'
+    ].join('\n');
+  }
+
+  function viewContextGen() {
+    const md = formatContextText('md');
+    return `<div class="stack fade-in">
+      ${renderSourceBanner()}
+      <section class="card stack">
+        <span class="badge badge-mint">Phase 3 · PART 14-3</span>
+        <h1 class="h1">다중 AI 호환 컨텍스트 생성기</h1>
+        <p class="p">현재 앱의 실제 학습 현황(관심 분야·취약 영역·A→B→C·사고 모델·토론)을 자동 집계해 Gemini·Claude·ChatGPT 어디서나 붙여넣을 수 있는 개인 컨텍스트 요약을 만듭니다. (비밀값·API 키 미포함)</p>
+        <div class="stack-sm">
+          <label class="meta" style="font-weight:700;">현재 목표</label>
+          <input type="text" id="ctxGoalInput" class="input" value="${esc(state.contextGoal || '')}" />
+        </div>
+        <div class="stack-sm">
+          <label class="meta" style="font-weight:700;">선호 답변 방식</label>
+          <input type="text" id="ctxToneInput" class="input" value="${esc(state.contextPrefTone || '')}" />
+        </div>
+        <div class="row-wrap">
+          <button type="button" class="btn btn-primary" id="saveCtxPrefsBtn">설정 반영 및 새로고침</button>
+          <button type="button" class="btn" id="copyCtxMdBtn">Markdown 복사</button>
+          <button type="button" class="btn" id="copyCtxJsonBtn">JSON 복사</button>
+          <button type="button" class="btn" id="copyCtxTxtBtn">TXT 복사</button>
+          <button type="button" class="btn btn-sm" id="dlCtxMdBtn">MD 다운로드</button>
+        </div>
+      </section>
+
+      <section class="card stack-sm">
+        <div class="row-between">
+          <h2 class="h2">미리보기 (Markdown)</h2>
+          <span class="badge badge-green">자동 생성</span>
+        </div>
+        <pre class="code-box mono">${esc(md)}</pre>
+      </section>
+    </div>`;
+  }
+
+  /* ---------- Phase 3 View 8: 장기 지식 연결 그래프 (SVG 시각화) ---------- */
+  function viewGraph() {
+    const filter = state.graphFilter || 'all';
+    const W = 960, H = 520, CX = 480, CY = 260;
+    const nodes = [];
+    const edges = [];
+    const nodeMap = {};
+
+    function addNode(n) {
+      if (nodeMap[n.id]) return nodeMap[n.id];
+      nodes.push(n);
+      nodeMap[n.id] = n;
+      return n;
+    }
+
+    // Center hub
+    addNode({ id: 'hub', label: '내 지식 OS', type: 'hub', x: CX, y: CY, r: 26, tab: 'home', targetId: '' });
+
+    // Top categories from loaded articles
+    const catEntries = Object.entries(countBy(data.articles, a => a.category || '기타'))
+      .sort((a, b) => b[1] - a[1]).slice(0, 6);
+    catEntries.forEach(([cat, cnt], idx) => {
+      const ang = (Math.PI * 2 * idx) / catEntries.length - Math.PI / 2;
+      const x = Math.round(CX + Math.cos(ang) * 140);
+      const y = Math.round(CY + Math.sin(ang) * 115);
+      const cid = 'cat-' + idx;
+      addNode({ id: cid, label: cat + ' (' + cnt + ')', type: 'cat', x, y, r: 19, tab: 'news', targetId: cat });
+      edges.push({ from: 'hub', to: cid, color: '#03C75A' });
+    });
+
+    // Core articles (up to 6 representative)
+    const coreArts = data.articles.filter(a => a.isCore).slice(0, 6);
+    coreArts.forEach((a, idx) => {
+      const ang = (Math.PI * 2 * idx) / Math.max(1, coreArts.length) - Math.PI / 2 + 0.28;
+      const x = Math.round(CX + Math.cos(ang) * 285);
+      const y = Math.round(CY + Math.sin(ang) * 190);
+      const nid = 'artnode-' + a.id;
+      addNode({ id: nid, label: a.title.slice(0, 14) + '…', full: a.title, type: 'art', x, y, r: 14, tab: 'detail', targetId: a.id });
+      const catIdx = catEntries.findIndex(([c]) => c === a.category);
+      edges.push({ from: catIdx >= 0 ? 'cat-' + catIdx : 'hub', to: nid, color: '#94A3B8' });
+    });
+
+    // A→B→C knowledge links
+    if (filter === 'all' || filter === 'abc') {
+      state.knowledgeLinks.slice(0, 6).forEach((l, idx) => {
+        const ang = (Math.PI * 2 * idx) / Math.max(1, Math.min(6, state.knowledgeLinks.length)) + 0.55;
+        const x = Math.round(CX + Math.cos(ang) * 380);
+        const y = Math.round(CY + Math.sin(ang) * 215);
+        const lid = 'link-' + l.id;
+        addNode({ id: lid, label: 'C: ' + (l.insightC || '인사이트').slice(0, 12) + '…', full: (l.articleTitle || '') + ' → ' + (l.insightC || ''), type: 'link', x, y, r: 13, tab: 'detail', targetId: l.articleId || 'art-1' });
+        const artNodeId = 'artnode-' + (l.articleId || '');
+        edges.push({ from: nodeMap[artNodeId] ? artNodeId : 'hub', to: lid, color: '#2AC1BC' });
+      });
+    }
+
+    // Expressions & History cases
+    if (filter === 'all' || filter === 'expr') {
+      data.expressionSets.slice(0, 3).forEach((s, idx) => {
+        const x = 135 + idx * 140;
+        const y = 472;
+        const sid = 'expnode-' + s.setId;
+        addNode({ id: sid, label: '세트 ' + s.setNumber + ': ' + s.theme.slice(0, 7), full: s.theme, type: 'expr', x, y, r: 11, tab: 'expr', targetId: s.setId });
+        const artNodeId = 'artnode-' + s.linkedArticleId;
+        if (nodeMap[artNodeId]) edges.push({ from: artNodeId, to: sid, color: '#D97706' });
+      });
+      data.historyCases.slice(0, 3).forEach((h, idx) => {
+        const x = 600 + idx * 140;
+        const y = 472;
+        const hid = 'hisnode-' + h.id;
+        addNode({ id: hid, label: h.title.slice(0, 10) + '…', full: h.title, type: 'hist', x, y, r: 11, tab: 'history', targetId: h.id });
+        const artNodeId = 'artnode-' + h.linkedArticleId;
+        if (nodeMap[artNodeId]) edges.push({ from: artNodeId, to: hid, color: '#3B82F6' });
+      });
+    }
+
+    const typeColors = {
+      hub: { fill: '#191F28', stroke: '#03C75A', text: '#fff' },
+      cat: { fill: '#E8F9EF', stroke: '#03C75A', text: '#027A37' },
+      art: { fill: '#FFFFFF', stroke: '#4E5968', text: '#191F28' },
+      link: { fill: '#E9F8F7', stroke: '#2AC1BC', text: '#0F6F6C' },
+      expr: { fill: '#FFFBEB', stroke: '#D97706', text: '#92400E' },
+      hist: { fill: '#EFF6FF', stroke: '#3B82F6', text: '#1E40AF' }
+    };
+
+    const sel = nodeMap[state.graphSelectedId] || null;
+
+    return `<div class="stack fade-in">
+      ${renderSourceBanner()}
+      <section class="card stack">
+        <div class="row-between">
+          <div>
+            <span class="badge badge-mint">Phase 3 · SVG 시각화</span>
+            <h1 class="h1" style="margin-top:6px;">장기 지식 연결 그래프</h1>
+            <p class="p">실제 적재된 카테고리·핵심 기사(A)·내 인사이트(C)·표현·역사 사례의 연결 구조입니다. 노드를 클릭하면 해당 탭·항목으로 바로 이동합니다.</p>
+          </div>
+          <div class="row-wrap">
+            <button type="button" class="btn btn-sm ${filter === 'all' ? 'btn-primary' : ''}" data-graph-filter="all">전체 보기</button>
+            <button type="button" class="btn btn-sm ${filter === 'abc' ? 'btn-primary' : ''}" data-graph-filter="abc">A→B→C 집중</button>
+            <button type="button" class="btn btn-sm ${filter === 'expr' ? 'btn-primary' : ''}" data-graph-filter="expr">표현·역사 연결</button>
+          </div>
+        </div>
+
+        <div class="graph-legend">
+          <span><i class="graph-dot" style="background:#03C75A;"></i>카테고리 허브</span>
+          <span><i class="graph-dot" style="background:#4E5968;"></i>핵심 기사 (A)</span>
+          <span><i class="graph-dot" style="background:#2AC1BC;"></i>A→B→C 인사이트 (C)</span>
+          <span><i class="graph-dot" style="background:#D97706;"></i>표현 세트</span>
+          <span><i class="graph-dot" style="background:#3B82F6;"></i>역사 사례</span>
+        </div>
+
+        <div class="graph-canvas-wrap">
+          <svg viewBox="0 0 ${W} ${H}" class="graph-svg" role="img" aria-label="개인 지식 OS 연결 그래프">
+            ${edges.map(e => {
+              const a = nodeMap[e.from], b = nodeMap[e.to];
+              if (!a || !b) return '';
+              return `<line class="graph-edge" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${e.color}" stroke-opacity="0.5" stroke-width="1.8" />`;
+            }).join('')}
+            ${nodes.map(n => {
+              const st = typeColors[n.type] || typeColors.art;
+              return `<g class="graph-node" data-graph-tab="${esc(n.tab)}" data-graph-id="${esc(n.targetId)}" data-graph-nid="${esc(n.id)}">
+                <title>${esc(n.full || n.label)}</title>
+                <circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${st.fill}" stroke="${st.stroke}" stroke-width="2" />
+                <text x="${n.x}" y="${n.y + n.r + 14}" text-anchor="middle" font-size="${n.type === 'hub' ? 12 : 10.5}" font-weight="${n.type === 'hub' || n.type === 'cat' ? 700 : 600}" fill="#191F28">${esc(n.label)}</text>
+              </g>`;
+            }).join('')}
+          </svg>
+        </div>
+
+        <div class="subcard row-between">
+          <span class="meta">노드 ${nodes.length}개 · 연결선 ${edges.length}개 — 아무 노드나 클릭하면 해당 항목으로 이동합니다.</span>
+          ${sel ? `<span class="badge badge-green">선택됨: ${esc(sel.full || sel.label)}</span>` : ''}
+        </div>
+      </section>
+    </div>`;
+  }
+
+
   /* ---------- Render & Binding ---------- */
   function syncShell() {
+    const activeGroup = getGroupForTab(state.activeTab);
     document.querySelectorAll('[data-nav]').forEach(el => el.classList.toggle('active', el.dataset.nav === state.activeTab));
     document.querySelectorAll('[data-pace]').forEach(el => el.classList.toggle('active', el.dataset.pace === state.pace));
     document.querySelectorAll('[data-mode]').forEach(el => el.classList.toggle('active-green', el.dataset.mode === state.mode));
+    document.querySelectorAll('[data-group]').forEach(el => el.classList.toggle('active', el.dataset.group === activeGroup));
+
+    const subnav = document.getElementById('desktopSubnav');
+    if (subnav) {
+      const grp = NAV_GROUPS.find(g => g.id === activeGroup) || NAV_GROUPS[0];
+      subnav.innerHTML = grp.tabs.map(t =>
+        `<button type="button" class="nav-subtab ${t.id === state.activeTab ? 'active' : ''} ${t.p3 ? 'p3-tag' : ''}" data-subnav="${esc(t.id)}">${esc(t.label)}</button>`
+      ).join('');
+      subnav.querySelectorAll('[data-subnav]').forEach(b => b.addEventListener('click', () => {
+        state.activeTab = b.dataset.subnav;
+        saveState();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }));
+    }
+
+    const mobBody = document.getElementById('mobileMenuBody');
+    if (mobBody) {
+      mobBody.innerHTML = NAV_GROUPS.map(g => `
+        <section class="mob-menu-section">
+          <div class="meta" style="font-weight:700;">${esc(g.label)}</div>
+          <div class="mob-menu-grid">
+            ${g.tabs.map(t => `<button type="button" class="mob-menu-btn ${t.id === state.activeTab ? 'active' : ''}" data-mobnav="${esc(t.id)}">${esc(t.label)}${t.p3 ? ' · P3' : ''}</button>`).join('')}
+          </div>
+        </section>`).join('');
+      mobBody.querySelectorAll('[data-mobnav]').forEach(b => b.addEventListener('click', () => {
+        state.activeTab = b.dataset.mobnav;
+        const mov = document.getElementById('mobileMenuOverlay');
+        if (mov) { mov.classList.remove('open'); mov.setAttribute('aria-hidden', 'true'); }
+        saveState();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }));
+    }
   }
 
   function render() {
     syncShell();
     const main = document.getElementById('appMain');
     if (!main) return;
-    const views = { home: viewHome, news: viewNews, detail: viewDetail, reports: viewReports, opinions: viewOpinions, history: viewHistory, expr: viewExpressions, map: viewMap, review: viewReview, insta: viewInsta, vault: viewVault, dashboard: viewDashboard, export: viewExport };
+    const views = {
+      home: viewHome, news: viewNews, detail: viewDetail, reports: viewReports,
+      opinions: viewOpinions, history: viewHistory, expr: viewExpressions,
+      map: viewMap, review: viewReview, insta: viewInsta, vault: viewVault,
+      dashboard: viewDashboard, export: viewExport,
+      // Phase 3 views
+      debate: viewDebate, fusion: viewFusion, thinking: viewThinking,
+      expressLab: viewExpressLab, lang: viewLangLab, growth: viewGrowth,
+      contextGen: viewContextGen, graph: viewGraph
+    };
     main.innerHTML = (views[state.activeTab] || viewHome)();
     bindViewEvents();
   }
 
   function bindGlobalEvents() {
-    document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => { state.activeTab = b.dataset.nav; saveState(); render(); window.scrollTo({top:0,behavior:'smooth'}); }));
+    document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => {
+      state.activeTab = b.dataset.nav; saveState(); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }));
+    document.querySelectorAll('[data-group]').forEach(b => b.addEventListener('click', () => {
+      const grp = NAV_GROUPS.find(g => g.id === b.dataset.group);
+      if (grp && grp.tabs[0]) {
+        state.activeTab = grp.tabs[0].id;
+        saveState();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }));
     document.querySelectorAll('[data-pace]').forEach(b => b.addEventListener('click', () => { state.pace = b.dataset.pace; saveState(); render(); }));
     document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { state.mode = b.dataset.mode; saveState(); render(); }));
+
+    // Roadmap / Deploy guide drawer
     const ov = document.getElementById('roadmapOverlay');
     const ob = document.getElementById('openRoadmapBtn');
     const cb = document.getElementById('closeRoadmapBtn');
-    if (ob && ov) ob.addEventListener('click', () => { ov.classList.add('open'); ov.setAttribute('aria-hidden','false'); });
-    if (cb && ov) cb.addEventListener('click', () => { ov.classList.remove('open'); ov.setAttribute('aria-hidden','true'); });
-    if (ov) ov.addEventListener('click', e => { if (e.target === ov) { ov.classList.remove('open'); ov.setAttribute('aria-hidden','true'); } });
+    if (ob && ov) ob.addEventListener('click', () => { ov.classList.add('open'); ov.setAttribute('aria-hidden', 'false'); });
+    if (cb && ov) cb.addEventListener('click', () => { ov.classList.remove('open'); ov.setAttribute('aria-hidden', 'true'); });
+    if (ov) ov.addEventListener('click', e => { if (e.target === ov) { ov.classList.remove('open'); ov.setAttribute('aria-hidden', 'true'); } });
+
+    // Mobile all-tabs drawer
+    const mov = document.getElementById('mobileMenuOverlay');
+    const mobOpen = document.getElementById('openMobileMenuBtn');
+    const mobClose = document.getElementById('closeMobileMenuBtn');
+    if (mobOpen && mov) mobOpen.addEventListener('click', () => { mov.classList.add('open'); mov.setAttribute('aria-hidden', 'false'); });
+    if (mobClose && mov) mobClose.addEventListener('click', () => { mov.classList.remove('open'); mov.setAttribute('aria-hidden', 'true'); });
+    if (mov) mov.addEventListener('click', e => { if (e.target === mov) { mov.classList.remove('open'); mov.setAttribute('aria-hidden', 'true'); } });
+
+    // Global Unified Search Bar
+    const gsInput = document.getElementById('globalSearchInput');
+    const gsClear = document.getElementById('globalSearchClear');
+    const gsDrop = document.getElementById('globalSearchDropdown');
+    if (gsInput) {
+      gsInput.addEventListener('input', () => renderGlobalSearchDropdown(gsInput.value));
+      gsInput.addEventListener('focus', () => { if (gsInput.value.trim()) renderGlobalSearchDropdown(gsInput.value); });
+    }
+    if (gsClear && gsInput) {
+      gsClear.addEventListener('click', () => { gsInput.value = ''; renderGlobalSearchDropdown(''); gsInput.focus(); });
+    }
+    document.addEventListener('click', e => {
+      if (!gsDrop || !gsInput) return;
+      if (!e.target.closest('.global-search-wrap')) {
+        gsDrop.classList.remove('open');
+        gsInput.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('keydown', e => {
+      if (!gsInput) return;
+      const tag = (e.target && e.target.tagName || '').toLowerCase();
+      const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select';
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        gsInput.focus();
+        gsInput.select();
+      } else if (e.key === '/' && !isTyping) {
+        e.preventDefault();
+        gsInput.focus();
+      } else if (e.key === 'Escape' && gsDrop) {
+        gsDrop.classList.remove('open');
+        gsInput.setAttribute('aria-expanded', 'false');
+        gsInput.blur();
+      }
+    });
   }
 
   function bindViewEvents() {
@@ -1155,6 +2424,216 @@
       };
       r.readAsText(f);
     });
+
+    /* ---------- Phase 3 View Event Bindings ---------- */
+    // 1. Debate workbench (10 steps + optional live Gemini POST action=debate)
+    const debSel = document.getElementById('debateSessionSelect');
+    if (debSel) debSel.addEventListener('change', () => { state.activeDebateId = debSel.value; state.activeDebateStep = 0; saveState(); render(); });
+    main.querySelectorAll('[data-debate-step]').forEach(b => b.addEventListener('click', () => {
+      const inp = document.getElementById('debateStepInput');
+      const s = (state.debateSessions || []).find(x => x.id === state.activeDebateId);
+      if (inp && s) s.steps[state.activeDebateStep] = inp.value;
+      state.activeDebateStep = Number(b.dataset.debateStep);
+      saveState(); render();
+    }));
+    const startPresetBtn = document.getElementById('startPresetDebateBtn');
+    if (startPresetBtn) startPresetBtn.addEventListener('click', () => {
+      const sel = document.getElementById('debatePresetTopic');
+      const title = sel ? sel.value : PHASE3_DATA.debateTopics[0].title;
+      const id = 'deb-' + Date.now();
+      state.debateSessions.push({ id, topic: title, createdAt: '2026-12-19', steps: {}, coachLog: [] });
+      state.activeDebateId = id; state.activeDebateStep = 0; saveState(); render();
+      showToast('새 토론 세션을 시작했습니다.');
+    });
+    const startCustomBtn = document.getElementById('startCustomDebateBtn');
+    if (startCustomBtn) startCustomBtn.addEventListener('click', () => {
+      const inp = document.getElementById('debateCustomTopic');
+      const title = (inp ? inp.value : '').trim();
+      if (!title) { showToast('토론 주제를 입력해 주세요.'); return; }
+      const id = 'deb-' + Date.now();
+      state.debateSessions.push({ id, topic: title, createdAt: '2026-12-19', steps: {}, coachLog: [] });
+      state.activeDebateId = id; state.activeDebateStep = 0; saveState(); render();
+      showToast('직접 만든 주제로 토론을 시작했습니다.');
+    });
+    const saveDebBtn = document.getElementById('saveDebateStepBtn');
+    if (saveDebBtn) saveDebBtn.addEventListener('click', () => {
+      const s = (state.debateSessions || []).find(x => x.id === state.activeDebateId);
+      const inp = document.getElementById('debateStepInput');
+      if (s && inp) {
+        s.steps[state.activeDebateStep] = inp.value;
+        saveState();
+        render();
+        showToast('Step ' + (state.activeDebateStep + 1) + ' 저장 완료');
+      }
+    });
+    const askCoachBtn = document.getElementById('askDebateCoachBtn');
+    if (askCoachBtn) askCoachBtn.addEventListener('click', async () => {
+      const s = (state.debateSessions || []).find(x => x.id === state.activeDebateId);
+      const inp = document.getElementById('debateStepInput');
+      if (!s || !inp) return;
+      const stepObj = PHASE3_DATA.debateSteps[state.activeDebateStep];
+      const text = inp.value.trim();
+      if (!text) { showToast('내 답변을 한 줄 이상 먼저 적어주세요.'); return; }
+      s.steps[state.activeDebateStep] = text;
+      s.coachLog = s.coachLog || [];
+      s.coachLog.push({ role: 'user', label: '내 답변 · Step ' + (stepObj.key + 1) + ' (' + stepObj.label + ')', text });
+
+      const url = getConfiguredWebAppUrl();
+      if (!url) {
+        s.coachLog.push({ role: 'coach', label: '오프라인 토론 코치', text: stepObj.coachHint + ' (다음 단계: 반대 근거 1개를 직접 덧붙여 논리를 검증해 보세요.)' });
+        saveState(); render(); return;
+      }
+      try {
+        askCoachBtn.disabled = true;
+        askCoachBtn.textContent = '코치 응답 대기 중…';
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'debate', topic: s.topic, stepLabel: stepObj.label, userInput: text })
+        });
+        const j = await res.json();
+        s.coachLog.push({ role: 'coach', label: j.mode === 'gemini_live' ? 'Gemini 토론 코치' : '코치 가이드 (폴백)', text: j.reply || stepObj.coachHint });
+      } catch (e) {
+        s.coachLog.push({ role: 'coach', label: '오프라인 폴백 코치', text: '실시간 호출이 지연되어 오프라인 가이드로 전환합니다: ' + stepObj.coachHint });
+      }
+      saveState(); render();
+    });
+    const expDebBtn = document.getElementById('exportDebateMdBtn');
+    if (expDebBtn) expDebBtn.addEventListener('click', () => {
+      const s = (state.debateSessions || []).find(x => x.id === state.activeDebateId);
+      if (!s) return;
+      const md = '# 토론 기록: ' + s.topic + '\n- 작성일: ' + s.createdAt + '\n\n' +
+        PHASE3_DATA.debateSteps.map(st => '## ' + (st.key + 1) + '. ' + st.label + '\n' + (s.steps[st.key] || '(미작성)')).join('\n\n');
+      copyText(md, '토론 기록이 Markdown으로 복사되었습니다.');
+    });
+
+    // 2. Fusion builder & jumps
+    main.querySelectorAll('[data-fusion-jump-tab]').forEach(b => b.addEventListener('click', () => {
+      jumpToSearchResult(b.dataset.fusionJumpTab, b.dataset.fusionJumpId);
+    }));
+    const saveFusBtn = document.getElementById('saveFusionBtn');
+    if (saveFusBtn) saveFusBtn.addEventListener('click', () => {
+      const d1 = (document.getElementById('fusDom1')?.value || '').trim();
+      const d2 = (document.getElementById('fusDom2')?.value || '').trim();
+      const d3 = (document.getElementById('fusDom3')?.value || '').trim();
+      const commonPrinciple = (document.getElementById('fusCommon')?.value || '').trim();
+      if (!d1 || !d2 || !commonPrinciple) { showToast('최소 2개 분야와 공통 원리를 입력해 주세요.'); return; }
+      state.fusionLogs.push({
+        id: 'fus-u-' + Date.now(),
+        domains: [d1, d2, d3].filter(Boolean),
+        commonPrinciple,
+        differences: (document.getElementById('fusDiff')?.value || '').trim(),
+        application: (document.getElementById('fusApply')?.value || '').trim(),
+        createdAt: '2026-12-19'
+      });
+      saveState(); render(); showToast('나만의 융합 카드를 저장했습니다.');
+    });
+    main.querySelectorAll('[data-del-fusion]').forEach(b => b.addEventListener('click', () => {
+      state.fusionLogs = state.fusionLogs.filter(x => x.id !== b.dataset.delFusion);
+      saveState(); render();
+    }));
+
+    // 3. Thinking models (12 blind training)
+    main.querySelectorAll('[data-think-select]').forEach(b => b.addEventListener('click', () => {
+      state.activeThinkingId = b.dataset.thinkSelect; saveState(); render();
+    }));
+    const saveThinkBtn = document.getElementById('saveThinkBtn');
+    if (saveThinkBtn) saveThinkBtn.addEventListener('click', () => {
+      const id = state.activeThinkingId;
+      const draft = (document.getElementById('thinkDraftInput')?.value || '').trim();
+      const mastered = !!document.getElementById('thinkMasteredChk')?.checked;
+      state.thinkingLogs[id] = { draft, mastered, updatedAt: '2026-12-19' };
+      saveState(); render(); showToast('사고 훈련 답변을 저장했습니다.');
+    });
+    const revThinkBtn = document.getElementById('toggleThinkRevealBtn');
+    if (revThinkBtn) revThinkBtn.addEventListener('click', () => {
+      const id = state.activeThinkingId;
+      state.thinkingRevealed[id] = !state.thinkingRevealed[id];
+      saveState(); render();
+    });
+    const masterChk = document.getElementById('thinkMasteredChk');
+    if (masterChk) masterChk.addEventListener('change', () => {
+      const id = state.activeThinkingId;
+      const cur = state.thinkingLogs[id] || { draft: '' };
+      cur.mastered = masterChk.checked;
+      state.thinkingLogs[id] = cur;
+      saveState(); render();
+    });
+
+    // 4. ExpressLab (3 audiences)
+    const expSel = document.getElementById('expressArtSelect');
+    if (expSel) expSel.addEventListener('change', () => { state.expressTargetArtId = expSel.value; saveState(); render(); });
+    const saveExpBtn = document.getElementById('saveExpressBtn');
+    if (saveExpBtn) saveExpBtn.addEventListener('click', () => {
+      const id = state.expressTargetArtId || 'art-1';
+      state.expressLogs[id] = {
+        kid: document.getElementById('expKid')?.value || '',
+        adult: document.getElementById('expAdult')?.value || '',
+        pro: document.getElementById('expPro')?.value || ''
+      };
+      saveState(); showToast('3단계 설명 초안을 저장했습니다.');
+    });
+    const revExpBtn = document.getElementById('toggleExpressRevealBtn');
+    if (revExpBtn) revExpBtn.addEventListener('click', () => {
+      const id = state.expressTargetArtId || 'art-1';
+      state.expressRevealed[id] = !state.expressRevealed[id];
+      saveState(); render();
+    });
+
+    // 5. Language Lab
+    main.querySelectorAll('[data-lang-toggle]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.langToggle;
+      state.langStudied[id] = !state.langStudied[id];
+      saveState(); render();
+    }));
+
+    // 6. Growth Journal
+    main.querySelectorAll('[data-growth-topic]').forEach(b => b.addEventListener('click', () => {
+      state.activeGrowthTopicId = b.dataset.growthTopic; saveState(); render();
+    }));
+    const saveGrBtn = document.getElementById('saveGrowthBtn');
+    if (saveGrBtn) saveGrBtn.addEventListener('click', () => {
+      const topicObj = PHASE3_DATA.growthTopics.find(g => g.id === state.activeGrowthTopicId) || PHASE3_DATA.growthTopics[0];
+      const situation = (document.getElementById('grSituation')?.value || '').trim();
+      const reaction = (document.getElementById('grReaction')?.value || '').trim();
+      const nextChoice = (document.getElementById('grNext')?.value || '').trim();
+      const principle = (document.getElementById('grPrinciple')?.value || '').trim();
+      if (!situation && !reaction && !nextChoice && !principle) { showToast('최소 한 칸 이상 기록을 남겨주세요.'); return; }
+      state.growthLogs.push({ id: 'gr-u-' + Date.now(), topic: topicObj.title, situation, reaction, nextChoice, principle, createdAt: '2026-12-19' });
+      saveState(); render(); showToast('성장 기록을 저장했습니다.');
+    });
+    main.querySelectorAll('[data-del-growth]').forEach(b => b.addEventListener('click', () => {
+      state.growthLogs = state.growthLogs.filter(x => x.id !== b.dataset.delGrowth);
+      saveState(); render();
+    }));
+    const expGrBtn = document.getElementById('exportGrowthMdBtn');
+    if (expGrBtn) expGrBtn.addEventListener('click', () => {
+      const md = '# 인격·신념·인간관계 성장 기록\n\n' + state.growthLogs.map(g =>
+        '## ' + g.topic + ' (' + g.createdAt + ')\n- 상황: ' + g.situation + '\n- 반응: ' + g.reaction + '\n- 다음 선택: ' + g.nextChoice + '\n- 한 줄 원칙: ' + g.principle
+      ).join('\n\n');
+      copyText(md, '성장 기록이 Markdown으로 복사되었습니다.');
+    });
+
+    // 7. Context Generator
+    const saveCtxBtn = document.getElementById('saveCtxPrefsBtn');
+    if (saveCtxBtn) saveCtxBtn.addEventListener('click', () => {
+      state.contextGoal = document.getElementById('ctxGoalInput')?.value || '';
+      state.contextPrefTone = document.getElementById('ctxToneInput')?.value || '';
+      saveState(); render(); showToast('컨텍스트 설정을 반영했습니다.');
+    });
+    document.getElementById('copyCtxMdBtn')?.addEventListener('click', () => copyText(formatContextText('md'), 'Markdown 컨텍스트 복사 완료'));
+    document.getElementById('copyCtxJsonBtn')?.addEventListener('click', () => copyText(formatContextText('json'), 'JSON 컨텍스트 복사 완료'));
+    document.getElementById('copyCtxTxtBtn')?.addEventListener('click', () => copyText(formatContextText('txt'), 'TXT 컨텍스트 복사 완료'));
+    document.getElementById('dlCtxMdBtn')?.addEventListener('click', () => downloadFile('personal-knowledge-context.md', formatContextText('md'), 'text/markdown;charset=utf-8'));
+
+    // 8. Knowledge Graph
+    main.querySelectorAll('[data-graph-filter]').forEach(b => b.addEventListener('click', () => {
+      state.graphFilter = b.dataset.graphFilter; saveState(); render();
+    }));
+    main.querySelectorAll('[data-graph-tab]').forEach(g => g.addEventListener('click', () => {
+      state.graphSelectedId = g.dataset.graphNid || '';
+      jumpToSearchResult(g.dataset.graphTab, g.dataset.graphId);
+    }));
   }
 
   function getConfiguredWebAppUrl() {

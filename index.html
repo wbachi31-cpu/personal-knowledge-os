@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="개인 지식 OS (Personal Knowledge OS) Phase 2 — 자동화·지식 축적·My_Growth_OS v3.2 맞춤 Obsidian 내보내기" />
-  <title>개인 지식 OS · Phase 2 (자동화 및 지식 축적)</title>
+  <meta name="description" content="개인 지식 OS (Personal Knowledge OS) Phase 3 — 통합 검색, 토론·융합·사고법·언어·성장 기록·장기 지식 그래프·My_Growth_OS v3.2 호환" />
+  <title>개인 지식 OS · Phase 3 (고도화)</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="styles.css" />
@@ -16,9 +16,29 @@
         <span class="brand-mark">OS</span>
         <span>
           <span class="brand-title" style="display:block;">개인 지식 OS</span>
-          <span class="brand-sub" style="display:block;">Phase 2 · My_Growth_OS v3.2 호환</span>
+          <span class="brand-sub" style="display:block;">Phase 3 · 고도화 · v3.2 호환</span>
         </span>
       </button>
+
+      <!-- 통합 검색창 (Global Unified Search Bar) -->
+      <div class="global-search-wrap" role="search">
+        <div class="global-search-box">
+          <span class="global-search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="globalSearchInput"
+            class="global-search-input"
+            placeholder="통합 검색: 기사, A→B→C, 표현, 칼럼, 역사, 융합, 사고법…"
+            autocomplete="off"
+            aria-label="전체 지식 통합 검색"
+            aria-controls="globalSearchDropdown"
+            aria-expanded="false"
+          />
+          <button type="button" id="globalSearchClear" class="global-search-clear" aria-label="검색어 지우기">✕</button>
+          <span class="global-search-kbd" aria-hidden="true">Ctrl+K</span>
+        </div>
+        <div id="globalSearchDropdown" class="search-dropdown" role="listbox" aria-label="통합 검색 결과"></div>
+      </div>
 
       <div class="header-controls">
         <div class="seg-group" role="group" aria-label="학습 시간 토글">
@@ -29,78 +49,84 @@
           <button type="button" class="seg-btn" data-mode="prep">취업 준비</button>
           <button type="button" class="seg-btn" data-mode="work">재직자 전환</button>
         </div>
-        <button type="button" class="btn-roadmap" id="openRoadmapBtn">Phase 3 로드맵</button>
+        <button type="button" class="btn-roadmap" id="openRoadmapBtn">안내·배포</button>
       </div>
     </div>
 
-    <!-- Phase 1 + Phase 2 실제 동작 메뉴 -->
-    <nav class="desktop-nav" aria-label="주요 메뉴">
-      <button type="button" class="nav-tab" data-nav="home">오늘의 브리핑</button>
-      <button type="button" class="nav-tab" data-nav="news">뉴스레터</button>
-      <button type="button" class="nav-tab" data-nav="detail">상세·A→B→C</button>
-      <button type="button" class="nav-tab" data-nav="reports">동향 리포트</button>
-      <button type="button" class="nav-tab" data-nav="opinions">OPINION 3선</button>
-      <button type="button" class="nav-tab" data-nav="history">역사·맥락</button>
-      <button type="button" class="nav-tab" data-nav="expr">사자성어·표현</button>
-      <button type="button" class="nav-tab" data-nav="map">지식 지도</button>
-      <button type="button" class="nav-tab" data-nav="review">복습·퀴즈</button>
-      <button type="button" class="nav-tab" data-nav="insta">인스타 작업실</button>
-      <button type="button" class="nav-tab" data-nav="vault">보관함</button>
-      <button type="button" class="nav-tab" data-nav="dashboard">관심사 대시보드</button>
-      <button type="button" class="nav-tab" data-nav="export">Obsidian·내보내기</button>
+    <!-- 깔끔하게 그룹화된 데스크톱 네비게이션 -->
+    <nav class="nav-groups-bar" aria-label="주요 메뉴">
+      <div class="nav-group-pills" role="tablist" aria-label="메뉴 그룹">
+        <button type="button" class="nav-group-btn" data-group="brief">핵심 브리핑</button>
+        <button type="button" class="nav-group-btn p3" data-group="p3">사고·융합 P3</button>
+        <button type="button" class="nav-group-btn" data-group="learn">언어·표현</button>
+        <button type="button" class="nav-group-btn" data-group="tools">도구·저장</button>
+      </div>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <div class="desktop-subnav" id="desktopSubnav"></div>
     </nav>
   </header>
 
   <main class="main-wrap" id="appMain" aria-live="polite"></main>
 
-  <nav class="mobile-nav" aria-label="모바일 하단 메뉴">
+  <!-- 모바일 하단 5버튼 바 -->
+  <nav class="mobile-nav mobile-nav-p3" aria-label="모바일 하단 메뉴">
     <button type="button" class="mob-tab" data-nav="home"><span class="mob-icon">☀️</span>홈</button>
     <button type="button" class="mob-tab" data-nav="news"><span class="mob-icon">📰</span>뉴스</button>
     <button type="button" class="mob-tab" data-nav="detail"><span class="mob-icon">🔍</span>분석</button>
-    <button type="button" class="mob-tab" data-nav="reports"><span class="mob-icon">📈</span>리포트</button>
-    <button type="button" class="mob-tab" data-nav="opinions"><span class="mob-icon">💬</span>칼럼</button>
-    <button type="button" class="mob-tab" data-nav="history"><span class="mob-icon">🏛️</span>역사</button>
-    <button type="button" class="mob-tab" data-nav="expr"><span class="mob-icon">📜</span>표현</button>
-    <button type="button" class="mob-tab" data-nav="map"><span class="mob-icon">🧭</span>지도</button>
-    <button type="button" class="mob-tab" data-nav="review"><span class="mob-icon">🔁</span>퀴즈</button>
-    <button type="button" class="mob-tab" data-nav="insta"><span class="mob-icon">✨</span>인스타</button>
-    <button type="button" class="mob-tab" data-nav="vault"><span class="mob-icon">🗂️</span>보관함</button>
-    <button type="button" class="mob-tab" data-nav="dashboard"><span class="mob-icon">📊</span>통계</button>
-    <button type="button" class="mob-tab" data-nav="export"><span class="mob-icon">💾</span>내보내기</button>
+    <button type="button" class="mob-tab" data-nav="debate"><span class="mob-icon">🧠</span>사고 P3</button>
+    <button type="button" class="mob-tab" id="openMobileMenuBtn"><span class="mob-icon">☰</span>전체</button>
   </nav>
 
-  <!-- Phase 3 로드맵 전용 Drawer (가짜 데이터·미동작 버튼 없음) -->
+  <!-- 안내 및 배포 가이드 Drawer -->
   <div class="overlay" id="roadmapOverlay" aria-hidden="true">
     <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="roadmapTitle">
       <div class="drawer-head">
         <div>
-          <h2 class="h2" id="roadmapTitle">Phase 3 개발 로드맵</h2>
-          <p class="meta">현재 화면에는 실제 동작하는 Phase 1·2 기능만 노출합니다.</p>
+          <h2 class="h2" id="roadmapTitle">Phase 3 완료 & 배포 안내</h2>
+          <p class="meta">GitHub Pages 단일 진실 원천 및 안전한 연동 유지 가이드</p>
         </div>
         <button type="button" class="btn btn-sm" id="closeRoadmapBtn">닫기</button>
       </div>
       <div class="drawer-body stack">
         <section class="subcard stack-sm">
           <div class="row-between">
-            <h3 class="h3">Phase 1 · Phase 2 (현재 완료)</h3>
+            <h3 class="h3">Phase 1 · 2 · 3 전체 구현 현황</h3>
             <span class="badge badge-green">완료</span>
           </div>
-          <p class="p">Gmail 16통 아카이브 + 일요일 슬롯, 하이브리드 18항목/압축 분석, A→B→C 지식 연결, 사자성어·속담·명언 5세트(25개), 일간·주간·월간 동향 리포트, OPINION 3선, 역사적 맥락 DB, 분야별 지식 지도(LEVEL 1~7), 간격 반복 복습(1·3·7·14·30·60·90일) 및 능동 회상 퀴즈, 관심사 분석 대시보드, My_Growth_OS v3.2 맞춤 Obsidian 내보내기, 선택적 Notion 연동 코드(`Code.gs`).</p>
+          <p class="p">Gmail 16통(744건 표기·대표 기사 121건) 아카이브, 하이브리드 분석, A→B→C 연결, 서술형 동향 리포트, OPINION 3선, 역사적 맥락 DB, 표현 5세트(25개), 지식 지도(LEVEL 1~7), 간격 반복·퀴즈, 인스타 작업실, Obsidian v3.2 내보내기 + <strong>통합 검색창</strong> 및 <strong>Phase 3 8대 모듈</strong>(10단계 토론 채팅, 분야 간 융합·전이, 12대 사고력 훈련실, 표현력 훈련실, 영어·중국어 언어 학습실, 인격·신념·관계 성장 기록, 다중 AI 컨텍스트 생성기, SVG 지식 연결 그래프)이 모두 실제 동작합니다.</p>
         </section>
 
         <section class="subcard stack-sm">
           <div class="row-between">
-            <h3 class="h3">Phase 3 · 추후 확장 예정</h3>
-            <span class="badge badge-gray">예정 (미구현)</span>
+            <h3 class="h3">GitHub Pages 업데이트 방법</h3>
+            <span class="badge badge-mint">중요</span>
           </div>
           <ul class="p" style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:6px;">
-            <li>A→B→C 지식 연결망 인터랙티브 그래프 시각화</li>
-            <li>면접·자기소개서·포트폴리오 자동 조합 에디터</li>
-            <li>다중 기기 실시간 동기화용 인증·비공개 백엔드 검토</li>
-            <li>모바일 푸시 알림 및 음성 요약 재생</li>
+            <li>교체할 파일: <code>index.html</code>, <code>styles.css</code>, <code>app.js</code>, <code>README.md</code></li>
+            <li><strong>그대로 유지할 파일:</strong> 기존 GitHub의 <code>config.example.js</code> (본인 Apps Script 웹 앱 URL이 들어있는 파일은 덮어쓰지 마세요!)</li>
+            <li>선택 사항: Phase 3 시트 탭(<code>FUSION_LOG</code>, <code>THINKING_LOG</code>, <code>GROWTH_JOURNAL</code>, <code>CONTEXT_SNAPSHOT</code>) 및 <code>action=debate</code> 코칭을 쓰려면 <code>Code.gs</code>를 Apps Script에 붙여넣고 새 버전으로 배포하세요.</li>
           </ul>
         </section>
+
+        <section class="subcard stack-sm">
+          <div class="row-between">
+            <h3 class="h3">보안 원칙</h3>
+            <span class="badge badge-green">준수</span>
+          </div>
+          <p class="p">API 키(<code>GEMINI_API_KEY</code>, <code>NOTION_TOKEN</code>), 시트 ID 등은 공개 프런트엔드 코드에 절대 포함하지 않습니다. 모든 비밀값은 Google Apps Script [프로젝트 설정 &gt; 스크립트 속성]에만 보관합니다.</p>
+        </section>
       </div>
+    </aside>
+  </div>
+
+  <!-- 모바일 전체 메뉴 Drawer -->
+  <div class="overlay" id="mobileMenuOverlay" aria-hidden="true">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="mobMenuTitle">
+      <div class="drawer-head">
+        <h2 class="h2" id="mobMenuTitle">전체 메뉴</h2>
+        <button type="button" class="btn btn-sm" id="closeMobileMenuBtn">닫기</button>
+      </div>
+      <div class="drawer-body stack" id="mobileMenuBody"></div>
     </aside>
   </div>
 

@@ -1,5 +1,5 @@
 /**
- * Code.gs — Personal Knowledge OS (Phase 2 Backend)
+ * Code.gs — Personal Knowledge OS (Phase 3 Backend)
  *
  * Gmail 5종 브리핑 자동 수집 -> URL 정규화 중복 제거(SOURCE_LOGS 원본 보존)
  * -> 하이브리드 분석(심층 18항목 / 압축) -> 일간/주간/월간 리포트 -> Google Sheets 저장
@@ -46,7 +46,12 @@ const SHEET_TABS = {
   HISTORY_DB: 'HISTORY_DB',
   KNOWLEDGE_MAP: 'KNOWLEDGE_MAP',
   SRS_REVIEWS: 'SRS_REVIEWS',
-  SETTINGS: 'SETTINGS'
+  SETTINGS: 'SETTINGS',
+  // Phase 3 Tabs
+  FUSION_LOG: 'FUSION_LOG',
+  THINKING_LOG: 'THINKING_LOG',
+  GROWTH_JOURNAL: 'GROWTH_JOURNAL',
+  CONTEXT_SNAPSHOT: 'CONTEXT_SNAPSHOT'
 };
 
 /* =========================================================
@@ -89,7 +94,20 @@ function setupSheets() {
     'cardId', 'question', 'answer', 'intervalIndex', 'intervalDays', 'dueDate', 'lastRating', 'updatedAt'
   ]);
   ensureTab_(ss, SHEET_TABS.SETTINGS, ['key', 'value', 'updatedAt']);
-  Logger.log('Phase 1 + Phase 2 시트 탭 초기화 완료');
+  // Phase 3 Tabs
+  ensureTab_(ss, SHEET_TABS.FUSION_LOG, [
+    'fusionId', 'domains', 'commonPrinciple', 'differences', 'realLifeApplication', 'articleId', 'createdAt'
+  ]);
+  ensureTab_(ss, SHEET_TABS.THINKING_LOG, [
+    'logId', 'modelId', 'modelName', 'caseTitle', 'userDraft', 'mastered', 'updatedAt'
+  ]);
+  ensureTab_(ss, SHEET_TABS.GROWTH_JOURNAL, [
+    'entryId', 'weekTopic', 'situation', 'reaction', 'nextChoice', 'principle', 'createdAt'
+  ]);
+  ensureTab_(ss, SHEET_TABS.CONTEXT_SNAPSHOT, [
+    'snapshotId', 'format', 'summaryText', 'createdAt'
+  ]);
+  Logger.log('Phase 1 + Phase 2 + Phase 3 시트 탭 초기화 완료');
 }
 
 function installDailyTriggers() {
@@ -420,7 +438,7 @@ function doGet(e) {
   try {
     const ss = getSpreadsheet_();
     const payload = {
-      meta: { updatedAt: new Date().toISOString(), phase: 2, source: 'apps-script-sheets' },
+      meta: { updatedAt: new Date().toISOString(), phase: 3, source: 'apps-script-sheets' },
       articles: readSheetAsObjects_(ss.getSheetByName(SHEET_TABS.ARTICLES)),
       knowledgeLinks: readSheetAsObjects_(ss.getSheetByName(SHEET_TABS.KNOWLEDGE_LINKS)),
       knowledgeMap: readSheetAsObjects_(ss.getSheetByName(SHEET_TABS.KNOWLEDGE_MAP)),
@@ -448,6 +466,35 @@ function doPost(e) {
       const c = body.card;
       ss.getSheetByName(SHEET_TABS.SRS_REVIEWS).appendRow([c.id, c.question, c.answer, c.intervalIndex, c.intervalDays, c.dueDate, c.lastRating, new Date().toISOString()]);
       return jsonResponse_({ ok: true, id: c.id });
+    }
+    // Phase 3: Save logs
+    if (body.action === 'saveFusionLog' && body.item) {
+      const x = body.item;
+      const sh = ensureTab_(ss, SHEET_TABS.FUSION_LOG, ['fusionId', 'domains', 'commonPrinciple', 'differences', 'realLifeApplication', 'articleId', 'createdAt']);
+      sh.appendRow([x.id, (x.domains || []).join(', '), x.commonPrinciple || '', x.differences || '', x.application || '', x.articleId || '', new Date().toISOString()]);
+      return jsonResponse_({ ok: true, id: x.id });
+    }
+    if (body.action === 'saveThinkingLog' && body.item) {
+      const x = body.item;
+      const sh = ensureTab_(ss, SHEET_TABS.THINKING_LOG, ['logId', 'modelId', 'modelName', 'caseTitle', 'userDraft', 'mastered', 'updatedAt']);
+      sh.appendRow([x.id || ('THK-' + Date.now()), x.modelId || '', x.modelName || '', x.caseTitle || '', x.userDraft || '', !!x.mastered, new Date().toISOString()]);
+      return jsonResponse_({ ok: true });
+    }
+    if (body.action === 'saveGrowthJournal' && body.item) {
+      const x = body.item;
+      const sh = ensureTab_(ss, SHEET_TABS.GROWTH_JOURNAL, ['entryId', 'weekTopic', 'situation', 'reaction', 'nextChoice', 'principle', 'createdAt']);
+      sh.appendRow([x.id, x.topic || '', x.situation || '', x.reaction || '', x.nextChoice || '', x.principle || '', new Date().toISOString()]);
+      return jsonResponse_({ ok: true, id: x.id });
+    }
+    if (body.action === 'saveContextSnapshot' && body.item) {
+      const x = body.item;
+      const sh = ensureTab_(ss, SHEET_TABS.CONTEXT_SNAPSHOT, ['snapshotId', 'format', 'summaryText', 'createdAt']);
+      sh.appendRow([x.id || ('CTX-' + Date.now()), x.format || 'md', String(x.summaryText || '').slice(0, 45000), new Date().toISOString()]);
+      return jsonResponse_({ ok: true });
+    }
+    // Phase 3: Optional live Gemini 10-step debate coach (secret key stays strictly in Script Properties)
+    if (body.action === 'debate') {
+      return jsonResponse_(handleDebateCoach_(body));
     }
     return jsonResponse_({ ok: false, error: '지원하지 않는 action입니다.' });
   } catch (err) {
@@ -499,4 +546,57 @@ function buildTrendReportPrompt_(periodType, articles) {
       return { id: a.id, date: a.archiveDate, category: a.category, title: a.title, source: a.source };
     }))
   ].join('\n');
+}
+
+
+/**
+ * Phase 3: 10단계 구조화 토론 채팅 코치 (선택적 Gemini 호출)
+ * GEMINI_API_KEY는 오직 Script Properties에서만 읽으며 프런트엔드에 노출하지 않습니다.
+ */
+function handleDebateCoach_(body) {
+  const topic = String(body.topic || '').trim();
+  const stepLabel = String(body.stepLabel || '').trim();
+  const userInput = String(body.userInput || '').trim();
+  const apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  const model = PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL') || DEFAULT_CONFIG.DEFAULT_MODEL;
+
+  if (!apiKey) {
+    return {
+      ok: true,
+      mode: 'offline_fallback',
+      reply: '[오프라인 가이드] GEMINI_API_KEY가 스크립트 속성에 없어 구조화 질문으로 대신합니다: "' + stepLabel + '" 단계에서 주장과 근거 중 검증 가능한 [FACT]는 무엇이며, 반대 입장이 가장 먼저 공격할 전제는 무엇인가요?'
+    };
+  }
+
+  const prompt = [
+    '당신은 간결하고 논리적인 한국어 토론 코치입니다.',
+    '규칙: 과장/아부 금지, 3~4문장 이내, [사실 확인]/[전제 점검]/[반대 질문]을 균형 있게 제시하세요.',
+    '주제: ' + topic,
+    '현재 단계(10단계 중): ' + stepLabel,
+    '사용자 답변: ' + userInput
+  ].join('\n');
+
+  try {
+    const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+    const res = UrlFetchApp.fetch(endpoint, {
+      method: 'post',
+      contentType: 'application/json',
+      muteHttpExceptions: true,
+      payload: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.4, maxOutputTokens: 320 }
+      })
+    });
+    const code = res.getResponseCode();
+    if (code >= 400) {
+      return { ok: true, mode: 'quota_fallback', reply: 'AI 코치 응답이 일시 지연되었습니다(HTTP ' + code + '). 다음 단계로 이동하거나 근거에 구체적 수치·반례를 1개 추가해 보세요.' };
+    }
+    const json = JSON.parse(res.getContentText() || '{}');
+    const text = json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0]
+      ? json.candidates[0].content.parts[0].text
+      : '응답을 생성하지 못했습니다. 다른 표현으로 다시 시도해 주세요.';
+    return { ok: true, mode: 'gemini_live', model: model, reply: text };
+  } catch (err) {
+    return { ok: true, mode: 'error_fallback', reply: '코치 호출 중 오류가 발생해 오프라인 가이드로 전환합니다: 현재 주장을 뒷받침할 반대 사례 1건을 직접 적어보세요.' };
+  }
 }

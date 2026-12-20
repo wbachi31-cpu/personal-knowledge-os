@@ -5992,3 +5992,41 @@ html[data-theme="espresso-dark"] .pkos-ai-notice {
 @media (max-width: 900px) {
   .career-mode-badge { display: none; }
 }
+
+
+/* Phase 3.53: Bespoke Editorial Typography Fallback Card (Zero Shared Generic Photos) */
+.dc-media-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 14px;
+  min-height: 150px;
+  height: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #efe7dc 0%, #e4d7c7 100%);
+  border: 1px solid var(--border-hairline);
+  color: #2b1e14;
+  gap: 8px;
+}
+.dc-media-fallback .dc-fb-title {
+  font-size: 13.5px;
+  line-height: 1.38;
+  font-weight: 800;
+  word-break: keep-all;
+}
+.dc-media-fallback .dc-fb-meta {
+  font-size: 11px;
+  opacity: 0.78;
+}
+html[data-theme="classic-green"] .dc-media-fallback {
+  background: linear-gradient(145deg, #e8f3ec 0%, #d5e8dc 100%);
+  color: #123320;
+}
+html[data-theme="espresso-dark"] .dc-media-fallback {
+  background: linear-gradient(145deg, #2a211b 0%, #1d1612 100%);
+  color: #f3eae0;
+  border-color: rgba(255, 255, 255, 0.14);
+}

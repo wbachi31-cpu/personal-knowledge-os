@@ -1,4 +1,4 @@
-## Phase 3.52 주요 업데이트
+## Phase 3.54 주요 업데이트
 - 기온·날씨별 13단계 옷차림 추천 이미지 중복 `0건` (13/13 고유 URL)
 - 홈 `핵심 기사 5선` 자동 슬라이드 배너: 전 6일(`12/15~12/20`) + `주간`/`월간`/`Q4` 각 5개 슬라이드 이미지 중복 `0건`
 - 기업별 모아보기(48개사) 전수 로고 연결 (`24px × 24px`, 밝은 미세 배경 패드, `onerror` 이니셜 폴백)
@@ -7,7 +7,7 @@
 - 날씨 탭 최상단 대한민국 전국 날씨 전반 대형 히어로 배너 + 실사진·다크 그라데이션 오버레이(WCAG AA)
 - Gmail `12/15~12/20` 뉴스레터 재조회 누락 핵심 기사 적재 + `스포츠 산업` 신설 + 기사 하단 14개 산업 클릭 4단계 심화 연결고리 패널
 
-# Personal Knowledge OS · Phase 3.52
+# Personal Knowledge OS · Phase 3.54
 
 - 기반: `personal-knowledge-os-phase3.45.zip` (우측 세로 스택 무충돌 배치, 플래시카드 클릭 뒤집기, `12종` 큐레이션·Wikimedia 실제 이미지 12장, `도구·저장` 6탭 동적 연동·근거 블록 100% 유지)
 - 신규 업그레이드:
@@ -303,7 +303,7 @@
 - **GitHub Pages 배포 안내:** 기존 `config.example.js`는 그대로 두고 `index.html`, `styles.css`, `app.js`, `README.md` 4개 파일만 덮어쓰세요.
 
 
-## Phase 3.52 업데이트
+## Phase 3.54 업데이트
 - `2026-12-15(화)` ~ `2026-12-20(일)` **6일 전수 매일 정확히 `150/150장`** 정량 충전 (`기사 핵심 20 / 영어 40 / 중국어 40 / 한국어 20 / 스페인어·일본어 20 / 개념·기업·인구 10`)
 - 하루 내 ID·앞면 중복 **0건**, 날짜 간 영어·중국어·한국어·일본어·스페인어·개념 카드 **완전 상호 배타 슬라이스(중복 0건)**
 - 중국어 **모든 한자 `<ruby>` 성조 병음**, 일본어 **모든 한자 `<ruby>` 후리가나** 100% 적용
@@ -311,7 +311,7 @@
 - **GitHub Pages 배포 안내:** `index.html`, `styles.css`, `app.js`, `README.md` 4개 파일만 덮어쓰고, 기존 `config.example.js`는 그대로 유지하세요.
 
 
-## Phase 3.52 업데이트
+## Phase 3.54 업데이트
 - **에스프레소 다크(`data-theme="espresso-dark"`) 고대비 전면 수정 (WCAG AA >= 4.5:1)**:
   - 기존 Phase 3.45/3.46의 선택자 불일치(`[data-theme="espresso"]` → `[data-theme="espresso-dark"]`, `[data-theme="green"]` → `[data-theme="classic-green"]`)와 미정의 변수(`--surface`/`--surface-alt`/`--card`/`--ink`) 폴백으로 흰색 배경이 노출되던 문제를 근본 해결했습니다.
   - `.period-context-banner`, `global-period-bar`, `#floatingPeriodDock`, `#leftStudyCoachRail`(오늘 바로 적용하기·체크리스트·템플릿·칩·버튼), 활성 날짜 카드(`#5CE08C` 배경 + `#0E2417` 진한 텍스트), 플래시카드, 하드코딩 인라인 밝은 배경 4곳을 모두 다크 팔레트(`#1B1512`/`#261E1A`/`#312621`/`#FFF8F0`/`#F5ECE2`/`#D6C6B6`/`#5CE08C`/`#E2B483`)로 통일했습니다.
@@ -320,20 +320,20 @@
 - **Phase 3.47 기능·데이터·보안 100% 유지**: `12/15~12/20` 플래시카드 `900/900` 고유(`150/150` 매일), `12/20(일)` 94건(전체 219건), 우측 63개 세부 코치, `12종` 큐레이션, `도구·저장` 6개 탭 동적 연동, `APPS_SCRIPT_WEBAPP_URL: ''`.
 - **GitHub Pages 배포 안내**: `index.html`, `styles.css`, `app.js`, `README.md` 4개 파일만 덮어쓰고, 기존 `config.example.js`는 그대로 유지하세요.
 
-## Phase 3.52 업데이트
+## Phase 3.54 업데이트
 - **에스프레소 다크(Espresso Dark) 전수 감사 및 WCAG AA 대비 보정 완료**: 누락된 `38개` CSS 밝은 배경 규칙(`.check-item`, `.check-chip`, `.ep-*`, `.cadence-*`, `.badge-purple`, `.table th`, `.date-pill.pending`, `.step-pill`, `.model-tile`, `.lang-card`, `.graph-canvas-wrap`, `.footnote-box`, `.section-memo-card`, `.company-tile`, `.diff-ok`, `.diff-miss`, `.cross-col`, `.narrative-box`, `.quick-chip`, `.read-progress-wrap`, `.scroll-top-btn`, `.ind-group-card`, `.mob-menu-btn`, `.global-search-kbd`, `mark.search-hl`, 썸네일/히어로 폴백 등)과 `.status-banner`, `app.js` 필사 오차 인라인 색상(`.tx-ok`/`.tx-miss`)을 전량 수정했습니다 (`38건 → 0건`).
 - Phase 3.48의 3단계 글씨 크기(`작게 / 크게 / 더 크게`, `14px / 17px / 21px`), Phase 3.47의 900장 플래시카드(`150/일 × 6일`), 219건 기사, 우측 상·하 무충돌 스택, 63개 공부 코치, `12종` 큐레이션, `APPS_SCRIPT_WEBAPP_URL: ''` 보안 원칙을 100% 유지합니다.
 - **GitHub Pages 배포 안내:** `index.html`, `styles.css`, `app.js`, `README.md` 4개 파일만 덮어쓰고, 기존 `config.example.js`는 그대로 유지하세요.
 
 
-## Phase 3.52 업데이트
+## Phase 3.54 업데이트
 - **홈 `핵심 기사 5선` 배너 썸네일 100% 보강**: 전 날짜(`12/15~12/20`) 및 기간(`주간/월간/4분기`) 배너 슬라이드에 원본 `og:image` 또는 주제 매칭 검증 Wikimedia Commons 사진 100% 적용(`loading="lazy" decoding="async" referrerpolicy="no-referrer"` + `2차 폴백 URL → 에디토리얼 타이포 폴백`).
 - **일일 문화·인문 큐레이션 12종 (`6일 × 12 = 72장`) 빈 이미지 0건**: 누락되었던 20장 전수(영화 6종 공식 포스터, 만화 6종 공식 단행본 표지, 과학사·우주 2종 실제 사진/도면, 국어·어원 6종 상징 이미지)에 검증된 실제 이미지와 2차 폴백 URL 적용.
 - Phase 3.49 에스프레소 다크 고대비, Phase 3.48 3단계 글씨 크기(`작게/크게/더 크게`), Phase 3.47 플래시카드 `900/900` 고유(`150/일`), 기사 `219건`, 우측 공부 코치 `63개` 섹션, `APPS_SCRIPT_WEBAPP_URL: ''` 유지.
 - **GitHub Pages 배포 안내:** `index.html`, `styles.css`, `app.js`, `README.md` 4개 파일만 덮어쓰고, 기존 `config.example.js`는 그대로 유지하세요.
 
 
-## Phase 3.52 배포 안내 (GitHub Pages + Apps Script)
+## Phase 3.54 배포 안내 (GitHub Pages + Apps Script)
 1. GitHub Pages 저장소에서 다음 4개 파일을 덮어쓰기 업로드합니다: `index.html`, `styles.css`, `app.js`, `README.md`
 2. 기존 `config.example.js`는 유지합니다 (`APPS_SCRIPT_WEBAPP_URL` 기본값 `''`).
 3. **AI 모드(Gemini 연동)를 활성화하려면 `Code.gs` 재배포가 필요합니다:**

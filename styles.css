@@ -1273,7 +1273,6 @@ body.font-large .meta { font-size: 13px; }
   gap: 8px;
 }
 
-
 /* ===== Phase 3.7: 6대 공식 근거 카드 & 방향성 분석 ===== */
 .company-p37-card {
   border: 1px solid var(--border);
@@ -1346,7 +1345,6 @@ body.font-large .meta { font-size: 13px; }
 }
 .axis-src:hover { text-decoration: underline; }
 
-
 /* ===== Phase 3.8: 주기 배지 & 예습·복습 시스템 ===== */
 .cadence-badge {
   display: inline-flex;
@@ -1418,7 +1416,6 @@ body.font-large .meta { font-size: 13px; }
   font-size: 13px;
   color: #14532D;
 }
-
 
 /* ===== Phase 3.9: Naver × Shinsegae × Warm Brown Switchable Themes ===== */
 :root,
@@ -1561,7 +1558,6 @@ html[data-theme="espresso-dark"] .date-pill.active {
   background: linear-gradient(135deg, #03A84E 0%, #4A332A 100%) !important;
 }
 
-
 /* ===== Phase 3.10: 다중 해석 · 반론 · 내 해석 장치 ===== */
 .alt-lens-box {
   margin-top: 8px;
@@ -1626,7 +1622,6 @@ html[data-theme="espresso-dark"] .date-pill.active {
   font-size: 13px;
   background: var(--bg-soft, #FAF5EE);
 }
-
 
 /* ===== Phase 3.12: Smart Chunks & Creator Shadowing ===== */
 .chunk-strip {
@@ -2729,7 +2724,6 @@ ruby.zh-ruby rt {
 [data-theme="espresso-dark"] .gpb-pill { background:rgba(255,255,255,0.07); color:#efe8e0; border-color:rgba(255,255,255,0.16); }
 [data-theme="espresso-dark"] .weather-16-card { background:rgba(255,255,255,0.05); }
 
-
 /* === Phase 3.26: Global Period Reactivity & Context Banner === */
 .gpb-mode-group {
   display: inline-flex;
@@ -2830,7 +2824,6 @@ ruby.zh-ruby rt {
   color: var(--accent, #7a5230);
 }
 
-
 /* === Phase 3.27: Unified Enriched Global Period Bar === */
 .global-period-bar.is-unified {
   flex-direction: column;
@@ -2881,7 +2874,6 @@ ruby.zh-ruby rt {
   text-overflow: ellipsis;
   max-width: 100%;
 }
-
 
 /* =====================================================================
    Phase 3.28: Editorial Hero Slide Banner, Horizontal Scroll-Snap,
@@ -3697,7 +3689,6 @@ ruby.zh-ruby rt {
   word-break: break-word;
 }
 
-
 /* =====================================================================
  * Phase 3.35:
  *  1) Weather City Detail Split (Graph + Side Outfit) & 12-Tier Specs
@@ -4107,7 +4098,6 @@ html[data-theme="espresso-dark"] .mob-tab.active {
   color: #5CE08C !important;
 }
 
-
 /* === Phase 3.36: Daily Cultural & Humanities Curation (7-item grid) === */
 .daily-curation-grid {
   display: grid;
@@ -4238,7 +4228,6 @@ html[data-theme="classic-green"] .dc-quote {
   background: #f0fdf4;
   color: #142a1e;
 }
-
 
 /* === Phase 3.37: 10-Slot Daily Curation (Science/Space, Archaic Korean, Data SVG) === */
 .dc-media-data {
@@ -4749,7 +4738,6 @@ html[data-theme="espresso-dark"] .td-ev-ext { color: #E2B483; }
 
 /* Theme WCAG AA contrast reinforcement */
 
-
 /* Coordinate main width cleanly between left coach rail & right #floatingPeriodDock */
 @media (min-width: 1280px) {
   .app-main, #appMain {
@@ -4978,7 +4966,6 @@ html[data-theme="classic-green"] .sc-min-tip {
 html[data-theme="espresso-dark"] .sc-progress-pill { background: rgba(92, 224, 140, 0.18); color: #5CE08C; }
 html[data-theme="espresso-dark"] .sc-apply-box { background: rgba(92, 224, 140, 0.10); border-color: rgba(92, 224, 140, 0.30); }
 html[data-theme="espresso-dark"] .sc-apply-label { color: #5CE08C; }
-
 
 /* =====================================================================
  * Phase 3.48: Espresso Dark WCAG AA (>=4.5:1) Full Surface Fix
@@ -5274,7 +5261,6 @@ html[data-fontsize="xlarge"] .floating-period-dock .fpd-btn {
   font-size: 13px;
   padding: 5px 4px;
 }
-
 
 /* =====================================================================
  * Phase 3.49: Espresso Dark Full Audit & Zero-Gap WCAG AA Contrast Fix
@@ -5716,7 +5702,6 @@ html[data-theme="espresso-dark"] code {
 }
 /* ================= /PHASE 3.51 STYLES ================= */
 
-
 /* =========================================================
  * Phase 3.52: Career Mode Active State, Lightbox, AI Mode, FC Filters
  * ========================================================= */
@@ -5986,7 +5971,6 @@ html[data-theme="espresso-dark"] .pkos-ai-notice {
   .career-mode-badge { display: none; }
 }
 
-
 /* Phase 3.53: Bespoke Editorial Typography Fallback Card (Zero Shared Generic Photos) */
 .dc-media-fallback {
   display: flex;
@@ -6023,7 +6007,6 @@ html[data-theme="espresso-dark"] .dc-media-fallback {
   color: #f3eae0;
   border-color: rgba(255, 255, 255, 0.14);
 }
-
 
 /* =========================================================
  * Phase 3.55: 6-Category Plain-Korean Deep Connection & Footnotes
@@ -6137,7 +6120,6 @@ html[data-theme="espresso-dark"] .ind-lens-box-355 {
 html[data-theme="espresso-dark"] .ind-lens-box-355 > strong {
   color: #FFE4BE;
 }
-
 
 /* =========================================================
  * Phase 3.56: Full 3-Theme Contrast Harmony & Inline <strong> Fix
@@ -6387,7 +6369,6 @@ html[data-theme="espresso-dark"] .ind-footnotes-list .fn-num {
   color: #7CF2AA;
 }
 
-
 /* Phase 3.57: Industry Research DB Pills, Reference Links & Inline Strong Guarantee */
 .ind-lens-card-355 .ind-box-body strong,
 .ind-lens-box-355 .ind-box-body strong {
@@ -6447,7 +6428,6 @@ html[data-theme="espresso-dark"] .ind-ref-link-357 {
   opacity: 0.76;
   margin-top: 5px;
 }
-
 
 /* =========================================================
  * Phase 3.58: Strict WCAG AA (>= 4.5:1) Theme Contrast Locks
@@ -6678,7 +6658,6 @@ html[data-theme="espresso-dark"] .ind-ref-disclaimer {
   color: #DECFC0;
   opacity: 1;
 }
-
 
 /* =========================================================
  * Phase 3.59 Styles — WCAG AA (>= 4.5:1) across 3 themes
@@ -7010,7 +6989,6 @@ html[data-theme="espresso-dark"] .ind-ref-disclaimer {
   background: var(--abc-surface);
 }
 
-
 /* =========================================================
  * Phase 3.60 Styles — Wide Hero Banners, Flashcard Back Media,
  * Literary Reflection Refinement & Unified Source Lines
@@ -7166,7 +7144,6 @@ html[data-theme="espresso-dark"] .ind-ref-disclaimer {
   font-size: 13px;
 }
 
-
 /* Phase 3.63: High-Contrast .dc-media-fallback Fix (WCAG AA >= 7:1 on ALL 3 themes) */
 .dc-media-fallback {
   background: linear-gradient(145deg, #efe7dc 0%, #e4d7c7 100%) !important;
@@ -7208,7 +7185,6 @@ html[data-theme="espresso-dark"] .dc-media-fallback .dc-fb-meta {
   color: #e0cfc0 !important;
   opacity: 1 !important;
 }
-
 
 /* Phase 3.70: Peer Positioning Cluster Badge */
 .co-peer-badge-370 {
@@ -7329,7 +7305,6 @@ html[data-theme="espresso-dark"] .co-peer-badge-370 {
 .star-badge-372.star-t { background: #d97706; }
 .star-badge-372.star-a { background: #059669; }
 .star-badge-372.star-r { background: #7c3aed; }
-
 
 /* === Phase 3.74 — Always-Accessible Right-Side Scroll-to-Top Pill Button === */
 .scroll-top-btn {
@@ -7894,7 +7869,6 @@ html[data-theme="espresso-dark"] .star-basis-rss {
   border-color: #e2b483;
 }
 
-
 /* ==== Phase 3.77: Cross-Industry Evidence, Region Enrichment, Thinking Date Bar ==== */
 .cross-evidence-377 {
   margin-top: 10px;
@@ -8104,7 +8078,6 @@ html[data-theme="espresso-dark"] .star-basis-rss {
 [data-theme="espresso-dark"] .region-ins-why-377 p {
   color: #f5ebe0;
 }
-
 
 /* =========================================================
  * Phase 3.78: Cross-Lens In-Place Sharpness & High-Contrast Typography
@@ -8514,7 +8487,6 @@ html[data-theme="espresso-dark"] .ind-ref-disclaimer,
   color: #E8D8C6 !important;
 }
 
-
 /* =========================================================
  * Phase 3.79: 청석공 (@chengseokgong) Instagram Studio & 4:5 Figma Preview
  * ========================================================= */
@@ -8622,7 +8594,7 @@ html[data-theme="espresso-dark"] .ind-ref-disclaimer,
   flex-direction: column;
   justify-content: center;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
-  
+
 }
 .csg-safe-zone {
   position: absolute;
@@ -8722,7 +8694,6 @@ html[data-theme="espresso-dark"] .ind-ref-disclaimer,
   line-height: 1.55;
   padding: 10px 12px;
 }
-
 
 /* =========================================================
  * Phase 3.80: Fix 4:5 Preview Overflow/Clipping & Magpie Controls
@@ -8919,7 +8890,6 @@ html[data-theme="espresso-dark"] .ind-ref-disclaimer,
   max-width: 100% !important;
   margin-top: 12px !important;
 }
-
 
 /* ================= PHASE 3.81: 인스타 작업실 16종(4x4) 배경 그룹 & 기원/유래 박스 ================= */
 .csg-bg-groups-grid {
@@ -9736,7 +9706,6 @@ html[data-theme="espresso-dark"] .brief-window-bar-392 {
   color: inherit;
 }
 
-
 /* ===== Phase 3.96: Daily/Weekly/Monthly Direction Hero & 10-Category Index ===== */
 .direction-wrap-396 { display: flex; flex-direction: column; gap: 12px; margin-bottom: 4px; }
 .direction-hero-396 {
@@ -10444,8 +10413,6 @@ html[data-theme="classic-green"] .kmap-svg svg text {
   line-height: 1.65;
 }
 
-
-
 /* =====================================================================
  * Phase 4.03 — Batch 1: Design Tokens, Shell Slimming & Mobile Ergonomics
  * (A-grade CSS targeted layer; preserves Phase 4.00 weather/photo banners)
@@ -10772,7 +10739,6 @@ button[data-filter-reset] {
   }
 }
 
-
 /* =====================================================================
  * Phase 4.04 — Batch 2: viewHome, viewNews, viewDetail, viewCompanies
  * ===================================================================== */
@@ -10874,7 +10840,6 @@ button[data-filter-reset] {
   height: 100%;
 }
 
-
 /* =====================================================================
  * Phase 4.05 — Batch 3: Books (61), Insta, Thinking, Weather, Map, Lang
  * ===================================================================== */
@@ -10906,7 +10871,6 @@ button[data-filter-reset] {
     min-height: 44px;
   }
 }
-
 
 /* =====================================================================
  * Phase 4.07 — Global 3-Theme WCAG AAA/AA+ Contrast Layer
@@ -11227,7 +11191,6 @@ html[data-theme="espresso-dark"] .badge-dark {
   color: #FFF8F0 !important;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72);
 }
-
 
 /* =====================================================================
  * Phase 4.08 — 7 Reference Templates x 6 UX/Education Principles
@@ -12452,8 +12415,6 @@ header.topbar,
   color: var(--text-body, var(--text-ink));
 }
 
-
-
 /* === Phase 4.19: Solo Top-Level Nav Bar + Distinctive 3-Theme AAA Contrast === */
 .desktop-subnav,
 .nav-divider {
@@ -13372,7 +13333,6 @@ html[data-theme="espresso-dark"] .weather-day-btn.is-active {
   color: #0C2416 !important;
 }
 
-
 /* ==========================================================================
    Phase 4.24: Compact 5-Language Switcher (KO / EN / 中文 / 日本語 / ES)
    - Preserves 7-group single-row centered nav bar (8px gap, 36px height)
@@ -13523,7 +13483,6 @@ rt {
   ruby-align: center;
 }
 
-
 /* Phase 4.32: Ensure ruby <rt> inherits exact parent foreground contrast (>= 4.5:1) across all 3 themes */
 html[data-ui-lang="zh-pinyin"] ruby rt,
 html[data-ui-lang="zh-pinyin"] .pkos-ruby-wrap rt,
@@ -13537,7 +13496,6 @@ button ruby rt,
   color: inherit;
   opacity: 1;
 }
-
 
 /* Phase 4.32: Final precision contrast fix for nested <rt> badges across all 3 themes */
 html[data-theme="espresso-dark"] .nav-dd-item.active,
@@ -13673,7 +13631,6 @@ html[data-theme="espresso-dark"] .seg-btn.career-mode-btn.active-green rt {
   opacity: 1 !important;
 }
 
-
 /* Phase 4.34a: Mobile 390px zero-overflow 6-language switcher & ruby line-height clarity */
 @media (max-width: 640px) {
   .lang-switcher-424,
@@ -13700,7 +13657,6 @@ html[data-ui-lang="zh-pinyin"] .art-summary,
 html[data-ui-lang="zh-pinyin"] .dc-body {
   line-height: 2.0;
 }
-
 
 /* ==========================================================================
    Phase 4.35 — Month -> Day Hierarchical Date Navigation & Mobile 390px Safe
@@ -13917,7 +13873,6 @@ html[data-theme="espresso-dark"] .fpd-month-btn-435.is-active {
     max-width: 100%;
   }
 }
-
 
 /* Phase 4.39: 모바일 390px 가로 오버플로 차단 + 이미지 자가 치유 폴백 스타일 */
 html, body { max-width: 100%; overflow-x: clip; }
@@ -14417,7 +14372,7 @@ body[data-theme="espresso-dark"] .ref-lib-nav-btn-450 { color: #f5ece2; }
   .ref-drawer-450 { top: auto; height: 82vh; width: 100%; border-left: none; border-top: 1px solid rgba(15,23,42,0.2); border-radius: 16px 16px 0 0; }
 }
 
-/* === Phase 4.60: #refLibDrawer450 espresso-dark 고대비 수정 (4.5:1+) === */
+/* === Phase 4.67: #refLibDrawer450 espresso-dark 고대비 수정 (4.5:1+) === */
 [data-theme="espresso-dark"] .ref-drawer-450,
 [data-theme="espresso-dark"] .ref-drawer-450 * {
   box-sizing: border-box;
@@ -14490,12 +14445,12 @@ body[data-theme="espresso-dark"] .ref-lib-nav-btn-450 { color: #f5ece2; }
   border-color: rgba(245,236,226,0.35);
 }
 
-/* === Phase 4.60: 3개 테마 자동 적응형 영구 하이라이트 === */
+/* === Phase 4.67: 3개 테마 자동 적응형 영구 하이라이트 === */
 mark.pkos-hl-452 {
   border-radius: 4px;
   padding: 0 2px;
   cursor: pointer;
-  
+
 }
 /* classic-green (기본 라이트) */
 html mark.pkos-hl-452[data-hl-c="0"], [data-theme="classic-green"] mark.pkos-hl-452[data-hl-c="0"] { background: #fff3a1; color: #191f28; }
@@ -14543,7 +14498,7 @@ html[data-theme="espresso-dark"] mark.pkos-hl-452[data-hl-c="4"] { background: #
   background: #4a3d33;
 }
 
-/* === Phase 4.60: FF 3단계 큐 & 플래시카드 사전/등급 배지 === */
+/* === Phase 4.67: FF 3단계 큐 & 플래시카드 사전/등급 배지 === */
 .ff-stage-grid-452 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -14631,7 +14586,7 @@ html[data-theme="espresso-dark"] mark.pkos-hl-452[data-hl-c="4"] { background: #
   color: #f5ece2;
 }
 
-/* === Phase 4.60: 팟캐스트 에피소드 STAR 400자 요약 패널 (3테마 4.5:1+ 대비) === */
+/* === Phase 4.67: 팟캐스트 에피소드 STAR 400자 요약 패널 (3테마 4.5:1+ 대비) === */
 .pod-star-panel-453 {
   position: fixed;
   right: 14px;
@@ -14711,7 +14666,7 @@ html[data-theme="espresso-dark"] .pod-star-step-453 {
   }
 }
 
-/* === Phase 4.60: 좌측 고정 컴팩트 색감 전환 바 === */
+/* === Phase 4.67: 좌측 고정 컴팩트 색감 전환 바 === */
 #leftThemeRail456 {
   position: fixed;
   left: 10px;
@@ -14769,7 +14724,7 @@ html[data-theme="espresso-dark"] .theme-rail-btn-456 {
   }
 }
 
-/* === Phase 4.60: 컴팩트 팟캐스트 STAR 패널 + 타임스탬프 탭 === */
+/* === Phase 4.67: 컴팩트 팟캐스트 STAR 패널 + 타임스탬프 탭 === */
 .pod-star-panel-453 {
   max-height: 46vh !important;
 }
@@ -14807,7 +14762,7 @@ html[data-theme="espresso-dark"] .theme-rail-btn-456 {
   color: inherit;
 }
 
-/* === Phase 4.60: OPIc 전용 플래시카드 학습 덱 (영어·중국어) === */
+/* === Phase 4.67: OPIc 전용 플래시카드 학습 덱 (영어·중국어) === */
 #opicDeckSection459 {
   margin-top: 14px;
   padding: 14px;
@@ -14892,4 +14847,354 @@ html[data-theme="espresso-dark"] .opic-card-459 {
   border-color: #03C75A;
   color: #fff;
   font-weight: 700;
+}
+
+/* === Phase 4.67: OPIc 4개국어 독립 대분류 (#opic4Section461) === */
+#opic4Section461 {
+  margin: 12px auto;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(3, 199, 90, 0.38);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-ink, #191f28);
+  font-size: 13px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+html[data-theme="warm-brown"] #opic4Section461 {
+  background: #fcf6ee;
+  color: #241911;
+  border-color: rgba(120, 82, 48, 0.34);
+}
+html[data-theme="espresso-dark"] #opic4Section461 {
+  background: #221c17;
+  color: #f5ece2;
+  border-color: rgba(245, 236, 226, 0.28);
+}
+.opic4-grid-461 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+.opic4-card-461 {
+  border: 1px solid rgba(128, 128, 128, 0.28);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  min-width: 0;
+  word-break: break-word;
+}
+html[data-theme="espresso-dark"] .opic4-card-461 {
+  background: #2b231d;
+  border-color: rgba(245, 236, 226, 0.22);
+}
+.opic4-card-461 ruby rt {
+  font-size: 0.68em;
+  opacity: 0.92;
+}
+.opic4-pager-461 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 14px;
+}
+.opic4-src-badge-461 {
+  display: inline-block;
+  font-size: 13px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(3, 199, 90, 0.4);
+  background: rgba(3, 199, 90, 0.1);
+}
+@media (max-width: 768px) {
+  #opic4Section461 { padding: 10px; }
+  .opic4-grid-461 { grid-template-columns: 1fr; }
+}
+
+/* Phase 4.67: OPIc Coaching Panel + Motivation Strip + Weather Source Panel */
+#opicTipsPanel462 {
+  margin: 10px 0 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 118, 110, 0.28);
+  background: rgba(15, 118, 110, 0.05);
+  font-size: 13px;
+  line-height: 1.5;
+}
+html[data-theme="espresso-dark"] #opicTipsPanel462 {
+  border-color: rgba(217, 179, 130, 0.35);
+  background: rgba(255, 255, 255, 0.04);
+}
+.opic462-motiv-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 10px;
+}
+.opic462-bar-wrap {
+  flex: 1 1 200px;
+  min-width: 160px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.22);
+  overflow: hidden;
+}
+.opic462-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #0f766e;
+  transition: width 0.2s ease;
+}
+html[data-theme="espresso-dark"] .opic462-bar-fill { background: #d4a373; }
+.opic462-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid rgba(15, 118, 110, 0.35);
+  background: rgba(15, 118, 110, 0.1);
+}
+.opic462-tips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.opic462-tip-card {
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  background: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+}
+html[data-theme="espresso-dark"] .opic462-tip-card {
+  background: rgba(36, 28, 24, 0.85);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.opic462-tip-card a {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 13px;
+  text-decoration: underline;
+  word-break: keep-all;
+}
+.opic462-toggle-btn {
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(15, 118, 110, 0.4);
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#weatherSourcePanel462 {
+  margin: 8px 0 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 118, 110, 0.28);
+  background: rgba(15, 118, 110, 0.06);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+html[data-theme="espresso-dark"] #weatherSourcePanel462 {
+  border-color: rgba(217, 179, 130, 0.35);
+  background: rgba(255, 255, 255, 0.05);
+}
+#weatherSourcePanel462 a {
+  font-size: 13px;
+  text-decoration: underline;
+  margin-left: 8px;
+}
+
+/* Phase 4.67: Automation Health Panel + Free Dictionary Enrichment */
+#autoHealthOpenBtn464 {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 940;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 118, 110, 0.45);
+  background: rgba(255, 255, 255, 0.94);
+  color: #134e4a;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+html[data-theme="espresso-dark"] #autoHealthOpenBtn464 {
+  background: rgba(38, 29, 25, 0.95);
+  color: #f3e6d3;
+  border-color: rgba(212, 163, 115, 0.5);
+}
+#autoHealthPanel464 {
+  position: fixed;
+  right: 12px;
+  bottom: 52px;
+  z-index: 950;
+  width: min(360px, calc(100% - 24px));
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 118, 110, 0.35);
+  background: #ffffff;
+  color: #1f2937;
+  font-size: 13px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+}
+html[data-theme="espresso-dark"] #autoHealthPanel464 {
+  background: #241c18;
+  color: #f5ebe0;
+  border-color: rgba(212, 163, 115, 0.45);
+}
+.ah464-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px dashed rgba(128, 128, 128, 0.25);
+  font-size: 13px;
+}
+.ah464-btn {
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(15, 118, 110, 0.4);
+  background: rgba(15, 118, 110, 0.08);
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fd464-box {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(15, 118, 110, 0.28);
+  background: rgba(15, 118, 110, 0.05);
+  font-size: 13px;
+}
+
+/* Phase 4.67: Multi-Period Insight Banner + Search AI Mode */
+#periodInsightBanner465 {
+  margin: 10px 0 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 118, 110, 0.35);
+  background: rgba(15, 118, 110, 0.06);
+  font-size: 13px;
+  line-height: 1.5;
+}
+html[data-theme="espresso-dark"] #periodInsightBanner465 {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(212, 163, 115, 0.45);
+  color: #f5ebe0;
+}
+.p465-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.p465-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 118, 110, 0.4);
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.p465-chip.is-active {
+  background: #0f766e;
+  color: #ffffff;
+  border-color: #0f766e;
+}
+html[data-theme="espresso-dark"] .p465-chip.is-active {
+  background: #d4a373;
+  color: #1f1713;
+  border-color: #d4a373;
+}
+#aiSearchToggle465 {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 118, 110, 0.45);
+  background: rgba(15, 118, 110, 0.08);
+  color: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#aiSearchToggle465.is-on {
+  background: #0f766e;
+  color: #ffffff;
+  border-color: #0f766e;
+}
+html[data-theme="espresso-dark"] #aiSearchToggle465.is-on {
+  background: #d4a373;
+  color: #1f1713;
+  border-color: #d4a373;
+}
+#aiSearchResult465 {
+  position: fixed;
+  top: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(760px, calc(100% - 24px));
+  max-height: 60vh;
+  overflow-y: auto;
+  z-index: 960;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 118, 110, 0.35);
+  background: #ffffff;
+  color: #1f2937;
+  font-size: 13px;
+  line-height: 1.55;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+}
+html[data-theme="espresso-dark"] #aiSearchResult465 {
+  background: #241c18;
+  color: #f5ebe0;
+  border-color: rgba(212, 163, 115, 0.45);
+}
+.ai465-jump {
+  display: inline-block;
+  margin: 4px 6px 0 0;
+  padding: 3px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(15, 118, 110, 0.35);
+  background: rgba(15, 118, 110, 0.08);
+  color: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+details.p465-fold {
+  margin: 8px 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px dashed rgba(128, 128, 128, 0.35);
+  font-size: 13px;
+}
+details.p465-fold > summary {
+  cursor: pointer;
+  font-weight: 600;
 }

@@ -20740,6 +20740,14 @@ function viewCrossIndustry() {
     window.__PKOS_LATEST_DATE_428__ = { latestDate: latest, selectedMonth: state.selectedMonth, previousSaved: cur, autoCorrected: corrected };
   }
 
+  // Phase 4.36-hotfix: Initialize sheet sync badge state BEFORE boot render()
+  // Fixes ReferenceError: Cannot access '_sheetSyncClass390' before initialization when activeTab === 'books'
+  var _sheetSyncLabel390 = '로컬 저장됨';
+  var _sheetSyncClass390 = 'is-local';
+  var _sheetSyncTimer390 = null;
+  var _sheetSyncReady390 = false;
+  var _sheetSyncInFlight390 = false;
+
   try {
     ensureLatestDateOnBoot428();
     const hasRemoteUrl = applyInitialSourceStatus();
@@ -21018,11 +21026,7 @@ function viewCrossIndustry() {
   /* =========================================================
    * Phase 3.96: Google Sheets 양방향 동기화 & 팟캐스트 연속 재생 미니 플레이어
    * ========================================================= */
-  let _sheetSyncLabel390 = '로컬 저장됨';
-  let _sheetSyncClass390 = 'is-local';
-  let _sheetSyncTimer390 = null;
-  let _sheetSyncReady390 = false;
-  let _sheetSyncInFlight390 = false;
+  // (Phase 4.36-hotfix: _sheetSync*390 hoisted before boot render to fix books-tab TDZ)
 
   function setSheetSyncBadge390(mode, customText) {
     if (mode === 'synced') {

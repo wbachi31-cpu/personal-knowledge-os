@@ -20760,9 +20760,13 @@ function viewCrossIndustry() {
     try {
       const m = document.getElementById('appMain');
       if (m) {
-        m.innerHTML = '<section class="card stack-sm"><h2 class="h2">화면 초기화 오류 안내</h2><p class="p">일부 환경 제약으로 초기화 중 오류가 발생했습니다. 페이지를 새로고침하거나 로컬 브라우저에서 열어주세요.</p></section>';
+        const errName = (bootErr && bootErr.name) ? String(bootErr.name) : 'Error';
+        const errMsg = (bootErr && bootErr.message) ? String(bootErr.message).replace(/https?:\/\/\S+/g, '[url]').slice(0, 180) : String(bootErr || 'unknown');
+        const safeDetail = errName + ': ' + errMsg;
+        const safeEsc = safeDetail.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        m.innerHTML = '<section class="card stack-sm"><h2 class="h2">화면 초기화 오류 안내</h2><p class="p">일부 환경 제약으로 초기화 중 오류가 발생했습니다. 페이지를 새로고침하거나 로컬 브라우저에서 열어주세요.</p><p class="meta" style="font-family:monospace;opacity:0.85;">원인: ' + safeEsc + '</p></section>';
       }
-      if (typeof console !== 'undefined' && console.error) console.error('[PKOS boot]', bootErr);
+      if (typeof console !== 'undefined' && console.error) console.error('[PKOS init error]', bootErr);
     } catch (_) {}
   }
 

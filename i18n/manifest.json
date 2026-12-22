@@ -1,0 +1,325 @@
+{
+  "schemaVersion": "4.36",
+  "generatedAt": "2026-12-22T03:23:51Z",
+  "architecture": "on-demand-manifest-lazy-loading",
+  "totalChunks": 23,
+  "totalBytes": 21207050,
+  "chunks": [
+    {
+      "id": "core-ui",
+      "path": "pack-core-ui-429.json",
+      "scope": "core",
+      "date": null,
+      "tabs": [
+        "*"
+      ],
+      "bytes": 190046
+    },
+    {
+      "id": "articles-2026-12-15-16",
+      "path": "pack-articles-2026-12-15-16.json",
+      "scope": "articles",
+      "date": "2026-12-15",
+      "tabs": [
+        "home",
+        "news",
+        "detail",
+        "map"
+      ],
+      "bytes": 631980,
+      "dates": [
+        "2026-12-15",
+        "2026-12-16"
+      ]
+    },
+    {
+      "id": "curation-2026-12-15-16",
+      "path": "pack-curation-2026-12-15-16.json",
+      "scope": "curation",
+      "date": "2026-12-15",
+      "tabs": [
+        "home",
+        "news",
+        "detail",
+        "blog",
+        "brunch"
+      ],
+      "bytes": 116278,
+      "dates": [
+        "2026-12-15",
+        "2026-12-16"
+      ]
+    },
+    {
+      "id": "articles-2026-12-17-18",
+      "path": "pack-articles-2026-12-17-18.json",
+      "scope": "articles",
+      "date": "2026-12-17",
+      "tabs": [
+        "home",
+        "news",
+        "detail",
+        "map"
+      ],
+      "bytes": 3187642,
+      "dates": [
+        "2026-12-17",
+        "2026-12-18"
+      ]
+    },
+    {
+      "id": "curation-2026-12-17-18",
+      "path": "pack-curation-2026-12-17-18.json",
+      "scope": "curation",
+      "date": "2026-12-17",
+      "tabs": [
+        "home",
+        "news",
+        "detail",
+        "blog",
+        "brunch"
+      ],
+      "bytes": 204768,
+      "dates": [
+        "2026-12-17",
+        "2026-12-18"
+      ]
+    },
+    {
+      "id": "articles-2026-12-19",
+      "path": "pack-articles-2026-12-19.json",
+      "scope": "articles",
+      "date": "2026-12-19",
+      "tabs": [
+        "home",
+        "news",
+        "detail",
+        "map"
+      ],
+      "bytes": 2287110,
+      "dates": [
+        "2026-12-19"
+      ]
+    },
+    {
+      "id": "curation-2026-12-19",
+      "path": "pack-curation-2026-12-19.json",
+      "scope": "curation",
+      "date": "2026-12-19",
+      "tabs": [
+        "home",
+        "news",
+        "detail",
+        "blog",
+        "brunch"
+      ],
+      "bytes": 41954,
+      "dates": [
+        "2026-12-19"
+      ]
+    },
+    {
+      "id": "articles-2026-12-20",
+      "path": "pack-articles-2026-12-20.json",
+      "scope": "articles",
+      "date": "2026-12-20",
+      "tabs": [
+        "home",
+        "news",
+        "detail",
+        "map"
+      ],
+      "bytes": 5174481,
+      "dates": [
+        "2026-12-20"
+      ]
+    },
+    {
+      "id": "curation-2026-12-20",
+      "path": "pack-curation-2026-12-20.json",
+      "scope": "curation",
+      "date": "2026-12-20",
+      "tabs": [
+        "home",
+        "news",
+        "detail",
+        "blog",
+        "brunch"
+      ],
+      "bytes": 114970,
+      "dates": [
+        "2026-12-20"
+      ]
+    },
+    {
+      "id": "articles-2026-12-21",
+      "path": "pack-articles-2026-12-21.json",
+      "scope": "articles",
+      "date": "2026-12-21",
+      "tabs": [
+        "home",
+        "news",
+        "detail",
+        "map"
+      ],
+      "bytes": 2696635,
+      "dates": [
+        "2026-12-21"
+      ]
+    },
+    {
+      "id": "curation-2026-12-21",
+      "path": "pack-curation-2026-12-21.json",
+      "scope": "curation",
+      "date": "2026-12-21",
+      "tabs": [
+        "home",
+        "news",
+        "detail",
+        "blog",
+        "brunch"
+      ],
+      "bytes": 73083,
+      "dates": [
+        "2026-12-21"
+      ]
+    },
+    {
+      "id": "books-part1",
+      "path": "pack-books-part1-430.json",
+      "scope": "books",
+      "date": null,
+      "tabs": [
+        "books"
+      ],
+      "bytes": 806257
+    },
+    {
+      "id": "books-part2",
+      "path": "pack-books-part2-431.json",
+      "scope": "books",
+      "date": null,
+      "tabs": [
+        "books"
+      ],
+      "bytes": 332192
+    },
+    {
+      "id": "companies-part1",
+      "path": "pack-companies-part1-430.json",
+      "scope": "companies",
+      "date": null,
+      "tabs": [
+        "map",
+        "news",
+        "companies"
+      ],
+      "bytes": 232399
+    },
+    {
+      "id": "companies-part2",
+      "path": "pack-companies-part2-431.json",
+      "scope": "companies",
+      "date": null,
+      "tabs": [
+        "map",
+        "news",
+        "companies"
+      ],
+      "bytes": 165152
+    },
+    {
+      "id": "lang-all",
+      "path": "pack-lang-all-433.json",
+      "scope": "lang",
+      "date": null,
+      "tabs": [
+        "blog",
+        "brunch",
+        "lang"
+      ],
+      "bytes": 428952
+    },
+    {
+      "id": "csg-all",
+      "path": "pack-csg-all-434.json",
+      "scope": "csg",
+      "date": null,
+      "tabs": [
+        "blog",
+        "brunch",
+        "csg"
+      ],
+      "bytes": 1030544
+    },
+    {
+      "id": "ui-remaining",
+      "path": "pack-ui-remaining-434.json",
+      "scope": "ui",
+      "date": null,
+      "tabs": [
+        "*"
+      ],
+      "bytes": 792082
+    },
+    {
+      "id": "tail",
+      "path": "pack-tail-434.json",
+      "scope": "tail",
+      "date": null,
+      "tabs": [
+        "*"
+      ],
+      "bytes": 848363
+    },
+    {
+      "id": "misc-part1",
+      "path": "pack-misc-part1-434.json",
+      "scope": "misc-part1",
+      "date": null,
+      "tabs": [
+        "*"
+      ],
+      "bytes": 721735
+    },
+    {
+      "id": "misc-part2",
+      "path": "pack-misc-part2-434.json",
+      "scope": "misc-part2",
+      "date": null,
+      "tabs": [
+        "*"
+      ],
+      "bytes": 676234
+    },
+    {
+      "id": "phase436-fixes",
+      "path": "pack-phase436-fixes.json",
+      "scope": "core",
+      "date": null,
+      "tabs": [
+        "*"
+      ],
+      "bytes": 78449
+    },
+    {
+      "id": "articles-2026-12-22",
+      "path": "pack-articles-2026-12-22.json",
+      "scope": "articles",
+      "date": "2026-12-22",
+      "tabs": [
+        "home",
+        "news",
+        "detail",
+        "map"
+      ],
+      "bytes": 375744,
+      "dates": [
+        "2026-12-22"
+      ]
+    }
+  ],
+  "chunkCount": 23,
+  "phase": "4.36",
+  "updatedAt": "2026-12-22T13:30:00+09:00"
+}

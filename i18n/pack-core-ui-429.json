@@ -1,0 +1,4099 @@
+{
+  "schemaVersion": "4.29",
+  "chunkId": "pack-core-ui-429",
+  "generatedAt": "2026-12-22T03:37:24Z",
+  "tone": "articulate 10-year-old native speaker",
+  "languages": [
+    "en",
+    "zh",
+    "ja",
+    "es"
+  ],
+  "exactCount": 291,
+  "keepOriginalCount": 182,
+  "exact": {
+    "개인 지식 OS · Phase 4.28": {
+      "en": "Personal Knowledge OS · Phase 4.28",
+      "zh": "个人知识 OS · Phase 4.28",
+      "ja": "個人知識 OS · Phase 4.28",
+      "es": "OS de Conocimiento Personal · Phase 4.28",
+      "zh-pinyin": "gè rén zhī shí"
+    },
+    "개인 지식 OS · Phase 4.29": {
+      "en": "Personal Knowledge OS · Phase 4.29",
+      "zh": "个人知识 OS · Phase 4.29",
+      "ja": "個人知識 OS · Phase 4.29",
+      "es": "OS de Conocimiento Personal · Phase 4.29",
+      "zh-pinyin": "gè rén zhī shí"
+    },
+    "Phase 1 ~ 3.16 전체 구현 현황": {
+      "en": "Full Implementation Status: Phase 1 to 3.16",
+      "zh": "Phase 1 ~ 3.16 全部实现现状",
+      "ja": "Phase 1〜3.16 全体の実装状況",
+      "es": "Estado completo de implementación: Fases 1 a 3.16",
+      "zh-pinyin": "quán bù shí xiàn xiàn zhuàng"
+    },
+    "Gmail 17통(792건 표기 · 오늘 밤 48건 포함, 국내 우선) 아카이브, 하이브리드 분석, A→B→C 연결, 서술형 동향 리포트, OPINION 3선, 역사적 맥락 DB, 표현 5세트(25개), 지식 지도(LEVEL 1~7), 간격 반복·퀴즈, 인스타 작업실, Obsidian v3.2 내보내기 +": {
+      "en": "Archive of 17 Gmail threads (792 items noted · including 48 tonight, Korea-first), hybrid analysis, A→B→C links, narrative trend reports, 3 OPINION picks, historical context DB, 5 expression sets (25 phrases), knowledge map (LEVEL 1–7), spaced repetition & quizzes, Insta Studio, Obsidian v3.2 export +",
+      "zh": "Gmail 17封邮件（标注792条 · 含今晚48条，韩国优先）归档、混合分析、A→B→C关联、叙事型趋势报告、3篇OPINION精选、历史脉络数据库、5组表达（25个）、知识地图（LEVEL 1~7）、间隔重复与测验、Insta工作室、Obsidian v3.2导出 +",
+      "ja": "Gmail 17通（792件表記・今夜48件を含む、国内優先）アーカイブ、ハイブリッド分析、A→B→C連携、記述型トレンドレポート、OPINION 3選、歴史的文脈DB、表現5セット（25個）、知識マップ（LEVEL 1〜7）、間隔反復・クイズ、インスタ工房、Obsidian v3.2エクスポート +",
+      "es": "Archivo de 17 correos de Gmail (792 elementos indicados · incluidos 48 de esta noche, prioridad Corea), análisis híbrido, conexiones A→B→C, informes narrativos de tendencias, 3 selecciones OPINION, base de contexto histórico, 5 sets de expresiones (25 frases), mapa de conocimiento (NIVEL 1–7), repetición espaciada y cuestionarios, estudio Insta, exportación Obsidian v3.2 +",
+      "zh-pinyin": "fēng yóu jiàn biāo zhù tiáo hán jīn wǎn tiáo hán guó yōu xiān guī dàng hùn hé fēn xī guān lián xù shì xíng qū shì bào gào piān jīng xuǎn lì shǐ mài luò shù jù kù zǔ biǎo dá gè zhī shí dì tú jiàn gé chóng fù yǔ cè yàn gōng zuò shì dǎo chū"
+    },
+    "통합 검색창": {
+      "en": "Unified Search Bar",
+      "zh": "统一搜索栏",
+      "ja": "統合検索バー",
+      "es": "Barra de búsqueda unificada",
+      "zh-pinyin": "tǒng yī sōu suǒ lán"
+    },
+    "및": {
+      "en": "and",
+      "zh": "以及",
+      "ja": "および",
+      "es": "y",
+      "zh-pinyin": "yǐ jí"
+    },
+    "Phase 3 8대 모듈": {
+      "en": "8 Core Phase 3 Modules",
+      "zh": "Phase 3 八大模块",
+      "ja": "Phase 3 の8大モジュール",
+      "es": "8 módulos principales de la Fase 3",
+      "zh-pinyin": "bā dà mó kuài"
+    },
+    "(10단계 토론 채팅, 분야 간 융합·전이, 12대 사고력 훈련실, 표현력 훈련실, 영어·중국어 언어 학습실, 인격·신념·관계 성장 기록, 다중 AI 컨텍스트 생성기, SVG 지식 연결 그래프)이 모두 실제 동작합니다.": {
+      "en": "(10-step debate chat, cross-field fusion & transfer, 12 thinking skills lab, expression lab, English & Chinese language lab, character/belief/relationship growth log, multi-AI context builder, and SVG knowledge graph) are all live and working.",
+      "zh": "（10步辩论聊天、跨领域融合与迁移、12大思维力训练室、表达力训练室、英中语言学习室、品格·信念·关系成长记录、多AI上下文生成器、SVG知识连接图）全部实际运行。",
+      "ja": "（10段階ディベートチャット、分野間融合・転移、12大思考力トレーニング室、表現力トレーニング室、英語・中国語学習室、人格・信念・関係成長記録、マルチAIコンテキスト生成器、SVG知識接続グラフ）がすべて実際に動作しています。",
+      "es": "(chat de debate de 10 pasos, fusión y transferencia entre disciplinas, laboratorio de 12 habilidades de pensamiento, laboratorio de expresión, laboratorio de inglés y chino, registro de crecimiento de carácter/creencias/relaciones, generador de contexto multi-AI y grafo de conocimiento SVG) funcionan todos en tiempo real.",
+      "zh-pinyin": "bù biàn lùn liáo tiān kuà lǐng yù róng hé yǔ qiān yí dà sī wéi lì xùn liàn shì biǎo dá lì xùn liàn shì yīng zhōng yǔ yán xué xí shì pǐn gé xìn niàn guān xì chéng zhǎng jì lù duō shàng xià wén shēng chéng qì zhī shí lián jiē tú quán bù shí jì yùn xíng"
+    },
+    "교체할 파일:": {
+      "en": "Files to replace:",
+      "zh": "需要替换的文件：",
+      "ja": "差し替えるファイル：",
+      "es": "Archivos a reemplazar:",
+      "zh-pinyin": "xū yào tì huàn de wén jiàn"
+    },
+    "그대로 유지할 파일:": {
+      "en": "Files to keep unchanged:",
+      "zh": "保持不变的文件：",
+      "ja": "そのまま残すファイル：",
+      "es": "Archivos a mantener sin cambios:",
+      "zh-pinyin": "bǎo chí bù biàn de wén jiàn"
+    },
+    "기존 GitHub의": {
+      "en": "Your existing GitHub",
+      "zh": "现有 GitHub 上的",
+      "ja": "既存の GitHub の",
+      "es": "Tu archivo existente en GitHub",
+      "zh-pinyin": "xiàn yǒu shàng de"
+    },
+    "(본인 Apps Script 웹 앱 URL이 들어있는 파일은 덮어쓰지 마세요!)": {
+      "en": "(Do not overwrite the file that holds your own Apps Script web app URL!)",
+      "zh": "（请勿覆盖保存着你本人 Apps Script 网页应用 URL 的文件！）",
+      "ja": "（ご自身の Apps Script ウェブアプリ URL が入ったファイルは上書きしないでください！）",
+      "es": "(¡No sobrescribas el archivo que contiene la URL de tu propia aplicación web de Apps Script!)",
+      "zh-pinyin": "qǐng wù fù gài bǎo cún zhe nǐ běn rén wǎng yè yìng yòng de wén jiàn"
+    },
+    "선택 사항: Phase 3 시트 탭(": {
+      "en": "Optional: To use Phase 3 Sheet tabs (",
+      "zh": "可选：若要使用 Phase 3 表格标签页（",
+      "ja": "任意：Phase 3 のシートタブ（",
+      "es": "Opcional: para usar las pestañas de hoja de la Fase 3 (",
+      "zh-pinyin": "kě xuǎn ruò yào shǐ yòng biǎo gé biāo qiān yè"
+    },
+    ") 및": {
+      "en": ") and",
+      "zh": "）以及",
+      "ja": "）および",
+      "es": ") y",
+      "zh-pinyin": "yǐ jí"
+    },
+    "코칭을 쓰려면": {
+      "en": "coaching, paste",
+      "zh": "辅导功能，请将",
+      "ja": "コーチングを使うには、",
+      "es": "la tutoría, pega",
+      "zh-pinyin": "fǔ dǎo gōng néng qǐng jiāng"
+    },
+    "를 Apps Script에 붙여넣고 새 버전으로 배포하세요.": {
+      "en": "into Apps Script and deploy it as a new version.",
+      "zh": "粘贴到 Apps Script 中并部署为新版本。",
+      "ja": "を Apps Script に貼り付け、新しいバージョンとしてデプロイしてください。",
+      "es": "en Apps Script y despliégalo como una nueva versión.",
+      "zh-pinyin": "zhān tiē dào zhōng bìng bù shǔ wèi xīn bǎn běn"
+    },
+    "API 키(": {
+      "en": "Never put API keys (",
+      "zh": "切勿在公开前端代码中包含 API 密钥（",
+      "ja": "API キー（",
+      "es": "Nunca incluyas claves de API (",
+      "zh-pinyin": "qiè wù zài gōng kāi qián duān dài mǎ zhōng bāo hán mì yào"
+    },
+    "), 시트 ID 등은 공개 프런트엔드 코드에 절대 포함하지 않습니다. 모든 비밀값은 Google Apps Script [프로젝트 설정 > 스크립트 속성]에만 보관합니다.": {
+      "en": "), Sheet IDs, or other secrets in public front-end code. Store every secret strictly in Google Apps Script [Project Settings > Script Properties].",
+      "zh": "）、表格 ID 等敏感信息。所有密钥仅保存在 Google Apps Script 的 [项目设置 > 脚本属性] 中。",
+      "ja": "）やシート ID などは公開フロントエンドのコードに絶対に含めないでください。すべての秘密値は Google Apps Script の [プロジェクトの設定 > スクリプト プロパティ] にのみ保管します。",
+      "es": "), ID de hojas ni otros secretos en el código público del frontend. Guarda cada secreto únicamente en Google Apps Script [Configuración del proyecto > Propiedades del script].",
+      "zh-pinyin": "biǎo gé děng mǐn gǎn xìn xī suǒ yǒu mì yào jǐn bǎo cún zài de xiàng mù shè zhì jiǎo běn shǔ xìng zhōng"
+    },
+    "팟캐스트 상단 고정 연속 재생 플레이어": {
+      "en": "Pinned top podcast continuous player",
+      "zh": "顶部固定播客连续播放器",
+      "ja": "上部固定ポッドキャスト連続再生プレーヤー",
+      "es": "Reproductor continuo de pódcast fijado arriba",
+      "zh-pinyin": "dǐng bù gù dìng bō kè lián xù bō fàng qì"
+    },
+    "팟캐스트 쇼 선택": {
+      "en": "Select a podcast show",
+      "zh": "选择播客节目",
+      "ja": "ポッドキャスト番組を選択",
+      "es": "Seleccionar un programa de pódcast",
+      "zh-pinyin": "xuǎn zé bō kè jié mù"
+    },
+    "재생 또는 일시정지": {
+      "en": "Play or pause",
+      "zh": "播放或暂停",
+      "ja": "再生または一時停止",
+      "es": "Reproducir o pausar",
+      "zh-pinyin": "bō fàng huò zàn tíng"
+    },
+    "재생/일시정지": {
+      "en": "Play/Pause",
+      "zh": "播放/暂停",
+      "ja": "再生/一時停止",
+      "es": "Reproducir/Pausar",
+      "zh-pinyin": "bō fàng zàn tíng"
+    },
+    "15초 뒤로": {
+      "en": "Back 15 seconds",
+      "zh": "后退15秒",
+      "ja": "15秒戻る",
+      "es": "Retroceder 15 segundos",
+      "zh-pinyin": "hòu tuì miǎo"
+    },
+    "15초 앞으로": {
+      "en": "Forward 15 seconds",
+      "zh": "前进15秒",
+      "ja": "15秒進む",
+      "es": "Adelantar 15 segundos",
+      "zh-pinyin": "qián jìn miǎo"
+    },
+    "재생 진행 시크바": {
+      "en": "Playback progress seek bar",
+      "zh": "播放进度条",
+      "ja": "再生位置シークバー",
+      "es": "Barra de progreso de reproducción",
+      "zh-pinyin": "bō fàng jìn dù tiáo"
+    },
+    "재생 속도": {
+      "en": "Playback speed",
+      "zh": "播放速度",
+      "ja": "再生速度",
+      "es": "Velocidad de reproducción",
+      "zh-pinyin": "bō fàng sù dù"
+    },
+    "에피소드 목록 및 상세 설정 펼치기": {
+      "en": "Expand episode list and detailed settings",
+      "zh": "展开单集列表与详细设置",
+      "ja": "エピソード一覧と詳細設定を開く",
+      "es": "Expandir lista de episodios y ajustes detallados",
+      "zh-pinyin": "zhǎn kāi dān jí liè biǎo yǔ xiáng xì shè zhì"
+    },
+    "팟캐스트 쇼 빠른 선택": {
+      "en": "Quick-pick a podcast show",
+      "zh": "快速选择播客节目",
+      "ja": "ポッドキャスト番組クイック選択",
+      "es": "Selección rápida de pódcast",
+      "zh-pinyin": "kuài sù xuǎn zé bō kè jié mù"
+    },
+    "에피소드 선택": {
+      "en": "Select an episode",
+      "zh": "选择单集",
+      "ja": "エピソードを選択",
+      "es": "Seleccionar un episodio",
+      "zh-pinyin": "xuǎn zé dān jí"
+    },
+    "RSS 최신 목록 새로고침": {
+      "en": "Refresh latest RSS list",
+      "zh": "刷新最新 RSS 列表",
+      "ja": "最新の RSS リストを更新",
+      "es": "Actualizar la lista RSS más reciente",
+      "zh-pinyin": "shuā xīn zuì xīn liè biǎo"
+    },
+    "RSS 새로고침": {
+      "en": "Refresh RSS",
+      "zh": "刷新 RSS",
+      "ja": "RSS 更新",
+      "es": "Actualizar RSS",
+      "zh-pinyin": "shuā xīn"
+    },
+    "음소거 토글": {
+      "en": "Toggle mute",
+      "zh": "切换静音",
+      "ja": "ミュート切り替え",
+      "es": "Activar o desactivar silencio",
+      "zh-pinyin": "qiè huàn jìng yīn"
+    },
+    "볼륨 조절": {
+      "en": "Adjust volume",
+      "zh": "调节音量",
+      "ja": "音量を調整",
+      "es": "Ajustar volumen",
+      "zh-pinyin": "tiáo jié yīn liàng"
+    },
+    "목록 접기": {
+      "en": "Collapse list",
+      "zh": "收起列表",
+      "ja": "一覧を閉じる",
+      "es": "Contraer lista",
+      "zh-pinyin": "shōu qǐ liè biǎo"
+    },
+    "검색 모드 전환": {
+      "en": "Switch search mode",
+      "zh": "切换搜索模式",
+      "ja": "検索モードを切り替え",
+      "es": "Cambiar modo de búsqueda",
+      "zh-pinyin": "qiè huàn sōu suǒ mó shì"
+    },
+    "통합 검색 결과": {
+      "en": "Unified search results",
+      "zh": "统一搜索结果",
+      "ja": "統合検索結果",
+      "es": "Resultados de búsqueda unificada",
+      "zh-pinyin": "tǒng yī sōu suǒ jié guǒ"
+    },
+    "한국어": {
+      "en": "Korean",
+      "zh": "韩语",
+      "ja": "韓国語",
+      "es": "Coreano",
+      "zh-pinyin": "hán yǔ"
+    },
+    "저장 상태: 브라우저 localStorage (APPS_SCRIPT_WEBAPP_URL 설정 시 Google Sheets 양방향 동기화)": {
+      "en": "Save status: browser localStorage (two-way Google Sheets sync when APPS_SCRIPT_WEBAPP_URL is set)",
+      "zh": "保存状态：浏览器 localStorage（设置 APPS_SCRIPT_WEBAPP_URL 后支持 Google Sheets 双向同步）",
+      "ja": "保存状態：ブラウザ localStorage（APPS_SCRIPT_WEBAPP_URL 設定時は Google Sheets と双方向同期）",
+      "es": "Estado de guardado: localStorage del navegador (sincronización bidireccional con Google Sheets si se configura APPS_SCRIPT_WEBAPP_URL)",
+      "zh-pinyin": "bǎo cún zhuàng tài liú lǎn qì shè zhì hòu zhī chí shuāng xiàng tóng bù"
+    },
+    "상위 메뉴 그룹": {
+      "en": "Top menu groups",
+      "zh": "顶部菜单分组",
+      "ja": "上位メニューグループ",
+      "es": "Grupos del menú superior",
+      "zh-pinyin": "dǐng bù cài dān fēn zǔ"
+    },
+    "확대 보기 닫기": {
+      "en": "Close enlarged view",
+      "zh": "关闭放大视图",
+      "ja": "拡大表示を閉じる",
+      "es": "Cerrar vista ampliada",
+      "zh-pinyin": "guān bì fàng dà shì tú"
+    },
+    "AI 패널 닫기": {
+      "en": "Close AI panel",
+      "zh": "关闭 AI 面板",
+      "ja": "AI パネルを閉じる",
+      "es": "Cerrar panel de IA",
+      "zh-pinyin": "guān bì miàn bǎn"
+    },
+    "전체": {
+      "en": "All",
+      "zh": "全部",
+      "ja": "すべて",
+      "es": "Todo",
+      "zh-pinyin": "quán bù"
+    },
+    "서울": {
+      "en": "Seoul",
+      "zh": "首尔",
+      "ja": "ソウル",
+      "es": "Seúl",
+      "zh-pinyin": "shǒu ěr"
+    },
+    "대구": {
+      "en": "Daegu",
+      "zh": "大邱",
+      "ja": "大邱",
+      "es": "Daegu",
+      "zh-pinyin": "dà qiū"
+    },
+    "부산": {
+      "en": "Busan",
+      "zh": "釜山",
+      "ja": "釜山",
+      "es": "Busan",
+      "zh-pinyin": "fǔ shān"
+    },
+    "제주": {
+      "en": "Jeju",
+      "zh": "济州",
+      "ja": "済州",
+      "es": "Jeju",
+      "zh-pinyin": "jì zhōu"
+    },
+    "강원": {
+      "en": "Gangwon",
+      "zh": "江原",
+      "ja": "江原",
+      "es": "Gangwon",
+      "zh-pinyin": "jiāng yuán"
+    },
+    "통계지리정보서비스 (SGIS)": {
+      "en": "Statistical Geographic Information Service (SGIS)",
+      "zh": "统计地理信息服务 (SGIS)",
+      "ja": "統計地理情報サービス (SGIS)",
+      "es": "Servicio de Información Geográfica Estadística (SGIS)",
+      "zh-pinyin": "tǒng jì dì lǐ xìn xī fú wù"
+    },
+    "지도 기반 인구·가구·사업체·생활권역 시각화": {
+      "en": "Map-based view of population, households, businesses, and living zones",
+      "zh": "基于地图的人口、家庭、企业与生活圈可视化",
+      "ja": "地図ベースの人口・世帯・事業所・生活圏の可視化",
+      "es": "Visualización en mapa de población, hogares, empresas y zonas de vida",
+      "zh-pinyin": "jī yú dì tú de rén kǒu jiā tíng qǐ yè yǔ shēng huó quān kě shì huà"
+    },
+    "국가데이터처 (구 통계청)": {
+      "en": "National Data Office (formerly Statistics Korea)",
+      "zh": "国家数据处（原统计厅）",
+      "ja": "国家データ処（旧統計庁）",
+      "es": "Oficina Nacional de Datos (antigua Estadística de Corea)",
+      "zh-pinyin": "guó jiā shù jù chù yuán tǒng jì tīng"
+    },
+    "국가승인통계·100대 지표·마이크로데이터": {
+      "en": "Official national statistics, top 100 indicators, and microdata",
+      "zh": "国家认可统计、100大指标与微观数据",
+      "ja": "国家承認統計・100大指標・マイクロデータ",
+      "es": "Estadísticas nacionales oficiales, 100 indicadores clave y microdatos",
+      "zh-pinyin": "guó jiā rèn kě tǒng jì dà zhǐ biāo yǔ wēi guān shù jù"
+    },
+    "국토정보플랫폼 연계 (공공데이터포털)": {
+      "en": "National Land Information Platform link (Public Data Portal)",
+      "zh": "国土信息平台链接（公共数据门户）",
+      "ja": "国土情報プラットフォーム連携（公共データポータル）",
+      "es": "Enlace a la Plataforma de Información Territorial (Portal de Datos Públicos)",
+      "zh-pinyin": "guó tǔ xìn xī píng tái liàn jiē gōng gòng shù jù mén hù"
+    },
+    "국토지리정보원 국토지표·접근성 통계지도 데이터": {
+      "en": "National land indicators and accessibility map data from NGII",
+      "zh": "国土地理信息院国土指标与可达性统计地图数据",
+      "ja": "国土地理情報院の国土指標・アクセス性統計地図データ",
+      "es": "Indicadores territoriales y datos cartográficos de accesibilidad del NGII",
+      "zh-pinyin": "guó tǔ dì lǐ xìn xī yuàn guó tǔ zhǐ biāo yǔ kě dá xìng tǒng jì dì tú shù jù"
+    },
+    "KOSIS 국가통계포털": {
+      "en": "KOSIS National Statistics Portal",
+      "zh": "KOSIS 国家统计门户",
+      "ja": "KOSIS 国家統計ポータル",
+      "es": "Portal Nacional de Estadísticas KOSIS",
+      "zh-pinyin": "guó jiā tǒng jì mén hù"
+    },
+    "전 분야 국가승인통계·e-지방지표 원스톱 조회": {
+      "en": "One-stop lookup for official statistics and local indicators across every field",
+      "zh": "一站式查询全领域国家认可统计与地方指标",
+      "ja": "全分野の国家承認統計・地方指標をワンストップ検索",
+      "es": "Consulta en un solo lugar de estadísticas oficiales e indicadores locales en todas las áreas",
+      "zh-pinyin": "yī zhàn shì chá xún quán lǐng yù guó jiā rèn kě tǒng jì yǔ dì fāng zhǐ biāo"
+    },
+    "행정안전부 주민등록 인구통계": {
+      "en": "Ministry of the Interior resident registration population stats",
+      "zh": "行政安全部居民登记人口统计",
+      "ja": "行政安全部 住民登録人口統計",
+      "es": "Estadísticas de población registrada del Ministerio del Interior",
+      "zh-pinyin": "xíng zhèng ān quán bù jū mín dēng jì rén kǒu tǒng jì"
+    },
+    "시도·시군구·읍면동 월별 주민등록 인구·세대 현황": {
+      "en": "Monthly registered population and households by province, city, and neighborhood",
+      "zh": "按市道、市郡区、邑面洞查询月度居民登记人口与户数",
+      "ja": "市道・市郡区・邑面洞別の月次住民登録人口・世帯数",
+      "es": "Población y hogares registrados mensualmente por provincia, ciudad y barrio",
+      "zh-pinyin": "àn shì dào shì jùn qū yì miàn dòng chá xún yuè dù jū mín dēng jì rén kǒu yǔ hù shù"
+    },
+    "산림임업통계플랫폼 (KFSS)": {
+      "en": "Korea Forest Statistics Service (KFSS)",
+      "zh": "森林林业统计平台 (KFSS)",
+      "ja": "山林林業統計プラットフォーム (KFSS)",
+      "es": "Servicio de Estadísticas Forestales de Corea (KFSS)",
+      "zh-pinyin": "sēn lín lín yè tǒng jì píng tái"
+    },
+    "전국 국토·산림면적·산림자원 공식 통계": {
+      "en": "Official nationwide statistics on land area, forests, and timber resources",
+      "zh": "全国国土、森林面积与森林资源官方统计",
+      "ja": "全国の国土・森林面積・森林資源の公式統計",
+      "es": "Estadísticas oficiales nacionales de territorio, bosques y recursos forestales",
+      "zh-pinyin": "quán guó guó tǔ sēn lín miàn jī yǔ sēn lín zī yuán guān fāng tǒng jì"
+    },
+    "지역통계 연계 (시도별 인구현황 KOSIS)": {
+      "en": "Regional statistics link (population by province on KOSIS)",
+      "zh": "地区统计链接（KOSIS 各市道人口现状）",
+      "ja": "地域統計連携（KOSIS 市道別人口現況）",
+      "es": "Enlace a estadísticas regionales (población por provincia en KOSIS)",
+      "zh-pinyin": "dì qū tǒng jì liàn jiē gè shì dào rén kǒu xiàn zhuàng"
+    },
+    "행정구역별 주민등록 인구·지역 지표 비교 조회": {
+      "en": "Compare registered population and local indicators across administrative areas",
+      "zh": "按行政区对比查询居民登记人口与地区指标",
+      "ja": "行政区域別の住民登録人口・地域指標の比較検索",
+      "es": "Comparación de población registrada e indicadores locales por área administrativa",
+      "zh-pinyin": "àn xíng zhèng qū duì bǐ chá xún jū mín dēng jì rén kǒu yǔ dì qū zhǐ biāo"
+    },
+    "공공데이터포털 (DATA.GO.KR)": {
+      "en": "Public Data Portal (DATA.GO.KR)",
+      "zh": "公共数据门户 (DATA.GO.KR)",
+      "ja": "公共データポータル (DATA.GO.KR)",
+      "es": "Portal de Datos Públicos (DATA.GO.KR)",
+      "zh-pinyin": "gōng gòng shù jù mén hù"
+    },
+    "국가 공공데이터·CSV·OpenAPI 통합 검색": {
+      "en": "Unified search for public datasets, CSV files, and OpenAPIs",
+      "zh": "国家公共数据、CSV 与 OpenAPI 统一搜索",
+      "ja": "国の公共データ・CSV・OpenAPI 統合検索",
+      "es": "Búsqueda unificada de datos públicos, CSV y OpenAPI",
+      "zh-pinyin": "guó jiā gōng gòng shù jù yǔ tǒng yī sōu suǒ"
+    },
+    "구미시": {
+      "en": "Gumi",
+      "zh": "龟尾市",
+      "ja": "亀尾市",
+      "es": "Gumi",
+      "zh-pinyin": "guī wěi shì"
+    },
+    "구미시 (경북 기본)": {
+      "en": "Gumi (Gyeongbuk default)",
+      "zh": "龟尾市（庆北默认）",
+      "ja": "亀尾市（慶北デフォルト）",
+      "es": "Gumi (predeterminada de Gyeongbuk)",
+      "zh-pinyin": "guī wěi shì qìng běi mò rèn"
+    },
+    "영남권": {
+      "en": "Yeongnam Region",
+      "zh": "岭南圈",
+      "ja": "嶺南圏",
+      "es": "Región de Yeongnam",
+      "zh-pinyin": "lǐng nán quān"
+    },
+    "경북 내륙 분지형 · 일교차 대비 레이어드 권장": {
+      "en": "Inland Gyeongbuk basin · Layer up for big day-to-night temperature swings",
+      "zh": "庆北内陆盆地 · 昼夜温差大，建议分层穿搭",
+      "ja": "慶北の内陸盆地・寒暖差に備えた重ね着を推奨",
+      "es": "Cuenca interior de Gyeongbuk · Se recomienda vestirse por capas por el cambio térmico",
+      "zh-pinyin": "qìng běi nèi lù pén dì zhòu yè wēn chà dà jiàn yì fēn céng chuān dā"
+    },
+    "서울특별시": {
+      "en": "Seoul",
+      "zh": "首尔特别市",
+      "ja": "ソウル特別市",
+      "es": "Seúl",
+      "zh-pinyin": "shǒu ěr tè bié shì"
+    },
+    "수도권": {
+      "en": "Capital Area",
+      "zh": "首都圈",
+      "ja": "首都圏",
+      "es": "Área Metropolitana",
+      "zh-pinyin": "shǒu dū quān"
+    },
+    "수도권 도심 · 출퇴근 강풍·체감온도 유의": {
+      "en": "Capital city center · Watch for strong winds and wind chill on commutes",
+      "zh": "首都圈市区 · 通勤时注意大风与体感温度",
+      "ja": "首都圏都心・通勤時の強風と体感温度に注意",
+      "es": "Centro urbano metropolitano · Cuidado con vientos fuertes y sensación térmica al viajar",
+      "zh-pinyin": "shǒu dū quān shì qū tōng qín shí zhù yì dà fēng yǔ tǐ gǎn wēn dù"
+    },
+    "부산광역시": {
+      "en": "Busan",
+      "zh": "釜山广域市",
+      "ja": "釜山広域市",
+      "es": "Busan",
+      "zh-pinyin": "fǔ shān guǎng yù shì"
+    },
+    "해안성 기후 · 바닷바람 방풍 아우터 권장": {
+      "en": "Coastal climate · Windproof outer layer recommended for sea breezes",
+      "zh": "海洋性气候 · 建议穿防风外套应对海风",
+      "ja": "海岸性気候・海風を防ぐ防風アウターを推奨",
+      "es": "Clima costero · Se recomienda abrigo cortaviento frente a la brisa marina",
+      "zh-pinyin": "hǎi yáng xìng qì hòu jiàn yì chuān fáng fēng wài tào yìng duì hǎi fēng"
+    },
+    "대구광역시": {
+      "en": "Daegu",
+      "zh": "大邱广域市",
+      "ja": "大邱広域市",
+      "es": "Daegu",
+      "zh-pinyin": "dà qiū guǎng yù shì"
+    },
+    "분지형 · 낮·밤 기온 차 큼": {
+      "en": "Basin terrain · Wide temperature swing between day and night",
+      "zh": "盆地地形 · 昼夜温差较大",
+      "ja": "盆地地形・昼夜の気温差が大きい",
+      "es": "Terreno en cuenca · Gran diferencia de temperatura entre el día y la noche",
+      "zh-pinyin": "pén dì dì xíng zhòu yè wēn chà jiào dà"
+    },
+    "인천광역시": {
+      "en": "Incheon",
+      "zh": "仁川广域市",
+      "ja": "仁川広域市",
+      "es": "Incheon",
+      "zh-pinyin": "rén chuān guǎng yù shì"
+    },
+    "서해안 · 해풍과 미세먼지 동시 체크": {
+      "en": "West coast · Check both sea breeze and fine dust levels",
+      "zh": "西海岸 · 同时关注海风与细颗粒物",
+      "ja": "西海岸・海風とPM2.5を同時にチェック",
+      "es": "Costa oeste · Revisa tanto la brisa marina como el polvo fino",
+      "zh-pinyin": "xī hǎi àn tóng shí guān zhù hǎi fēng yǔ xì kē lì wù"
+    },
+    "전남광주통합특별시(광주)": {
+      "en": "Jeonnam-Gwangju Metro City (Gwangju)",
+      "zh": "全南光州统合特别市（光州）",
+      "ja": "全南光州統合特別市（光州）",
+      "es": "Ciudad Metro Integrada de Jeonnam-Gwangju (Gwangju)",
+      "zh-pinyin": "quán nán guāng zhōu tǒng hé tè bié shì guāng zhōu"
+    },
+    "호남권": {
+      "en": "Honam Region",
+      "zh": "湖南圈",
+      "ja": "湖南圏",
+      "es": "Región de Honam",
+      "zh-pinyin": "hú nán quān"
+    },
+    "호남 내륙 · 겨울철 눈/안개 변동 유의": {
+      "en": "Inland Honam · Watch for shifting snow and fog in winter",
+      "zh": "湖南内陆 · 冬季注意降雪与大雾变化",
+      "ja": "湖南内陸・冬の雪や霧の変動に注意",
+      "es": "Interior de Honam · Atento a cambios de nieve y niebla en invierno",
+      "zh-pinyin": "hú nán nèi lù dōng jì zhù yì jiàng xuě yǔ dà wù biàn huà"
+    },
+    "대전광역시": {
+      "en": "Daejeon",
+      "zh": "大田广域市",
+      "ja": "大田広域市",
+      "es": "Daejeon",
+      "zh-pinyin": "dà tián guǎng yù shì"
+    },
+    "충청권": {
+      "en": "Chungcheong Region",
+      "zh": "忠清圈",
+      "ja": "忠清圏",
+      "es": "Región de Chungcheong",
+      "zh-pinyin": "zhōng qīng quān"
+    },
+    "중부 내륙 · 새벽 최저기온 하강 대비": {
+      "en": "Central inland · Prepare for sharp drops in early-morning lows",
+      "zh": "中部内陆 · 留意凌晨最低气温下降",
+      "ja": "中部内陸・明け方の最低気温低下に備える",
+      "es": "Interior central · Prepárate para bajas temperaturas al amanecer",
+      "zh-pinyin": "zhōng bù nèi lù liú yì líng chén zuì dī qì wēn xià jiàng"
+    },
+    "울산광역시": {
+      "en": "Ulsan",
+      "zh": "蔚山广域市",
+      "ja": "蔚山広域市",
+      "es": "Ulsan",
+      "zh-pinyin": "wèi shān guǎng yù shì"
+    },
+    "동남해안 · 바람 세기에 따라 체감온도 급락": {
+      "en": "Southeast coast · Wind chill drops sharply with stronger gusts",
+      "zh": "东南海岸 · 随风力增强体感温度骤降",
+      "ja": "東南海岸・風の強さ次第で体感温度が急低下",
+      "es": "Costa sureste · La sensación térmica baja rápido cuando aumenta el viento",
+      "zh-pinyin": "dōng nán hǎi àn suí fēng lì zēng qiáng tǐ gǎn wēn dù zhòu jiàng"
+    },
+    "세종특별자치시": {
+      "en": "Sejong",
+      "zh": "世宗特别自治市",
+      "ja": "世宗特別自治市",
+      "es": "Sejong",
+      "zh-pinyin": "shì zōng tè bié zì zhì shì"
+    },
+    "중부 내륙 · 출퇴근 새벽 안개·서리 유의": {
+      "en": "Central inland · Watch for dawn fog and frost on commutes",
+      "zh": "中部内陆 · 通勤注意凌晨大雾与霜冻",
+      "ja": "中部内陸・通勤時の朝霧や霜に注意",
+      "es": "Interior central · Cuidado con la niebla y la escarcha al amanecer",
+      "zh-pinyin": "zhōng bù nèi lù tōng qín zhù yì líng chén dà wù yǔ shuāng dòng"
+    },
+    "경기도(수원)": {
+      "en": "Gyeonggi-do (Suwon)",
+      "zh": "京畿道（水原）",
+      "ja": "京畿道（水原）",
+      "es": "Gyeonggi-do (Suwon)",
+      "zh-pinyin": "jīng jī dào shuǐ yuán"
+    },
+    "수도권 남부 · 아침 영하권 보온 레이어드 권장": {
+      "en": "Southern capital area · Warm layers advised for sub-zero mornings",
+      "zh": "首都圈南部 · 早晨零下，建议保暖叠穿",
+      "ja": "首都圏南部・朝の氷点下に備えた保温重ね着を推奨",
+      "es": "Sur metropolitano · Capas abrigadas para mañanas bajo cero",
+      "zh-pinyin": "shǒu dū quān nán bù zǎo chén líng xià jiàn yì bǎo nuǎn dié chuān"
+    },
+    "강원특별자치도(춘천)": {
+      "en": "Gangwon State (Chuncheon)",
+      "zh": "江原特别自治道（春川）",
+      "ja": "江原特別自治道（春川）",
+      "es": "Gangwon (Chuncheon)",
+      "zh-pinyin": "jiāng yuán tè bié zì zhì dào chūn chuān"
+    },
+    "강원권": {
+      "en": "Gangwon Region",
+      "zh": "江原圈",
+      "ja": "江原圏",
+      "es": "Región de Gangwon",
+      "zh-pinyin": "jiāng yuán quān"
+    },
+    "강원 영서 내륙 · 한파·결빙·헤비 패딩 필수": {
+      "en": "Western inland Gangwon · Heavy down coat essential for cold waves and ice",
+      "zh": "江原岭西内陆 · 寒潮结冰，厚羽绒服必备",
+      "ja": "江原嶺西内陸・寒波や凍結に厚手ダウンが必須",
+      "es": "Interior oeste de Gangwon · Abrigo grueso esencial por heladas y hielo",
+      "zh-pinyin": "jiāng yuán lǐng xī nèi lù hán cháo jié bīng hòu yǔ róng fú bì bèi"
+    },
+    "충청북도(청주)": {
+      "en": "Chungcheongbuk-do (Cheongju)",
+      "zh": "忠清北道（清州）",
+      "ja": "忠清北道（清州）",
+      "es": "Chungcheongbuk-do (Cheongju)",
+      "zh-pinyin": "zhōng qīng běi dào qīng zhōu"
+    },
+    "중부 내륙 · 건조한 공기·일교차 유의": {
+      "en": "Central inland · Watch for dry air and big daily temperature swings",
+      "zh": "中部内陆 · 注意空气干燥与昼夜温差",
+      "ja": "中部内陸・乾燥した空気と寒暖差に注意",
+      "es": "Interior central · Cuidado con el aire seco y los cambios térmicos",
+      "zh-pinyin": "zhōng bù nèi lù zhù yì kōng qì gān zào yǔ zhòu yè wēn chà"
+    },
+    "충청남도(홍성)": {
+      "en": "Chungcheongnam-do (Hongseong)",
+      "zh": "忠清南道（洪城）",
+      "ja": "忠清南道（洪城）",
+      "es": "Chungcheongnam-do (Hongseong)",
+      "zh-pinyin": "zhōng qīng nán dào hóng chéng"
+    },
+    "서해안 인접 · 북서풍·강풍 체감온도 하락 대비": {
+      "en": "Near west coast · Brace for cold northwest winds lowering wind chill",
+      "zh": "临近西海岸 · 防备西北强风拉低体感温度",
+      "ja": "西海岸隣接・北西の強風による体感温度低下に注意",
+      "es": "Cerca de la costa oeste · Prepárate para vientos del noroeste que enfrían",
+      "zh-pinyin": "lín jìn xī hǎi àn fáng bèi xī běi qiáng fēng lā dī tǐ gǎn wēn dù"
+    },
+    "전북특별자치도(전주)": {
+      "en": "Jeonbuk State (Jeonju)",
+      "zh": "全北特别自治道（全州）",
+      "ja": "全北特別自治道（全州）",
+      "es": "Jeonbuk (Jeonju)",
+      "zh-pinyin": "quán běi tè bié zì zhì dào quán zhōu"
+    },
+    "호남 내륙 · 서해안발 눈·비 유입 시 방수 신발": {
+      "en": "Inland Honam · Wear waterproof shoes when snow or rain rolls in from the west coast",
+      "zh": "湖南内陆 · 西海岸降雪降雨来袭时穿防水鞋",
+      "ja": "湖南内陸・西海岸からの雪や雨には防水靴が安心",
+      "es": "Interior de Honam · Usa calzado impermeable cuando llegue lluvia o nieve del oeste",
+      "zh-pinyin": "hú nán nèi lù xī hǎi àn jiàng xuě jiàng yǔ lái xí shí chuān fáng shuǐ xié"
+    },
+    "경상북도(안동)": {
+      "en": "Gyeongsangbuk-do (Andong)",
+      "zh": "庆尚北道（安东）",
+      "ja": "慶尚北道（安東）",
+      "es": "Gyeongsangbuk-do (Andong)",
+      "zh-pinyin": "qìng shàng běi dào ān dōng"
+    },
+    "경북 북부 내륙 · 새벽 최저기온 하강 폭 큼": {
+      "en": "Northern inland Gyeongbuk · Early-morning lows drop sharply",
+      "zh": "庆北北部内陆 · 凌晨最低气温降幅大",
+      "ja": "慶北北部内陸・明け方の最低気温の下げ幅が大きい",
+      "es": "Interior norte de Gyeongbuk · Fuerte caída de temperatura al amanecer",
+      "zh-pinyin": "qìng běi běi bù nèi lù líng chén zuì dī qì wēn jiàng fú dà"
+    },
+    "경상남도(창원)": {
+      "en": "Gyeongsangnam-do (Changwon)",
+      "zh": "庆尚南道（昌原）",
+      "ja": "慶尚南道（昌原）",
+      "es": "Gyeongsangnam-do (Changwon)",
+      "zh-pinyin": "qìng shàng nán dào chāng yuán"
+    },
+    "남해안 인접 · 낮 포근·밤 쌀쌀 일교차 대비": {
+      "en": "Near south coast · Mild days and chilly nights call for easy layers",
+      "zh": "临近南海岸 · 白天温暖夜晚微凉，注意温差",
+      "ja": "南海岸隣接・昼は暖かく夜は冷える寒暖差に備える",
+      "es": "Cerca de la costa sur · Días templados y noches frescas; lleva capas ligeras",
+      "zh-pinyin": "lín jìn nán hǎi àn bái tiān wēn nuǎn yè wǎn wēi liáng zhù yì wēn chà"
+    },
+    "제주특별자치도(제주)": {
+      "en": "Jeju Special Self-Governing Province (Jeju)",
+      "zh": "济州特别自治道（济州）",
+      "ja": "済州特別自治道（済州）",
+      "es": "Provincia de Jeju (Jeju)",
+      "zh-pinyin": "jì zhōu tè bié zì zhì dào jì zhōu"
+    },
+    "제주권": {
+      "en": "Jeju Region",
+      "zh": "济州圈",
+      "ja": "済州圏",
+      "es": "Región de Jeju",
+      "zh-pinyin": "jì zhōu quān"
+    },
+    "도서 해양성 · 갑작스러운 비·강풍 대비 방수 겉옷": {
+      "en": "Island maritime climate · Pack a waterproof shell for sudden rain and gusts",
+      "zh": "海岛海洋性气候 · 备好防水外套应对阵雨和大风",
+      "ja": "島嶼海洋性・急な雨や強風に備えた防水アウター",
+      "es": "Clima marítimo insular · Lleva chaqueta impermeable para lluvias y ráfagas repentinas",
+      "zh-pinyin": "hǎi dǎo hǎi yáng xìng qì hòu bèi hǎo fáng shuǐ wài tào yìng duì zhèn yǔ hé dà fēng"
+    },
+    "기상청 날씨알리미": {
+      "en": "KMA Weather Alimi",
+      "zh": "韩国气象厅天气提醒",
+      "ja": "韓国気象庁 天気アラート",
+      "es": "Alertas meteorológicas KMA",
+      "zh-pinyin": "hán guó qì xiàng tīng tiān qì tí xǐng"
+    },
+    "공식 국내 특보 · 관측 · 단기·중기예보": {
+      "en": "Official Korea alerts, observations, and short-to-mid-range forecasts",
+      "zh": "韩国官方警报、实况观测与短中期预报",
+      "ja": "公式の国内警報・観測・短期・中期予報",
+      "es": "Alertas oficiales nacionales, observaciones y pronósticos a corto y medio plazo",
+      "zh-pinyin": "hán guó guān fāng jǐng bào shí kuàng guān cè yǔ duǎn zhōng qī yù bào"
+    },
+    "2026년 1~7월 강수유무정확도(ACC) 91.2% 유지(전년 91.1%). 반면 2026년 여름 강수적중률(CSI)은 0.32(9월 0.29)로 최근 10년 최저(국정감사 보도 기준).": {
+      "en": "Rain-or-shine accuracy (ACC) held at 91.2% in Jan–Jul 2026 (vs. 91.1% prior year). However, summer 2026 rain hit rate (CSI) fell to 0.32 (0.29 in Sep), a 10-year low per parliamentary audit reports.",
+      "zh": "2026年1~7月晴雨准确率(ACC)维持91.2%（上年91.1%）。但2026年夏季降水命中率(CSI)降至0.32（9月0.29），为近10年最低（据国政监查报道）。",
+      "ja": "2026年1〜7月の降水有無精度(ACC)は91.2%を維持（前年91.1%）。一方、2026年夏の降水的中率(CSI)は0.32（9月0.29）で直近10年最低（国政監査報道基準）。",
+      "es": "La precisión de lluvia/sol (ACC) se mantuvo en 91,2% entre ene y jul de 2026 (91,1% el año anterior). Sin embargo, el índice de acierto estival (CSI) cayó a 0,32 (0,29 en sep), mínimo de 10 años según reportes parlamentarios.",
+      "zh-pinyin": "nián yuè qíng yǔ zhǔn què lǜ wéi chí shàng nián dàn nián xià jì jiàng shuǐ mìng zhòng lǜ jiàng zhì yuè wèi jìn nián zuì dī jù guó zhèng jiān chá bào dào"
+    },
+    "공식 특보·지진·위험기상 알림은 가장 신뢰할 1차 기준. 강수 유무 기본 정확도는 높지만 돌발·국지성 호우 체감 적중률은 레이더와 함께 확인 권장.": {
+      "en": "Most trusted primary source for official alerts, quakes, and severe weather. Base rain accuracy is strong, though sudden local downpours are best checked alongside live radar.",
+      "zh": "官方警报、地震与危险天气通知最可靠的第一基准。基础晴雨准确率高，但突发局地暴雨建议结合雷达图确认。",
+      "ja": "公式警報・地震・危険気象の最も信頼できる一次基準。基本的な晴雨精度は高いが、突発的・局地的な豪雨はレーダーと併せて確認推奨。",
+      "es": "La fuente principal más confiable para alertas oficiales, sismos y clima extremo. La precisión básica es alta, pero conviene revisar el radar ante lluvias locales repentinas.",
+      "zh-pinyin": "guān fāng jǐng bào dì zhèn yǔ wēi xiǎn tiān qì tōng zhī zuì kě kào de dì yī jī zhǔn jī chǔ qíng yǔ zhǔn què lǜ gāo dàn tū fā jú dì bào yǔ jiàn yì jié hé léi dá tú què rèn"
+    },
+    "기상청 예보평가 / 보도 (2026.09~10)": {
+      "en": "KMA Forecast Evaluation / Press (Sep–Oct 2026)",
+      "zh": "气象厅预报评估 / 报道（2026.09~10）",
+      "ja": "気象庁 予報評価 / 報道（2026.09〜10）",
+      "es": "Evaluación de pronósticos KMA / Prensa (sep–oct 2026)",
+      "zh-pinyin": "qì xiàng tīng yù bào píng gū bào dào"
+    },
+    "네이버 날씨": {
+      "en": "Naver Weather",
+      "zh": "Naver 天气",
+      "ja": "Naver 天気",
+      "es": "Naver Clima",
+      "zh-pinyin": "tiān qì"
+    },
+    "국내 4개 사업자 동 단위 비교": {
+      "en": "Neighborhood-level comparison of 4 Korean weather providers",
+      "zh": "韩国4家气象服务商按洞级并排对比",
+      "ja": "国内4事業者の町丁目単位比較",
+      "es": "Comparación por barrio de 4 proveedores meteorológicos de Corea",
+      "zh-pinyin": "hán guó jiā qì xiàng fú wù shāng àn dòng jí bìng pái duì bǐ"
+    },
+    "기상청·웨더뉴스·아큐웨더·웨더채널 4개 기상사업자 예보를 동일 동(洞) 단위로 나란히 비교 제공.": {
+      "en": "Shows KMA, Weathernews, AccuWeather, and The Weather Channel forecasts side by side for the exact same neighborhood.",
+      "zh": "在同一洞（社区）范围内并排提供气象厅、Weathernews、AccuWeather、Weather Channel 四家预报对比。",
+      "ja": "気象庁・ウェザーニューズ・アキュウェザー・ウェザーチャンネルの4社予報を同じ町単位で並べて比較提供。",
+      "es": "Muestra lado a lado los pronósticos de KMA, Weathernews, AccuWeather y The Weather Channel para el mismo barrio.",
+      "zh-pinyin": "zài tóng yī dòng shè qū fàn wéi nèi bìng pái tí gōng qì xiàng tīng sì jiā yù bào duì bǐ"
+    },
+    "자체 수치모델 평가 순위보다는 단일 출처 편향을 줄이는 실용적 교차확인 창구로 활용하기 적합.": {
+      "en": "Best used as a practical cross-check window to cut single-source bias rather than as an official model ranking.",
+      "zh": "比起单一数值模型排名，更适合作为减少单一来源偏差的实用交叉核对窗口。",
+      "ja": "独自の数値モデル評価順位というより、単一出典の偏りを減らす実用的なクロスチェック窓口として活用するのに適している。",
+      "es": "Más útil como herramienta práctica para contrastar fuentes y reducir sesgos que como una clasificación oficial de modelos.",
+      "zh-pinyin": "bǐ qǐ dān yī shù zhí mó xíng pái míng gèng shì hé zuò wéi jiǎn shǎo dān yī lái yuán piān chā de shí yòng jiāo chā hé duì chuāng kǒu"
+    },
+    "네이버 날씨 / 안전저널 보도": {
+      "en": "Naver Weather / Safety Journal report",
+      "zh": "Naver 天气 / 安全期刊报道",
+      "ja": "Naver 天気 / 安全ジャーナル報道",
+      "es": "Naver Clima / reporte de Safety Journal",
+      "zh-pinyin": "tiān qì ān quán qī kān bào dào"
+    },
+    "날씨돌 (WeatherStone)": {
+      "en": "WeatherStone",
+      "zh": "WeatherStone（天气石）",
+      "ja": "WeatherStone（天気石）",
+      "es": "WeatherStone",
+      "zh-pinyin": "tiān qì shí"
+    },
+    "생활밀착 옷차림 · 강수알림 · 미세먼지": {
+      "en": "Daily outfit tips, rain alerts, and fine dust",
+      "zh": "贴近生活的穿搭、降雨提醒与细颗粒物",
+      "ja": "生活密着の服装・雨通知・PM2.5",
+      "es": "Ropa diaria, alertas de lluvia y polvo fino",
+      "zh-pinyin": "tiē jìn shēng huó de chuān dā jiàng yǔ tí xǐng yǔ xì kē lì wù"
+    },
+    "공개 정량 비교 자료 없음 — 타 서비스 대비 독립적인 국내 예보 정확도(ACC/CSI/MAE) 헤드투헤드 검증 연구 미확인. (기상청·환경부 에어코리아·OpenWeather·자체 관측기기 데이터 결합 안내)": {
+      "en": "No public head-to-head accuracy data — independent Korean ACC/CSI/MAE comparisons against rival apps aren't verified. (Combines KMA, AirKorea, OpenWeather, and its own sensors.)",
+      "zh": "无公开定量对比资料——尚未确认与其他服务对比的独立国内预报准确率(ACC/CSI/MAE)研究。（说明整合气象厅、AirKorea、OpenWeather 与自有观测设备数据）",
+      "ja": "公開の定量比較資料なし — 他サービスとの独立した国内予報精度(ACC/CSI/MAE)比較研究は未確認。（気象庁・AirKorea・OpenWeather・独自観測機器データの結合案内）",
+      "es": "Sin datos cuantitativos públicos comparativos: no se verifican estudios independientes de precisión (ACC/CSI/MAE) frente a otras apps. (Combina KMA, AirKorea, OpenWeather y sensores propios.)",
+      "zh-pinyin": "wú gōng kāi dìng liàng duì bǐ zī liào shàng wèi què rèn yǔ qí tā fú wù duì bǐ de dú lì guó nèi yù bào zhǔn què lǜ yán jiū shuō míng zhěng hé qì xiàng tīng yǔ zì yǒu guān cè shè bèi shù jù"
+    },
+    "예보 정확도 우위를 단정하기보다 옷차림 추천·강수 알림·StoneFM 브리핑 등 생활 UX 보조 도구로 활용하는 것이 합리적.": {
+      "en": "Rather than claiming top accuracy, it's best used as a handy lifestyle helper for outfits, rain alerts, and StoneFM briefings.",
+      "zh": "与其断言预报最准，不如将其作为穿搭推荐、降雨提醒和 StoneFM 简报等生活体验辅助工具。",
+      "ja": "精度の優位性を断定するより、服装提案・雨通知・StoneFM ブリーフィングなど生活UX補助ツールとして使うのが合理的。",
+      "es": "Más que afirmar mayor precisión, resulta práctico como apoyo diario para sugerencias de ropa, alertas de lluvia y resúmenes StoneFM.",
+      "zh-pinyin": "yǔ qí duàn yán yù bào zuì zhǔn bù rú jiāng qí zuò wéi chuān dā tuī jiàn jiàng yǔ tí xǐng hé jiǎn bào děng shēng huó tǐ yàn fǔ zhù gōng jù"
+    },
+    "날씨돌 공식 / Google Play 안내": {
+      "en": "WeatherStone Official / Google Play",
+      "zh": "WeatherStone 官方 / Google Play 说明",
+      "ja": "WeatherStone 公式 / Google Play 案内",
+      "es": "WeatherStone oficial / Google Play",
+      "zh-pinyin": "guān fāng shuō míng"
+    },
+    "윈디 (Windy)": {
+      "en": "Windy",
+      "zh": "Windy",
+      "ja": "Windy",
+      "es": "Windy",
+      "zh-pinyin": "Windy"
+    },
+    "ECMWF · GFS · ICON 글로벌 수치모델 지도": {
+      "en": "ECMWF, GFS, and ICON global model weather maps",
+      "zh": "ECMWF · GFS · ICON 全球数值模型地图",
+      "ja": "ECMWF・GFS・ICON グローバル数値モデル地図",
+      "es": "Mapas globales de modelos numéricos ECMWF, GFS e ICON",
+      "zh-pinyin": "quán qiú shù zhí mó xíng dì tú"
+    },
+    "ECMWF·GFS·ICON 등 다중 글로벌 모델을 레이어별로 전환 비교 가능. 독립 네트워크 벤치마크(WeatherXM) 1일 기온 MAE 기준 DWD ICON 1.47°C 등 모델·지역별 편차 존재.": {
+      "en": "Lets you switch and compare global models like ECMWF, GFS, and ICON layer by layer. Independent WeatherXM benchmarks note 1-day temp MAE differences by model and region (e.g., DWD ICON 1.47°C).",
+      "zh": "可按图层切换对比 ECMWF、GFS、ICON 等多套全球模型。独立基准(WeatherXM)显示1日气温平均绝对误差(MAE)存在模型与地区差异（如 DWD ICON 1.47°C）。",
+      "ja": "ECMWF・GFS・ICON など複数のグローバルモデルをレイヤーごとに切替比較可能。独立ベンチマーク(WeatherXM)の1日気温MAEで DWD ICON 1.47°C などモデル・地域差あり。",
+      "es": "Permite cambiar y comparar modelos globales como ECMWF, GFS e ICON por capas. Benchmarks independientes (WeatherXM) muestran variaciones de MAE diario según modelo y región (p. ej., DWD ICON 1,47 °C).",
+      "zh-pinyin": "kě àn tú céng qiè huàn duì bǐ děng duō tào quán qiú mó xíng dú lì jī zhǔn xiǎn shì rì qì wēn píng jūn jué duì wù chā cún zài mó xíng yǔ dì qū chā yì rú"
+    },
+    "비·눈·강풍 시점의 모델 간 불일치와 기압골 이동 경로를 직접 확인할 때 강점.": {
+      "en": "Shines when you want to see where models disagree on rain, snow, or wind timing and track storm troughs yourself.",
+      "zh": "在亲自查看雨雪大风时段的模型分歧与气压槽移动路径时最具优势。",
+      "ja": "雨・雪・強風のタイミングでのモデル間の違いや気圧の谷の進路を直接確認するときに強い。",
+      "es": "Destaca para ver cuándo discrepan los modelos sobre lluvia, nieve o viento y seguir la ruta de los sistemas.",
+      "zh-pinyin": "zài qīn zì chá kàn yǔ xuě dà fēng shí duàn de mó xíng fēn qí yǔ qì yā cáo yí dòng lù jìng shí zuì jù yōu shì"
+    },
+    "WeatherXM 모델 정확도 벤치마크": {
+      "en": "WeatherXM model accuracy benchmark",
+      "zh": "WeatherXM 模型准确率基准",
+      "ja": "WeatherXM モデル精度ベンチマーク",
+      "es": "Benchmark de precisión de modelos WeatherXM",
+      "zh-pinyin": "mó xíng zhǔn què lǜ jī zhǔn"
+    },
+    "아큐웨더 (AccuWeather)": {
+      "en": "AccuWeather",
+      "zh": "AccuWeather",
+      "ja": "アキュウェザー (AccuWeather)",
+      "es": "AccuWeather",
+      "zh-pinyin": "AccuWeather"
+    },
+    "글로벌 예보 · 체감온도(RealFeel)": {
+      "en": "Global forecast & RealFeel temperature",
+      "zh": "全球预报 · RealFeel 体感温度",
+      "ja": "グローバル予報・体感温度(RealFeel)",
+      "es": "Pronóstico global y temperatura RealFeel",
+      "zh-pinyin": "quán qiú yù bào tǐ gǎn wēn dù"
+    },
+    "자체 38년 비교 연구(2025년 7월 공개)에서 미국 NWS 대비 기온 정확도 우위를 주장하나, 국내(한국) 지점 한정 제3자 독립 비교 수치는 제한적. (ForecastWatch 2021~2024 글로벌 종합 보고서는 The Weather Channel 우위 보고)": {
+      "en": "Claims stronger temp accuracy than the U.S. NWS in its own 38-year study (July 2025), but independent Korea-only data is limited. (ForecastWatch 2021–2024 global reports ranked The Weather Channel ahead.)",
+      "zh": "在其自有38年对比研究（2025年7月公布）中称气温准确率优于美国 NWS，但韩国本地第三方独立数据有限。（ForecastWatch 2021~2024 全球综合报告认为 The Weather Channel 领先）",
+      "ja": "独自の38年比較研究（2025年7月公開）で米国NWSより気温精度が高いと主張するが、韓国内地点に絞った第三者比較は限定的。（ForecastWatch 2021〜2024 総合報告は The Weather Channel 優位）",
+      "es": "Afirma mayor precisión térmica que el NWS de EE. UU. en un estudio propio de 38 años (jul 2025), aunque los datos independientes solo para Corea son limitados. (ForecastWatch 2021–2024 sitúa arriba a The Weather Channel.)",
+      "zh-pinyin": "zài qí zì yǒu nián duì bǐ yán jiū nián yuè gōng bù zhōng chēng qì wēn zhǔn què lǜ yōu yú měi guó dàn hán guó běn dì dì sān fāng dú lì shù jù yǒu xiàn quán qiú zōng hé bào gào rèn wéi lǐng xiān"
+    },
+    "해외 출장·장거리 이동 시 보조 비교용으로 유용하며, 국내 특보 기준은 기상청과 교차 확인 권장.": {
+      "en": "Handy as a backup check for overseas trips or long drives, while Korean severe-weather alerts should be double-checked with KMA.",
+      "zh": "适合海外出差或长途出行时辅助对比，韩国国内警报建议与气象厅交叉核对。",
+      "ja": "海外出張や長距離移動時の補助比較に便利。国内警報基準は気象庁とのクロスチェック推奨。",
+      "es": "Útil como comparación auxiliar en viajes al extranjero o trayectos largos; conviene verificar alertas locales con KMA.",
+      "zh-pinyin": "shì hé hǎi wài chū chāi huò cháng tú chū xíng shí fǔ zhù duì bǐ hán guó guó nèi jǐng bào jiàn yì yǔ qì xiàng tīng jiāo chā hé duì"
+    },
+    "-5°C 이하": {
+      "en": "-5°C or below",
+      "zh": "-5°C 及以下",
+      "ja": "-5°C 以下",
+      "es": "-5 °C o menos",
+      "zh-pinyin": "jí yǐ xià"
+    },
+    "혹한 · 롱패딩·방한 완전체": {
+      "en": "Deep freeze · Long puffer & full winter gear",
+      "zh": "严寒 · 长款羽绒服全套保暖",
+      "ja": "厳寒・ロングダウン＆完全防寒",
+      "es": "Frío extremo · Abrigo largo y equipo invernal completo",
+      "zh-pinyin": "yán hán cháng kuǎn yǔ róng fú quán tào bǎo nuǎn"
+    },
+    "혹한기 헤비 패딩과 방한 아우터 착장 예시": {
+      "en": "Sample outfit with heavy puffer and winter outerwear for freezing cold",
+      "zh": "严寒厚羽绒服与防寒外套穿搭示例",
+      "ja": "厳寒期のヘビーダウンと防寒アウターのコーデ例",
+      "es": "Ejemplo de conjunto con plumífero grueso y abrigo para frío intenso",
+      "zh-pinyin": "yán hán hòu yǔ róng fú yǔ fáng hán wài tào chuān dā shì lì"
+    },
+    "헤비 구스 롱패딩 / 방풍 파카": {
+      "en": "Heavy goose-down long coat or windproof parka",
+      "zh": "厚款鹅绒长羽绒服 / 防风派克大衣",
+      "ja": "ヘビーグースロングダウン / 防風パーカ",
+      "es": "Abrigo largo de plumón grueso / parka cortaviento",
+      "zh-pinyin": "hòu kuǎn é róng zhǎng yǔ róng fú fáng fēng pài kè dà yī"
+    },
+    "발열 내의 + 기모 터틀넥 니트": {
+      "en": "Thermal base layer + fleece-lined turtleneck sweater",
+      "zh": "发热内衣 + 加绒高领针织衫",
+      "ja": "発熱インナー + 裏起毛タートルネックニット",
+      "es": "Capa térmica + suéter de cuello alto afelpado",
+      "zh-pinyin": "fā rè nèi yī jiā róng gāo lǐng zhēn zhī shān"
+    },
+    "기모 안감 슬랙스·코듀로이 + 발열 타이츠": {
+      "en": "Fleece-lined slacks or corduroy + thermal tights",
+      "zh": "加绒西裤或灯芯绒裤 + 发热打底裤",
+      "ja": "裏起毛スラックス・コーデュロイ + 発熱タイツ",
+      "es": "Pantalón forrado o pana + mallas térmicas",
+      "zh-pinyin": "jiā róng xī kù huò dēng xīn róng kù fā rè dǎ dǐ kù"
+    },
+    "방한 털부츠·미끄럼 방지 워커": {
+      "en": "Fur-lined winter boots or non-slip work boots",
+      "zh": "保暖毛靴 / 防滑工装靴",
+      "ja": "防寒ボアブーツ・滑り止めワーカーブーツ",
+      "es": "Botas forradas de invierno o botas antideslizantes",
+      "zh-pinyin": "bǎo nuǎn máo xuē fáng huá gōng zhuāng xuē"
+    },
+    "두꺼운 머플러·니트 비니·방한 장갑·귀마개": {
+      "en": "Thick scarf, knit beanie, winter gloves, and earmuffs",
+      "zh": "厚围巾、针织毛线帽、防寒手套、耳罩",
+      "ja": "厚手マフラー・ニット帽・防寒手袋・耳当て",
+      "es": "Bufanda gruesa, gorro de punto, guantes y orejeras",
+      "zh-pinyin": "hòu wéi jīn zhēn zhī máo xiàn mào fáng hán shǒu tào ěr zhào"
+    },
+    "칼바람 시 체감 -10°C 이하. 목·손목·발목 노출 최소화 필수.": {
+      "en": "Wind chill can drop below -10°C. Keep neck, wrists, and ankles covered.",
+      "zh": "寒风下体感低于 -10°C，务必减少颈部、手腕和脚踝外露。",
+      "ja": "強風時は体感 -10°C 以下。首・手首・足首の露出を最小限に。",
+      "es": "Con viento fuerte se siente bajo -10 °C. Cubre bien cuello, muñecas y tobillos.",
+      "zh-pinyin": "hán fēng xià tǐ gǎn dī yú wù bì jiǎn shǎo jǐng bù shǒu wàn hé jiǎo huái wài lù"
+    },
+    "발열 내의 + 기모 니트 + 헤비 롱패딩": {
+      "en": "Thermal base + fleece sweater + heavy long puffer",
+      "zh": "发热内衣 + 加绒针织 + 厚长羽绒服",
+      "ja": "発熱インナー + 起毛ニット + ヘビーロングダウン",
+      "es": "Capa térmica + suéter afelpado + plumífero largo",
+      "zh-pinyin": "fā rè nèi yī jiā róng zhēn zhī hòu zhǎng yǔ róng fú"
+    },
+    "다운 충전재·방풍 쉘·방한 부츠": {
+      "en": "Down fill, windproof shell, and winter boots",
+      "zh": "羽绒填充、防风外壳与保暖靴",
+      "ja": "ダウン中綿・防風シェル・防寒ブーツ",
+      "es": "Relleno de plumón, capa cortaviento y botas térmicas",
+      "zh-pinyin": "yǔ róng tián chōng fáng fēng wài ké yǔ bǎo nuǎn xuē"
+    },
+    "실내 난방 대비 탈착 쉬운 집업/가디건 조합 권장": {
+      "en": "Pick easy-off zip-ups or cardigans for warm heated rooms",
+      "zh": "应对室内暖气，建议搭配易穿脱的拉链衫或开衫",
+      "ja": "室内暖房に備え、脱ぎ着しやすいジップアップやカーディガン推奨",
+      "es": "Elige prendas fáciles de quitar como cárdigans o sudaderas con cierre por la calefacción interior",
+      "zh-pinyin": "yìng duì shì nèi nuǎn qì jiàn yì dā pèi yì chuān tuō de lā liàn shān huò kāi shān"
+    },
+    "영하 추위 · 숏패딩·기모 레이어": {
+      "en": "Sub-zero chill · Short puffer & fleece layers",
+      "zh": "零下寒冷 · 短款羽绒服与加绒叠穿",
+      "ja": "氷点下の寒さ・ショートダウン＆起毛レイヤー",
+      "es": "Frío bajo cero · Chaqueta corta acolchada y capas afelpadas",
+      "zh-pinyin": "líng xià hán lěng duǎn kuǎn yǔ róng fú yǔ jiā róng dié chuān"
+    },
+    "영하 추위 패딩과 방한 재킷 착장 예시": {
+      "en": "Sample outfit with puffer and warm jacket for freezing temps",
+      "zh": "零下羽绒服与保暖夹克穿搭示例",
+      "ja": "氷点下のダウンと防寒ジャケットのコーデ例",
+      "es": "Ejemplo de conjunto con plumífero y chaqueta para clima helado",
+      "zh-pinyin": "líng xià yǔ róng fú yǔ bǎo nuǎn jiá kè chuān dā shì lì"
+    },
+    "덕/구스 숏패딩 또는 두꺼운 무스탕": {
+      "en": "Duck/goose short puffer or thick shearling jacket",
+      "zh": "鸭绒/鹅绒短羽绒服或厚羊羔绒外套",
+      "ja": "ダック/グースのショートダウンまたは厚手ムートン",
+      "es": "Plumífero corto de pato/ganso o chaqueta gruesa de borreguillo",
+      "zh-pinyin": "yā róng é róng duǎn yǔ róng fú huò hòu yáng gāo róng wài tào"
+    },
+    "발열 이너 + 울 니트·기모 후드": {
+      "en": "Thermal tee + wool sweater or fleece hoodie",
+      "zh": "发热内搭 + 羊毛针织衫或加绒卫衣",
+      "ja": "発熱インナー + ウールニット・起毛パーカー",
+      "es": "Camiseta térmica + suéter de lana o sudadera con capucha afelpada",
+      "zh-pinyin": "fā rè nèi dā yáng máo zhēn zhī shān huò jiā róng wèi yī"
+    },
+    "두꺼운 데님·기모 조거 팬츠": {
+      "en": "Heavyweight denim or fleece joggers",
+      "zh": "厚牛仔裤或加绒束脚裤",
+      "ja": "厚手デニム・裏起毛ジョガーパンツ",
+      "es": "Vaqueros gruesos o joggers afelpados",
+      "zh-pinyin": "hòu niú zǎi kù huò jiā róng shù jiǎo kù"
+    },
+    "쿠션 가죽 스니커즈·기모 스웨이드 부츠": {
+      "en": "Cushioned leather sneakers or lined suede boots",
+      "zh": "软底皮质运动鞋或加绒翻毛靴",
+      "ja": "クッションレザースニーカー・起毛スエードブーツ",
+      "es": "Zapatillas de cuero acolchadas o botas de ante forradas",
+      "zh-pinyin": "ruǎn dǐ pí zhì yùn dòng xié huò jiā róng fān máo xuē"
+    },
+    "울 머플러·터치 가능 장갑·핫팩": {
+      "en": "Wool scarf, touchscreen gloves, and hand warmers",
+      "zh": "羊毛围巾、触屏手套与暖宝宝",
+      "ja": "ウールマフラー・スマホ対応手袋・カイロ",
+      "es": "Bufanda de lana, guantes táctiles y calentadores de mano",
+      "zh-pinyin": "yáng máo wéi jīn chù píng shǒu tào yǔ nuǎn bǎo bǎo"
+    },
+    "아침 출근길 도로 결빙 유의. 어두운 색 방풍 겉옷이 보온에 유리.": {
+      "en": "Watch for icy roads on morning commutes. Dark windproof coats hold warmth well.",
+      "zh": "早高峰注意路面结冰，深色防风外套更利保暖。",
+      "ja": "朝の通勤路の凍結に注意。濃い色の防風アウターが保温に有利。",
+      "es": "Cuidado con el hielo en las calles por la mañana. Los abrigos oscuros y cortaviento abrigan mejor.",
+      "zh-pinyin": "zǎo gāo fēng zhù yì lù miàn jié bīng shēn sè fáng fēng wài tào gèng lì bǎo nuǎn"
+    },
+    "발열 이너 + 울 니트 + 패딩": {
+      "en": "Thermal base + wool sweater + puffer",
+      "zh": "发热内搭 + 羊毛针织 + 羽绒服",
+      "ja": "発熱インナー + ウールニット + ダウン",
+      "es": "Capa térmica + suéter de lana + plumífero",
+      "zh-pinyin": "fā rè nèi dā yáng máo zhēn zhī yǔ róng fú"
+    },
+    "기모·울·방풍 나일론": {
+      "en": "Fleece, wool, and windproof nylon",
+      "zh": "抓绒、羊毛与防風尼龙",
+      "ja": "起毛・ウール・防風ナイロン",
+      "es": "Forro polar, lana y nailon cortaviento",
+      "zh-pinyin": "zhuā róng yáng máo yǔ fáng fēng ní lóng"
+    },
+    "낮에 영상권 회복 시 목도리로 체온 조절": {
+      "en": "Adjust warmth with your scarf when afternoons climb above freezing",
+      "zh": "白天回升至零上时可用围巾调节体温",
+      "ja": "昼にプラス圏へ回復したらマフラーで体温調節",
+      "es": "Regula el calor con la bufanda si por la tarde sube de cero",
+      "zh-pinyin": "bái tiān huí shēng zhì líng shàng shí kě yòng wéi jīn tiáo jié tǐ wēn"
+    },
+    "쌀쌀한 겨울 · 패딩·이중 코트": {
+      "en": "Chilly winter · Light puffer & double coat",
+      "zh": "微冷冬日 · 羽绒内胆与双层大衣",
+      "ja": "肌寒い冬・インナーダウン＆二重コート",
+      "es": "Invierno fresco · Plumífero ligero y abrigo doble",
+      "zh-pinyin": "wēi lěng dōng rì yǔ róng nèi dǎn yǔ shuāng céng dà yī"
+    },
+    "겨울 레이어드 코트와 니트 가디건 착장 예시": {
+      "en": "Sample outfit with layered winter coat and knit cardigan",
+      "zh": "冬季叠穿大衣与针织开衫穿搭示例",
+      "ja": "冬のレイヤードコートとニットカーディガンのコーデ例",
+      "es": "Ejemplo de conjunto con abrigo en capas y cárdigan de punto",
+      "zh-pinyin": "dōng jì dié chuān dà yī yǔ zhēn zhī kāi shān chuān dā shì lì"
+    },
+    "누빔 울 코트 또는 경량 패딩 + 코트 레이어드": {
+      "en": "Quilted wool coat or light puffer layered under a coat",
+      "zh": "夹棉羊毛大衣或轻薄羽绒内搭大衣",
+      "ja": "キルティングウールコートまたは軽量ダウン＋コート重ね着",
+      "es": "Abrigo de lana acolchado o plumífero ligero bajo el abrigo",
+      "zh-pinyin": "jiā mián yáng máo dà yī huò qīng bó yǔ róng nèi dā dà yī"
+    },
+    "긴팔 면 티 + 도톰한 케이블 니트": {
+      "en": "Long-sleeve cotton tee + chunky cable-knit sweater",
+      "zh": "长袖棉质T恤 + 厚实麻花针织衫",
+      "ja": "長袖コットンT + 厚手ケーブルニット",
+      "es": "Camiseta de algodón de manga larga + suéter grueso trenzado",
+      "zh-pinyin": "cháng xiù mián zhì xù hòu shí má huā zhēn zhī shān"
+    },
+    "울 블렌드 슬랙스·두꺼운 면바지": {
+      "en": "Wool-blend slacks or heavy cotton trousers",
+      "zh": "混纺羊毛西裤或厚棉裤",
+      "ja": "ウールブレンドスラックス・厚手チノ",
+      "es": "Pantalón de mezcla de lana o algodón grueso",
+      "zh-pinyin": "hùn fǎng yáng máo xī kù huò hòu mián kù"
+    },
+    "가죽 첼시부츠·발목 덮는 스니커즈": {
+      "en": "Leather Chelsea boots or high-top sneakers",
+      "zh": "皮质切尔西靴或高帮运动鞋",
+      "ja": "レザーチェルシーブーツ・ハイカットスニーカー",
+      "es": "Botas Chelsea de cuero o zapatillas de caña alta",
+      "zh-pinyin": "pí zhì qiè ěr xī xuē huò gāo bāng yùn dòng xié"
+    },
+    "캐시미어 머플러·두꺼운 면양말": {
+      "en": "Cashmere scarf and thick cotton socks",
+      "zh": "羊绒围巾与厚棉袜",
+      "ja": "カシミヤマフラー・厚手コットン靴下",
+      "es": "Bufanda de cachemira y calcetines gruesos de algodón",
+      "zh-pinyin": "yáng róng wéi jīn yǔ hòu mián wà"
+    },
+    "바람이 불면 영하처럼 느껴지는 구간. 경량 패딩 조끼 휴대 추천.": {
+      "en": "Feels like freezing when windy. Bring a packable puffer vest.",
+      "zh": "起风时体感接近零下，建议随身带轻薄羽绒马甲。",
+      "ja": "風が吹くと氷点下並みに感じる温度帯。軽量ダウンベスト携帯推奨。",
+      "es": "Con viento se siente bajo cero. Conviene llevar un chaleco ligero acolchado.",
+      "zh-pinyin": "qǐ fēng shí tǐ gǎn jiē jìn líng xià jiàn yì suí shēn dài qīng bó yǔ róng mǎ jiǎ"
+    },
+    "면 티 + 도톰한 니트 + 울 코트": {
+      "en": "Cotton tee + chunky sweater + wool coat",
+      "zh": "棉T + 厚针织衫 + 羊毛大衣",
+      "ja": "コットンT + 厚手ニット + ウールコート",
+      "es": "Camiseta de algodón + suéter grueso + abrigo de lana",
+      "zh-pinyin": "mián hòu zhēn zhī shān yáng máo dà yī"
+    },
+    "울·캐시미어 혼방·두꺼운 면": {
+      "en": "Wool, cashmere blend, and heavy cotton",
+      "zh": "羊毛、羊绒混纺与厚棉",
+      "ja": "ウール・カシミヤ混紡・厚手コットン",
+      "es": "Lana, mezcla de cachemira y algodón grueso",
+      "zh-pinyin": "yáng máo yáng róng hùn fǎng yǔ hòu mián"
+    },
+    "해 질 녘 4°C 이상 급락 대비 보온 소품 챙기기": {
+      "en": "Pack warm extras for drops of 4°C or more after sunset",
+      "zh": "日落降温超 4°C，记得带齐保暖小物",
+      "ja": "日没時の4°C以上の急低下に備え防寒小物を携帯",
+      "es": "Lleva accesorios abrigados ante caídas de 4 °C o más al anochecer",
+      "zh-pinyin": "rì luò jiàng wēn chāo jì de dài qí bǎo nuǎn xiǎo wù"
+    },
+    "초겨울 · 싱글 코트·가죽 자켓": {
+      "en": "Early winter · Single coat or leather jacket",
+      "zh": "初冬 · 单排扣大衣或皮夹克",
+      "ja": "初冬・シングルコート＆レザージャケット",
+      "es": "Principios de invierno · Abrigo sencillo o chaqueta de cuero",
+      "zh-pinyin": "chū dōng dān pái kòu dà yī huò pí jiā kè"
+    },
+    "초겨울 코트와 니트 스타일 착장 예시": {
+      "en": "Sample early-winter coat and knitwear look",
+      "zh": "初冬大衣与针织穿搭示例",
+      "ja": "初冬コートとニットのコーデ例",
+      "es": "Ejemplo de abrigo y tejido de punto para inicio de invierno",
+      "zh-pinyin": "chū dōng dà yī yǔ zhēn zhī chuān dā shì lì"
+    },
+    "울 코트·핸드메이드 코트·양털 플리스": {
+      "en": "Wool coat, handmade coat, or sherpa fleece",
+      "zh": "羊毛大衣、手工大衣或羊羔绒外套",
+      "ja": "ウールコート・ハンドメイドコート・ボアフリース",
+      "es": "Abrigo de lana, abrigo artesanal o forro polar",
+      "zh-pinyin": "yáng máo dà yī shǒu gōng dà yī huò yáng gāo róng wài tào"
+    },
+    "셔츠 + 울 가디건 또는 니트 베스트": {
+      "en": "Button-down shirt + wool cardigan or knit vest",
+      "zh": "衬衫 + 羊毛开衫或针织背心",
+      "ja": "シャツ + ウールカーディガンまたはニットベスト",
+      "es": "Camisa + cárdigan de lana o chaleco de punto",
+      "zh-pinyin": "chèn shān yáng máo kāi shān huò zhēn zhī bèi xīn"
+    },
+    "중량 데님·치노 팬츠": {
+      "en": "Mid-weight denim or chinos",
+      "zh": "中厚牛仔裤或斜纹棉裤",
+      "ja": "ミドルオンスデニム・チノパン",
+      "es": "Vaqueros medios o pantalones chinos",
+      "zh-pinyin": "zhōng hòu niú zǎi kù huò xié wén mián kù"
+    },
+    "로퍼(두꺼운 양말)·스웨이드 스니커즈": {
+      "en": "Loafers with thick socks or suede sneakers",
+      "zh": "乐福鞋（配厚袜）或翻毛运动鞋",
+      "ja": "ローファー（厚手靴下）・スエードスニーカー",
+      "es": "Mocasines con calcetines gruesos o zapatillas de ante",
+      "zh-pinyin": "lè fú xié pèi hòu wà huò fān máo yùn dòng xié"
+    },
+    "얇은 머플러·가죽 장갑(아침용)": {
+      "en": "Light scarf and leather gloves for chilly mornings",
+      "zh": "薄围巾与早晨用皮手套",
+      "ja": "薄手マフラー・レザー手袋（朝用）",
+      "es": "Bufanda fina y guantes de cuero para la mañana",
+      "zh-pinyin": "báo wéi jīn yǔ zǎo chén yòng pí shǒu tào"
+    },
+    "아침·밤엔 겨울, 낮엔 늦가을 기분. 이너 보온으로 실내외 균형.": {
+      "en": "Winter in the morning and night, late autumn at noon. Balance with warm inner layers.",
+      "zh": "早晚像冬天，午间似深秋，靠保暖内搭平衡室内外。",
+      "ja": "朝晩は冬、昼は晩秋の気分。保温インナーで室内外のバランスを。",
+      "es": "Invierno de mañana y noche, otoño tardío al mediodía. Equilibra con capas interiores.",
+      "zh-pinyin": "zǎo wǎn xiàng dōng tiān wǔ jiān shì shēn qiū kào bǎo nuǎn nèi dā píng héng shì nèi wài"
+    },
+    "셔츠 + 니트 + 핸드메이드 코트": {
+      "en": "Shirt + sweater + handmade coat",
+      "zh": "衬衫 + 针织衫 + 手工大衣",
+      "ja": "シャツ + ニット + ハンドメイドコート",
+      "es": "Camisa + suéter + abrigo artesanal",
+      "zh-pinyin": "chèn shān zhēn zhī shān shǒu gōng dà yī"
+    },
+    "울·플리스·중량 코튼": {
+      "en": "Wool, fleece, and mid-weight cotton",
+      "zh": "羊毛、抓绒与中厚棉",
+      "ja": "ウール・フリース・中厚コットン",
+      "es": "Lana, forro polar y algodón medio",
+      "zh-pinyin": "yáng máo zhuā róng yǔ zhōng hòu mián"
+    },
+    "일교차 큰 분지 지역(구미·대구)은 조끼 레이어드 유리": {
+      "en": "A vest layer helps in basin cities like Gumi and Daegu with wide swings",
+      "zh": "温差大的盆地城市（龟尾、大邱）适合叠穿马甲",
+      "ja": "寒暖差の大きい盆地地域（亀尾・大邱）はベスト重ね着が有利",
+      "es": "En ciudades de cuenca como Gumi y Daegu, un chaleco en capas ayuda mucho",
+      "zh-pinyin": "wēn chà dà de pén dì chéng shì guī wěi dà qiū shì hé dié chuān mǎ jiǎ"
+    },
+    "쌀쌀 · 울 블레이저·야상": {
+      "en": "Crisp & chilly · Wool blazer or field jacket",
+      "zh": "微凉 · 羊毛西装或工装外套",
+      "ja": "肌寒い・ウールブレザー＆ミリタリージャケット",
+      "es": "Fresco · Blazer de lana o chaqueta militar",
+      "zh-pinyin": "wēi liáng yáng máo xī zhuāng huò gōng zhuāng wài tào"
+    },
+    "트렌치 코트와 자켓 스타일 착장 예시": {
+      "en": "Sample trench coat and jacket look",
+      "zh": "风衣与夹克穿搭示例",
+      "ja": "トレンチコートとジャケットのコーデ例",
+      "es": "Ejemplo de gabardina y chaqueta",
+      "zh-pinyin": "fēng yī yǔ jiá kè chuān dā shì lì"
+    },
+    "울 블레이저·두꺼운 야상·라이트 코트": {
+      "en": "Wool blazer, sturdy field jacket, or light coat",
+      "zh": "羊毛西装、厚工装夹克或轻薄大衣",
+      "ja": "ウールブレザー・厚手フィールドジャケット・ライトコート",
+      "es": "Blazer de lana, chaqueta militar gruesa o abrigo ligero",
+      "zh-pinyin": "yáng máo xī zhuāng hòu gōng zhuāng jiá kè huò qīng bó dà yī"
+    },
+    "긴팔 티·옥스포드 셔츠 + 얇은 니트": {
+      "en": "Long-sleeve tee or Oxford shirt + light sweater",
+      "zh": "长袖T恤/牛津纺衬衫 + 薄针织衫",
+      "ja": "長袖T・オックスフォードシャツ + 薄手ニット",
+      "es": "Camiseta de manga larga o camisa Oxford + suéter fino",
+      "zh-pinyin": "cháng xiù xù niú jīn fǎng chèn shān báo zhēn zhī shān"
+    },
+    "트윌 슬랙스·스트레이트 데님": {
+      "en": "Twill slacks or straight-leg denim",
+      "zh": "斜纹西裤或直筒牛仔裤",
+      "ja": "ツイルスラックス・ストレートデニム",
+      "es": "Pantalón de sarga o vaqueros rectos",
+      "zh-pinyin": "xié wén xī kù huò zhí tǒng niú zǎi kù"
+    },
+    "더비슈즈·클래식 스니커즈": {
+      "en": "Derby shoes or classic sneakers",
+      "zh": "德比皮鞋或经典运动鞋",
+      "ja": "ダービーシューズ・クラシックスニーカー",
+      "es": "Zapatos derby o zapatillas clásicas",
+      "zh-pinyin": "dé bǐ pí xié huò jīng diǎn yùn dòng xié"
+    },
+    "쁘띠 스카프·긴 양말": {
+      "en": "Small scarf and crew socks",
+      "zh": "小丝巾与长袜",
+      "ja": "プチスカーフ・ロング靴下",
+      "es": "Pañuelo pequeño y calcetines largos",
+      "zh-pinyin": "xiǎo sī jīn yǔ cháng wà"
+    },
+    "그늘에 오래 있으면 체온이 빠르게 떨어지니 목선 보호가 효과적.": {
+      "en": "Shade cools you down fast, so keeping your neck covered works wonders.",
+      "zh": "久待阴凉处体温下降快，护住颈部很有效。",
+      "ja": "日陰に長くいると体温が下がりやすいため首元の保護が効果的。",
+      "es": "A la sombra te enfrías rápido; cubrir el cuello ayuda mucho.",
+      "zh-pinyin": "jiǔ dài yīn liáng chù tǐ wēn xià jiàng kuài hù zhù jǐng bù hěn yǒu xiào"
+    },
+    "긴팔 티 + 얇은 니트 + 울 자켓": {
+      "en": "Long-sleeve tee + thin sweater + wool jacket",
+      "zh": "长袖T + 薄针织 + 羊毛夹克",
+      "ja": "長袖T + 薄手ニット + ウールジャケット",
+      "es": "Camiseta larga + suéter fino + chaqueta de lana",
+      "zh-pinyin": "cháng xiù báo zhēn zhī yáng máo jiá kè"
+    },
+    "트윌 코튼·울 혼방·데님": {
+      "en": "Cotton twill, wool blend, and denim",
+      "zh": "斜纹棉、羊毛混纺与牛仔",
+      "ja": "ツイルコットン・ウール混紡・デニム",
+      "es": "Sarga de algodón, mezcla de lana y mezclilla",
+      "zh-pinyin": "xié wén mián yáng máo hùn fǎng yǔ niú zǎi"
+    },
+    "낮 햇볕이 강하면 겉옷을 벗을 수 있는 가벼운 이너 선택": {
+      "en": "Pick a neat inner layer so you can peel off your jacket in sunny afternoons",
+      "zh": "白天阳光强烈时，选择方便脱下外套的清爽内搭",
+      "ja": "昼の日差しが強ければアウターを脱げる軽やかなインナーを選択",
+      "es": "Elige una prenda interior cómoda para quitarte el abrigo si hace sol al mediodía",
+      "zh-pinyin": "bái tiān yáng guāng qiáng liè shí xuǎn zé fāng biàn tuō xià wài tào de qīng shuǎng nèi dā"
+    },
+    "선선 · 트렌치코트·항공점퍼": {
+      "en": "Cool & breezy · Trench coat or bomber jacket",
+      "zh": "凉爽 · 风衣或飞行员夹克",
+      "ja": "涼しい・トレンチコート＆MA-1",
+      "es": "Fresco con brisa · Gabardina o chaqueta bomber",
+      "zh-pinyin": "liáng shuǎng fēng yī huò fēi xíng yuán jiá kè"
+    },
+    "트렌치 코트와 간절기 자켓 착장 예시": {
+      "en": "Sample trench coat and transitional jacket look",
+      "zh": "风衣与换季夹克穿搭示例",
+      "ja": "トレンチコートと合服ジャケットのコーデ例",
+      "es": "Ejemplo de gabardina y chaqueta de entretiempo",
+      "zh-pinyin": "fēng yī yǔ huàn jì jiá kè chuān dā shì lì"
+    },
+    "트렌치코트·항공점퍼·스웨이드 자켓": {
+      "en": "Trench coat, bomber jacket, or suede jacket",
+      "zh": "风衣、飞行员夹克或翻毛皮夹克",
+      "ja": "トレンチコート・MA-1・スエードジャケット",
+      "es": "Gabardina, bomber o chaqueta de ante",
+      "zh-pinyin": "fēng yī fēi xíng yuán jiá kè huò fān máo pí jiā kè"
+    },
+    "긴팔 면 티·맨투맨·얇은 셔츠": {
+      "en": "Long-sleeve cotton tee, sweatshirt, or light shirt",
+      "zh": "长袖棉T、卫衣或薄衬衫",
+      "ja": "長袖コットンT・スウェット・薄手シャツ",
+      "es": "Camiseta de algodón larga, sudadera o camisa ligera",
+      "zh-pinyin": "cháng xiù mián wèi yī huò báo chèn shān"
+    },
+    "면 슬랙스·생지 데님": {
+      "en": "Cotton slacks or raw denim",
+      "zh": "棉质西裤或原色牛仔裤",
+      "ja": "コットンスラックス・リジッドデニム",
+      "es": "Pantalón de algodón o vaqueros oscuros",
+      "zh-pinyin": "mián zhì xī kù huò yuán sè niú zǎi kù"
+    },
+    "캔버스 스니커즈·가죽 로퍼": {
+      "en": "Canvas sneakers or leather loafers",
+      "zh": "帆布鞋或皮质乐福鞋",
+      "ja": "キャンバススニーカー・レザーローファー",
+      "es": "Zapatillas de lona o mocasines de cuero",
+      "zh-pinyin": "fān bù xié huò pí zhì lè fú xié"
+    },
+    "크로스백·가벼운 스카프": {
+      "en": "Crossbody bag and light scarf",
+      "zh": "斜挎包与轻薄丝巾",
+      "ja": "ショルダーバッグ・軽いスカーフ",
+      "es": "Bolso bandolera y pañuelo ligero",
+      "zh-pinyin": "xié kuà bāo yǔ qīng bó sī jīn"
+    },
+    "걷기 좋은 기온. 다만 아침 최저가 한 자릿수면 방풍 소재 권장.": {
+      "en": "Great walking weather. Just wear windproof fabric if morning lows hit single digits.",
+      "zh": "适合步行的温度；若早晨最低温降至个位数，建议防风面料。",
+      "ja": "歩きやすい気温。ただし朝の最低が一桁なら防風素材を推奨。",
+      "es": "Buen clima para caminar. Si la mínima matutina es de un dígito, usa tela cortaviento.",
+      "zh-pinyin": "shì hé bù xíng de wēn dù ruò zǎo chén zuì dī wēn jiàng zhì gè wèi shù jiàn yì fáng fēng miàn liào"
+    },
+    "긴팔 티 + 트렌치코트/자켓": {
+      "en": "Long-sleeve tee + trench coat or jacket",
+      "zh": "长袖T + 风衣/夹克",
+      "ja": "長袖T + トレンチコート/ジャケット",
+      "es": "Camiseta larga + gabardina o chaqueta",
+      "zh-pinyin": "cháng xiù fēng yī jiá kè"
+    },
+    "개버딘·헤비 코튼·스웨이드": {
+      "en": "Gabardine, heavy cotton, and suede",
+      "zh": "华达呢、厚棉与翻毛皮",
+      "ja": "ギャバジン・ヘビーコットン・スエード",
+      "es": "Gabardina, algodón grueso y ante",
+      "zh-pinyin": "huá dá ní hòu mián yǔ fān máo pí"
+    },
+    "출퇴근 시간대 바람막이 기능 있는 아우터가 실용적": {
+      "en": "A wind-blocking outer layer works great for morning and evening commutes",
+      "zh": "通勤时段选择防风外套非常实用",
+      "ja": "通勤時間帯は風よけ機能のあるアウターが実用的",
+      "es": "Un abrigo que corte el viento es muy práctico al ir y volver",
+      "zh-pinyin": "tōng qín shí duàn xuǎn zé fáng fēng wài tào fēi cháng shí yòng"
+    },
+    "가벼운 환절기 · 가디건·데님자켓": {
+      "en": "Mild transition · Cardigan or denim jacket",
+      "zh": "轻换季 · 开衫或牛仔夹克",
+      "ja": "季節の変わり目・カーディガン＆デニムジャケット",
+      "es": "Entretiempo ligero · Cárdigan o chaqueta vaquera",
+      "zh-pinyin": "qīng huàn jì kāi shān huò niú zǎi jiá kè"
+    },
+    "후드티와 맨투맨 캐주얼 착장 예시": {
+      "en": "Sample casual hoodie and sweatshirt outfit",
+      "zh": "连帽衫与卫衣休闲穿搭示例",
+      "ja": "パーカーとスウェットのカジュアルコーデ例",
+      "es": "Ejemplo casual de sudadera con capucha y buzo",
+      "zh-pinyin": "lián mào shān yǔ wèi yī xiū xián chuān dā shì lì"
+    },
+    "니트 가디건·데님 자켓·후드집업": {
+      "en": "Knit cardigan, denim jacket, or zip-up hoodie",
+      "zh": "针织开衫、牛仔夹克或拉链连帽衫",
+      "ja": "ニットカーディガン・デニムジャケット・ジップパーカー",
+      "es": "Cárdigan de punto, chaqueta vaquera o sudadera con cierre",
+      "zh-pinyin": "zhēn zhī kāi shān niú zǎi jiá kè huò lā liàn lián mào shān"
+    },
+    "반팔/긴팔 티 + 맨투맨": {
+      "en": "Short or long-sleeve tee + sweatshirt",
+      "zh": "短/长袖T恤 + 卫衣",
+      "ja": "半袖/長袖T + スウェット",
+      "es": "Camiseta corta o larga + sudadera",
+      "zh-pinyin": "duǎn cháng xiù xù wèi yī"
+    },
+    "치노 팬츠·와이드 데님": {
+      "en": "Chinos or wide-leg denim",
+      "zh": "斜纹棉裤或阔腿牛仔裤",
+      "ja": "チノパン・ワイドデニム",
+      "es": "Chinos o vaqueros anchos",
+      "zh-pinyin": "xié wén mián kù huò kuò tuǐ niú zǎi kù"
+    },
+    "러닝화·로퍼": {
+      "en": "Running shoes or loafers",
+      "zh": "跑鞋或乐福鞋",
+      "ja": "ランニングシューズ・ローファー",
+      "es": "Zapatillas para correr o mocasines",
+      "zh-pinyin": "pǎo xié huò lè fú xié"
+    },
+    "에코백·얇은 벨트": {
+      "en": "Tote bag and slim belt",
+      "zh": "帆布托特包与细皮带",
+      "ja": "エコバッグ・細めベルト",
+      "es": "Bolsa de tela y cinturón fino",
+      "zh-pinyin": "fān bù tuō tè bāo yǔ xì pí dài"
+    },
+    "실내 활동이 많으면 가장 쾌적한 조합. 앞트임 아우터로 미세 조절.": {
+      "en": "Super comfy if you're mostly indoors. Use open-front layers to fine-tune.",
+      "zh": "室内活动较多时最舒服的组合，敞开式外套方便微调。",
+      "ja": "室内活動が多ければ最も快適な組み合わせ。前開きアウターで微調整。",
+      "es": "La combinación más cómoda si pasas tiempo dentro; regula fácilmente con chaqueta abierta.",
+      "zh-pinyin": "shì nèi huó dòng jiào duō shí zuì shū fú de zǔ hé chǎng kāi shì wài tào fāng biàn wēi diào"
+    },
+    "티셔츠 + 가디건/맨투맨": {
+      "en": "Tee + cardigan or sweatshirt",
+      "zh": "T恤 + 开衫/卫衣",
+      "ja": "Tシャツ + カーディガン/スウェット",
+      "es": "Camiseta + cárdigan o sudadera",
+      "zh-pinyin": "xù kāi shān wèi yī"
+    },
+    "프렌치 테리·데님·코튼": {
+      "en": "French terry, denim, and cotton",
+      "zh": "毛圈棉、牛仔与纯棉",
+      "ja": "フレンチテリー・デニム・コットン",
+      "es": "Felpa francesa, mezclilla y algodón",
+      "zh-pinyin": "máo quān mián niú zǎi yǔ chún mián"
+    },
+    "늦은 밤 귀가 시 10°C 미만 하강 대비": {
+      "en": "Plan for temps dipping below 10°C if heading home late",
+      "zh": "深夜回家注意气温降至 10°C 以下",
+      "ja": "遅い帰宅時は10°C未満への低下に備える",
+      "es": "Prepárate para temperaturas bajo 10 °C si vuelves tarde",
+      "zh-pinyin": "shēn yè huí jiā zhù yì qì wēn jiàng zhì yǐ xià"
+    },
+    "포근·선선 · 셔츠·얇은 자켓": {
+      "en": "Mild & pleasant · Shirt & light jacket",
+      "zh": "温和舒爽 · 衬衫与薄夹克",
+      "ja": "穏やか・涼しい・シャツ＆薄手ジャケット",
+      "es": "Templado y agradable · Camisa y chaqueta ligera",
+      "zh-pinyin": "wēn hé shū shuǎng chèn shān yǔ báo jiá kè"
+    },
+    "포근한 날씨 가디건과 캐주얼 착장 예시": {
+      "en": "Sample mild-weather cardigan casual look",
+      "zh": "温和天气开衫休闲穿搭示例",
+      "ja": "穏やかな日のカーディガンとカジュアルコーデ例",
+      "es": "Ejemplo casual de cárdigan para clima templado",
+      "zh-pinyin": "wēn hé tiān qì kāi shān xiū xián chuān dā shì lì"
+    },
+    "얇은 셔츠자켓·바람막이(선택)": {
+      "en": "Light shirt jacket or optional windbreaker",
+      "zh": "薄衬衫夹克或防风外套（可选）",
+      "ja": "薄手シャツジャケット・ウインドブレーカー（任意）",
+      "es": "Chaqueta camisa fina o cortaviento (opcional)",
+      "zh-pinyin": "báo chèn shān jiá kè huò fáng fēng wài tào kě xuǎn"
+    },
+    "라이트 슬랙스·면 팬츠": {
+      "en": "Light slacks or cotton pants",
+      "zh": "轻薄西裤或棉裤",
+      "ja": "ライトスラックス・コットンパンツ",
+      "es": "Pantalón ligero o de algodón",
+      "zh-pinyin": "qīng bó xī kù huò mián kù"
+    },
+    "스니커즈·발 편한 플랫/로퍼": {
+      "en": "Sneakers, comfy flats, or loafers",
+      "zh": "运动鞋、舒适平底鞋或乐福鞋",
+      "ja": "スニーカー・歩きやすいフラット/ローファー",
+      "es": "Zapatillas, bailarinas cómodas o mocasines",
+      "zh-pinyin": "yùn dòng xié shū shì píng dǐ xié huò lè fú xié"
+    },
+    "선글라스·가벼운 숄더백": {
+      "en": "Sunglasses and a light shoulder bag",
+      "zh": "墨镜与轻便单肩包",
+      "ja": "サングラス・軽いショルダーバッグ",
+      "es": "Gafas de sol y bolso ligero de hombro",
+      "zh-pinyin": "mò jìng yǔ qīng biàn dān jiān bāo"
+    },
+    "야외 산책·전시 관람에 최적. 두꺼운 겉옷은 오히려 땀이 참.": {
+      "en": "Perfect for walks and museums. Heavy coats will just make you sweaty.",
+      "zh": "最适合户外散步与看展，穿厚外套反而容易出汗。",
+      "ja": "屋外の散歩や展示鑑賞に最適。厚手のアウターはかえって蒸れる。",
+      "es": "Ideal para paseos y museos. Un abrigo grueso solo te hará sudar.",
+      "zh-pinyin": "zuì shì hé hù wài sàn bù yǔ kàn zhǎn chuān hòu wài tào fǎn ér róng yì chū hàn"
+    },
+    "긴팔 티/셔츠 + 얇은 겉옷 예비": {
+      "en": "Long-sleeve tee/shirt + light spare layer",
+      "zh": "长袖T/衬衫 + 备用薄外套",
+      "ja": "長袖T/シャツ + 薄手アウター予備",
+      "es": "Camiseta/camisa larga + capa ligera de repuesto",
+      "zh-pinyin": "cháng xiù chèn shān bèi yòng báo wài tào"
+    },
+    "코튼·텐셀·라이트 저지": {
+      "en": "Cotton, Tencel, and light jersey",
+      "zh": "棉、天丝与轻薄针织棉",
+      "ja": "コットン・テンセル・ライトジャージー",
+      "es": "Algodón, tencel y punto ligero",
+      "zh-pinyin": "mián tiān sī yǔ qīng bó zhēn zhī mián"
+    },
+    "해 질 녘 바닷바람·강바람 지역은 바람막이 휴대": {
+      "en": "Bring a windbreaker if you're near the sea or river at dusk",
+      "zh": "日落时海边或江边风大，记得携带防风衣",
+      "ja": "日没時の海風・川風がある地域はウインドブレーカー携帯",
+      "es": "Lleva cortaviento si estás cerca del mar o del río al atardecer",
+      "zh-pinyin": "rì luò shí hǎi biān huò jiāng biān fēng dà jì de xié dài fáng fēng yī"
+    },
+    "쾌적 · 긴팔 셔츠·얇은 면바지": {
+      "en": "Comfortable · Long-sleeve shirt & light chinos",
+      "zh": "舒适 · 长袖衬衫与薄棉裤",
+      "ja": "快適・長袖シャツ＆薄手コットンパンツ",
+      "es": "Cómodo · Camisa larga y pantalones finos",
+      "zh-pinyin": "shū shì cháng xiù chèn shān yǔ báo mián kù"
+    },
+    "깔끔한 캐주얼 셔츠와 긴팔 상의 예시": {
+      "en": "Sample crisp casual shirt and long-sleeve top",
+      "zh": "清爽休闲衬衫与长袖上衣示例",
+      "ja": "すっきりしたカジュアルシャツと長袖トップスの例",
+      "es": "Ejemplo de camisa casual limpia y prenda de manga larga",
+      "zh-pinyin": "qīng shuǎng xiū xián chèn shān yǔ cháng xiù shàng yī shì lì"
+    },
+    "불필요(저녁용 얇은 가디건만 휴대)": {
+      "en": "Not needed (just pack a light cardigan for evening)",
+      "zh": "不需要（仅备一件傍晚用薄开衫）",
+      "ja": "不要（夕方用の薄手カーディガンのみ携帯）",
+      "es": "No hace falta (lleva solo un cárdigan fino para la tarde)",
+      "zh-pinyin": "bù xū yào jǐn bèi yī jiàn bàng wǎn yòng báo kāi shān"
+    },
+    "포플린 셔츠·얇은 긴팔 티": {
+      "en": "Poplin shirt or light long-sleeve tee",
+      "zh": "府绸衬衫或薄款长袖T恤",
+      "ja": "ポプリンシャツ・薄手長袖T",
+      "es": "Camisa de popelín o camiseta larga ligera",
+      "zh-pinyin": "fǔ chóu chèn shān huò báo kuǎn cháng xiù xù"
+    },
+    "가벼운 면 슬랙스·테이퍼드 팬츠": {
+      "en": "Light cotton slacks or tapered pants",
+      "zh": "轻薄棉西裤或锥形裤",
+      "ja": "軽いコットンスラックス・テーパードパンツ",
+      "es": "Pantalón ligero de algodón o corte cónico",
+      "zh-pinyin": "qīng bó mián xī kù huò zhuī xíng kù"
+    },
+    "캔버스화·단화·로퍼": {
+      "en": "Canvas shoes, flats, or loafers",
+      "zh": "帆布鞋、单鞋或乐福鞋",
+      "ja": "キャンバスシューズ・フラットシューズ・ローファー",
+      "es": "Zapatillas de lona, zapatos bajos o mocasines",
+      "zh-pinyin": "fān bù xié dān xié huò lè fú xié"
+    },
+    "얇은 시계·패브릭 백": {
+      "en": "Slim watch and fabric tote",
+      "zh": "轻薄手表与布袋",
+      "ja": "薄型時計・ファブリックバッグ",
+      "es": "Reloj fino y bolso de tela",
+      "zh-pinyin": "qīng bó shǒu biǎo yǔ bù dài"
+    },
+    "소매를 걷으면 낮 햇볕에도 쾌적하고, 내리면 저녁 바람을 막아줌.": {
+      "en": "Roll the sleeves up for sunny afternoons and down for evening breezes.",
+      "zh": "白天挽袖清爽，傍晚放袖挡风。",
+      "ja": "袖をまくれば昼の日差しでも快適、下ろせば夕風を防げる。",
+      "es": "Sube las mangas bajo el sol y bájalas con la brisa de la tarde.",
+      "zh-pinyin": "bái tiān wǎn xiù qīng shuǎng bàng wǎn fàng xiù dǎng fēng"
+    },
+    "얇은 셔츠/긴팔 티 단독": {
+      "en": "Light shirt or long-sleeve tee solo",
+      "zh": "单穿薄衬衫或长袖T",
+      "ja": "薄手シャツ/長袖T 1枚",
+      "es": "Camisa ligera o camiseta larga sola",
+      "zh-pinyin": "dān chuān báo chèn shān huò cháng xiù"
+    },
+    "코튼·포플린·모달": {
+      "en": "Cotton, poplin, and modal",
+      "zh": "纯棉、府绸与莫代尔",
+      "ja": "コットン・ポプリン・モダール",
+      "es": "Algodón, popelín y modal",
+      "zh-pinyin": "chún mián fǔ chóu yǔ mò dài ěr"
+    },
+    "실내외 온도차 적은 편, 저녁 바람만 체크": {
+      "en": "Little indoor-outdoor gap; just check the evening breeze",
+      "zh": "室内外温差较小，只需留意傍晚微风",
+      "ja": "室内外の温度差は少なめ、夕風だけチェック",
+      "es": "Poca diferencia térmica; solo atento a la brisa de la tarde",
+      "zh-pinyin": "shì nèi wài wēn chà jiào xiǎo zhǐ xū liú yì bàng wǎn wēi fēng"
+    },
+    "따뜻·초여름 · 반팔+얇은 셔츠": {
+      "en": "Warm & early summer · Tee + light shirt",
+      "zh": "温暖·初夏 · 短袖配薄衬衫",
+      "ja": "暖かい・初夏・半袖＋薄手シャツ",
+      "es": "Cálido · inicio de verano · Camiseta + camisa fina",
+      "zh-pinyin": "wēn nuǎn chū xià duǎn xiù pèi báo chèn shān"
+    },
+    "따뜻한 날씨 얇은 셔츠와 반팔 착장 예시": {
+      "en": "Sample warm-day short-sleeve and light shirt look",
+      "zh": "温暖天气薄衬衫配短袖穿搭示例",
+      "ja": "暖かい日の薄手シャツと半袖のコーデ例",
+      "es": "Ejemplo cálido de camiseta corta y camisa ligera",
+      "zh-pinyin": "wēn nuǎn tiān qì báo chèn shān pèi duǎn xiù chuān dā shì lì"
+    },
+    "오픈형 린넨 셔츠(냉방 대비)": {
+      "en": "Open linen shirt (handy for AC)",
+      "zh": "敞开穿的亚麻衬衫（防空调冷气）",
+      "ja": "前開きリネンシャツ（冷房対策）",
+      "es": "Camisa de lino abierta (para el aire acondicionado)",
+      "zh-pinyin": "chǎng kāi chuān de yà má chèn shān fáng kōng diào lěng qì"
+    },
+    "반팔 티셔츠·얇은 반팔 니트": {
+      "en": "Short-sleeve tee or light knit polo",
+      "zh": "短袖T恤或薄款短袖针织",
+      "ja": "半袖Tシャツ・薄手半袖ニット",
+      "es": "Camiseta de manga corta o tejido ligero",
+      "zh-pinyin": "duǎn xiù xù huò báo kuǎn duǎn xiù zhēn zhī"
+    },
+    "얇은 면바지·라이트 데님": {
+      "en": "Light cotton pants or lightweight denim",
+      "zh": "薄棉裤或轻薄牛仔裤",
+      "ja": "薄手コットンパンツ・ライトデニム",
+      "es": "Pantalones finos de algodón o vaqueros ligeros",
+      "zh-pinyin": "báo mián kù huò qīng bó niú zǎi kù"
+    },
+    "통기 스니커즈·로퍼": {
+      "en": "Breathable sneakers or loafers",
+      "zh": "透气运动鞋或乐福鞋",
+      "ja": "通気スニーカー・ローファー",
+      "es": "Zapatillas transpirables o mocasines",
+      "zh-pinyin": "tòu qì yùn dòng xié huò lè fú xié"
+    },
+    "모자·자외선 차단 선글라스": {
+      "en": "Cap and UV-blocking sunglasses",
+      "zh": "帽子与防紫外线墨镜",
+      "ja": "帽子・UVカットサングラス",
+      "es": "Gorra y gafas de sol con filtro UV",
+      "zh-pinyin": "mào zi yǔ fáng zǐ wài xiàn mò jìng"
+    },
+    "한낮 직사광선 아래선 덥고 그늘은 선선. 밝은 톤 상의 추천.": {
+      "en": "Hot in direct noon sun, cool in shade. Light-colored tops help.",
+      "zh": "正午直射下偏热而树荫凉爽，推荐浅色上衣。",
+      "ja": "真昼の直射日光の下は暑く日陰は涼しい。明るい色のトップス推奨。",
+      "es": "Calor bajo el sol directo y fresco a la sombra. Mejor tonos claros.",
+      "zh-pinyin": "zhèng wǔ zhí shè xià piān rè ér shù yīn liáng shuǎng tuī jiàn qiǎn sè shàng yī"
+    },
+    "반팔 티 + 얇은 린넨 셔츠": {
+      "en": "Short-sleeve tee + light linen shirt",
+      "zh": "短袖T + 薄亚麻衬衫",
+      "ja": "半袖T + 薄手リネンシャツ",
+      "es": "Camiseta corta + camisa fina de lino",
+      "zh-pinyin": "duǎn xiù báo yà má chèn shān"
+    },
+    "린넨 블렌드·코튼": {
+      "en": "Linen blend and cotton",
+      "zh": "亚麻混纺与纯棉",
+      "ja": "リネンブレンド・コットン",
+      "es": "Mezcla de lino y algodón",
+      "zh-pinyin": "yà má hùn fǎng yǔ chún mián"
+    },
+    "카페·지하철 냉방 대비 얇은 겉옷 1장 유용": {
+      "en": "One light overshirt is great for chilly cafes and subways",
+      "zh": "应对咖啡馆与地铁冷气，备一件薄外搭很实用",
+      "ja": "カフェ・地下鉄の冷房対策に薄手のアウター1枚が便利",
+      "es": "Una camisa ligera extra sirve mucho en cafés y metros con aire acondicionado",
+      "zh-pinyin": "yìng duì kā fēi guǎn yǔ dì tiě lěng qì bèi yī jiàn báo wài dā hěn shí yòng"
+    },
+    "더움 · 반팔·린넨 팬츠": {
+      "en": "Hot · Short sleeves & linen pants",
+      "zh": "炎热 · 短袖与亚麻裤",
+      "ja": "暑い・半袖＆リネンパンツ",
+      "es": "Calor · Manga corta y pantalón de lino",
+      "zh-pinyin": "yán rè duǎn xiù yǔ yà má kù"
+    },
+    "가벼운 반팔 티셔츠 여름 착장 예시": {
+      "en": "Sample breezy short-sleeve summer outfit",
+      "zh": "清爽短袖T恤夏日穿搭示例",
+      "ja": "軽やかな半袖Tシャツの夏コーデ例",
+      "es": "Ejemplo veraniego con camiseta ligera",
+      "zh-pinyin": "qīng shuǎng duǎn xiù xù xià rì chuān dā shì lì"
+    },
+    "없음": {
+      "en": "None",
+      "zh": "无",
+      "ja": "なし",
+      "es": "Ninguno",
+      "zh-pinyin": "wú"
+    },
+    "통기성 반팔 티·반팔 오픈칼라 셔츠": {
+      "en": "Breathable tee or open-collar short-sleeve shirt",
+      "zh": "透气短袖T或开领短袖衬衫",
+      "ja": "通気性半袖T・開襟半袖シャツ",
+      "es": "Camiseta transpirable o camisa corta de cuello abierto",
+      "zh-pinyin": "tòu qì duǎn xiù huò kāi lǐng duǎn xiù chèn shān"
+    },
+    "린넨 팬츠·쿨맥스 슬랙스·반바지": {
+      "en": "Linen pants, Coolmax slacks, or shorts",
+      "zh": "亚麻裤、凉感西裤或短裤",
+      "ja": "リネンパンツ・クールマックススラックス・ハーフパンツ",
+      "es": "Pantalón de lino, pantalón fresco o shorts",
+      "zh-pinyin": "yà má kù liáng gǎn xī kù huò duǎn kù"
+    },
+    "메쉬 운동화·레더 샌들": {
+      "en": "Mesh sneakers or leather sandals",
+      "zh": "网面运动鞋或皮凉鞋",
+      "ja": "メッシュスニーカー・レザーサンダル",
+      "es": "Zapatillas de malla o sandalias de cuero",
+      "zh-pinyin": "wǎng miàn yùn dòng xié huò pí liáng xié"
+    },
+    "양산/캡모자·물병·선크림": {
+      "en": "Parasol or cap, water bottle, and sunscreen",
+      "zh": "遮阳伞/鸭舌帽、水壶与防晒霜",
+      "ja": "日傘/キャップ・水筒・日焼け止め",
+      "es": "Sombrilla o gorra, botella de agua y protector solar",
+      "zh-pinyin": "zhē yáng sǎn yā shé mào shuǐ hú yǔ fáng shài shuāng"
+    },
+    "땀 흡수와 건조 속도가 중요. 몸에 붙지 않는 루즈핏 선택.": {
+      "en": "Pick fabrics that wick sweat and dry fast in a relaxed, breezy fit.",
+      "zh": "吸汗与速干最关键，选择不贴身的宽松版型。",
+      "ja": "吸汗速乾が重要。肌に張り付かないゆったりシルエットを選択。",
+      "es": "Lo clave es que absorba sudor y seque rápido; elige corte holgado.",
+      "zh-pinyin": "xī hàn yǔ sù gàn zuì guān jiàn xuǎn zé bù tiē shēn de kuān sōng bǎn xíng"
+    },
+    "통기성 반팔 + 린넨 팬츠": {
+      "en": "Breathable tee + linen pants",
+      "zh": "透气短袖 + 亚麻裤",
+      "ja": "通気性半袖 + リネンパンツ",
+      "es": "Camiseta transpirable + pantalón de lino",
+      "zh-pinyin": "tòu qì duǎn xiù yà má kù"
+    },
+    "린넨·시어서커·흡습속건": {
+      "en": "Linen, seersucker, and moisture-wicking blends",
+      "zh": "亚麻、泡泡纱与吸湿速干面料",
+      "ja": "リネン・シアサッカー・吸汗速乾",
+      "es": "Lino, seersucker y telas de secado rápido",
+      "zh-pinyin": "yà má pào pào shā yǔ xī shī sù gàn miàn liào"
+    },
+    "실내 강냉방 대비 얇은 긴팔 셔츠 가방에 보관": {
+      "en": "Tuck a light long-sleeve shirt in your bag for blasting AC",
+      "zh": "防备室内强冷气，包里常备薄长袖衬衫",
+      "ja": "室内の強冷房に備え、薄手長袖シャツをバッグに常備",
+      "es": "Guarda una camisa larga fina en la mochila por si el aire está muy fuerte",
+      "zh-pinyin": "fáng bèi shì nèi qiáng lěng qì bāo lǐ cháng bèi báo cháng xiù chèn shān"
+    },
+    "28°C 이상": {
+      "en": "28°C or higher",
+      "zh": "28°C 及以上",
+      "ja": "28°C 以上",
+      "es": "28 °C o más",
+      "zh-pinyin": "jí yǐ shàng"
+    },
+    "폭염 · 기능성 쿨·민소매/린넨": {
+      "en": "Heat wave · Cooling gear, sleeveless & linen",
+      "zh": "酷暑 · 冰感速干·无袖/亚麻",
+      "ja": "猛暑・機能性クール・ノースリーブ/リネン",
+      "es": "Ola de calor · Ropa fresca, sin mangas o lino",
+      "zh-pinyin": "kù shǔ bīng gǎn sù gàn wú xiù yà má"
+    },
+    "한여름 시원한 반팔 착장 예시": {
+      "en": "Sample cool midsummer short-sleeve outfit",
+      "zh": "盛夏清凉短袖穿搭示例",
+      "ja": "真夏の涼しげな半袖コーデ例",
+      "es": "Ejemplo fresco de verano",
+      "zh-pinyin": "shèng xià qīng liáng duǎn xiù chuān dā shì lì"
+    },
+    "없음(자외선 차단 초경량 셔츠 선택)": {
+      "en": "None (optional ultra-light UV shirt)",
+      "zh": "无（可选超轻防晒衬衫）",
+      "ja": "なし（UVカット超軽量シャツを選択）",
+      "es": "Ninguno (opcional camisa ultraligera con filtro UV)",
+      "zh-pinyin": "wú kě xuǎn chāo qīng fáng shài chèn shān"
+    },
+    "쿨링 반팔 티·슬리브리스·시어서커 셔츠": {
+      "en": "Cooling tee, sleeveless top, or seersucker shirt",
+      "zh": "凉感短袖T、无袖背心或泡泡纱衬衫",
+      "ja": "接触冷感半袖T・ノースリーブ・シアサッカーシャツ",
+      "es": "Camiseta fresca, sin mangas o camisa seersucker",
+      "zh-pinyin": "liáng gǎn duǎn xiù wú xiù bèi xīn huò pào pào shā chèn shān"
+    },
+    "쿨링 쇼츠·와이드 린넨 팬츠": {
+      "en": "Cooling shorts or wide linen pants",
+      "zh": "凉感短裤或阔腿亚麻裤",
+      "ja": "クールショーツ・ワイドリネンパンツ",
+      "es": "Shorts frescos o pantalón ancho de lino",
+      "zh-pinyin": "liáng gǎn duǎn kù huò kuò tuǐ yà má kù"
+    },
+    "통풍 샌들·초경량 메쉬화": {
+      "en": "Airy sandals or ultra-light mesh shoes",
+      "zh": "透气凉鞋或超轻网面鞋",
+      "ja": "通気サンダル・超軽量メッシュシューズ",
+      "es": "Sandalias ventiladas o calzado de malla ultraligero",
+      "zh-pinyin": "tòu qì liáng xié huò chāo qīng wǎng miàn xié"
+    },
+    "UV 차단 우양산·휴대 선풍기·쿨토시": {
+      "en": "UV umbrella, portable fan, and cooling sleeves",
+      "zh": "防紫外线晴雨伞、便携小风扇与冰袖",
+      "ja": "UVカット晴雨兼用傘・携帯扇風機・クールアームカバー",
+      "es": "Paraguas UV, ventilador portátil y mangas refrescantes",
+      "zh-pinyin": "fáng zǐ wài xiàn qíng yǔ sǎn biàn xié xiǎo fēng shàn yǔ bīng xiù"
+    },
+    "열사병 예방 최우선. 밝은 색상·헐렁한 핏·수분 보충 필수.": {
+      "en": "Preventing heatstroke comes first: light colors, loose fits, and plenty of water.",
+      "zh": "防中暑第一，务必浅色、宽松并多补水。",
+      "ja": "熱中症予防が最優先。明るい色・ゆったりフィット・水分補給が必須。",
+      "es": "Evitar el golpe de calor es lo primero: ropa clara, holgada y mucha agua.",
+      "zh-pinyin": "fáng zhòng shǔ dì yī wù bì qiǎn sè kuān sōng bìng duō bǔ shuǐ"
+    },
+    "초경량 쿨링 단벌 착장": {
+      "en": "Ultra-light single cooling outfit",
+      "zh": "超轻冰感单层穿搭",
+      "ja": "超軽量クール単体コーデ",
+      "es": "Conjunto único ultraligero y fresco",
+      "zh-pinyin": "chāo qīng bīng gǎn dān céng chuān dā"
+    },
+    "냉감 나일론·린넨·메쉬": {
+      "en": "Cooling nylon, linen, and mesh",
+      "zh": "凉感尼龙、亚麻与网眼面料",
+      "ja": "冷感ナイロン・リネン・メッシュ",
+      "es": "Nailon frío, lino y malla",
+      "zh-pinyin": "liáng gǎn ní lóng yà má yǔ wǎng yǎn miàn liào"
+    },
+    "한낮 야외 활동 최소화 및 수분 섭취": {
+      "en": "Cut back on midday outdoor activity and stay hydrated",
+      "zh": "减少正午户外活动并持续补水",
+      "ja": "真昼の屋外活動を最小限にし水分をこまめに補給",
+      "es": "Reduce las actividades al sol del mediodía y bebe agua",
+      "zh-pinyin": "jiǎn shǎo zhèng wǔ hù wài huó dòng bìng chí xù bǔ shuǐ"
+    },
+    "비 · 눈": {
+      "en": "Rain · Snow",
+      "zh": "雨 · 雪",
+      "ja": "雨・雪",
+      "es": "Lluvia · Nieve",
+      "zh-pinyin": "yǔ xuě"
+    },
+    "비·눈 오는 날 · 방수·우산": {
+      "en": "Rainy or snowy day · Waterproof gear & umbrella",
+      "zh": "雨雪天 · 防水与雨伞",
+      "ja": "雨・雪の日・防水＆傘",
+      "es": "Día de lluvia o nieve · Impermeable y paraguas",
+      "zh-pinyin": "yǔ xuě tiān fáng shuǐ yǔ yǔ sǎn"
+    },
+    "비 오는 거리에서 우산을 든 모습": {
+      "en": "Person holding an umbrella on a rainy street",
+      "zh": "雨天街头撑伞的场景",
+      "ja": "雨の街で傘をさす様子",
+      "es": "Persona sosteniendo un paraguas bajo la lluvia",
+      "zh-pinyin": "yǔ tiān jiē tóu chēng sǎn de chǎng jǐng"
+    },
+    "발수/방수 쉘 자켓·레인코트": {
+      "en": "Water-repellent shell jacket or raincoat",
+      "zh": "防泼水/防水冲锋衣或雨衣",
+      "ja": "撥水/防水シェルジャケット・レインコート",
+      "es": "Chaqueta impermeable o chubasquero",
+      "zh-pinyin": "fáng pō shuǐ fáng shuǐ chōng fēng yī huò yǔ yī"
+    },
+    "빠르게 마르는 면/기능성 상의": {
+      "en": "Quick-drying cotton or performance top",
+      "zh": "速干棉或功能性上衣",
+      "ja": "速乾コットン/機能性トップス",
+      "es": "Prenda de secado rápido de algodón o deportiva",
+      "zh-pinyin": "sù gàn mián huò gōng néng xìng shàng yī"
+    },
+    "어두운 색 발수 팬츠·발목 위 롤업": {
+      "en": "Dark water-repellent pants cuffed above the ankle",
+      "zh": "深色防泼水裤并卷起裤脚",
+      "ja": "濃い色の撥水パンツ・足首上でロールアップ",
+      "es": "Pantalón oscuro repelente al agua doblado sobre el tobillo",
+      "zh-pinyin": "shēn sè fáng pō shuǐ kù bìng juǎn qǐ kù jiǎo"
+    },
+    "레인부츠·방수 스니커즈": {
+      "en": "Rain boots or waterproof sneakers",
+      "zh": "雨靴或防水运动鞋",
+      "ja": "レインブーツ・防水スニーカー",
+      "es": "Botas de lluvia o zapatillas impermeables",
+      "zh-pinyin": "yǔ xuē huò fáng shuǐ yùn dòng xié"
+    },
+    "장우산/3단 우산·여분 양말·방수 파우치": {
+      "en": "Long or folding umbrella, spare socks, and waterproof pouch",
+      "zh": "长柄伞/三折伞、备用袜子与防水袋",
+      "ja": "長傘/折りたたみ傘・替え靴下・防水ポーチ",
+      "es": "Paraguas largo o plegable, calcetines extra y bolsa impermeable",
+      "zh-pinyin": "zhǎng bǐng sǎn sān zhé sǎn bèi yòng wà zi yǔ fáng shuǐ dài"
+    },
+    "강수 후 기온이 2~4°C 급락하고 습도가 높아 체감온도 하락 유의.": {
+      "en": "Temps drop 2–4°C after rain or snow, and damp air makes it feel colder.",
+      "zh": "雨雪后气温会骤降 2~4°C，湿度升高导致体感更冷。",
+      "ja": "降水後は気温が2〜4°C急低下し湿度が高く体感温度が下がりやすい。",
+      "es": "Tras la lluvia la temperatura baja 2–4 °C y la humedad hace sentir más frío.",
+      "zh-pinyin": "yǔ xuě hòu qì wēn huì zhòu jiàng shī dù shēng gāo dǎo zhì tǐ gǎn gèng lěng"
+    },
+    "방수 쉘 자켓 + 장우산": {
+      "en": "Waterproof shell jacket + long umbrella",
+      "zh": "防水外壳夹克 + 长柄伞",
+      "ja": "防水シェルジャケット + 長傘",
+      "es": "Chaqueta impermeable + paraguas largo",
+      "zh-pinyin": "fáng shuǐ wài ké jiá kè zhǎng bǐng sǎn"
+    },
+    "DWR 발수·고어텍스·방수 신발": {
+      "en": "DWR repellent finish, Gore-Tex, and waterproof shoes",
+      "zh": "DWR 防泼水、Gore-Tex 与防水鞋",
+      "ja": "DWR撥水・ゴアテックス・防水シューズ",
+      "es": "Acabado DWR, Gore-Tex y calzado impermeable",
+      "zh-pinyin": "fáng pō shuǐ yǔ fáng shuǐ xié"
+    },
+    "젖은 신발·양말 대비 여분 챙기기": {
+      "en": "Pack spare socks in case your shoes get soaked",
+      "zh": "备好替换袜子以防鞋袜湿透",
+      "ja": "濡れた靴や靴下に備えて替えを携帯",
+      "es": "Lleva calcetines de repuesto por si se mojan los zapatos",
+      "zh-pinyin": "bèi hǎo tì huàn wà zi yǐ fáng xié wà shī tòu"
+    },
+    "옥스포드 셔츠·긴팔 티셔츠·얇은 니트": {
+      "en": "Oxford shirt, long-sleeve tee, or thin sweater",
+      "zh": "牛津纺衬衫、长袖T恤或薄针织衫",
+      "ja": "オックスフォードシャツ・長袖Tシャツ・薄手ニット",
+      "es": "Camisa Oxford, camiseta de manga larga o suéter fino",
+      "zh-pinyin": "niú jīn fǎng chèn shān cháng xiù xù huò báo zhēn zhī shān"
+    },
+    "Phase 4.29 — i18n/ 청크 로더 & 1차 배치 실측": {
+      "en": "Phase 4.29 — i18n/ Chunk Loader & Batch 1 Audit",
+      "zh": "Phase 4.29 — i18n/ 分块加载器与第1批实测",
+      "ja": "Phase 4.29 — i18n/ チャンクローダー＆第1バッチ実測",
+      "es": "Fase 4.29 — Cargador por bloques i18n/ y auditoría del Lote 1",
+      "zh-pinyin": "fēn kuài jiā zài qì yǔ dì pī shí cè"
+    },
+    "오늘의 시 (원문 보존 · keepOriginal)": {
+      "en": "Daily Poem (Original preserved · keepOriginal)",
+      "zh": "每日诗歌（保留原文 · keepOriginal）",
+      "ja": "今日の詩（原文保持 · keepOriginal）",
+      "es": "Poema del día (Original preservado · keepOriginal)",
+      "zh-pinyin": "měi rì shī gē bǎo liú yuán wén"
+    },
+    "원문 보존 (문학 예외)": {
+      "en": "Original Preserved (Literary Exception)",
+      "zh": "保留原文（文学例外）",
+      "ja": "原文保持（文学例外）",
+      "es": "Original preservado (excepción literaria)",
+      "zh-pinyin": "bǎo liú yuán wén wén xué lì wài"
+    },
+    "Phase 4.29 · i18n/ 청크 지연 로더 · keepOriginal 스키마 · 1차 배치 4개 언어": {
+      "en": "Phase 4.29 · Lazy i18n/ Chunk Loader · keepOriginal Schema · Batch 1 in 4 Languages",
+      "zh": "Phase 4.29 · i18n/ 分块懒加载器 · keepOriginal 结构 · 第一批 4 种语言",
+      "ja": "Phase 4.29 · i18n/ チャンク遅延ローダー · keepOriginal スキーマ · 第1バッチ4言語",
+      "es": "Phase 4.29 · Cargador por bloques i18n/ · Esquema keepOriginal · Lote 1 en 4 idiomas",
+      "zh-pinyin": "fēn kuài lǎn jiā zài qì jié gòu dì yī pī zhǒng yǔ yán"
+    },
+    "Phase 4.29 완료 & 배포 안내": {
+      "en": "Phase 4.29 Done & Deploy Guide",
+      "zh": "Phase 4.29 完成与部署指南",
+      "ja": "Phase 4.29 完了・公開ガイド",
+      "es": "Phase 4.29 listo y guía de publicación",
+      "zh-pinyin": "wán chéng yǔ bù shǔ zhǐ nán"
+    },
+    "월 선택": {
+      "en": "Month",
+      "zh": "选择月份",
+      "zh-pinyin": "xuǎn zé yuè fèn",
+      "ja": "月を選択",
+      "es": "Elegir mes"
+    },
+    "해당 월 전체": {
+      "en": "All in month",
+      "zh": "本月全部",
+      "zh-pinyin": "běn yuè quán bù",
+      "ja": "この月のすべて",
+      "es": "Todo el mes"
+    },
+    "날짜 선택": {
+      "en": "Day",
+      "zh": "选择日期",
+      "zh-pinyin": "xuǎn zé rì qī",
+      "ja": "日付を選択",
+      "es": "Elegir día"
+    },
+    "연·월": {
+      "en": "Year / Month",
+      "zh": "年月",
+      "zh-pinyin": "nián yuè",
+      "ja": "年月",
+      "es": "Año / Mes"
+    },
+    "일 선택": {
+      "en": "Pick day",
+      "zh": "选日期",
+      "zh-pinyin": "xuǎn rì qī",
+      "ja": "日を選択",
+      "es": "Elegir fecha"
+    },
+    "최신 월": {
+      "en": "Latest month",
+      "zh": "最新月份",
+      "zh-pinyin": "zuì xīn yuè fèn",
+      "ja": "最新月",
+      "es": "Mes más reciente"
+    },
+    "개인 지식 OS · Phase 4.35": {
+      "en": "Personal Knowledge OS · Phase 4.35",
+      "zh": "个人知识 OS · Phase 4.35",
+      "zh-pinyin": "gè rén zhī shí OS · Phase 4.35",
+      "ja": "個人ナレッジ OS · Phase 4.35",
+      "es": "SO de Conocimiento Personal · Phase 4.35"
+    },
+    "Phase 4.35 완료 & 배포 안내": {
+      "en": "Phase 4.35 Complete & Deployment Guide",
+      "zh": "Phase 4.35 完成与部署指南",
+      "zh-pinyin": "Phase 4.35 wán chéng yǔ bù shǔ zhǐ nán",
+      "ja": "Phase 4.35 完了・公開ガイド",
+      "es": "Phase 4.35 completado y guía de despliegue"
+    },
+    "Phase 4.35 · 월→일 계층 내비 · Upsert 자동 갱신 · 6분 타임아웃 방어 완료": {
+      "en": "Phase 4.35 · Month→Day Nav · Upsert Sync · 6-Min Timeout Guard",
+      "zh": "Phase 4.35 · 月→日分层导航 · 覆盖更新 · 6分钟超时防护",
+      "zh-pinyin": "Phase 4.35 · yuè dào rì fēn céng dǎo háng · fù gài gēng xīn · 6 fēn zhōng chāo shí fáng hù",
+      "ja": "Phase 4.35 · 月→日階層ナビ · 上書き更新 · 6分タイムアウト防御",
+      "es": "Phase 4.35 · Nav. Mes→Día · Actualización Upsert · Guardia 6 min"
+    },
+    "2026년 12월": {
+      "en": "Dec 2026",
+      "zh": "2026年12月",
+      "zh-pinyin": "èr líng èr liù nián shí èr yuè",
+      "ja": "2026年12月",
+      "es": "dic 2026"
+    },
+    "2027년 1월": {
+      "en": "Jan 2027",
+      "zh": "2027年1月",
+      "zh-pinyin": "èr líng èr qī nián yī yuè",
+      "ja": "2027年1月",
+      "es": "ene 2027"
+    },
+    "2027년 2월": {
+      "en": "Feb 2027",
+      "zh": "2027年2月",
+      "zh-pinyin": "èr líng èr qī nián èr yuè",
+      "ja": "2027年2月",
+      "es": "feb 2027"
+    }
+  },
+  "keepOriginal": {
+    "“Hope” is the thing with feathers— / That perches in the soul— / And sings the tune without the words— / And never stops—at all—": {
+      "keepOriginal": true,
+      "category": "poem",
+      "date": "2026-12-15",
+      "reason": "Poetic rhythm and literary voice preserved verbatim (5% rule)"
+    },
+    "I will arise and go now, and go to Innisfree, / And a small cabin build there, of clay and wattles made: / And I shall have some peace there, for peace comes dropping slow": {
+      "keepOriginal": true,
+      "category": "poem",
+      "date": "2026-12-16",
+      "reason": "Poetic rhythm and literary voice preserved verbatim (5% rule)"
+    },
+    "영변(寧邊)에 약산(藥山) / 진달래꽃 / 아름따다 가실 길에 뿌리오리다. / 가시는 걸음 걸음 / 놓인 그 꽃을 / 사뿐히 즈려밟고 가시옵소서.": {
+      "keepOriginal": true,
+      "category": "poem",
+      "date": "2026-12-17",
+      "reason": "Poetic rhythm and literary voice preserved verbatim (5% rule)"
+    },
+    "우리는 만날 때에 떠날 것을 염려하는 것과 같이 / 떠날 때에 다시 만날 것을 믿습니다. / 아아, 님은 갔지마는 나는 님을 보내지 아니하였습니다.": {
+      "keepOriginal": true,
+      "category": "poem",
+      "date": "2026-12-18",
+      "reason": "Poetic rhythm and literary voice preserved verbatim (5% rule)"
+    },
+    "그러나 겨울이 지나고 나의 별에도 봄이 오면 / 무덤 우에 파란 잔디가 피어나듯이 / 내 이름자 묻힌 언덕우에도 / 자랑처럼 풀이 무성할게외다.": {
+      "keepOriginal": true,
+      "category": "poem",
+      "date": "2026-12-19",
+      "reason": "Poetic rhythm and literary voice preserved verbatim (5% rule)"
+    },
+    "지금 눈 내리고 / 매화 향기 홀로 아득하니 / 내 여기 가난한 노래의 씨를 뿌려라. / 다시 천고(千古)의 뒤에 / 백마 타고 오는 초인(超人)이 있어 / 이 광야에서 목놓아 부르게 하리라": {
+      "keepOriginal": true,
+      "category": "poem",
+      "date": "2026-12-20",
+      "reason": "Poetic rhythm and literary voice preserved verbatim (5% rule)"
+    },
+    "Two roads diverged in a wood, and I— / I took the one less traveled by, / And that has made all the difference.": {
+      "keepOriginal": true,
+      "category": "poem",
+      "date": "2026-12-21",
+      "reason": "Poetic rhythm and literary voice preserved verbatim (5% rule)"
+    },
+    "오늘의 옛말·어원: 아스라이": {
+      "keepOriginal": true,
+      "category": "archaic_korean",
+      "date": "2026-12-15",
+      "reason": "Classical Korean headword/etymology preserved verbatim (5% rule)"
+    },
+    "오늘의 옛말·어원: 시나브로": {
+      "keepOriginal": true,
+      "category": "archaic_korean",
+      "date": "2026-12-16",
+      "reason": "Classical Korean headword/etymology preserved verbatim (5% rule)"
+    },
+    "오늘의 옛말·어원: 즈려밟고 (즈려)": {
+      "keepOriginal": true,
+      "category": "archaic_korean",
+      "date": "2026-12-17",
+      "reason": "Classical Korean headword/etymology preserved verbatim (5% rule)"
+    },
+    "오늘의 옛말·어원: 티끌": {
+      "keepOriginal": true,
+      "category": "archaic_korean",
+      "date": "2026-12-18",
+      "reason": "Classical Korean headword/etymology preserved verbatim (5% rule)"
+    },
+    "오늘의 옛말·어원: 따는": {
+      "keepOriginal": true,
+      "category": "archaic_korean",
+      "date": "2026-12-19",
+      "reason": "Classical Korean headword/etymology preserved verbatim (5% rule)"
+    },
+    "오늘의 옛말·어원: 광음(光陰)": {
+      "keepOriginal": true,
+      "category": "archaic_korean",
+      "date": "2026-12-20",
+      "reason": "Classical Korean headword/etymology preserved verbatim (5% rule)"
+    },
+    "오늘의 옛말·어원: 하릴없이": {
+      "keepOriginal": true,
+      "category": "archaic_korean",
+      "date": "2026-12-21",
+      "reason": "Classical Korean headword/etymology preserved verbatim (5% rule)"
+    },
+    "장부가 늘어난 해에 오히려 사내의 숨소리가 잦아드는 까닭을 숫자는 끝내 적지 않습니다. 세월은 거창한 발표문보다 결재란 앞에서 한 번쯤 더 망설였던 사람의 침묵과, 끝까지 이름을 남기지 않은 현장의 손길을 먼저 기억합니다. 오늘의 호황도 다음 계절의 청구서가 될 수 있으니, 경영의 시선은 늘 손익계산서 한 장 너머를 향해야 합니다.": {
+      "keepOriginal": true,
+      "category": "literary_reflection",
+      "index": 0,
+      "reason": "Literary prose cadence preserved verbatim (5% rule)"
+    },
+    "모두가 새 도구의 이름만 외칠 때, 정작 시장의 판도를 가르는 것은 그 도구를 들고 서로의 눈치를 살피는 조직의 오래된 습관입니다. 규격과 매뉴얼을 제아무리 촘촘히 세워도 현장의 한 줄 변명과 관성은 늘 빈틈을 찾아내고, 영리한 의사결정자는 바로 그 인간적인 균열에서 다음 구조의 설계도를 읽어냅니다.": {
+      "keepOriginal": true,
+      "category": "literary_reflection",
+      "index": 1,
+      "reason": "Literary prose cadence preserved verbatim (5% rule)"
+    },
+    "바람이 거세지면 소리부터 요란한 천막은 제 풀에 찢어지고, 말없이 말뚝을 깊이 박은 기둥만 남습니다. 시장의 유행이란 늘 남보다 먼저 달아나고 싶은 두려움과 남만큼은 벌고 싶은 조급함이 번갈아 쓰는 희극이기 마련입니다. 한 걸음 물러서서 쓴웃음과 함께 구조를 뜯어볼 줄 아는 이가 결국 가장 긴 판을 가져갑니다.": {
+      "keepOriginal": true,
+      "category": "literary_reflection",
+      "index": 2,
+      "reason": "Literary prose cadence preserved verbatim (5% rule)"
+    },
+    "위기는 대개 예상치 못한 폭풍의 얼굴로 오지 않고, 어제까지 가장 칭찬받던 성공 공식이 조금씩 낡아 가는 조용한 균열로 다가옵니다. 매출이 커질수록 결정의 무게는 무거워지고, 회의실의 말은 매끄러워지되 현장의 보고는 짧아집니다. 진짜 책임은 잘 쓴 슬라이드가 아니라 불편한 사실을 제때 올려받는 태도에서 갈립니다.": {
+      "keepOriginal": true,
+      "category": "literary_reflection",
+      "index": 3,
+      "reason": "Literary prose cadence preserved verbatim (5% rule)"
+    },
+    "사람이 모이는 곳에 자본이 흐르고, 자본이 고이는 곳에 권력과 관행이 함께 뿌리를 내립니다. 산업의 전환이란 기술의 승리가 아니라 그 오래된 질서가 새 비용 구조 앞에서 체면을 내려놓는 과정입니다. 거창한 구호 한 줄보다 고객이 지갑을 닫기 직전의 표정 하나가 시대의 본질을 더 정확하게 증언합니다.": {
+      "keepOriginal": true,
+      "category": "literary_reflection",
+      "index": 4,
+      "reason": "Literary prose cadence preserved verbatim (5% rule)"
+    },
+    "성실한 계산은 오늘의 오차를 줄여 주지만, 시대의 결을 읽는 통찰은 내일의 방향 자체를 다시 그립니다. 남의 정답을 서둘러 베끼는 경쟁은 결국 가격만 깎는 소모전으로 끝나곤 합니다. 현장의 흙먼지를 묻힌 채 구조의 인과를 끝까지 캐묻는 냉철함과, 스스로의 착각마저 슬며시 비웃을 줄 아는 여유가 함께 있을 때 비로소 오래가는 결정이 탄생합니다.": {
+      "keepOriginal": true,
+      "category": "literary_reflection",
+      "index": 5,
+      "reason": "Literary prose cadence preserved verbatim (5% rule)"
+    },
+    "적토성산": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "근고지영": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "실사구시": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "유비무환": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "온고지신": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "등고자비": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "균형수호": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "표리일체": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "과유불급": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "근자열 원자래": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "신토불이": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "유붕자원방래": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "구고신안": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "전화위복": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "일기일회": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "백문이 불여일견": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "상생공영": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "미미방조": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "심모원려": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "양면지성": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "법고창신": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "내실충실": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "합종연횡": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "동주공제": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "문호개방": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "일목요연": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "망양보뢰": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "수어지교": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "우공이산": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "일진월보": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "사족제거": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "일신우일신": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "천애지교": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "장목원시": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "형평균등": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "발상전환": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "신뢰우선": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "박리다매": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "소확행": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "견물생심": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "입향수속": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "사필귀정": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "수적천석": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "화이부동": {
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    "간극": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "귀결": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "기저": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "함의": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "통찰": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "반추": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "천착": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "방증": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "변곡점": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "실체": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "역설": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "갈무리": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "가늠하다": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "시나브로": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "너나들이": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "마중물": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "윤슬": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "여백": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "결": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "옹골차다": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "담론": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "맥락": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "척도": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "지평": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "전제": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "준거": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "견인": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "도약": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "침잠": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "소명": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "부침": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "명암": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "이율배반": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "인과응보": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "자업자득": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "임기응변": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "고진감래": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "다다익선": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "동병상련": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "설상가상": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "초석": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "시금석": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "교두보": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "촉매제": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "안전판": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "변별력": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "복원력": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "지속가능성": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "적시성": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "타당성": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "정합성": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "가시성": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "확장성": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "유연성": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "책무성": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "투명성": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "신뢰자본": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "경로 의존성": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "매몰비용": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "기회비용": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "어슴푸레": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "오롯이": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "고스란히": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "가뭇없이": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "넌지시": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "여실히": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "미증유": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "불가분": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "상호보완": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "다각화": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "내재화": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "외연": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "내포": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "지양": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "지향": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "조율": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "갈등 조정": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "구심력": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "원심력": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "선순환": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "악순환": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "전방위": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "파급력": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "수렴": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "발산": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "유보": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "환원": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "추상화": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "구체화": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "명료화": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "가설 검증": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "교차 검증": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "선제적": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "후행적": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "점진적": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "구조적": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "일시적": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "본질적": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "대증요법": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "언행일치": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "절치부심": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "와신상담": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "괄목상대": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "금상첨화": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "전전긍긍": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "허심탄회": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "신상필벌": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "타산지석": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "결초보은": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "군계일학": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "백척간두": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "수수방관": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "어부지리": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "오리무중": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "진퇴양난": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "청출어람": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "표리부동": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    "호시탐탐": {
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    }
+  },
+  "literaryKept": [
+    {
+      "text": "“Hope” is the thing with feathers— / That perches in the soul— / And sings the tune without the words— / And never stops—at all—",
+      "keepOriginal": true,
+      "category": "poem",
+      "date": "2026-12-15",
+      "reason": "Poetic rhythm and literary voice preserved verbatim (5% rule)"
+    },
+    {
+      "text": "I will arise and go now, and go to Innisfree, / And a small cabin build there, of clay and wattles made: / And I shall have some peace there, for peace comes dropping slow",
+      "keepOriginal": true,
+      "category": "poem",
+      "date": "2026-12-16",
+      "reason": "Poetic rhythm and literary voice preserved verbatim (5% rule)"
+    },
+    {
+      "text": "영변(寧邊)에 약산(藥山) / 진달래꽃 / 아름따다 가실 길에 뿌리오리다. / 가시는 걸음 걸음 / 놓인 그 꽃을 / 사뿐히 즈려밟고 가시옵소서.",
+      "keepOriginal": true,
+      "category": "poem",
+      "date": "2026-12-17",
+      "reason": "Poetic rhythm and literary voice preserved verbatim (5% rule)"
+    },
+    {
+      "text": "우리는 만날 때에 떠날 것을 염려하는 것과 같이 / 떠날 때에 다시 만날 것을 믿습니다. / 아아, 님은 갔지마는 나는 님을 보내지 아니하였습니다.",
+      "keepOriginal": true,
+      "category": "poem",
+      "date": "2026-12-18",
+      "reason": "Poetic rhythm and literary voice preserved verbatim (5% rule)"
+    },
+    {
+      "text": "그러나 겨울이 지나고 나의 별에도 봄이 오면 / 무덤 우에 파란 잔디가 피어나듯이 / 내 이름자 묻힌 언덕우에도 / 자랑처럼 풀이 무성할게외다.",
+      "keepOriginal": true,
+      "category": "poem",
+      "date": "2026-12-19",
+      "reason": "Poetic rhythm and literary voice preserved verbatim (5% rule)"
+    },
+    {
+      "text": "지금 눈 내리고 / 매화 향기 홀로 아득하니 / 내 여기 가난한 노래의 씨를 뿌려라. / 다시 천고(千古)의 뒤에 / 백마 타고 오는 초인(超人)이 있어 / 이 광야에서 목놓아 부르게 하리라",
+      "keepOriginal": true,
+      "category": "poem",
+      "date": "2026-12-20",
+      "reason": "Poetic rhythm and literary voice preserved verbatim (5% rule)"
+    },
+    {
+      "text": "Two roads diverged in a wood, and I— / I took the one less traveled by, / And that has made all the difference.",
+      "keepOriginal": true,
+      "category": "poem",
+      "date": "2026-12-21",
+      "reason": "Poetic rhythm and literary voice preserved verbatim (5% rule)"
+    },
+    {
+      "text": "오늘의 옛말·어원: 아스라이",
+      "keepOriginal": true,
+      "category": "archaic_korean",
+      "date": "2026-12-15",
+      "reason": "Classical Korean headword/etymology preserved verbatim (5% rule)"
+    },
+    {
+      "text": "오늘의 옛말·어원: 시나브로",
+      "keepOriginal": true,
+      "category": "archaic_korean",
+      "date": "2026-12-16",
+      "reason": "Classical Korean headword/etymology preserved verbatim (5% rule)"
+    },
+    {
+      "text": "오늘의 옛말·어원: 즈려밟고 (즈려)",
+      "keepOriginal": true,
+      "category": "archaic_korean",
+      "date": "2026-12-17",
+      "reason": "Classical Korean headword/etymology preserved verbatim (5% rule)"
+    },
+    {
+      "text": "오늘의 옛말·어원: 티끌",
+      "keepOriginal": true,
+      "category": "archaic_korean",
+      "date": "2026-12-18",
+      "reason": "Classical Korean headword/etymology preserved verbatim (5% rule)"
+    },
+    {
+      "text": "오늘의 옛말·어원: 따는",
+      "keepOriginal": true,
+      "category": "archaic_korean",
+      "date": "2026-12-19",
+      "reason": "Classical Korean headword/etymology preserved verbatim (5% rule)"
+    },
+    {
+      "text": "오늘의 옛말·어원: 광음(光陰)",
+      "keepOriginal": true,
+      "category": "archaic_korean",
+      "date": "2026-12-20",
+      "reason": "Classical Korean headword/etymology preserved verbatim (5% rule)"
+    },
+    {
+      "text": "오늘의 옛말·어원: 하릴없이",
+      "keepOriginal": true,
+      "category": "archaic_korean",
+      "date": "2026-12-21",
+      "reason": "Classical Korean headword/etymology preserved verbatim (5% rule)"
+    },
+    {
+      "text": "장부가 늘어난 해에 오히려 사내의 숨소리가 잦아드는 까닭을 숫자는 끝내 적지 않습니다. 세월은 거창한 발표문보다 결재란 앞에서 한 번쯤 더 망설였던 사람의 침묵과, 끝까지 이름을 남기지 않은 현장의 손길을 먼저 기억합니다. 오늘의 호황도 다음 계절의 청구서가 될 수 있으니, 경영의 시선은 늘 손익계산서 한 장 너머를 향해야 합니다.",
+      "keepOriginal": true,
+      "category": "literary_reflection",
+      "index": 0,
+      "reason": "Literary prose cadence preserved verbatim (5% rule)"
+    },
+    {
+      "text": "모두가 새 도구의 이름만 외칠 때, 정작 시장의 판도를 가르는 것은 그 도구를 들고 서로의 눈치를 살피는 조직의 오래된 습관입니다. 규격과 매뉴얼을 제아무리 촘촘히 세워도 현장의 한 줄 변명과 관성은 늘 빈틈을 찾아내고, 영리한 의사결정자는 바로 그 인간적인 균열에서 다음 구조의 설계도를 읽어냅니다.",
+      "keepOriginal": true,
+      "category": "literary_reflection",
+      "index": 1,
+      "reason": "Literary prose cadence preserved verbatim (5% rule)"
+    },
+    {
+      "text": "바람이 거세지면 소리부터 요란한 천막은 제 풀에 찢어지고, 말없이 말뚝을 깊이 박은 기둥만 남습니다. 시장의 유행이란 늘 남보다 먼저 달아나고 싶은 두려움과 남만큼은 벌고 싶은 조급함이 번갈아 쓰는 희극이기 마련입니다. 한 걸음 물러서서 쓴웃음과 함께 구조를 뜯어볼 줄 아는 이가 결국 가장 긴 판을 가져갑니다.",
+      "keepOriginal": true,
+      "category": "literary_reflection",
+      "index": 2,
+      "reason": "Literary prose cadence preserved verbatim (5% rule)"
+    },
+    {
+      "text": "위기는 대개 예상치 못한 폭풍의 얼굴로 오지 않고, 어제까지 가장 칭찬받던 성공 공식이 조금씩 낡아 가는 조용한 균열로 다가옵니다. 매출이 커질수록 결정의 무게는 무거워지고, 회의실의 말은 매끄러워지되 현장의 보고는 짧아집니다. 진짜 책임은 잘 쓴 슬라이드가 아니라 불편한 사실을 제때 올려받는 태도에서 갈립니다.",
+      "keepOriginal": true,
+      "category": "literary_reflection",
+      "index": 3,
+      "reason": "Literary prose cadence preserved verbatim (5% rule)"
+    },
+    {
+      "text": "사람이 모이는 곳에 자본이 흐르고, 자본이 고이는 곳에 권력과 관행이 함께 뿌리를 내립니다. 산업의 전환이란 기술의 승리가 아니라 그 오래된 질서가 새 비용 구조 앞에서 체면을 내려놓는 과정입니다. 거창한 구호 한 줄보다 고객이 지갑을 닫기 직전의 표정 하나가 시대의 본질을 더 정확하게 증언합니다.",
+      "keepOriginal": true,
+      "category": "literary_reflection",
+      "index": 4,
+      "reason": "Literary prose cadence preserved verbatim (5% rule)"
+    },
+    {
+      "text": "성실한 계산은 오늘의 오차를 줄여 주지만, 시대의 결을 읽는 통찰은 내일의 방향 자체를 다시 그립니다. 남의 정답을 서둘러 베끼는 경쟁은 결국 가격만 깎는 소모전으로 끝나곤 합니다. 현장의 흙먼지를 묻힌 채 구조의 인과를 끝까지 캐묻는 냉철함과, 스스로의 착각마저 슬며시 비웃을 줄 아는 여유가 함께 있을 때 비로소 오래가는 결정이 탄생합니다.",
+      "keepOriginal": true,
+      "category": "literary_reflection",
+      "index": 5,
+      "reason": "Literary prose cadence preserved verbatim (5% rule)"
+    },
+    {
+      "text": "적토성산",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "근고지영",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "실사구시",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "유비무환",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "온고지신",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "등고자비",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "균형수호",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "표리일체",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "과유불급",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "근자열 원자래",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "신토불이",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "유붕자원방래",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "구고신안",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "전화위복",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "일기일회",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "백문이 불여일견",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "상생공영",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "미미방조",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "심모원려",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "양면지성",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "법고창신",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "내실충실",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "합종연횡",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "동주공제",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "문호개방",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "일목요연",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "망양보뢰",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "수어지교",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "우공이산",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "일진월보",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "사족제거",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "일신우일신",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "천애지교",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "장목원시",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "형평균등",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "발상전환",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "신뢰우선",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "박리다매",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "소확행",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "견물생심",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "입향수속",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "사필귀정",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "수적천석",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "화이부동",
+      "keepOriginal": true,
+      "category": "idiom_headword",
+      "reason": "Four-character Sino-Korean idiom headword preserved; meaning translated separately"
+    },
+    {
+      "text": "간극",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "귀결",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "기저",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "함의",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "통찰",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "반추",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "천착",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "방증",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "변곡점",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "실체",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "역설",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "갈무리",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "가늠하다",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "시나브로",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "너나들이",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "마중물",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "윤슬",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "여백",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "결",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "옹골차다",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "담론",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "맥락",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "척도",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "지평",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "전제",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "준거",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "견인",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "도약",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "침잠",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "소명",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "부침",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "명암",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "이율배반",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "인과응보",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "자업자득",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "임기응변",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "고진감래",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "다다익선",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "동병상련",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "설상가상",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "초석",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "시금석",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "교두보",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "촉매제",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "안전판",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "변별력",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "복원력",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "지속가능성",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "적시성",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "타당성",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "정합성",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "가시성",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "확장성",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "유연성",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "책무성",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "투명성",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "신뢰자본",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "경로 의존성",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "매몰비용",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "기회비용",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "어슴푸레",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "오롯이",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "고스란히",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "가뭇없이",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "넌지시",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "여실히",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "미증유",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "불가분",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "상호보완",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "다각화",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "내재화",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "외연",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "내포",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "지양",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "지향",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "조율",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "갈등 조정",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "구심력",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "원심력",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "선순환",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "악순환",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "전방위",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "파급력",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "수렴",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "발산",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "유보",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "환원",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "추상화",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "구체화",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "명료화",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "가설 검증",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "교차 검증",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "선제적",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "후행적",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "점진적",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "구조적",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "일시적",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "본질적",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "대증요법",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "언행일치",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "절치부심",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "와신상담",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "괄목상대",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "금상첨화",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "전전긍긍",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "허심탄회",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "신상필벌",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "타산지석",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "결초보은",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "군계일학",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "백척간두",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "수수방관",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "어부지리",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "오리무중",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "진퇴양난",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "청출어람",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "표리부동",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    },
+    {
+      "text": "호시탐탐",
+      "keepOriginal": true,
+      "category": "fc_ko_headword",
+      "reason": "Pure Korean flashcard vocabulary headword preserved for study"
+    }
+  ]
+}

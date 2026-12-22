@@ -1,0 +1,685 @@
+{
+  "schemaVersion": "4.33",
+  "chunkId": "pack-curation-2026-12-21",
+  "generatedAt": "2026-12-22T10:09:48+09:00",
+  "tone": "articulate 10-year-old native speaker",
+  "languages": [
+    "en",
+    "zh",
+    "zh-pinyin",
+    "ja",
+    "es"
+  ],
+  "curationCardCount": 12,
+  "grammarDateCount": 1,
+  "directionHeroDateCount": 1,
+  "directionTop10DateCount": 1,
+  "exactCount": 91,
+  "zhPinyinCount": 91,
+  "keepOriginalCount": 2,
+  "exact": {
+    "라파엘로 산치오 · 1509~1511년 · 바티칸 사도궁전 (라파엘로의 방)": {
+      "en": "Raphael Sanzio · 1509-1511 · Vatican Apostolic Palace (Raphael's Room)",
+      "zh": "拉斐尔·桑齐奥 · 1509-1511 · 梵蒂冈使徒宫（拉斐尔的房间）",
+      "zh-pinyin": "lā fěi ěr sāng qí ào 1509-1511 fàn dì gāng shǐ tú gōng lā fěi ěr de fáng jiān",
+      "ja": "ラファエロ・サンツィオ・1509～1511年・バチカン使徒宮殿（ラファエロの部屋）",
+      "es": "Rafael Sanzio · 1509-1511 · Palacio Apostólico Vaticano (Sala de Rafael)"
+    },
+    "인천경제청의 IFEZ 스마트시티 국제심포지엄 AI 실증 논의와 오픈AI의 28시간 AI 반도체 추론 SW 최적화처럼, 서로 다른 분야의 지성이 한 공간에서 만나 새 패러다임을 여는 장면이 르네상스 프레스코와 겹칩니다.": {
+      "en": "Like the AI ​​demonstration discussion at the IFEZ Smart City International Symposium at the Incheon Economic Office and the 28-hour AI semiconductor inference software optimization at Open AI, scenes where intelligence from different fields meet in one space to open a new paradigm overlap with the Renaissance Fresco.",
+      "zh": "像仁川经济厅IFEZ智慧城市国际研讨会上的AI演示讨论和Open AI上的28小时AI半导体推理软件优化，不同领域的智能在一个空间相遇，开启新范式的场景与文艺复兴壁画重叠。",
+      "zh-pinyin": "xiàng rén chuān jīng jì tīng IFEZ zhì huì chéng shì guó jì yán tǎo huì shàng de AI yǎn shì tǎo lùn hé Open AI shàng de 28 xiǎo shí AI bàn dǎo tǐ tuī lǐ ruǎn jiàn yōu huà bù tóng lǐng yù de zhì néng zài yí gè kōng jiān xiāng yù kāi qǐ xīn fàn shì de chǎng jǐng yǔ wén yì fù xīng bì huà chóng dié",
+      "ja": "仁川経済庁のIFEZスマートシティ国際シンポジウムAI実証議論とオープンAIの28時間AI半導体推論SW最適化のように、異なる分野の知性がある空間で出会い、新しいパラダイムを開くシーンがルネサンス・フレスコと重なります。",
+      "es": "Al igual que la discusión de demostración de IA en el Simposio Internacional IFEZ Smart City en la Oficina Económica de Incheon y la optimización del software de inferencia de semiconductores de IA de 28 horas en Open AI, las escenas en las que inteligencia de diferentes campos se reúnen en un espacio para abrir un nuevo paradigma se superponen con el Renaissance Fresco."
+    },
+    "보이저 1호 (NASA/JPL) · 1990년 2월 14일 · 지구로부터 약 60억 km": {
+      "en": "Voyager 1 (NASA/JPL) · February 14, 1990 · Approximately 6 billion km from Earth",
+      "zh": "航海者 1 号 (NASA/JPL) · 1990 年 2 月 14 日 · 距离地球约 60 亿公里",
+      "zh-pinyin": "háng hǎi zhě 1 hào (NASA/JPL) 1990 nián 2 yuè 14 rì jù lí dì qiú yuē 60 yì gōng lǐ",
+      "ja": "ボイジャー1号（NASA/JPL）・1990年2月14日・地区から約60億km",
+      "es": "Voyager 1 (NASA/JPL) · 14 de febrero de 1990 · Aproximadamente a 6 mil millones de kilómetros de la Tierra"
+    },
+    "2026년 각국 경제 성적표를 비교하는 글로벌 리포트와 미국 소비심리 확정치(56.4) 소식 앞에서, 거시 지표 너머의 한 행성 전체를 조망하는 시선을 환기합니다.": {
+      "en": "In the face of the global report comparing the economic report cards of each country in 2026 and the news of the confirmed U.S. consumer sentiment (56.4), we call for a view of the entire planet beyond macro indicators.",
+      "zh": "面对2026年各国经济成绩单对比的全球报告以及美国消费者信心指数确认（56.4）的消息，我们呼吁超越宏观指标来看待整个地球。",
+      "zh-pinyin": "miàn duì 2026 nián gè guó jīng jì chéng jì dān duì bǐ de quán qiú bào gào yǐ jí měi guó xiāo fèi zhě xìn xīn zhǐ shù què rèn 56.4 de xiāo xī wǒ men hū yù chāo yuè hóng guān zhǐ biāo lái kàn dài zhěng gè dì qiú",
+      "ja": "2026年各国経済成績表を比較するグローバルレポートと米国消費心理確定値（56.4）のニュースの前で、マクロ指標を越えて一惑星全体を眺める視線を換気します。",
+      "es": "Ante el informe global que compara las boletas de calificaciones económicas de cada país en 2026 y la noticia del sentimiento del consumidor estadounidense confirmado (56,4), pedimos una visión de todo el planeta más allá de los indicadores macro."
+    },
+    "The Road Not Taken (가지 않은 길 · 퍼블릭 도메인)": {
+      "en": "The Road Not Taken (Public domain)",
+      "zh": "未选择的路（公共领域）",
+      "zh-pinyin": "wèi xuǎn zé de lù gōng gòng lǐng yù",
+      "ja": "The Road Not Taken (行かない道・パブリックドメイン)",
+      "es": "El camino no tomado (dominio público)"
+    },
+    "로버트 프로스트 (Robert Frost) · 1916년 시집 《Mountain Interval》": {
+      "en": "Robert Frost · 1916 poetry collection 《Mountain Interval》",
+      "zh": "罗伯特·弗罗斯特·1916年诗集《山间间隔》",
+      "zh-pinyin": "luó bó tè fú luó sī tè 1916 nián shī jí shān jiān jiàn gé",
+      "ja": "ロバート・フロスト（Robert Frost）・1916年の詩集『Mountain Interval』",
+      "es": "Robert Frost · Colección de poesía de 1916 《Intervalo de montaña》"
+    },
+    "편의점·SSM의 약진으로 새벽배송과 대형마트의 경쟁 구도가 흔들리는 오늘, 익숙한 관성을 벗어나 다른 길을 고르는 전략적 선택의 무게를 곱씹게 합니다.": {
+      "en": "Today, as the competitive landscape between early morning delivery and large supermarkets is shaken by the rapid growth of convenience stores and SSM, we are reminded to reflect on the weight of strategic choices that break away from familiar inertia and choose a different path.",
+      "zh": "今天，便利店和SSM的快速增长动摇了早间配送和大型超市之间的竞争格局，这提醒我们反思战略选择的分量，摆脱熟悉的惯性，选择不同的道路。",
+      "zh-pinyin": "jīn tiān biàn lì diàn hé SSM de kuài sù zēng zhǎng dòng yáo le zǎo jiān pèi sòng hé dà xíng chāo shì zhī jiān de jìng zhēng gé jú zhè tí xǐng wǒ men fǎn sī zhàn lüè xuǎn zé de fèn liàng bǎi tuō shú xī de guàn xìng xuǎn zé bù tóng de dào lù",
+      "ja": "コンビニ・SSMの躍進で夜明けの配送と大型マートの競争構図が揺れる今日、おなじみの慣性から抜け出して他の道を選ぶ戦略的選択の重さを掛けます。",
+      "es": "Hoy, cuando el panorama competitivo entre la entrega a domicilio temprano en la mañana y los grandes supermercados se ve sacudido por el rápido crecimiento de las tiendas de conveniencia y los SSM, se nos recuerda que debemos reflexionar sobre el peso de las opciones estratégicas que rompen con la inercia familiar y eligen un camino diferente."
+    },
+    "On This Day: 1968년 12월 21일 · 케네디 우주센터 39A 발사대 · 새턴 V (AS-503)": {
+      "en": "On This Day: December 21, 1968 · Kennedy Space Center Launch Pad 39A · Saturn V (AS-503)",
+      "zh": "这一天：1968 年 12 月 21 日 · 肯尼迪航天中心 39A 发射台 · 土星 V (AS-503)",
+      "zh-pinyin": "zhè yī tiān 1968 nián 12 yuè 21 rì kěn ní dí háng tiān zhōng xīn 39A fā shè tái tǔ xīng V (AS-503)",
+      "ja": "On This Day: 1968年12月21日・ケネディ宇宙センター39A発射台・サターンV（AS-503）",
+      "es": "En este día: 21 de diciembre de 1968 · Plataforma de lanzamiento 39A del Centro Espacial Kennedy · Saturno V (AS-503)"
+    },
+    "“인류가 지구 중력권을 처음 벗어나 달 궤도를 10바퀴 공전하기 시작한 날.” (NASA 임무 기록)": {
+      "en": "“The day humanity first left the Earth’s gravitational sphere and began orbiting the Moon 10 times.” (NASA mission log)",
+      "zh": "“人类第一次离开地球引力圈并开始绕月球运行 10 圈的那一天。” （美国宇航局任务日志）",
+      "zh-pinyin": "“ rén lèi dì yī cì lí kāi dì qiú yǐn lì quān bìng kāi shǐ rào yuè qiú yùn xíng 10 quān de nà yī tiān ” měi guó yǔ háng jú rèn wù rì zhì",
+      "ja": "「人類が地球重力圏をはじめ、月の軌道を10周公転し始めた日」 (NASAミッション記録)",
+      "es": "\"El día en que la humanidad abandonó por primera vez la esfera gravitacional de la Tierra y comenzó a orbitar la Luna 10 veces\". (Registro de misión de la NASA)"
+    },
+    "1968년 12월 21일 아폴로 8호의 발사가 인류 우주 탐사의 경계를 넓혔듯, 오픈AI의 28시간 AI 추론 SW 최적화와 AI 인프라·광통신 ETF의 약진은 새로운 연산 궤도로 향하는 도약과 맞닿아 있습니다.": {
+      "en": "Just as the launch of Apollo 8 on December 21, 1968 expanded the boundaries of human space exploration, OpenAI's 28-hour AI inference SW optimization and the advancement of AI infrastructure and optical communication ETF are in line with a leap toward a new computational orbit.",
+      "zh": "正如1968年12月21日阿波罗8号的发射拓展了人类太空探索的边界一样，OpenAI的28小时AI推理软件优化以及AI基础设施和光通信ETF的进步正符合向新计算轨道的飞跃。",
+      "zh-pinyin": "zhèng rú 1968 nián 12 yuè 21 rì ā bō luó 8 hào de fā shè tuò zhǎn le rén lèi tài kōng tàn suǒ de biān jiè yī yàng OpenAI de 28 xiǎo shí AI tuī lǐ ruǎn jiàn yōu huà yǐ jí AI jī chǔ shè shī hé guāng tōng xìn ETF de jìn bù zhèng fú hé xiàng xīn jì suàn guǐ dào de fēi yuè",
+      "ja": "1968年12月21日、アポロ8号の打ち上げが人類宇宙探査の境界を広げたように、オープンAIの28時間AI推論SW最適化とAIインフラ・光通信ETFの躍進は新たな演算軌道へ向かう飛躍と突き合わせています。",
+      "es": "Así como el lanzamiento del Apolo 8 el 21 de diciembre de 1968 amplió los límites de la exploración espacial humana, la optimización del software de inferencia de IA de 28 horas de OpenAI y el avance de la infraestructura de IA y el ETF de comunicación óptica están en línea con un salto hacia una nueva órbita computacional."
+    },
+    "오스트리아·미국 경영학자 · Harvard Business Review (1963년 5월)": {
+      "en": "Austrian-American business scholar · Harvard Business Review (May 1963)",
+      "zh": "奥地利裔美国商业学者·哈佛商业评论（1963 年 5 月）",
+      "zh-pinyin": "ào dì lì yì měi guó shāng yè xué zhě hā fó shāng yè píng lùn 1963 nián 5 yuè",
+      "ja": "オーストリア・アメリカ経営学者・Harvard Business Review (1963年5月)",
+      "es": "Académico de negocios austríaco-estadounidense · Harvard Business Review (mayo de 1963)"
+    },
+    "\"There is nothing quite so useless, as doing with great efficiency, something that should not be done at all.\" (전혀 할 필요가 없는 일을 대단히 효율적으로 해내는 것만큼 쓸모없는 일은 없다.)": {
+      "en": "“There is nothing quite so useless, as doing with great efficiency, something that should not be done at all.” (There is nothing more useless than doing something very efficiently that does not need to be done at all.)",
+      "zh": "“没有什么比以极高的效率去做一些根本不应该做的事情更无用的了。” （没有什么比非常高效地做一些根本不需要做的事情更无用的了。）",
+      "zh-pinyin": "“ méi yǒu shén me bǐ yǐ jí gāo de xiào lǜ qù zuò yī xiē gēn běn bù yīng gāi zuò de shì qíng gèng wú yòng de le ” méi yǒu shén me bǐ fēi cháng gāo xiào dì zuò yī xiē gēn běn bù xū yào zuò de shì qíng gèng wú yòng de le",
+      "ja": "\"There is nothing quite so useless, as doing with great efficiency, something that should not be done at all.\" （全くする必要がないことを非常に効率的にこなすほど無駄なことはない。）",
+      "es": "“No hay nada tan inútil como hacer con gran eficiencia algo que no debería hacerse en absoluto”. (No hay nada más inútil que hacer algo muy eficientemente que no es necesario hacer en absoluto)."
+    },
+    "AI 에이전트 팀에 1,000달러 주식 투자를 맡겼더니 3분의 1을 잃었다는 WSJ 실험 기사처럼, 도구와 속도가 아무리 빨라도 방향과 본질을 먼저 묻는 태도가 핵심입니다.": {
+      "en": "Like the WSJ experiment article about how a $1,000 stock investment was entrusted to a team of AI agents and they lost a third of it, no matter how fast the tools and speed are, the key is to ask for direction and essence first.",
+      "zh": "就像《华尔街日报》实验文章，把1000美元的股票投资委托给人工智能代理团队，结果他们损失了三分之一，无论工具和速度有多快，关键是先问方向和本质。",
+      "zh-pinyin": "jiù xiàng huá ěr jiē rì bào shí yàn wén zhāng bǎ 1000 měi yuán de gǔ piào tóu zī wěi tuō gěi rén gōng zhì néng dài lǐ tuán duì jié guǒ tā men sǔn shī le sān fēn zhī yī wú lùn gōng jù hé sù dù yǒu duō kuài guān jiàn shì xiān wèn fāng xiàng hé běn zhì",
+      "ja": "AIエージェントチームに1,000ドルの株式投資を任せたところ、3分の1を失ったというWSJ実験記事のように、ツールと速度がいくら速くても方向と本質を先に尋ねる態度が核心です。",
+      "es": "Como en el artículo del experimento del WSJ sobre cómo se confió una inversión en acciones de 1.000 dólares a un equipo de agentes de inteligencia artificial y perdieron un tercio de ella, no importa cuán rápidas sean las herramientas y la velocidad, la clave es preguntar primero por la dirección y la esencia."
+    },
+    "조선 후기 실학자 · 경세가 (『목민심서』·『경세유표』)": {
+      "en": "Silhak scholars and Gyeongsega in the late Joseon Dynasty (『Mokminsimseo』·『Gyeongseyupyo』)",
+      "zh": "朝鲜后期的实学学者与庆世歌（『木民心书』·『庆世书校』）",
+      "zh-pinyin": "cháo xiān hòu qī de shí xué xué zhě yǔ qìng shì gē mù mín xīn shū qìng shì shū xiào",
+      "ja": "朝鮮後期実学者・経税が（『木民心書』・『経税票』）",
+      "es": "Los eruditos Silhak y Gyeongsega a finales de la dinastía Joseon (『Mokminsimseo』·『Gyeongseyupyo』)"
+    },
+    "한국민족문화대백과 / Wikipedia": {
+      "en": "Encyclopedia of Korean Folk Culture / Wikipedia",
+      "zh": "韩国民俗文化百科全书/维基百科",
+      "zh-pinyin": "hán guó mín sú wén huà bǎi kē quán shū / wéi jī bǎi kē",
+      "ja": "韓国民族文化大百科/ Wikipedia",
+      "es": "Enciclopedia de la cultura popular coreana / Wikipedia"
+    },
+    "“백성의 삶을 두텁게 하고(厚生), 기구를 이롭게 쓰며(利用), 도덕을 바로 세운다(正德).” (실학의 이용후생·정덕 정신)": {
+      "en": "“Enrich the lives of the people (enrich the lives of the people), use the machinery for good (profit), and establish moral principles (righteousness).” (Silhak’s user welfare and virtuous spirit)",
+      "zh": "“富民生活（丰富人民生活），用机器为善（利），立道德原则（义）。” （Silhak的用户福利和善良精神）",
+      "zh-pinyin": "“ fù mín shēng huó fēng fù rén mín shēng huó yòng jī qì wèi shàn lì lì dào dé yuán zé yì ” Silhak de yòng hù fú lì hé shàn liáng jīng shén",
+      "ja": "「民の人生を厚くして（厚生）、器具を使いやすく（利用）、道徳を直立させる（正德）」。 （実学の利用厚生・正徳精神）",
+      "es": "“Enriquecer la vida de la gente (enriquecer la vida de la gente), utilizar la maquinaria para el bien (beneficio) y establecer principios morales (rectitud)”. (El bienestar del usuario y el espíritu virtuoso de Silhak)"
+    },
+    "개인회생·파산 부채증빙 부담을 덜어 주는 온·오프라인 통합 부채증명서와 스마트시티 AI 실증은 모두 제도와 기술을 사람의 실제 삶에 이롭게 쓰려는 실학적 접근과 이어집니다.": {
+      "en": "The online and offline integrated debt certificate, which relieves the burden of proving debt for personal rehabilitation and bankruptcy, and smart city AI verification are all connected to the practical approach of using systems and technology to benefit people's real lives.",
+      "zh": "线上线下一体化债权证明，减轻个人重生和破产举证负担，智慧城市人工智能验证，都与用系统和技术惠及人们现实生活的实际做法相结合。",
+      "zh-pinyin": "xiàn shàng xiàn xià yī tǐ huà zhài quán zhèng míng jiǎn qīng gè rén chóng shēng hé pò chǎn jǔ zhèng fù dān zhì huì chéng shì rén gōng zhì néng yàn zhèng dōu yǔ yòng xì tǒng hé jì shù huì jí rén men xiàn shí shēng huó de shí jì zuò fǎ xiàng jié hé",
+      "ja": "個人回生・破産負債証明 負担を軽減するオン・オフライン統合負債証明書とスマートシティAI実証は、いずれも制度と技術を人の実際の生活に有利に使わせる実学的アプローチとつながります。",
+      "es": "El certificado de deuda integrado en línea y fuera de línea, que alivia la carga de demostrar la deuda para la rehabilitación personal y la quiebra, y la verificación de inteligencia artificial de la ciudad inteligente están conectados con el enfoque práctico de utilizar sistemas y tecnología para beneficiar la vida real de las personas."
+    },
+    "Wikimedia Commons · 정약용 초상 (PD)": {
+      "en": "Wikimedia Commons · Portrait of Jeong Yak-yong (PD)",
+      "zh": "维基共享资源 · 郑若镛 (PD) 的肖像",
+      "zh-pinyin": "wéi jī gòng xiǎng zī yuán zhèng ruò yōng (PD) de xiào xiàng",
+      "ja": "Wikimedia Commons · 薬用肖像画（PD）",
+      "es": "Wikimedia Commons · Retrato de Jeong Yak-yong (PD)"
+    },
+    "감독: 로버트 저메키스 · 등장인물: 포레스트 검프 (톰 행크스)": {
+      "en": "Director: Robert Zemeckis · Character: Forrest Gump (Tom Hanks)",
+      "zh": "导演：罗伯特·泽米吉斯·角色：阿甘（汤姆·汉克斯）",
+      "zh-pinyin": "dǎo yǎn luó bó tè zé mǐ jí sī jué sè ā gān tāng mǔ hàn kè sī",
+      "ja": "監督：ロバート・ジャーメキス・登場人物：フォレスト・ガンプ（トム・ハンクス）",
+      "es": "Director: Robert Zemeckis · Personaje: Forrest Gump (Tom Hanks)"
+    },
+    "“My mama always said life was like a box of chocolates. You never know what you're gonna get.” (엄마는 항상 인생은 초콜릿 상자 같다고 하셨어. 무엇을 집게 될지 결코 알 수 없거든.)": {
+      "en": "“My mama always said life was like a box of chocolates. You never know what you’re gonna get.” (Mom always said life is like a box of chocolates. You never know what you're going to grab.)",
+      "zh": "“我妈妈总是说生活就像一盒巧克力。你永远不知道会得到什么。” （妈妈总是说生活就像一盒巧克力。你永远不知道你会拿走什么。）",
+      "zh-pinyin": "“ wǒ mā mā zǒng shì shuō shēng huó jiù xiàng yī hé qiǎo kè lì nǐ yǒng yuǎn bù zhī dào huì dé dào shén me ” mā mā zǒng shì shuō shēng huó jiù xiàng yī hé qiǎo kè lì nǐ yǒng yuǎn bù zhī dào nǐ huì ná zǒu shén me",
+      "ja": "「My mama always said life was like a box of chocolates. You never know what you're gonna get.」 （お母さんはいつも人生はチョコレートの箱のようだと言われました。",
+      "es": "\"Mi mamá siempre decía que la vida era como una caja de chocolates. Nunca sabes lo que te va a tocar\". (Mamá siempre decía que la vida es como una caja de chocolates. Nunca sabes lo que vas a agarrar)."
+    },
+    "비트코인 급락에 따른 538조 원 규모 평가손실 불안과 국가별 2026년 경제 성과 격차 속에서, 예측 불가능성을 받아들이며 한 걸음씩 나아가는 태도를 건넵니다.": {
+      "en": "Amid anxiety over valuation losses worth 538 trillion won due to Bitcoin's plunge and the gap in economic performance by country in 2026, we take an attitude of accepting unpredictability and moving forward one step at a time.",
+      "zh": "由于比特币暴跌和2026年各国经济表现差距，导致估值损失538万亿韩元，我们抱有一种接受不可预测性、一步一个脚印的态度。",
+      "zh-pinyin": "yóu yú bǐ tè bì bào diē hé 2026 nián gè guó jīng jì biǎo xiàn chā jù dǎo zhì gū zhí sǔn shī 538 wàn yì hán yuán wǒ men bào yǒu yī zhǒng jiē shòu bù kě yù cè xìng yī bù yī gè jiǎo yìn de tài dù",
+      "ja": "ビットコイン急落に伴う538兆ウォン規模の評価損失不安と国家別2026年の経済成果格差の中で、予測不可能性を受け入れて一歩ずつ進む態度を渡ります。",
+      "es": "En medio de la ansiedad por las pérdidas de valoración por valor de 538 billones de wones debido a la caída de Bitcoin y la brecha en el desempeño económico por país en 2026, adoptamos una actitud de aceptar la imprevisibilidad y avanzar paso a paso."
+    },
+    "Forrest Gump (1994) 공식 극장판 포스터": {
+      "en": "Forrest Gump (1994) Official Theatrical Poster",
+      "zh": "阿甘正传 (1994) 官方戏剧海报",
+      "zh-pinyin": "ā gān zhèng zhuàn (1994) guān fāng xì jù hǎi bào",
+      "ja": "Forrest Gump (1994) 公式劇場版ポスター",
+      "es": "Forrest Gump (1994) Póster teatral oficial"
+    },
+    "작가: 고토게 코요하루 · 등장인물: 토미오카 기유": {
+      "en": "Author: Koyoharu Gotoge · Character: Giyu Tomioka",
+      "zh": "作者：后毛小阳晴·角色：富冈义勇",
+      "zh-pinyin": "zuò zhě hòu máo xiǎo yáng qíng jué sè fù gāng yì yǒng",
+      "ja": "作家：後藤彦陽春・登場人物：富岡基油",
+      "es": "Autor: Koyoharu Gotoge · Personaje: Giyu Tomioka"
+    },
+    "“울지 마. 절망하지 마. 지금은 그럴 때가 아니야.” (위기 앞에서 흔들리는 주인공에게 건넨 일갈)": {
+      "en": "“Don’t cry. Don’t despair. Now is not the time.” (A message given to the protagonist who is shaking in the face of crisis)",
+      "zh": "“别哭，别绝望。现在还不是时候。” （给在危机面前瑟瑟发抖的主角的讯息）",
+      "zh-pinyin": "“ bié kū bié jué wàng xiàn zài hái bú shì shí hòu ” gěi zài wēi jī miàn qián sè sè fā dǒu de zhǔ jué de xùn xī",
+      "ja": "「泣かないでください。絶望しないでください。今はそうではありません。」 （危機の前で揺れる主人公に渡した一行）",
+      "es": "\"No llores. No te desesperes. Ahora no es el momento\". (Un mensaje dado al protagonista que tiembla ante la crisis)"
+    },
+    "호주 울워스 온라인 쇼핑을 멈춰 세운 사이버 공격과 MS 나델라 CEO의 보안 경고처럼, 예기치 못한 위협 앞에서는 위축보다 즉각적 대응과 방어 태세가 우선입니다.": {
+      "en": "In the face of unexpected threats, such as the cyber attack that halted online shopping at Woolworths in Australia and the security warning from Microsoft CEO Nadella, immediate response and defensive posture are more important than intimidation.",
+      "zh": "面对意想不到的威胁，例如导致澳大利亚Woolworths网购中断的网络攻击、微软CEO纳德拉的安全警告，立即反应和防御姿态比恐吓更重要。",
+      "zh-pinyin": "miàn duì yì xiǎng bù dào de wēi xié lì rú dǎo zhì ào dà lì yà Woolworths wǎng gòu zhōng duàn de wǎng luò gōng jī wēi ruǎn CEO nà dé lā de ān quán jǐng gào lì jí fǎn yìng hé fáng yù zī tài bǐ kǒng hè gèng zhòng yào",
+      "ja": "オーストラリアのウールワースのオンラインショッピングを止めたサイバー攻撃や、MSナデラCEOのセキュリティ警告のように、予期せぬ脅威の前では、萎縮より即時の対応と防御態勢が優先です。",
+      "es": "Ante amenazas inesperadas, como el ciberataque que detuvo las compras en línea en Woolworths en Australia y la advertencia de seguridad del director ejecutivo de Microsoft, Nadella, la respuesta inmediata y una postura defensiva son más importantes que la intimidación."
+    },
+    "귀멸의 칼날 (Demon Slayer) 공식 포스터": {
+      "en": "Demon Slayer official poster",
+      "zh": "鬼灭之刃官方海报",
+      "zh-pinyin": "guǐ miè zhī rèn guān fāng hǎi bào",
+      "ja": "帰滅の刃（デモンスレイヤー）公式ポスター",
+      "es": "Póster oficial de Demon Slayer."
+    },
+    "조선 후기 · 정조 대 (실학·근대적 축성)": {
+      "en": "Late Joseon Dynasty, King Jeongjo’s reign (Silhak, modern fortification)",
+      "zh": "朝鲜后期，正祖时期（实鹤，现代防御工事）",
+      "zh-pinyin": "cháo xiān hòu qī zhèng zǔ shí qī shí hè xiàn dài fáng yù gōng shì",
+      "ja": "朝鮮後期・正祖大（実学・近代的築城）",
+      "es": "Dinastía Joseon tardía, reinado del rey Jeongjo (Silhak, fortificación moderna)"
+    },
+    "1794~1796년 (유네스코 세계문화유산 1997 등재)": {
+      "en": "1794~1796 (listed as UNESCO World Heritage Site in 1997)",
+      "zh": "1794~1796（1997年被联合国教科文组织列为世界遗产）",
+      "zh-pinyin": "1794~1796 1997 nián bèi lián hé guó jiào kē wén zǔ zhī liè wèi shì jiè yí chǎn",
+      "ja": "1794～1796年（ユネスコ世界文化遺産1997登載）",
+      "es": "1794~1796 (catalogado como Patrimonio de la Humanidad por la UNESCO en 1997)"
+    },
+    "근현대 산문·사설에서 ‘달리 손쓸 수 없다’는 의미로 꾸준히 쓰이는 고유 부사(‘할 일 없이’와 표기·의미 구별 주의).": {
+      "en": "A unique adverb that is consistently used in modern and contemporary prose and editorials to mean ‘there is nothing else to do’ (note the distinction between notation and meaning from ‘without anything to do’).",
+      "zh": "一个独特的副词，在现代和当代散文和社论中一致使用，意思是“没有别的事可做”（注意“没有什么可做”的符号和含义之间的区别）。",
+      "zh-pinyin": "yí gè dú tè de fù cí zài xiàn dài hé dāng dài sǎn wén hé shè lùn zhōng yí zhì shǐ yòng yì si shì “ méi yǒu bié de shì kě zuò ” zhù yì “ méi yǒu shén me kě zuò ” de fú hào hé hán yì zhī jiān de qū bié",
+      "ja": "近現代散文・社説で「他に手書きできない」という意味で着実に使われる固有副詞（「やることなく」と表記・意味区別注意）。",
+      "es": "Un adverbio único que se utiliza constantemente en la prosa y editoriales modernas y contemporáneas para significar \"no hay nada más que hacer\" (obsérvese la distinción entre notación y significado de \"sin nada que hacer\")."
+    },
+    "속수무책으로 — 손을 쓸 방도가 전혀 없어 막막한 상황": {
+      "en": "Helpless — a helpless situation with no way to do anything.",
+      "zh": "无助——无能为力，无能为力的情况。",
+      "zh-pinyin": "wú zhù wú néng wéi lì wú néng wéi lì de qíng kuàng",
+      "ja": "速水無策で - 手を書く方道が全くなく、幕屋の状況",
+      "es": "Indefenso: una situación de impotencia sin forma de hacer nada."
+    },
+    "어쩔 수 없이 — 불가피한 조건을 받아들이는 현대 일상어": {
+      "en": "Inevitably — modern everyday language for accepting inevitable conditions.",
+      "zh": "不可避免地——现代日常用语，表示接受不可避免的条件。",
+      "zh-pinyin": "bù kě bì miǎn dì xiàn dài rì cháng yòng yǔ biǎo shì jiē shòu bù kě bì miǎn de tiáo jiàn",
+      "ja": "やむを得ず — 避けられない条件を受け入れる現代日常魚",
+      "es": "Inevitablemente: lenguaje moderno y cotidiano para aceptar condiciones inevitables."
+    },
+    "꼼짝없이 — 변화나 압박을 피하지 못한 채 묶인 느낌": {
+      "en": "Stuck — feeling tied down, unable to escape change or pressure.",
+      "zh": "陷入困境——感觉被束缚，无法逃避变化或压力。",
+      "zh-pinyin": "xiàn rù kùn jìng gǎn jué bèi shù fù wú fǎ táo bì biàn huà huò yā lì",
+      "ja": "しっかりしない — 変化や圧迫を避けずに縛られた感じ",
+      "es": "Atascado: sentirse atado, incapaz de escapar del cambio o la presión."
+    },
+    "중세/근대: '할 일/방도'를 뜻하는 옛말 '하릴'에 '없다'가 결합한 형용사 '하릴없다'의 부사형 → 현대: '달리 어찌할 도리가 없이'라는 뜻으로 표준국어대사전에 등재(일상어 '할 일 없이'와 혼동 주의)": {
+      "en": "Medieval/Modern: Adverbial form of the adjective ‘nothing to do’, combining ‘nothing’ with the old word ‘halil’, which means ‘something to do/way’ → Modern: Listed in the standard Korean dictionary as meaning ‘there is nothing else to do’ (Be careful not to confuse it with the everyday word ‘nothing to do’)",
+      "zh": "中世纪/现代：形容词“无事可做”的副词形式，将“无事”与古词“halil”结合起来，意思是“有事可做/方式” → 现代：在标准韩语词典中列出，意思是“没有别的事可做”（注意不要将其与日常用语“无事可做”混淆）",
+      "zh-pinyin": "zhōng shì jì / xiàn dài xíng róng cí “ wú shì kě zuò ” de fù cí xíng shì jiāng “ wú shì ” yǔ gǔ cí “halil” jié hé qǐ lái yì si shì “ yǒu shì kě zuò / fāng shì ” → xiàn dài zài biāo zhǔn hán yǔ cí diǎn zhōng liè chū yì si shì “ méi yǒu bié de shì kě zuò ” zhù yì bú yào jiāng qí yǔ rì cháng yòng yǔ “ wú shì kě zuò ” hùn xiáo",
+      "ja": "中世/近代：「やるべきこと/方道」を意味する昔の「ハリル」に「ない」が結合した形容詞「ハリルない」の副詞型",
+      "es": "Medieval/Moderno: forma adverbial del adjetivo “nada que hacer”, que combina “nada” con la antigua palabra “halil”, que significa “algo que hacer/camino” → Moderno: incluido en el diccionario coreano estándar como “no hay nada más que hacer” (tenga cuidado de no confundirlo con la palabra cotidiana “nada que hacer”)"
+    },
+    "근현대 문학·신문 산문: 구조적 변화 앞에서 개인이나 조직이 손을 쓰지 못할 때의 표현으로 활용": {
+      "en": "Modern and contemporary literature and newspaper prose: used as an expression when an individual or organization cannot do anything in the face of structural change",
+      "zh": "现当代文学和报纸散文：个人或组织面对结构性变革无能为力时的表达方式",
+      "zh-pinyin": "xiàn dāng dài wén xué hé bào zhǐ sǎn wén gè rén huò zǔ zhī miàn duì jié gòu xìng biàn gé wú néng wéi lì shí de biǎo dá fāng shì",
+      "ja": "近現代文学・新聞散文：構造的変化の前で個人や組織が手を書けないときの表現として活用",
+      "es": "Literatura moderna y contemporánea y prosa periodística: se utiliza como expresión cuando un individuo u organización no puede hacer nada ante un cambio estructural."
+    },
+    "현대 국어 정서법: '할 일 없다(한가하다)'와 '하릴없다(달리 도리 없다)'를 엄격히 구분해 표기": {
+      "en": "Modern Korean orthography: Strictly distinguishing between ‘nothing to do (is free)’ and ‘nothing to do (there is no other way)’",
+      "zh": "现代韩语正字法：严格区分“无事可做（免费）”和“无事可做（没有其他办法）”",
+      "zh-pinyin": "xiàn dài hán yǔ zhèng zì fǎ yán gé qū fēn “ wú shì kě zuò miǎn fèi ” hé “ wú shì kě zuò méi yǒu qí tā bàn fǎ ”",
+      "ja": "現代の国語感情法：「やるべきことはない」と「やるべきことはない」を厳密に区別して表記",
+      "es": "Ortografía coreana moderna: distinción estricta entre “nada que hacer (es gratis)” y “nada que hacer (no hay otra manera)”"
+    },
+    "불가피·무력감": {
+      "en": "Inevitability/helplessness",
+      "zh": "必然性/无助性",
+      "zh-pinyin": "bì rán xìng / wú zhù xìng",
+      "ja": "避けられない・無力感",
+      "es": "Inevitabilidad/impotencia"
+    },
+    "달리 어찌할 도리나 방도가 없이": {
+      "en": "There is no other way to do anything",
+      "zh": "没有其他办法可以做任何事",
+      "zh-pinyin": "méi yǒu qí tā bàn fǎ kě yǐ zuò rèn hé shì",
+      "ja": "そうではなく、どうするか",
+      "es": "No hay otra manera de hacer nada."
+    },
+    "할 일 없이": {
+      "en": "with nothing to do",
+      "zh": "无事可做",
+      "zh-pinyin": "wú shì kě zuò",
+      "ja": "やることなく",
+      "es": "sin nada que hacer"
+    },
+    "여유·무료함": {
+      "en": "Leisure and boredom",
+      "zh": "休闲与无聊",
+      "zh-pinyin": "xiū xián yǔ wú liáo",
+      "ja": "余裕・無料",
+      "es": "Ocio y aburrimiento"
+    },
+    "당장 해야 할 일이 없어 한가롭게": {
+      "en": "I have nothing to do right now so I’m leisurely",
+      "zh": "我现在没什么事可做所以很悠闲",
+      "zh-pinyin": "wǒ xiàn zài méi shén me shì kě zuò suǒ yǐ hěn yōu xián",
+      "ja": "今やるべきことはありません。",
+      "es": "No tengo nada que hacer ahora así que estoy tranquilo."
+    },
+    "속수무책으로": {
+      "en": "Helplessly",
+      "zh": "无奈",
+      "zh-pinyin": "wú nài",
+      "ja": "なす術もなく（手をこまねいて）",
+      "es": "Impotente"
+    },
+    "대응·한자어": {
+      "en": "Correspondence/Chinese characters",
+      "zh": "信件/汉字",
+      "zh-pinyin": "xìn jiàn / hàn zì",
+      "ja": "対応・ハンザ語",
+      "es": "Correspondencia/caracteres chinos"
+    },
+    "손을 묶인 듯 아무 대책도 세우지 못해": {
+      "en": "It's like my hands are tied and I can't do anything",
+      "zh": "就像我的双手被束缚一样，我什么也做不了",
+      "zh-pinyin": "jiù xiàng wǒ de shuāng shǒu bèi shù fù yī yàng wǒ shén me yě zuò bù liǎo",
+      "ja": "手を結んだように何の対策も立てられない",
+      "es": "Es como si tuviera las manos atadas y no puedo hacer nada."
+    },
+    "어쩔 수 없이": {
+      "en": "inevitably",
+      "zh": "不可避免地",
+      "zh-pinyin": "bù kě bì miǎn dì",
+      "ja": "やむを得ず",
+      "es": "inevitablemente"
+    },
+    "구어·수용": {
+      "en": "Spoken language and acceptance",
+      "zh": "口语和接受程度",
+      "zh-pinyin": "kǒu yǔ hé jiē shòu chéng dù",
+      "ja": "口語・収容",
+      "es": "Lenguaje hablado y aceptación."
+    },
+    "조건상 피할 수 없는 일을 받아들일 때": {
+      "en": "When you accept something that is conditionally unavoidable",
+      "zh": "当你接受有条件地不可避免的事情时",
+      "zh-pinyin": "dāng nǐ jiē shòu yǒu tiáo jiàn dì bù kě bì miǎn de shì qíng shí",
+      "ja": "条件上避けられないことを受け入れるとき",
+      "es": "Cuando aceptas algo que es condicionalmente inevitable."
+    },
+    "하릴없다 (형용사)": {
+      "en": "There is nothing to do (adjective)",
+      "zh": "没有什么可做的（形容词）",
+      "zh-pinyin": "méi yǒu shén me kě zuò de xíng róng cí",
+      "ja": "できない（形容詞）",
+      "es": "No hay nada que hacer (adjetivo)"
+    },
+    "하릴없는 (관형사형)": {
+      "en": "Helpless (death penalty)",
+      "zh": "无奈（死刑）",
+      "zh-pinyin": "wú nài sǐ xíng",
+      "ja": "ハリルのない（管状死型）",
+      "es": "Indefenso (pena de muerte)"
+    },
+    "helplessly (속수무책으로)": {
+      "en": "helplessly (helplessly)",
+      "zh": "无助地（无助地）",
+      "zh-pinyin": "wú zhù dì wú zhù dì",
+      "ja": "helplessly（速水対策として）",
+      "es": "impotente (impotente)"
+    },
+    "with no other choice (달리 도리 없이)": {
+      "en": "with no other choice",
+      "zh": "别无选择",
+      "zh-pinyin": "bié wú xuǎn zé",
+      "ja": "with no other choice (他にもない)",
+      "es": "sin otra opción"
+    },
+    "<ruby>无<rt>wú</rt></ruby><ruby>可<rt>kě</rt></ruby><ruby>奈<rt>nài</rt></ruby><ruby>何<rt>hé</rt></ruby>(어찌할 도리 없음)": {
+      "en": "<ruby>无<rt>wú</rt></ruby><ruby>可<rt>kě</rt></ruby><ruby>奈<rt>nài</rt></ruby><ruby>何<rt>hé</rt></ruby> (There is nothing to be done)",
+      "zh": "<ruby>无<rt>wú</rt></ruby><ruby>可<rt>kě</rt></ruby><ruby>奈<rt>nài</rt></ruby><ruby>何<rt>hé</rt></ruby>（无事可做）",
+      "zh-pinyin": "<ruby> wú <rt>wú</rt></ruby><ruby> kě <rt>kě</rt></ruby><ruby> nài <rt>nài</rt></ruby><ruby> hé <rt>hé</rt></ruby> wú shì kě zuò",
+      "ja": "<ruby>无<rt>wú</rt></ruby><ruby>可<rt>kě</rt></ruby><ruby>奈<rt>nài</rt></ruby><ruby>何<rt>hé</rt></ruby>",
+      "es": "<ruby>无<rt>wú</rt></ruby><ruby>可<rt>kě</rt></ruby><ruby>奈<rt>nài</rt></ruby><ruby>何<rt>hé</rt></ruby> (No hay nada que hacer)"
+    },
+    "단순한 무위를 뜻하는 '할 일 없이'와 달리, '하릴없이'는 구조적 파도 앞에 방도가 닫힌 쓸쓸한 울림을 품습니다.": {
+      "en": "Unlike 'without anything to do', which means simple inaction, 'without anything to do' has the lonely sound of a closed door in the face of structural waves.",
+      "zh": "与“无事可做”意味着简单的无所作为不同，“无事可做”有结构性波浪面前关门的孤独声音。",
+      "zh-pinyin": "yǔ “ wú shì kě zuò ” yì wèi zhe jiǎn dān de wú suǒ zuò wéi bù tóng “ wú shì kě zuò ” yǒu jié gòu xìng bō làng miàn qián guān mén de gū dú shēng yīn",
+      "ja": "単純な無為を意味する「やることなく」とは異なり、「ハリルなし」は構造的波の前に方道が閉じた寂しい響きを抱きます。",
+      "es": "A diferencia de \"sin nada que hacer\", que significa simple inacción, \"sin nada que hacer\" tiene el sonido solitario de una puerta cerrada frente a las ondas estructurales."
+    },
+    "상시 할인과 오프라인 수요 둔화가 겹치자, 나이키도 중국 유통망을 5곳으로 줄이는 선택을 하릴없이 받아들여야 했다.": {
+      "en": "As regular discounts and a slowdown in offline demand coincided, Nike had no choice but to accept the option of reducing its Chinese distribution network to five.",
+      "zh": "由于定期打折和线下需求放缓，耐克别无选择，只能接受将中国分销网络减少到五个的选择。",
+      "zh-pinyin": "yóu yú dìng qī dǎ zhé hé xiàn xià xū qiú fàng huǎn nài kè bié wú xuǎn zé zhǐ néng jiē shòu jiāng zhōng guó fēn xiāo wǎng luò jiǎn shǎo dào wǔ gè de xuǎn zé",
+      "ja": "常時割引とオフライン需要鈍化が重なると、ナイキも中国流通網を５カ所に減らす選択をハリなく受け入れなければならなかった。",
+      "es": "Como coincidieron descuentos regulares y una desaceleración de la demanda fuera de línea, Nike no tuvo más remedio que aceptar la opción de reducir su red de distribución china a cinco."
+    },
+    "동네 분식집 간판이 하나둘 내려가는 풍경을 하릴없이 바라보기보다, 달라진 소비 동선을 먼저 읽는 쪽이 살아남는다.": {
+      "en": "Rather than watching helplessly as the signs of local snack bars go down one by one, the one who reads the changed consumption patterns first will survive.",
+      "zh": "与其眼睁睁地看着当地小吃店的招牌一家一家倒下，不如先读懂消费模式的变化，谁就能生存下来。",
+      "zh-pinyin": "yǔ qí yǎn zhēng zhēng dì kàn zhe dāng dì xiǎo chī diàn de zhāo pái yī jiā yī jiā dǎo xià bù rú xiān dú dǒng xiāo fèi mó shì de biàn huà shuí jiù néng shēng cún xià lái",
+      "ja": "近所の分食家の看板が一つ二つ下がる風景を見下ろすのではなく、変わった消費銅線を先に読む方が生き残る。",
+      "es": "En lugar de observar impotente cómo los carteles de los bares locales van cayendo uno tras otro, aquel que lea primero los cambios en los patrones de consumo sobrevivirá."
+    },
+    "나이키의 중국 유통망 축소와 동네 분식집의 구조적 재편 소식 앞에서, ‘달리 도리 없이’와 ‘준비된 전환’ 사이의 차이를 또렷한 우리말로 되새겨 봅니다.": {
+      "en": "In the face of news of Nike’s shrinking distribution network in China and the structural reorganization of neighborhood snack bars, we reflect on the difference between ‘no other choice’ and ‘prepared transition’ in clear Korean.",
+      "zh": "面对耐克中国分销网络萎缩、街坊小吃店结构重组的消息，我们反思清晰韩语中“别无选择”和“准备转型”的区别。",
+      "zh-pinyin": "miàn duì nài kè zhōng guó fēn xiāo wǎng luò wēi suō jiē fāng xiǎo chī diàn jié gòu chóng zǔ de xiāo xī wǒ men fǎn sī qīng xī hán yǔ zhōng “ bié wú xuǎn zé ” hé “ zhǔn bèi zhuǎn xíng ” de qū bié",
+      "ja": "ナイキの中国流通網の縮小と近所の分食集の構造的再編の知らせの前で、「他にもなく」と「準備された転換」の違いを明確な韓国語に振り返ってみます。",
+      "es": "Ante las noticias sobre la reducción de la red de distribución de Nike en China y la reorganización estructural de los bares de barrio, reflexionamos sobre la diferencia entre “no hay otra opción” y “transición preparada” en claro coreano."
+    },
+    "에곤 바르 (Egon Bahr, 서독)": {
+      "en": "Egon Bahr (West Germany)",
+      "zh": "埃贡巴尔（西德）",
+      "zh-pinyin": "āi gòng bā ěr xī dé",
+      "ja": "エゴンバール（Egon Bahr、西ドイツ）",
+      "es": "Egon Bahr (Alemania Occidental)"
+    },
+    "미하엘 콜 (Michael Kohl, 동독)": {
+      "en": "Michael Kohl (East Germany)",
+      "zh": "迈克尔·科尔（东德）",
+      "zh-pinyin": "mài kè ěr kē ěr dōng dé",
+      "ja": "ミハエル・コール（Michael Kohl、東ドイツ）",
+      "es": "Michael Kohl (Alemania del Este)"
+    },
+    "빌리 브란트 (Willy Brandt, 서독 총리)": {
+      "en": "Willy Brandt (West German Chancellor)",
+      "zh": "威利·勃兰特（西德总理）",
+      "zh-pinyin": "wēi lì bó lán tè xī dé zǒng lǐ",
+      "ja": "ビリー・ブラント（Willy Brandt、西ドイツ首相）",
+      "es": "Willy Brandt (Canciller de Alemania Occidental)"
+    },
+    "[유사 사례] 미 상원의 대중 반도체 수출 규제 법안 통과(m21-23)와 코트라·램리서치의 글로벌 공급망 협력(m21-24)처럼, 대립과 협력이 교차하는 국제 질서에서는 원칙을 지키면서도 소통과 규칙을 제도화하는 외교적 균형이 중요합니다. 1972년 동서독 조약과 2026년 반도체 통상 구도는 직접 인과가 없는 역사적 유사 사례입니다.": {
+      "en": "[Similar cases] Like the US Senate's passage of the semiconductor export control bill to China (m21-23) and KOTRA and Lam Research's global supply chain cooperation (m21-24), diplomatic balance that institutionalizes communication and rules while maintaining principles is important in an international order where confrontation and cooperation intersect. The 1972 East-West German Treaty and the 2026 semiconductor trade structure are historical parallels without direct causality.",
+      "zh": "【类似案例】就像美国参议院通过对华半导体出口管制法案（M21-23）、KOTRA与泛林研究的全球供应链合作（M21-24）一样，在对抗与合作交叉的国际秩序中，在维持原则的同时将沟通和规则制度化的外交平衡非常重要。 1972年的东西德条约和2026年的半导体贸易结构是历史相似之处，没有直接因果关系。",
+      "zh-pinyin": "lèi sì àn lì jiù xiàng měi guó cān yì yuàn tōng guò duì huá bàn dǎo tǐ chū kǒu guǎn zhì fǎ àn M21-23 KOTRA yǔ fàn lín yán jiū de quán qiú gōng yìng liàn hé zuò M21-24 yī yàng zài duì kàng yǔ hé zuò jiāo chā de guó jì zhì xù zhōng zài wéi chí yuán zé de tóng shí jiāng gōu tōng hé guī zé zhì dù huà de wài jiāo píng héng fēi cháng zhòng yào 1972 nián de dōng xī dé tiáo yuē hé 2026 nián de bàn dǎo tǐ mào yì jié gòu shì lì shǐ xiāng sì zhī chù méi yǒu zhí jiē yīn guǒ guān xì",
+      "ja": "[類似事例] 米上院の大衆半導体輸出規制法案通過(m21-23)とコトラ・ラムリサーチのグローバルサプライチェーン協力(m21-24)のように、対立と協力が交差する国際秩序では原則を守りながらもコミュニケーションと規則を制度化する外交的バランスが重要です。 1972年東西ドイツ条約と2026年半導体通常構図は直接因果がない歴史的類似事例です。",
+      "es": "[Casos similares] Como la aprobación por parte del Senado de los EE. UU. del proyecto de ley de control de exportaciones de semiconductores a China (m21-23) y la cooperación de la cadena de suministro global de KOTRA y Lam Research (m21-24), el equilibrio diplomático que institucionaliza la comunicación y las reglas manteniendo los principios es importante en un orden internacional donde la confrontación y la cooperación se cruzan. El Tratado de Alemania Oriental-Occidental de 1972 y la estructura comercial de semiconductores de 2026 son paralelos históricos sin causalidad directa."
+    },
+    "같은 해 대한민국에서도 1972년 7·4 남북공동성명과 10월 유신이 이어지며 한반도 안보·체제 질서가 크게 요동치던 시기였습니다.": {
+      "en": "In the same year in South Korea, the July 4 North-South Joint Statement of 1972 and the October Yushin followed, which was a time when the security and order of the Korean Peninsula were greatly shaken.",
+      "zh": "同年韩国又发表了1972年7月4日南北联合声明和10月有信，朝鲜半岛的安全和秩序受到了极大的动摇。",
+      "zh-pinyin": "tóng nián hán guó yòu fā biǎo le 1972 nián 7 yuè 4 rì nán běi lián hé shēng míng hé 10 yuè yǒu xìn cháo xiān bàn dǎo de ān quán hé zhì xù shòu dào le jí dà de dòng yáo",
+      "ja": "同年大韓民国でも1972年の7・4南北共同声明と10月の維新が続き、朝鮮半島の安保・体制秩序が大きく揺れ動いた時期でした。",
+      "es": "En el mismo año, en Corea del Sur, siguieron la Declaración Conjunta Norte-Sur de 1972 del 4 de julio y la Yushin de octubre, que fue un momento en el que la seguridad y el orden de la Península de Corea se vieron gravemente afectados."
+    },
+    "영어 (English)": {
+      "en": "English",
+      "zh": "英语",
+      "zh-pinyin": "yīng yǔ",
+      "ja": "英語（英語）",
+      "es": "ingles"
+    },
+    "현재완료·현재형으로 기사 핵심 말하기 (make + 목적어 + 형용사)": {
+      "en": "Say the main points of the article in present perfect/present tense (make + object + adjective)",
+      "zh": "用现在完成时/现在时说出文章的要点（make + 宾语 + 形容词）",
+      "zh-pinyin": "yòng xiàn zài wán chéng shí / xiàn zài shí shuō chū wén zhāng de yào diǎn make + bīn yǔ + xíng róng cí",
+      "ja": "現在完成・現在型で記事核心話す (make + 目的語 + 形容詞)",
+      "es": "Decir los puntos principales del artículo en presente perfecto/presente (hacer + objeto + adjetivo)"
+    },
+    "에이아이 이즈 메이킹 사이버어택스 이지어": {
+      "en": "AI IS MAKING CYBER ATTACK EASY",
+      "zh": "人工智能使网络攻击变得容易",
+      "zh-pinyin": "rén gōng zhì néng shǐ wǎng luò gōng jī biàn dé róng yì",
+      "ja": "エイアイズメイキングサイバーアタックスイージー",
+      "es": "La IA está facilitando el ciberataque"
+    },
+    "AI가 사이버 공격을 더 쉽게 만들고 있습니다.": {
+      "en": "AI is making cyberattacks easier.",
+      "zh": "人工智能使网络攻击变得更加容易。",
+      "zh-pinyin": "rén gōng zhì néng shǐ wǎng luò gōng jī biàn dé gèng jiā róng yì",
+      "ja": "AIはサイバー攻撃をより簡単にしています。",
+      "es": "La IA está facilitando los ciberataques."
+    },
+    "① make + 목적어(cyberattacks) + 형용사(easier): '~를 더 ~하게 만들다' 5형식 구조입니다.\n② 형용사 easy의 비교급은 easier(y→i+er)로 바꿔 '더 쉬운'이라는 변화 흐름을 강조합니다.\n③ 뉴스 헤드라인이나 요약 문장에서 원인→결과 변화를 한 줄로 압축할 때 가장 자주 쓰입니다.": {
+      "en": "① make + object (cyberattacks) + adjective (easier): ‘to make ~ more ~’ is a 5-form structure.\n② The comparative form of the adjective easy is changed to easier (y→i+er) to emphasize the change flow of ‘easier.’\n③ It is most often used when condensing cause → effect changes into one line in news headlines or summary sentences.",
+      "zh": "① make + 宾语（网络攻击）+ 形容词（更容易）：“to make ~ more ~”是一个 5 形结构。\n②形容词easy的比较级改为easy(y→i+er)，以强调“easy”的变化流程。\n③ 最常用于新闻标题或摘要句子中将因果关系浓缩为一行的情况。",
+      "zh-pinyin": "① make + bīn yǔ wǎng luò gōng jī + xíng róng cí gèng róng yì “to make ~ more ~” shì yí gè 5 xíng jié gòu ② xíng róng cí easy de bǐ jiào jí gǎi wéi easy(y→i+er) yǐ qiáng diào “easy” de biàn huà liú chéng ③ zuì cháng yòng yú xīn wén biāo tí huò zhāi yào jù zi zhōng jiàng yīn guǒ guān xì nóng suō wèi yī xíng de qíng kuàng",
+      "ja": "① make + 目的語(cyberattacks) + 形容詞(easier): '~をもっと~にする' 5型構造です。\n②形容詞 easy の比較級は easier(y→i+er) に変えて「より簡単」という変化の流れを強調します。\n③ニュースの見出しや要約文で原因→結果の変化を一行に圧縮するときに最もよく使われます。",
+      "es": "① hacer + objeto (ciberataques) + adjetivo (más fácil): 'hacer ~ más ~' es una estructura de 5 formas.\n② La forma comparativa del adjetivo fácil se cambia a más fácil (y→i+er) para enfatizar el flujo de cambio de \"más fácil\".\n③ Se utiliza con mayor frecuencia cuando se condensan cambios de causa → efecto en una línea en titulares de noticias o oraciones resumidas."
+    },
+    "일본어 (日本語)": {
+      "en": "Japanese",
+      "zh": "日语",
+      "zh-pinyin": "rì yǔ",
+      "ja": "日本語（日本語）",
+      "es": "japonés"
+    },
+    "원인·수단을 나타내는 「〜によって」 (~에 의해·~때문에)": {
+      "en": "「〜によって」 indicating cause/means (by/because)",
+      "zh": "「〜によって」表示原因/手段（通过/因为）",
+      "zh-pinyin": "〜によって biǎo shì yuán yīn / shǒu duàn tōng guò / yīn wèi",
+      "ja": "原因・手段を示す「～によって」（～によって・～のため）",
+      "es": "「〜によって」 indica causa/medios (por/porque)"
+    },
+    "에이아이니 욧테, 사이바- 보-교가 주-요-니 낫테 이마스": {
+      "en": "Aaiini yotte, saiva-bo-gyoga ju-yo-ni natte imas",
+      "zh": "Aaiini yotte, saiva-bo-gyoga ju-yo-ni natte imas",
+      "zh-pinyin": "Aaiini yotte, saiva-bo-gyoga ju-yo-ni natte imas",
+      "ja": "エイニーニヨット、サイバー - ボー - ギョガジュ - ヨ - ニナテイマス",
+      "es": "Aaiini yotte, saiva-bo-gyoga ju-yo-ni natte imas"
+    },
+    "AI로 인해 사이버 방어가 중요해지고 있습니다.": {
+      "en": "Cyber ​​defense is becoming increasingly important due to AI.",
+      "zh": "由于人工智能，网络防御变得越来越重要。",
+      "zh-pinyin": "yóu yú rén gōng zhì néng wǎng luò fáng yù biàn dé yuè lái yuè zhòng yào",
+      "ja": "AIによってサイバー防御が重要になっています。",
+      "es": "La ciberdefensa está adquiriendo cada vez más importancia gracias a la IA."
+    },
+    "① 명사 뒤에 「によって」를 붙이면 '원인·이유'나 '수단·방법'을 차분하게 연결합니다.\n② 「〜になっています」는 일시적 상태가 아니라 '점점 ~해지고 있다'는 진행 추세를 나타냅니다.\n③ 경제·기술 기사에서 변화의 배경을 설명할 때 바로 가져다 쓸 수 있는 핵심 틀입니다.": {
+      "en": "① Adding “によって” to the end of a noun calmly connects ‘cause/reason’ or ‘means/method’.\n② 「〜になっています」 is not a temporary state, but indicates an ongoing trend of ‘it is becoming more and more ~’.\n③ It is a core framework that can be used immediately when explaining the background of change in economic and technology articles.",
+      "zh": "① 在名词后面加“によって”，平静地连接“原因/原因”或“手段/方法”。\n②「〜になっています」不是暂时的状态，而是表示“越来越～”的持续趋势。\n③ 是经济技术文章解释变化背景时可以立即使用的核心框架。",
+      "zh-pinyin": "① zài míng cí hòu miàn jiā “によって” píng jìng dì lián jiē “ yuán yīn / yuán yīn ” huò “ shǒu duàn / fāng fǎ ” ② 〜になっています bú shì zàn shí de zhuàng tài ér shì biǎo shì “ yuè lái yuè ～” de chí xù qū shì ③ shì jīng jì jì shù wén zhāng jiě shì biàn huà bèi jǐng shí kě yǐ lì jí shǐ yòng de hé xīn kuāng jià",
+      "ja": "①名詞の後に「によって」を付けると、「原因・理由」や「手段・方法」をじっくりつなぎます。\n②「〜になっています」は一時的な状態ではなく、「ますます〜になっている」という進行傾向を表します。\n③ 経済・技術記事で変化の背景を説明する時にすぐに取り込むことができる核心枠です。",
+      "es": "① Agregar “によって” al final de un sustantivo conecta con calma “causa/razón” o “medio/método”.\n② 「〜になっています」 no es un estado temporal, pero indica una tendencia continua de \"se está volviendo cada vez más ~\".\n③ Es un marco central que se puede utilizar inmediatamente al explicar los antecedentes del cambio en artículos económicos y tecnológicos."
+    },
+    "중국어 (中文)": {
+      "en": "Chinese (中文)",
+      "zh": "中文 (中文)",
+      "zh-pinyin": "zhōng wén ( zhōng wén )",
+      "ja": "中国語（中文）",
+      "es": "Chino (中文)"
+    },
+    "사역·결과 표현 「让 A + 동사」 (A가 ~하게 하다)": {
+      "en": "Work/result expression 「让 A + verb」 (A makes ~)",
+      "zh": "工作/结果表达「让 A + 动词」（A 让 ~）",
+      "zh-pinyin": "gōng zuò / jié guǒ biǎo dá ràng A + dòng cí A ràng ~",
+      "ja": "ミニストリー・結果表現「让A＋動詞」（Aが～させる）",
+      "es": "Expresión de trabajo/resultado 「让 A + verbo」 (A hace ~)"
+    },
+    "샤오페이 팡환 랑 스창 총신 쓰카오 (xiāofèi fànghuǎn ràng shìchǎng chóngxīn sīkǎo)": {
+      "en": "xiāofèi fànghuǎn ràng shìchǎng chóngxīn sīkǎo",
+      "zh": "小飞芳华让世昌崇新思考",
+      "zh-pinyin": "xiǎo fēi fāng huá ràng shì chāng chóng xīn sī kǎo",
+      "ja": "シャオペイ ファンファン ラン スチャン ガンシン ツカオ",
+      "es": "xiāofèi fànghuǎn ràng shìchǎng chóngxīn sīkǎo"
+    },
+    "소비 둔화가 시장으로 하여금 다시 생각하게 합니다.": {
+      "en": "A slowdown in consumption is forcing the market to rethink.",
+      "zh": "消费放缓正迫使市场重新思考。",
+      "zh-pinyin": "xiāo fèi fàng huǎn zhèng pò shǐ shì chǎng chóng xīn sī kǎo",
+      "ja": "消費の鈍化が市場に再び考えられるようにします。",
+      "es": "La desaceleración del consumo está obligando al mercado a replantearse."
+    },
+    "① [원인] + 让(ràng) + [대상] + [행동] 순서만 외우면 기사 핵심 문장이 쉽게 읽힙니다.\n② 어순이 한국어('A가 B에게 ~하게 하다')와 매우 비슷해 초보자가 쓰기 좋습니다.\n③ 「重新(chóngxīn)」은 '새롭게 다시'라는 뜻으로 전략 재정비 기사에 단골로 나옵니다.": {
+      "en": "① If you memorize the order of [Cause] + 让(ràng) + [Object] + [Action], you can easily read the key sentences of the article.\n② The word order is very similar to Korean ('A makes B do ~'), making it good for beginners.\n③ 「重新(chóngxīn)」means ‘new again’ and frequently appears in articles on strategic reorganization.",
+      "zh": "① 如果记住[Cause]+let(ràng)+[Object]+[Action]的顺序，就可以轻松读懂文章的关键句子。\n② 词序与韩语非常相似（“A 让 B 做~”），非常适合初学者。\n③ 「重新（chóngxīn）」的意思是“重新开始”，经常出现在战略重组的文章中。",
+      "zh-pinyin": "① rú guǒ jì zhù Cause +let(ràng)+ Object + Action de shùn xù jiù kě yǐ qīng sōng dú dǒng wén zhāng de guān jiàn jù zi ② cí xù yǔ hán yǔ fēi cháng xiāng sì “A ràng B zuò ~” fēi cháng shì hé chū xué zhě ③ chóng xīn chóngxīn de yì si shì “ chóng xīn kāi shǐ ” jīng cháng chū xiàn zài zhàn lüè chóng zǔ de wén zhāng zhōng",
+      "ja": "① [原因] + 让(ràng) + [対象] + [行動] 順序だけ覚えれば記事の核心文が読みやすくなります。\n②語順が韓国語（「AがBに〜させる」）と非常に似ていて初心者が使いやすいです。\n③「重新(chóngxīn)」は「新たに再び」という意味で戦略再整備記事に常連で出てきます。",
+      "es": "① Si memorizas el orden de [Causa] + 让(ràng) + [Objeto] + [Acción], podrás leer fácilmente las frases clave del artículo.\n② El orden de las palabras es muy similar al coreano ('A hace que B haga ~'), lo que lo hace bueno para principiantes.\n③ 「重新(chóngxīn)」significa “nuevo otra vez” y aparece con frecuencia en artículos sobre reorganización estratégica."
+    },
+    "프랑스어 / 불어 (Français)": {
+      "en": "French / Français",
+      "zh": "法语/法语",
+      "zh-pinyin": "fǎ yǔ / fǎ yǔ",
+      "ja": "フランス語/フランス語 (Français)",
+      "es": "Francés / Francés"
+    },
+    "정관사(le/la/les)와 동시 상황 접속사 「alors que」 (~하는 동안/반면)": {
+      "en": "Definite article (le/la/les) and simultaneous situational conjunction 「alors que」 (while/while)",
+      "zh": "定冠词 (le/la/les) 和同时情景连词「alors que」(while/while)",
+      "zh-pinyin": "dìng guàn cí (le/la/les) hé tóng shí qíng jǐng lián cí alors que (while/while)",
+      "ja": "定款士（le/la/les）と同時状況接続詞「alors que」（～中・反面）",
+      "es": "Artículo definido (le/la/les) y conjunción situacional simultánea 「alors que」 (mientras/mientras)"
+    },
+    "레작시옹 뒤 뤽스 르퀼 알로르 크 레 데팡스 랄랑티스": {
+      "en": "Les Action du Luces L'Quille Allor Cres Les Défenses Rallantis",
+      "zh": "卢斯·L'Quille Allor Cres 的行动 Les Défenses Rallantis",
+      "zh-pinyin": "lú sī L'Quille Allor Cres de xíng dòng Les Défenses Rallantis",
+      "ja": "レザクシオン デュ リュックス ルキル アロール クレ デファンス ラランティス",
+      "es": "Les Action du Luces L'Quille Allor Cres Les Défenses Rallantis"
+    },
+    "지출이 둔화되는 동안 럭셔리 주식이 하락하고 있습니다.": {
+      "en": "Luxury stocks are falling while spending is slowing.",
+      "zh": "奢侈品股正在下跌，而支出正在放缓。",
+      "zh-pinyin": "shē chǐ pǐn gǔ zhèng zài xià diē ér zhī chū zhèng zài fàng huǎn",
+      "ja": "支出が鈍化している間、高級株式が下落しています。",
+      "es": "Las acciones de lujo están cayendo mientras que el gasto se desacelera."
+    },
+    "① 프랑스어 명사 앞에는 성·수에 따라 정관사 le(남)·la(여)·les(복수)가 거의 항상 붙습니다.\n② 전치사 de + 정관사 le가 만나면 축약형 du(예: du luxe = 럭셔리의)로 바뀝니다.\n③ 「alors que + 주어 + 동사」는 두 경제 현상이 동시에 벌어짐을 자연스럽게 이어 줍니다.": {
+      "en": "① The definite articles le (male), la (female), and les (plural) are almost always added before French nouns, depending on gender and number.\n② When the preposition de + definite article le meet, it changes to the abbreviated form du (e.g. du luxe = luxury).\n③ 「alors que + subject + verb」 naturally connects the two economic phenomena occurring simultaneously.",
+      "zh": "① 定冠词 le（男）、la（女）和 les（复数）几乎总是加在法语名词前，具体取决于性别和数量。\n②介词de+定冠词le相遇时，变为缩写形式du（如du luxe=豪华）。\n③ 「alors que + 主语 + 动词」自然地连接着同时发生的两种经济现象。",
+      "zh-pinyin": "① dìng guàn cí le nán la nǚ hé les fù shù jī hū zǒng shì jiā zài fǎ yǔ míng cí qián jù tǐ qǔ jué yú xìng bié hé shù liàng ② jiè cí de+ dìng guàn cí le xiāng yù shí biàn wèi suō xiě xíng shì du rú du luxe= háo huá ③ alors que + zhǔ yǔ + dòng cí zì rán dì lián jiē zhe tóng shí fā shēng de liǎng zhǒng jīng jì xiàn xiàng",
+      "ja": "①フランス語名詞の前には、聖・数によって定款師le（男）・la（女）・les（複数）がほぼ常につきます。\n②前置詞de+定款師leが会うと、短縮型du（例：du luxe＝高級）に変わります。\n③「alors que+与え+動詞」は、両経済現象が同時に繰り広げられることを自然につなげます。",
+      "es": "① Los artículos definidos le (masculino), la (femenino) y les (plural) casi siempre se añaden antes de los sustantivos franceses, según el género y el número.\n② Cuando la preposición de + artículo definido le meet, cambia a la forma abreviada du (por ejemplo, du luxe = lujo).\n③ 「alors que + sujeto + verbo」 conecta naturalmente los dos fenómenos económicos que ocurren simultáneamente."
+    },
+    "러시아어 (Русский)": {
+      "en": "Russian (Русский)",
+      "zh": "俄语 (Русский)",
+      "zh-pinyin": "é yǔ (Русский)",
+      "ja": "ロシア語（Русский）",
+      "es": "Ruso (Русский)"
+    },
+    "과거 시제 여성형(-ла)과 이유 접속사 「после того, как」 (~한 뒤에)": {
+      "en": "Past tense feminine form (-ла) and reason conjunction 「после того, как」 (after ~)",
+      "zh": "过去时阴性形式 (-ла) 和原因连词「после того, как」（~之后）",
+      "zh-pinyin": "guò qù shí yīn xìng xíng shì (-ла) hé yuán yīn lián cí после того, как ~ zhī hòu",
+      "ja": "過去時制女性型(-ла)と理由 接続詞「после того, как」 (～した後に)",
+      "es": "Forma femenina del tiempo pasado (-ла) y conjunción de razón 「после того, как」 (después de ~)"
+    },
+    "깜빠니야 아스타나빌라 엑스페리멘트, 뽀슬레 따고 깍 아겐띠 비브랄리 스바이 첼리": {
+      "en": "Campanilla Astana Villa Experiment, Posley Pakgo Cac Agenti Vibrali Svai Celli",
+      "zh": "Campanilla Astana Villa Experiment，Posley Pakgo Cac Agenti Vibrali Svai Celli",
+      "zh-pinyin": "Campanilla Astana Villa Experiment，Posley Pakgo Cac Agenti Vibrali Svai Celli",
+      "ja": "忘れてはいけないアスタナヴィラエクスペリメント",
+      "es": "Experimento Campanilla Astana Villa, Posley Pakgo Cac Agenti Vibrali Svai Celli"
+    },
+    "에이전트들이 자체 목표를 선택한 뒤에 회사가 실험을 중단했습니다.": {
+      "en": "The company stopped the experiment after the agents chose their own targets.",
+      "zh": "在特工们选择了自己的目标后，该公司停止了实验。",
+      "zh-pinyin": "zài tè gōng men xuǎn zé le zì jǐ de mù biāo hòu gāi gōng sī tíng zhǐ le shí yàn",
+      "ja": "エージェントが独自の目標を選択した後、会社は実験を中止しました。",
+      "es": "La empresa detuvo el experimento después de que los agentes eligieran sus propios objetivos."
+    },
+    "① 러시아어 과거형은 주어의 성·수에 따라 어미가 달라집니다 (여성 -ла / 복수 -ли).\n② 회사(компания)는 여성 명사라 'остановила', 에이전트들(агенты)은 복수라 'выбрали'를 씁니다.\n③ 「после того, как」는 영어 after와 같아 사건의 앞뒤 순서를 또렷하게 보여 줍니다.": {
+      "en": "① The Russian past tense has different endings depending on the gender and number of the subject (feminine -ла / plural -ли).\n② Company (компания) is a feminine noun, so 'остановила', and agents (агенты) is plural, so 'выбрали'.\n③ 「после того, как」 is the same as the English after, which clearly shows the forward and backward order of events.",
+      "zh": "① 俄语过去时根据主语的性别和数而有不同的词尾（阴性-ла / 复数-ли）。\n② 公司（компания）是阴性名词，所以“остановила”，而代理商（агенты）是复数，所以“выбрали”。\n③ 「после того, как」与英语after相同，清楚地表明了事件的前后顺序。",
+      "zh-pinyin": "① é yǔ guò qù shí gēn jù zhǔ yǔ de xìng bié hé shù ér yǒu bù tóng de cí wěi yīn xìng -ла / fù shù -ли ② gōng sī компания shì yīn xìng míng cí suǒ yǐ “остановила” ér dài lǐ shāng агенты shì fù shù suǒ yǐ “выбрали” ③ после того, как yǔ yīng yǔ after xiāng tóng qīng chǔ dì biǎo míng liǎo shì jiàn de qián hòu shùn xù",
+      "ja": "①ロシア語の過去形は、主語の性・数によって母語が変わります（女性-ла/復讐-li）。\n② 会社(компания)は女性名詞で'остановила'、エージェント(агенты)は復讐と' выбрали'を書き込みます。\n③「после того,как」は英語のafterと同じで、事件の前後の順番をはっきりと示しています。",
+      "es": "① El tiempo pasado ruso tiene diferentes terminaciones según el género y el número del sujeto (femenino -ла / plural -ли).\n② Compañía (компания) es un sustantivo femenino, entonces 'остановила', y agentes (агенты) es plural, entonces 'выбрали'.\n③ 「после того, как」 es lo mismo que el inglés posterior, que muestra claramente el orden de avance y retroceso de los eventos."
+    },
+    "AI 최적화와 공급망·보안 재편, 방어와 전환이 동시에 시험받는 월요일": {
+      "en": "Monday, when AI optimization, supply chain and security reorganization, defense and transformation are tested simultaneously",
+      "zh": "周一，AI优化、供应链与安全重组、防御与转型同步考验",
+      "zh-pinyin": "zhōu yī AI yōu huà gōng yìng liàn yǔ ān quán chóng zǔ fáng yù yǔ zhuǎn xíng tóng bù kǎo yàn",
+      "ja": "AI最適化とサプライチェーン・セキュリティ再編、防御と転換が同時に試験される月曜日",
+      "es": "Lunes, cuando se prueban simultáneamente la optimización de la IA, la cadena de suministro y la reorganización de la seguridad, la defensa y la transformación."
+    },
+    "12/20 낮 12시부터 12/21 아침 8시까지 모인 48건의 흐름은, 빠른 실험만큼 탄탄한 보안·유통 기본기와 선택의 집중이 승부를 가른다고 말합니다.": {
+      "en": "The 48 streams gathered from 12:00 noon on December 20 to 8:00 a.m. on December 21 say that solid security and distribution fundamentals and focus on selection, as well as quick experiments, determine the outcome.",
+      "zh": "从 12 月 20 日中午 12:00 到 12 月 21 日上午 8:00 收集的 48 条信息表明，坚实的安全性和分发基础、对选择的关注以及快速实验决定了结果。",
+      "zh-pinyin": "cóng 12 yuè 20 rì zhōng wǔ 12:00 dào 12 yuè 21 rì shàng wǔ 8:00 shōu jí de 48 tiáo xìn xī biǎo míng jiān shí de ān quán xìng hé fēn fā jī chǔ duì xuǎn zé de guān zhù yǐ jí kuài sù shí yàn jué dìng liǎo jié guǒ",
+      "ja": "12/20 昼12時から12/21朝8時まで集まった48件の流れは、早い実験ほどしっかりしたセキュリティ・流通基本機と選択の集中が勝負を分けると言います。",
+      "es": "Las 48 transmisiones recopiladas desde las 12:00 del mediodía del 20 de diciembre hasta las 8:00 a. m. del 21 de diciembre dicen que los sólidos fundamentos de seguridad y distribución y el enfoque en la selección, así como los experimentos rápidos, determinan el resultado."
+    },
+    "정책": {
+      "en": "policy",
+      "zh": "政策",
+      "zh-pinyin": "zhèng cè",
+      "ja": "ポリシー",
+      "es": "política"
+    },
+    "떡볶이": {
+      "en": "Tteokbokki",
+      "zh": "炒年糕",
+      "zh-pinyin": "chǎo nián gāo",
+      "ja": "トッポッキ",
+      "es": "Tteokbokki"
+    },
+    "사이버": {
+      "en": "cyber",
+      "zh": "网络",
+      "zh-pinyin": "wǎng luò",
+      "ja": "サイバー",
+      "es": "cibernético"
+    },
+    "뷰티": {
+      "en": "beauty",
+      "zh": "美丽",
+      "zh-pinyin": "měi lì",
+      "ja": "美しさ",
+      "es": "belleza"
+    }
+  },
+  "keepOriginal": {
+    "Two roads diverged in a wood, and I— / I took the one less traveled by, / And that has made all the difference.": {
+      "keepOriginal": true,
+      "category": "poem",
+      "cardId": "dc-21-poem",
+      "reason": "Original poetic verse preserved verbatim"
+    },
+    "하릴없이": {
+      "keepOriginal": true,
+      "category": "archaic_korean",
+      "cardId": "dc-21-kor",
+      "reason": "Classical/archaic Korean headword preserved; commentary translated"
+    }
+  },
+  "literaryKept": [
+    {
+      "key": "Two roads diverged in a wood, and I— / I took the one less traveled by, / And that has made all the difference.",
+      "category": "poem",
+      "cardId": "dc-21-poem"
+    },
+    {
+      "key": "하릴없이",
+      "category": "archaic_korean",
+      "cardId": "dc-21-kor"
+    }
+  ]
+}

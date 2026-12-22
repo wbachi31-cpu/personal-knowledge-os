@@ -1,22 +1,120 @@
 <!DOCTYPE html>
 <html lang="ko" data-theme="warm-brown">
 <head>
+  <!-- Phase 4.36: Early FOUC-prevention boot script -->
+  <script>
+    (function () {
+      try {
+        var lang = localStorage.getItem('pkos_ui_lang_v424') || 'ko';
+        var valid = { ko: 'ko', en: 'en', zh: 'zh-Hans', 'zh-pinyin': 'zh-Latn-pinyin', ja: 'ja', es: 'es' };
+        var htmlLang = valid[lang] || 'ko';
+        var el = document.documentElement;
+        el.setAttribute('lang', htmlLang);
+        el.setAttribute('data-boot-lang', lang);
+        el.setAttribute('data-ui-lang', lang);
+        if (lang !== 'ko') {
+          el.setAttribute('data-boot-fouc', '1');
+          var released = false;
+          var release = function () {
+            if (released) return;
+            released = true;
+            el.removeAttribute('data-boot-fouc');
+          };
+          var onReady = function () {
+            if (typeof requestAnimationFrame === 'function') {
+              requestAnimationFrame(function () { requestAnimationFrame(release); });
+            } else {
+              release();
+            }
+          };
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', onReady, { once: true });
+          } else {
+            onReady();
+          }
+          setTimeout(release, 100);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style id="pkosFoucBootStyle">
+    html[data-boot-fouc="1"] body { opacity: 0.01; }
+    body { transition: opacity 0.08s ease-out; }
+  </style>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="개인 지식 OS (Personal Knowledge OS) Phase 3 — 통합 검색, 토론·융합·사고법·언어·성장 기록·장기 지식 그래프·My_Growth_OS v3.2 호환" />
-  <title>개인 지식 OS · Phase 3.54</title>
+  <title>개인 지식 OS · Phase 4.36</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=4.36" />
 </head>
 <body>
+
+  <!-- Phase 4.03: Top Sticky Slim Podcast Mini Audio Player -->
+  <aside id="pkosPodcastPlayer390" class="pod-topbar-391 is-collapsed" aria-label="팟캐스트 상단 고정 연속 재생 플레이어">
+    <audio id="pkosPodcastAudio390" preload="none"></audio>
+    <div class="pod-topbar-row-391">
+      <div class="pod-topbar-left-391">
+        <span class="pod-badge-391" aria-hidden="true">🎧</span>
+        <select id="podShowSelect391" class="pod-top-select-391" aria-label="팟캐스트 쇼 선택">
+          <option value="nsq">No Stupid Questions</option>
+          <option value="richroll">The Rich Roll Podcast</option>
+        </select>
+        <button type="button" id="podMiniPlayBtn390" class="pod-top-play-391" aria-label="재생 또는 일시정지" title="재생/일시정지">▶</button>
+        <button type="button" id="podTopBack15Btn391" class="pod-top-step-391" title="15초 뒤로" aria-label="15초 뒤로">-15</button>
+        <button type="button" id="podTopFwd15Btn391" class="pod-top-step-391" title="15초 앞으로" aria-label="15초 앞으로">+15</button>
+      </div>
+      <div class="pod-topbar-center-391">
+        <span id="podCollapsedLabel390" class="pod-top-title-391">에피소드를 선택해 재생하세요</span>
+        <div class="pod-top-progress-391">
+          <span id="podCurTime390" class="pod-time-390">0:00</span>
+          <input type="range" id="podSeekRange390" class="pod-seek-390" min="0" max="100" step="0.5" value="0" aria-label="재생 진행 시크바" />
+          <span id="podDurTime390" class="pod-time-390">0:00</span>
+        </div>
+      </div>
+      <div class="pod-topbar-right-391">
+        <select id="podSpeedSelect390" class="pod-speed-390" aria-label="재생 속도">
+          <option value="1">1.0x</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+          <option value="2">2.0x</option>
+        </select>
+        <button type="button" id="podExpandBtn390" class="pod-top-toggle-391" aria-expanded="false" aria-controls="podExpandedPanel390" title="에피소드 목록 및 상세 설정 펼치기">목록 ▾</button>
+      </div>
+    </div>
+    <div id="podExpandedPanel390" class="pod-topbar-drawer-391" hidden>
+      <div class="pod-drawer-inner-391">
+        <div class="pod-drawer-row-391">
+          <div class="pod-show-tabs-390" role="group" aria-label="팟캐스트 쇼 빠른 선택">
+            <button type="button" class="pod-show-btn-390 is-active" data-pod-show="nsq">No Stupid Questions</button>
+            <button type="button" class="pod-show-btn-390" data-pod-show="richroll">Rich Roll</button>
+          </div>
+          <select id="podEpisodeSelect390" class="pod-select-390" aria-label="에피소드 선택"></select>
+          <button type="button" id="podRefreshRssBtn390" class="pod-icon-btn-390" title="RSS 최신 목록 새로고침" aria-label="RSS 새로고침">↻</button>
+          <button type="button" id="podMuteBtn390" class="pod-icon-btn-390" title="음소거 토글" aria-label="음소거 토글">🔊</button>
+          <input type="range" id="podVolumeRange390" class="pod-vol-390" min="0" max="1" step="0.05" value="0.9" aria-label="볼륨 조절" />
+          <label class="pod-autonext-390">
+            <input type="checkbox" id="podAutoNextChk390" checked />
+            자동 이어듣기
+          </label>
+          <a id="podOfficialLink390" href="https://freakonomics.com/series/nsq/" target="_blank" rel="noopener noreferrer" class="pod-link-390">공식 페이지 ↗</a>
+          <button type="button" id="podPlayPauseBtn390" class="pod-play-btn-390" aria-label="재생 또는 일시정지">▶ 재생</button>
+          <button type="button" id="podBack15Btn390" class="pod-ctrl-btn-390" hidden>-15s</button>
+          <button type="button" id="podFwd15Btn390" class="pod-ctrl-btn-390" hidden>+15s</button>
+          <button type="button" id="podCollapseBtn390" class="pod-icon-btn-390" title="목록 접기" aria-label="목록 접기">▴</button>
+        </div>
+        <p id="podStatusNote390" class="pod-note-390">한 번 재생을 누르면 탭 이동·다음 에피소드까지 이어듣기 (브라우저 정책상 첫 방문 자동 재생은 제한됩니다).</p>
+      </div>
+    </div>
+  </aside>
   <header class="site-header">
     <div class="header-inner">
       <button type="button" class="brand" data-nav="home" aria-label="오늘의 브리핑으로 이동">
         <span class="brand-mark">OS</span>
         <span>
           <span class="brand-title" style="display:block;">개인 지식 OS</span>
-          <span class="brand-sub" style="display:block;">Phase 3.54 · Apps Script 분할 캐시(64KB)·대용량 영구 방어</span>
+          <span class="brand-sub" style="display:block;">Phase 4.36 · 월→일 계층 내비 · Upsert 자동 갱신 · 6분 타임아웃 방어 완료</span>
         </span>
       </button>
 
@@ -51,6 +149,14 @@
           <option value="classic-green">클래식 그린</option>
           <option value="espresso-dark">에스프레소 다크</option>
         </select>
+        <div class="seg-group lang-switcher-424" id="langSwitcher424" role="group" aria-label="사이트 언어 전환">
+          <button type="button" class="seg-btn lang-btn-424 is-active" data-ui-lang="ko" aria-pressed="true" title="한국어">KO</button>
+          <button type="button" class="seg-btn lang-btn-424" data-ui-lang="en" aria-pressed="false" title="English">EN</button>
+          <button type="button" class="seg-btn lang-btn-424" data-ui-lang="zh" aria-pressed="false" title="中文">中文</button>
+          <button type="button" class="seg-btn lang-btn-424" data-ui-lang="zh-pinyin" data-lang="zh-pinyin" aria-pressed="false" title="中文(拼音) · Hanyu Pinyin">中文(拼音)</button>
+          <button type="button" class="seg-btn lang-btn-424" data-ui-lang="ja" aria-pressed="false" title="日本語">日本語</button>
+          <button type="button" class="seg-btn lang-btn-424" data-ui-lang="es" aria-pressed="false" title="Español">ES</button>
+        </div>
         <div class="seg-group" role="group" aria-label="학습 시간 토글">
           <button type="button" class="seg-btn" data-pace="core">핵심 20분</button>
           <button type="button" class="seg-btn" data-pace="full">전체 45~60분</button>
@@ -67,20 +173,22 @@
           <button type="button" class="seg-btn" data-fontsize="large">크게</button>
           <button type="button" class="seg-btn" data-fontsize="xlarge">더 크게</button>
         </div>
+        <span id="sheetSyncBadge390" class="sheet-sync-badge-390 is-local" title="저장 상태: 브라우저 localStorage (APPS_SCRIPT_WEBAPP_URL 설정 시 Google Sheets 양방향 동기화)" aria-live="polite">로컬 저장됨</span>
         <button type="button" class="btn-roadmap" id="openRoadmapBtn">안내·배포</button>
       </div>
     </div>
 
     <!-- 깔끔하게 그룹화된 데스크톱 네비게이션 -->
-    <nav class="nav-groups-bar" aria-label="주요 메뉴">
-      <div class="nav-group-pills" role="tablist" aria-label="메뉴 그룹">
-        <button type="button" class="nav-group-btn" data-group="brief">핵심 브리핑</button>
-        <button type="button" class="nav-group-btn p3" data-group="p3">사고·융합 P3</button>
-        <button type="button" class="nav-group-btn" data-group="learn">언어·표현</button>
-        <button type="button" class="nav-group-btn" data-group="tools">도구·저장</button>
+    <nav class="nav-groups-bar nav-groups-solo-419" id="navGroupsBar418" aria-label="주요 메뉴">
+      <div class="nav-group-pills nav-group-pills-419" id="navGroupPills418" role="menubar" aria-label="상위 메뉴 그룹">
+        <div class="nav-group-item" data-group-wrap="brief"><button type="button" class="nav-group-btn" data-group="brief" aria-haspopup="true" aria-expanded="false">핵심 브리핑</button><div class="nav-dropdown-panel" data-dropdown="brief" role="menu"></div></div>
+        <div class="nav-group-item" data-group-wrap="p3"><button type="button" class="nav-group-btn p3" data-group="p3" aria-haspopup="true" aria-expanded="false">사고·융합 P3</button><div class="nav-dropdown-panel" data-dropdown="p3" role="menu"></div></div>
+        <div class="nav-group-item" data-group-wrap="learn"><button type="button" class="nav-group-btn" data-group="learn" aria-haspopup="true" aria-expanded="false">언어·표현</button><div class="nav-dropdown-panel" data-dropdown="learn" role="menu"></div></div>
+        <div class="nav-group-item" data-group-wrap="tools"><button type="button" class="nav-group-btn" data-group="tools" aria-haspopup="true" aria-expanded="false">도구·저장</button><div class="nav-dropdown-panel" data-dropdown="tools" role="menu"></div></div>
+        <div class="nav-group-item nav-right-start-419" data-group-wrap="regionsGroup"><button type="button" class="nav-group-btn nav-group-right-419" data-group="regionsGroup" aria-haspopup="true" aria-expanded="false">지역·인구</button><div class="nav-dropdown-panel nav-dd-right-419" data-dropdown="regionsGroup" role="menu"></div></div>
+        <div class="nav-group-item" data-group-wrap="weatherGroup"><button type="button" class="nav-group-btn nav-group-right-419" data-group="weatherGroup" aria-haspopup="true" aria-expanded="false">날씨</button><div class="nav-dropdown-panel nav-dd-right-419" data-dropdown="weatherGroup" role="menu"></div></div>
+        <div class="nav-group-item" data-group-wrap="books"><button type="button" class="nav-group-btn nav-group-right-419" data-group="books" aria-haspopup="true" aria-expanded="false">독서·서평</button><div class="nav-dropdown-panel nav-dd-right-419" data-dropdown="books" role="menu"></div></div>
       </div>
-      <span class="nav-divider" aria-hidden="true"></span>
-      <div class="desktop-subnav" id="desktopSubnav"></div>
     </nav>
   </header>
 
@@ -100,7 +208,7 @@
     <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="roadmapTitle">
       <div class="drawer-head">
         <div>
-          <h2 class="h2" id="roadmapTitle">Phase 3.51 완료 & 배포 안내</h2>
+          <h2 class="h2" id="roadmapTitle">Phase 4.36 완료 & 배포 안내</h2>
           <p class="meta">GitHub Pages 단일 진실 원천 및 안전한 연동 유지 가이드</p>
         </div>
         <button type="button" class="btn btn-sm" id="closeRoadmapBtn">닫기</button>
@@ -148,12 +256,12 @@
     </aside>
   </div>
 
-  <button type="button" id="scrollTopBtn" class="scroll-top-btn" aria-label="맨 위로 이동" title="맨 위로">↑</button>
+  <button type="button" id="scrollTopBtn" class="scroll-top-btn" aria-label="페이지 최상단으로 이동" title="페이지 최상단으로 이동"><span class="stb-arrow" aria-hidden="true">↑</span><span class="stb-label">최상단</span></button>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.example.js"></script>
-  <script src="app.js"></script>
+  <script src="config.example.js?v=4.36"></script>
+  <script src="app.js?v=4.36"></script>
 
   <!-- Phase 3.52: Click-to-Zoom Lightbox Modal -->
   <div id="pkosLightboxModal" class="pkos-lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="pkosLightboxTitle">
@@ -192,5 +300,7 @@
     </div>
   </div>
 
+
+  <!-- Phase 4.03: Persistent Collapsible Podcast Mini Audio Player -->
 </body>
 </html>

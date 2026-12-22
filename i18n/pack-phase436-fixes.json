@@ -11,8 +11,8 @@
     "ja",
     "es"
   ],
-  "exactCount": 161,
-  "zhPinyinCount": 161,
+  "exactCount": 182,
+  "zhPinyinCount": 182,
   "keepOriginalCount": 0,
   "exact": {
     "공식 원문": {
@@ -1141,6 +1141,153 @@
       "zh-pinyin": "['helplessly', 'with no other choice']",
       "ja": "['helplessly', 'with no other choice']",
       "es": "['helplessly', 'with no other choice']"
+    },
+    "AI·반도체·바이오와 우주·에너지 투자가 맞물려 속도를 높이는 화요일": {
+      "en": "Tuesday as AI, semiconductors, bio, space, and energy investments converge at speed",
+      "zh": "周二：AI、半导体、生物医药与太空能源投资交汇提速",
+      "zh-pinyin": "<ruby>周<rt>zhōu</rt></ruby><ruby>二<rt>èr</rt></ruby>：AI、<ruby>半<rt>bàn</rt></ruby><ruby>导<rt>dǎo</rt></ruby><ruby>体<rt>tǐ</rt></ruby>、<ruby>生<rt>shēng</rt></ruby><ruby>物<rt>wù</rt></ruby><ruby>医<rt>yī</rt></ruby><ruby>药<rt>yào</rt></ruby><ruby>与<rt>yǔ</rt></ruby><ruby>太<rt>tài</rt></ruby><ruby>空<rt>kōng</rt></ruby><ruby>能<rt>néng</rt></ruby><ruby>源<rt>yuán</rt></ruby><ruby>投<rt>tóu</rt></ruby><ruby>资<rt>zī</rt></ruby><ruby>交<rt>jiāo</rt></ruby><ruby>汇<rt>huì</rt></ruby><ruby>提<rt>tí</rt></ruby><ruby>速<rt>sù</rt></ruby>",
+      "ja": "AI・半導体・バイオと宇宙・エネルギー投資が噛み合い加速する火曜日",
+      "es": "Martes en que la inversión en IA, semiconductores, biotecnología, espacio y energía se acelera"
+    },
+    "12/21 낮 12시부터 12/22 아침 8시까지 집계된 브리핑 흐름은, 사모신용·통상 변수 속에서도 기초과학·인프라 전환 투자가 다음 성장축을 선점함을 보여줍니다.": {
+      "en": "The briefing window from Dec 21 noon to Dec 22 8 AM shows fundamental science and infrastructure transition investments leading the next growth cycle despite private credit and trade headwinds.",
+      "zh": "12月21日中午12点至12月22日早8点简报显示，尽管面临私募信贷与贸易变量，基础科学与基础设施转型投资仍率先锁定下一增长轴。",
+      "zh-pinyin": "12/21 <ruby>中<rt>zhōng</rt></ruby><ruby>午<rt>wǔ</rt></ruby>12:00–12/22 <ruby>早<rt>zǎo</rt></ruby>8:00 <ruby>简<rt>jiǎn</rt></ruby><ruby>报<rt>bào</rt></ruby><ruby>显<rt>xiǎn</rt></ruby><ruby>示<rt>shì</rt></ruby>，<ruby>基<rt>jī</rt></ruby><ruby>础<rt>chǔ</rt></ruby><ruby>科<rt>kē</rt></ruby><ruby>学<rt>xué</rt></ruby><ruby>与<rt>yǔ</rt></ruby><ruby>基<rt>jī</rt></ruby><ruby>建<rt>jiàn</rt></ruby><ruby>转<rt>zhuǎn</rt></ruby><ruby>型<rt>xíng</rt></ruby><ruby>投<rt>tóu</rt></ruby><ruby>资<rt>zī</rt></ruby><ruby>正<rt>zhèng</rt></ruby><ruby>引<rt>yǐn</rt></ruby><ruby>领<rt>lǐng</rt></ruby><ruby>下<rt>xià</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>增<rt>zēng</rt></ruby><ruby>长<rt>zhǎng</rt></ruby><ruby>周<rt>zhōu</rt></ruby><ruby>期<rt>qī</rt></ruby>。",
+      "ja": "12/21正午から12/22朝8時までの集計は、プライベートクレジットや通商リスク下でも基礎科学・インフラ転換投資が次の成長軸を先取りすることを示しています。",
+      "es": "El resumen del 21/12 al mediodía al 22/12 a las 8:00 muestra que la ciencia básica y la transición de infraestructura lideran el próximo ciclo pese a la presión crediticia y comercial."
+    },
+    "AI·반도체·클라우드": {
+      "en": "AI · Semiconductors · Cloud",
+      "zh": "AI·半导体·云计算",
+      "zh-pinyin": "AI·<ruby>半<rt>bàn</rt></ruby><ruby>导<rt>dǎo</rt></ruby><ruby>体<rt>tǐ</rt></ruby>·<ruby>云<rt>yún</rt></ruby><ruby>计<rt>jì</rt></ruby><ruby>算<rt>suàn</rt></ruby>",
+      "ja": "AI・半導体・クラウド",
+      "es": "IA · Semiconductores · Nube"
+    },
+    "백화점·마트·이커머스": {
+      "en": "Retail · Marts · E-Commerce",
+      "zh": "百货·商超·电商",
+      "zh-pinyin": "<ruby>百<rt>bǎi</rt></ruby><ruby>货<rt>huò</rt></ruby>·<ruby>商<rt>shāng</rt></ruby><ruby>超<rt>chāo</rt></ruby>·<ruby>电<rt>diàn</rt></ruby><ruby>商<rt>shāng</rt></ruby>",
+      "ja": "百貨店・スーパー・EC",
+      "es": "Comercio minorista · E-commerce"
+    },
+    "금융·증권·사모신용": {
+      "en": "Finance · Securities · Private Credit",
+      "zh": "金融·证券·私募信贷",
+      "zh-pinyin": "<ruby>金<rt>jīn</rt></ruby><ruby>融<rt>róng</rt></ruby>·<ruby>证<rt>zhèng</rt></ruby><ruby>券<rt>quàn</rt></ruby>·<ruby>私<rt>sī</rt></ruby><ruby>募<rt>mù</rt></ruby><ruby>信<rt>xìn</rt></ruby><ruby>贷<rt>dài</rt></ruby>",
+      "ja": "金融・証券・プライベートクレジット",
+      "es": "Finanzas · Valores · Crédito privado"
+    },
+    "교육·HR·노동·정책": {
+      "en": "Education · HR · Labor · Policy",
+      "zh": "教育·人力·劳动·政策",
+      "zh-pinyin": "<ruby>教<rt>jiào</rt></ruby><ruby>育<rt>yù</rt></ruby>·<ruby>人<rt>rén</rt></ruby><ruby>力<rt>lì</rt></ruby>·<ruby>劳<rt>láo</rt></ruby><ruby>动<rt>dòng</rt></ruby>·<ruby>政<rt>zhèng</rt></ruby><ruby>策<rt>cè</rt></ruby>",
+      "ja": "教育・HR・労働・政策",
+      "es": "Educación · RR. HH. · Trabajo · Política"
+    },
+    "기후·에너지·ESG": {
+      "en": "Climate · Energy · ESG",
+      "zh": "气候·能源·ESG",
+      "zh-pinyin": "<ruby>气<rt>qì</rt></ruby><ruby>候<rt>hòu</rt></ruby>·<ruby>能<rt>néng</rt></ruby><ruby>源<rt>yuán</rt></ruby>·ESG",
+      "ja": "気候・エネルギー・ESG",
+      "es": "Clima · Energía · ESG"
+    },
+    "바이오·헬스케어·제약": {
+      "en": "Bio · Healthcare · Pharma",
+      "zh": "生物医药·医疗健康",
+      "zh-pinyin": "<ruby>生<rt>shēng</rt></ruby><ruby>物<rt>wù</rt></ruby><ruby>医<rt>yī</rt></ruby><ruby>药<rt>yào</rt></ruby>·<ruby>医<rt>yī</rt></ruby><ruby>疗<rt>liáo</rt></ruby><ruby>健<rt>jiàn</rt></ruby><ruby>康<rt>kāng</rt></ruby>",
+      "ja": "バイオ・ヘルスケア・製薬",
+      "es": "Biotecnología · Salud · Farmacia"
+    },
+    "우주·물리·기초과학": {
+      "en": "Space · Physics · Basic Science",
+      "zh": "太空·物理·基础科学",
+      "zh-pinyin": "<ruby>太<rt>tài</rt></ruby><ruby>空<rt>kōng</rt></ruby>·<ruby>物<rt>wù</rt></ruby><ruby>理<rt>lǐ</rt></ruby>·<ruby>基<rt>jī</rt></ruby><ruby>础<rt>chǔ</rt></ruby><ruby>科<rt>kē</rt></ruby><ruby>学<rt>xué</rt></ruby>",
+      "ja": "宇宙・物理・基礎科学",
+      "es": "Espacio · Física · Ciencia básica"
+    },
+    "국제정세·통상·외교": {
+      "en": "Geopolitics · Trade · Diplomacy",
+      "zh": "国际局势·贸易·外交",
+      "zh-pinyin": "<ruby>国<rt>guó</rt></ruby><ruby>际<rt>jì</rt></ruby><ruby>局<rt>jú</rt></ruby><ruby>势<rt>shì</rt></ruby>·<ruby>贸<rt>mào</rt></ruby><ruby>易<rt>yì</rt></ruby>·<ruby>外<rt>wài</rt></ruby><ruby>交<rt>jiāo</rt></ruby>",
+      "ja": "国際情勢・通商・外交",
+      "es": "Geopolítica · Comercio · Diplomacia"
+    },
+    "반도체·장비 공급망": {
+      "en": "Semiconductor & Equipment Supply Chain",
+      "zh": "半导体与设备供应链",
+      "zh-pinyin": "<ruby>半<rt>bàn</rt></ruby><ruby>导<rt>dǎo</rt></ruby><ruby>体<rt>tǐ</rt></ruby><ruby>与<rt>yǔ</rt></ruby><ruby>设<rt>shè</rt></ruby><ruby>备<rt>bèi</rt></ruby><ruby>供<rt>gōng</rt></ruby><ruby>应<rt>yìng</rt></ruby><ruby>链<rt>liàn</rt></ruby>",
+      "ja": "半導体・装置サプライチェーン",
+      "es": "Cadena de suministro de semiconductores"
+    },
+    "생물학·검색·데이터센터 전반에서 AI 활용 속도와 검증 책임이 함께 커집니다.": {
+      "en": "AI adoption speed and verification accountability are both rising across biology, search, and data centers.",
+      "zh": "生物学、搜索与数据中心的AI应用速度与验证责任同步上升。",
+      "zh-pinyin": "<ruby>生<rt>shēng</rt></ruby><ruby>物<rt>wù</rt></ruby>、<ruby>搜<rt>sōu</rt></ruby><ruby>索<rt>suǒ</rt></ruby><ruby>与<rt>yǔ</rt></ruby><ruby>数<rt>shù</rt></ruby><ruby>据<rt>jù</rt></ruby><ruby>中<rt>zhōng</rt></ruby><ruby>心<rt>xīn</rt></ruby>AI<ruby>速<rt>sù</rt></ruby><ruby>度<rt>dù</rt></ruby><ruby>与<rt>yǔ</rt></ruby><ruby>验<rt>yàn</rt></ruby><ruby>证<rt>zhèng</rt></ruby><ruby>责<rt>zé</rt></ruby><ruby>任<rt>rèn</rt></ruby><ruby>同<rt>tóng</rt></ruby><ruby>升<rt>shēng</rt></ruby>。",
+      "ja": "生物学・検索・データセンター全般でAI活用速度と検証責任が共に高まっています。",
+      "es": "La adopción de IA y la exigencia de verificación crecen a la par en biología, búsqueda y centros de datos."
+    },
+    "연말 소비·배송 경쟁 속에서 채널 효율과 수익 구조 재편이 핵심입니다.": {
+      "en": "Amid year-end spending and delivery competition, channel efficiency and profit restructuring are central.",
+      "zh": "年末消费与配送竞争中，渠道效率与盈利结构重组成为核心。",
+      "zh-pinyin": "<ruby>年<rt>nián</rt></ruby><ruby>末<rt>mò</rt></ruby><ruby>消<rt>xiāo</rt></ruby><ruby>费<rt>fèi</rt></ruby><ruby>竞<rt>jìng</rt></ruby><ruby>争<rt>zhēng</rt></ruby><ruby>中<rt>zhōng</rt></ruby>，<ruby>渠<rt>qú</rt></ruby><ruby>道<rt>dào</rt></ruby><ruby>效<rt>xiào</rt></ruby><ruby>率<rt>lǜ</rt></ruby><ruby>与<rt>yǔ</rt></ruby><ruby>盈<rt>yíng</rt></ruby><ruby>利<rt>lì</rt></ruby><ruby>重<rt>chóng</rt></ruby><ruby>组<rt>zǔ</rt></ruby><ruby>成<rt>chéng</rt></ruby><ruby>核<rt>hé</rt></ruby><ruby>心<rt>xīn</rt></ruby>。",
+      "ja": "年末消費と配送競争の中、チャネル効率と収益構造の再編が鍵です。",
+      "es": "En la competencia de fin de año, la eficiencia de canal y la rentabilidad son clave."
+    },
+    "사모신용 변동성과 기술주 조정이 겹치며 유동성·리스크 관리가 부각됩니다.": {
+      "en": "Private credit volatility and tech pullbacks push liquidity and risk management to the fore.",
+      "zh": "私募信贷波动与科技股回调叠加，流动性与风险管理凸显。",
+      "zh-pinyin": "<ruby>私<rt>sī</rt></ruby><ruby>募<rt>mù</rt></ruby><ruby>信<rt>xìn</rt></ruby><ruby>贷<rt>dài</rt></ruby><ruby>波<rt>bō</rt></ruby><ruby>动<rt>dòng</rt></ruby><ruby>与<rt>yǔ</rt></ruby><ruby>科<rt>kē</rt></ruby><ruby>技<rt>jì</rt></ruby><ruby>回<rt>huí</rt></ruby><ruby>调<rt>tiáo</rt></ruby><ruby>下<rt>xià</rt></ruby>，<ruby>风<rt>fēng</rt></ruby><ruby>险<rt>xiǎn</rt></ruby><ruby>管<rt>guǎn</rt></ruby><ruby>理<rt>lǐ</rt></ruby><ruby>凸<rt>tū</rt></ruby><ruby>显<rt>xiǎn</rt></ruby>。",
+      "ja": "プライベートクレジット変動とテック株調整が重なり、流動性・リスク管理が注目されます。",
+      "es": "La volatilidad del crédito privado y el ajuste tecnológico resaltan la gestión de liquidez y riesgo."
+    },
+    "조직문화·인재 전환과 정책 변화가 내년 실행 역량의 기준선을 바꿉니다.": {
+      "en": "Shifts in workplace culture, talent, and policy are resetting execution baselines for next year.",
+      "zh": "组织文化、人才转型与政策变化正重塑明年执行力基准。",
+      "zh-pinyin": "<ruby>组<rt>zǔ</rt></ruby><ruby>织<rt>zhī</rt></ruby><ruby>文<rt>wén</rt></ruby><ruby>化<rt>huà</rt></ruby>、<ruby>人<rt>rén</rt></ruby><ruby>才<rt>cái</rt></ruby><ruby>转<rt>zhuǎn</rt></ruby><ruby>型<rt>xíng</rt></ruby><ruby>与<rt>yǔ</rt></ruby><ruby>政<rt>zhèng</rt></ruby><ruby>策<rt>cè</rt></ruby><ruby>重<rt>chóng</rt></ruby><ruby>塑<rt>sù</rt></ruby><ruby>执<rt>zhí</rt></ruby><ruby>行<rt>xíng</rt></ruby><ruby>基<rt>jī</rt></ruby><ruby>准<rt>zhǔn</rt></ruby>。",
+      "ja": "組織文化・人材転換と政策変化が来年の実行力の基準線を変えます。",
+      "es": "La cultura laboral, el talento y las políticas redefinen la capacidad de ejecución para el próximo año."
+    },
+    "전환 비용과 전력망 압박 속에서 현실적 감축·에너지 투자 해법이 시험받습니다.": {
+      "en": "Transition costs and grid strain are testing practical decarbonization and energy investment plans.",
+      "zh": "转型成本与电网压力下，务实减排与能源投资方案正受考验。",
+      "zh-pinyin": "<ruby>转<rt>zhuǎn</rt></ruby><ruby>型<rt>xíng</rt></ruby><ruby>成<rt>chéng</rt></ruby><ruby>本<rt>běn</rt></ruby><ruby>与<rt>yǔ</rt></ruby><ruby>电<rt>diàn</rt></ruby><ruby>网<rt>wǎng</rt></ruby><ruby>压<rt>yā</rt></ruby><ruby>力<rt>lì</rt></ruby><ruby>考<rt>kǎo</rt></ruby><ruby>验<rt>yàn</rt></ruby><ruby>务<rt>wù</rt></ruby><ruby>实<rt>shí</rt></ruby><ruby>减<rt>jiǎn</rt></ruby><ruby>排<rt>pái</rt></ruby><ruby>投<rt>tóu</rt></ruby><ruby>资<rt>zī</rt></ruby>。",
+      "ja": "転換コストと電力網圧迫の中、現実的な削減・エネルギー投資策が試されます。",
+      "es": "Los costes de transición y la presión en la red ponen a prueba los planes reales de inversión energética."
+    },
+    "신약·비만치료제 통상 분쟁과 AI 신약 검증이 글로벌 경쟁 구도를 흔듭니다.": {
+      "en": "Trade disputes over obesity drugs and AI drug validation are reshaping global pharma competition.",
+      "zh": "减肥药贸易争端与AI新药验证正重塑全球药企竞争格局。",
+      "zh-pinyin": "<ruby>减<rt>jiǎn</rt></ruby><ruby>肥<rt>féi</rt></ruby><ruby>药<rt>yào</rt></ruby><ruby>贸<rt>mào</rt></ruby><ruby>易<rt>yì</rt></ruby><ruby>争<rt>zhēng</rt></ruby><ruby>端<rt>duān</rt></ruby><ruby>与<rt>yǔ</rt></ruby>AI<ruby>验<rt>yàn</rt></ruby><ruby>证<rt>zhèng</rt></ruby><ruby>重<rt>chóng</rt></ruby><ruby>塑<rt>sù</rt></ruby><ruby>药<rt>yào</rt></ruby><ruby>企<rt>qǐ</rt></ruby><ruby>格<rt>gé</rt></ruby><ruby>局<rt>jú</rt></ruby>。",
+      "ja": "新薬・肥満治療薬の通商紛争とAI創薬検証が国際競争構図を揺さぶります。",
+      "es": "Las disputas comerciales por fármacos y la validación con IA alteran la competencia farmacéutica global."
+    },
+    "원가 부담과 취향 세분화에 맞춘 메뉴·유통 다각화가 돌파구가 됩니다.": {
+      "en": "Menu and distribution diversification tailored to cost pressure and niche tastes offer a breakthrough.",
+      "zh": "应对成本压力与口味细分的菜单及渠道多元化成为突破口。",
+      "zh-pinyin": "<ruby>应<rt>yìng</rt></ruby><ruby>对<rt>duì</rt></ruby><ruby>成<rt>chéng</rt></ruby><ruby>本<rt>běn</rt></ruby><ruby>与<rt>yǔ</rt></ruby><ruby>口<rt>kǒu</rt></ruby><ruby>味<rt>wèi</rt></ruby><ruby>细<rt>xì</rt></ruby><ruby>分<rt>fēn</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>菜<rt>cài</rt></ruby><ruby>单<rt>dān</rt></ruby><ruby>多<rt>duō</rt></ruby><ruby>元<rt>yuán</rt></ruby><ruby>化<rt>huà</rt></ruby><ruby>成<rt>chéng</rt></ruby><ruby>突<rt>tū</rt></ruby><ruby>破<rt>pò</rt></ruby><ruby>口<rt>kǒu</rt></ruby>。",
+      "ja": "原価負担と嗜好の細分化に合わせたメニュー・流通の多角化が突破口になります。",
+      "es": "Diversificar menús y canales ante el coste y la fragmentación del gusto abre una salida."
+    },
+    "양자·핵융합·우주 분야 민관 대규모 투자가 장기 기술 주권을 좌우합니다.": {
+      "en": "Large public-private investments in quantum, fusion, and space shape long-term technological sovereignty.",
+      "zh": "量子、核聚变与太空领域公私巨额投资决定长期技术主权。",
+      "zh-pinyin": "<ruby>量<rt>liàng</rt></ruby><ruby>子<rt>zǐ</rt></ruby>、<ruby>核<rt>hé</rt></ruby><ruby>聚<rt>jù</rt></ruby><ruby>变<rt>biàn</rt></ruby><ruby>与<rt>yǔ</rt></ruby><ruby>太<rt>tài</rt></ruby><ruby>空<rt>kōng</rt></ruby><ruby>投<rt>tóu</rt></ruby><ruby>资<rt>zī</rt></ruby><ruby>决<rt>jué</rt></ruby><ruby>定<rt>dìng</rt></ruby><ruby>技<rt>jì</rt></ruby><ruby>术<rt>shù</rt></ruby><ruby>主<rt>zhǔ</rt></ruby><ruby>权<rt>quán</rt></ruby>。",
+      "ja": "量子・核融合・宇宙分野の官民大型投資が長期的な技術主権を左右します。",
+      "es": "La gran inversión público-privada en cuántica, fusión y espacio define la soberanía tecnológica."
+    },
+    "관세·수출통제와 지역 안보 변수가 글로벌 기업의 공급망 결정을 재촉합니다.": {
+      "en": "Tariffs, export controls, and regional security variables are accelerating global supply-chain decisions.",
+      "zh": "关税、出口管制与地区安全变量正催促跨国企业加速供应链决策。",
+      "zh-pinyin": "<ruby>关<rt>guān</rt></ruby><ruby>税<rt>shuì</rt></ruby>、<ruby>出<rt>chū</rt></ruby><ruby>口<rt>kǒu</rt></ruby><ruby>管<rt>guǎn</rt></ruby><ruby>制<rt>zhì</rt></ruby><ruby>与<rt>yǔ</rt></ruby><ruby>安<rt>ān</rt></ruby><ruby>全<rt>quán</rt></ruby><ruby>催<rt>cuī</rt></ruby><ruby>促<rt>cù</rt></ruby><ruby>供<rt>gōng</rt></ruby><ruby>应<rt>yìng</rt></ruby><ruby>链<rt>liàn</rt></ruby><ruby>决<rt>jué</rt></ruby><ruby>策<rt>cè</rt></ruby>。",
+      "ja": "関税・輸出規制と地域安保要因が企業のサプライチェーン判断を急がせています。",
+      "es": "Aranceles, controles de exportación y seguridad aceleran las decisiones de cadena de suministro."
+    },
+    "AI 서버 수요와 지정학 규제가 교차하며 소재·장비 생태계 협력이 중요해집니다.": {
+      "en": "AI server demand intersects with geopolitical rules, elevating materials and equipment ecosystem ties.",
+      "zh": "AI服务器需求与地缘监管交织，材料与设备生态合作愈发关键。",
+      "zh-pinyin": "AI<ruby>服<rt>fú</rt></ruby><ruby>务<rt>wù</rt></ruby><ruby>器<rt>qì</rt></ruby><ruby>需<rt>xū</rt></ruby><ruby>求<rt>qiú</rt></ruby><ruby>与<rt>yǔ</rt></ruby><ruby>监<rt>jiān</rt></ruby><ruby>管<rt>guǎn</rt></ruby><ruby>交<rt>jiāo</rt></ruby><ruby>织<rt>zhī</rt></ruby>，<ruby>材<rt>cái</rt></ruby><ruby>料<rt>liào</rt></ruby><ruby>设<rt>shè</rt></ruby><ruby>备<rt>bèi</rt></ruby><ruby>合<rt>hé</rt></ruby><ruby>作<rt>zuò</rt></ruby><ruby>关<rt>guān</rt></ruby><ruby>键<rt>jiàn</rt></ruby>。",
+      "ja": "AIサーバー需要と地政学規制が交差し、素材・装置エコシステムの連携が重要になります。",
+      "es": "La demanda de servidores de IA y la regulación elevan la cooperación en materiales y equipos."
     }
   },
   "keepOriginal": {},

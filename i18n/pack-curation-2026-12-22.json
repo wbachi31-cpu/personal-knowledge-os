@@ -1,0 +1,591 @@
+{
+  "schemaVersion": "4.37",
+  "date": "2026-12-22",
+  "scope": "curation",
+  "exact": {
+    "2026-12-22 일일 문화·인문 큐레이션 12종 (2열 6행 · 날짜별 전면 교체)": {
+      "en": "2026-12-22 Daily Culture & Humanities Picks (12 Cards · 2×6 Grid)",
+      "zh": "2026-12-22 每日文化·人文精选 12项（2列6行 · 按日更新）",
+      "zh-pinyin": "měi rì wén huà rén wén jīng xuǎn xiàng liè háng àn rì gēng xīn",
+      "ja": "2026-12-22 日次カルチャー・人文キュレーション12選（2列6行・日替わり）",
+      "es": "Selección diaria de cultura y humanidades 2026-12-22 (12 tarjetas)"
+    },
+    "일일 큐레이션 · 2026-12-22": {
+      "en": "Daily Picks · 2026-12-22",
+      "zh": "每日精选 · 2026-12-22",
+      "zh-pinyin": "měi rì jīng xuǎn",
+      "ja": "日次キュレーション · 2026-12-22",
+      "es": "Selección diaria · 2026-12-22"
+    },
+    "Museo Reina Sofía · 공식 원문": {
+      "en": "Museo Reina Sofía · Official Source",
+      "zh": "索菲亚王后国家艺术中心 · 官方原文",
+      "zh-pinyin": "suǒ fēi yà wáng hòu guó jiā yì shù zhōng xīn guān fāng yuán wén",
+      "ja": "ソフィア王妃芸術センター · 公式原文",
+      "es": "Museo Reina Sofía · Fuente oficial"
+    },
+    "Wikipedia · 공식 원문": {
+      "en": "Wikipedia · Official Source",
+      "zh": "维基百科 · 官方原文",
+      "zh-pinyin": "wéi jī bǎi kē guān fāng yuán wén",
+      "ja": "Wikipedia · 公式原文",
+      "es": "Wikipedia · Fuente oficial"
+    },
+    "Wikisource · 퍼블릭 도메인 원문": {
+      "en": "Wikisource · Public Domain Text",
+      "zh": "维基文库 · 公有领域原文",
+      "zh-pinyin": "wéi jī wén kù gōng yǒu lǐng yù yuán wén",
+      "ja": "Wikisource · パブリックドメイン原文",
+      "es": "Wikisource · Texto de dominio público"
+    },
+    "Wikipedia · On This Day (12/22)": {
+      "en": "Wikipedia · On This Day (12/22)",
+      "zh": "维基百科 · 历史上的今天 (12/22)",
+      "zh-pinyin": "wéi jī bǎi kē lì shǐ shàng de jīn tiān",
+      "ja": "Wikipedia · 今日は何の日 (12/22)",
+      "es": "Wikipedia · Un día como hoy (12/22)"
+    },
+    "Wikiquote · 검증 인용": {
+      "en": "Wikiquote · Verified Quote",
+      "zh": "维基语录 · 核实名言",
+      "zh-pinyin": "wéi jī yǔ lù hé shí míng yán",
+      "ja": "Wikiquote · 検証済み引用",
+      "es": "Wikiquote · Cita verificada"
+    },
+    "NobelPrize.org · 공식 연설": {
+      "en": "NobelPrize.org · Official Speech",
+      "zh": "诺贝尔奖官网 · 官方演讲",
+      "zh-pinyin": "nuò bèi ěr jiǎng guān wǎng guān fāng yǎn jiǎng",
+      "ja": "NobelPrize.org · 公式演説",
+      "es": "NobelPrize.org · Discurso oficial"
+    },
+    "Wikipedia · 영화 정보": {
+      "en": "Wikipedia · Film Info",
+      "zh": "维基百科 · 电影资料",
+      "zh-pinyin": "wéi jī bǎi kē diàn yǐng zī liào",
+      "ja": "Wikipedia · 映画情報",
+      "es": "Wikipedia · Ficha de película"
+    },
+    "Wikipedia · 작품 정보": {
+      "en": "Wikipedia · Work Info",
+      "zh": "维基百科 · 作品资料",
+      "zh-pinyin": "wéi jī bǎi kē zuò pǐn zī liào",
+      "ja": "Wikipedia · 作品情報",
+      "es": "Wikipedia · Info de la obra"
+    },
+    "Wikimedia Commons · 국보 제24호": {
+      "en": "Wikimedia Commons · National Treasure No. 24",
+      "zh": "维基共享 · 韩国国宝第24号",
+      "zh-pinyin": "wéi jī gòng xiǎng hán guó guó bǎo dì hào",
+      "ja": "Wikimedia Commons · 国宝第24号",
+      "es": "Wikimedia Commons · Tesoro Nacional N.º 24"
+    },
+    "Wikipedia · 음식사 자료": {
+      "en": "Wikipedia · Food History",
+      "zh": "维基百科 · 饮食史资料",
+      "zh-pinyin": "wéi jī bǎi kē yǐn shí shǐ zī liào",
+      "ja": "Wikipedia · 食文化史資料",
+      "es": "Wikipedia · Historia gastronómica"
+    },
+    "국립국어원 표준국어대사전 · 어원 참고": {
+      "en": "National Institute of Korean Language · Etymology",
+      "zh": "韩国国立国语院 · 词源参考",
+      "zh-pinyin": "hán guó guó lì guó yǔ yuàn cí yuán cān kǎo",
+      "ja": "国立国語院 標準国語大辞典 · 語源参考",
+      "es": "Instituto Nacional del Idioma Coreano · Etimología"
+    },
+    "Britannica · On This Day (12/22)": {
+      "en": "Britannica · On This Day (12/22)",
+      "zh": "大英百科 · 历史上的今天 (12/22)",
+      "zh-pinyin": "dà yīng bǎi kē lì shǐ shàng de jīn tiān",
+      "ja": "ブリタニカ · 今日は何の日 (12/22)",
+      "es": "Britannica · Un día como hoy (12/22)"
+    },
+    "게르니카 (Guernica, 1937)": {
+      "en": "Guernica (1937)",
+      "zh": "格尔尼卡 (Guernica, 1937)",
+      "zh-pinyin": "gé ěr ní kǎ",
+      "ja": "ゲルニカ (Guernica, 1937)",
+      "es": "Guernica (1937)"
+    },
+    "V-J 데이 타임스 스퀘어 (V-J Day in Times Square, 1945)": {
+      "en": "V-J Day in Times Square (1945)",
+      "zh": "胜利日时代广场 (V-J Day, 1945)",
+      "zh-pinyin": "shèng lì rì shí dài guǎng chǎng",
+      "ja": "タイムズスクエアの勝利の日 (1945)",
+      "es": "Día V-J en Times Square (1945)"
+    },
+    "Ozymandias (오지만디아스 · 퍼블릭 도메인)": {
+      "en": "Ozymandias (Public Domain)",
+      "zh": "奥西曼迪亚斯 (公有领域)",
+      "zh-pinyin": "ào xī màn dí yà sī gōng yǒu lǐng yù",
+      "ja": "オジマンディアス（パブリックドメイン）",
+      "es": "Ozymandias (Dominio público)"
+    },
+    "실러캔스 살아있는 화석 재발견 (Coelacanth, 1938년 12월 22일 · 남아공)": {
+      "en": "Rediscovery of the Coelacanth (Dec 22, 1938 · South Africa)",
+      "zh": "腔棘鱼活化石重现 (1938年12月22日 · 南非)",
+      "zh-pinyin": "qiāng jí yú huó huà shí chóng xiàn nán fēi",
+      "ja": "シーラカンス再発見（1938年12月22日・南アフリカ）",
+      "es": "Redescubrimiento del celacanto (22 dic 1938 · Sudáfrica)"
+    },
+    "알베르트 아인슈타인 (Albert Einstein)": {
+      "en": "Albert Einstein",
+      "zh": "阿尔伯特·爱因斯坦",
+      "zh-pinyin": "ā ěr bó tè ài yīn sī tǎn",
+      "ja": "アルベルト・アインシュタイン",
+      "es": "Albert Einstein"
+    },
+    "말랄라 유사프자이 (Malala Yousafzai)": {
+      "en": "Malala Yousafzai",
+      "zh": "马拉拉·优素福扎伊",
+      "zh-pinyin": "mǎ lā lā yōu sù fú zhā yī",
+      "ja": "マララ・ユスフザイ",
+      "es": "Malala Yousafzai"
+    },
+    "라이프 오브 파이 (Life of Pi, 2012)": {
+      "en": "Life of Pi (2012)",
+      "zh": "少年派的奇幻漂流 (2012)",
+      "zh-pinyin": "shào nián pài de qí huàn piāo liú",
+      "ja": "ライフ・オブ・パイ (2012)",
+      "es": "La vida de Pi (2012)"
+    },
+    "진격의 거인 (Attack on Titan)": {
+      "en": "Attack on Titan",
+      "zh": "进击的巨人",
+      "zh-pinyin": "jìn jī de jù rén",
+      "ja": "進撃の巨人",
+      "es": "Ataque a los Titanes"
+    },
+    "경주 석굴암 (石窟庵 · 국보 제24호)": {
+      "en": "Seokguram Grotto, Gyeongju (National Treasure No. 24)",
+      "zh": "庆州石窟庵（国宝第24号）",
+      "zh-pinyin": "qìng zhōu shí kū ān guó bǎo dì hào",
+      "ja": "慶州・石窟庵（国宝第24号）",
+      "es": "Gruta de Seokguram, Gyeongju (Tesoro Nacional N.º 24)"
+    },
+    "라면 (Ramyeon / Ramen · 拉麵)": {
+      "en": "Ramyeon / Ramen",
+      "zh": "拉面 / 方便面 (Ramyeon)",
+      "zh-pinyin": "lā miàn fāng biàn miàn",
+      "ja": "ラーメン / 韓国ラーメン",
+      "es": "Ramyeon / Ramen"
+    },
+    "오늘의 옛말·어원: 보람": {
+      "en": "Korean Word Origin: Boram (보람)",
+      "zh": "今日韩语词源：보람 (Boram)",
+      "zh-pinyin": "jīn rì hán yǔ cí yuán",
+      "ja": "今日の古語・語源：보람（ボラム）",
+      "es": "Origen coreano de hoy: Boram (보람)"
+    },
+    "드레퓌스 사건 군법회의 유죄 판결 (Dreyfus Affair, 1894년 12월 22일 · 파리)": {
+      "en": "Dreyfus Affair Court-Martial Verdict (Dec 22, 1894 · Paris)",
+      "zh": "德雷福斯事件军事法庭判决 (1894年12月22日 · 巴黎)",
+      "zh-pinyin": "dé léi fú sī shì jiàn jūn shì fǎ tíng pàn jué bā lí",
+      "ja": "ドレフュス事件 軍法会議有罪判決（1894年12月22日・パリ）",
+      "es": "Condena del caso Dreyfus (22 dic 1894 · París)"
+    },
+    "미 의회 AI 칩 규제 통과 (12/22)": {
+      "en": "US Congress passes AI chip curbs (12/22)",
+      "zh": "美国国会通过 AI 芯片限制 (12/22)",
+      "zh-pinyin": "měi guó guó huì tōng guò xīn piàn xiàn zhì",
+      "ja": "米議会、AIチップ規制可決 (12/22)",
+      "es": "Congreso de EE. UU. aprueba límites a chips de IA (12/22)"
+    },
+    "이코노미스트 워룸 Q&A (12/22)": {
+      "en": "The Economist War Room Q&A (12/22)",
+      "zh": "经济学人战情室问答 (12/22)",
+      "zh-pinyin": "jīng jì xué rén zhàn qíng shì wèn dá",
+      "ja": "エコノミスト War Room Q&A (12/22)",
+      "es": "Q&A War Room de The Economist (12/22)"
+    },
+    "HBR 2026 과로·번아웃 결산 (12/22)": {
+      "en": "HBR 2026 Overwork & Burnout Review (12/22)",
+      "zh": "哈佛商业评论 2026 过劳与倦怠回顾 (12/22)",
+      "zh-pinyin": "hā fó shāng yè píng lùn guò láo yǔ juàn dài huí gù",
+      "ja": "HBR 2026 過労・バーンアウト総括 (12/22)",
+      "es": "Resumen HBR 2026 sobre sobrecarga laboral (12/22)"
+    },
+    "이코노미스트 올해의 국가 (12/22)": {
+      "en": "The Economist Country of the Year (12/22)",
+      "zh": "经济学人年度国家 (12/22)",
+      "zh-pinyin": "jīng jì xué rén nián dù guó jiā",
+      "ja": "エコノミスト 今年の国 (12/22)",
+      "es": "País del año según The Economist (12/22)"
+    },
+    "사모신용 혹독한 한 해 버티기 (12/22)": {
+      "en": "How private credit weathered a rough year (12/22)",
+      "zh": "私募信贷扛过艰难一年 (12/22)",
+      "zh-pinyin": "sī mù xìn dài káng guò jiān nán yī nián",
+      "ja": "プライベートクレジット試練の1年 (12/22)",
+      "es": "Crédito privado resiste un año difícil (12/22)"
+    },
+    "아시아 기술주 AI 랠리 주춤 (12/22)": {
+      "en": "Asian tech stocks pause as AI rally cools (12/22)",
+      "zh": "亚洲科技股随 AI 行情降温 (12/22)",
+      "zh-pinyin": "yà zhōu kē jì gǔ suí háng qíng jiàng wēn",
+      "ja": "アジアハイテク株、AI上昇に一服感 (12/22)",
+      "es": "Tecnológicas asiáticas frenan rally de IA (12/22)"
+    },
+    "생물학자들의 AI 검증 경고 (12/22)": {
+      "en": "Biologists warn of an AI reckoning (12/22)",
+      "zh": "生物学家警示 AI 验证挑战 (12/22)",
+      "zh-pinyin": "shēng wù xué jiā jǐng shì yàn zhèng tiǎo zhàn",
+      "ja": "生物学者がAI検証への警告 (12/22)",
+      "es": "Biólogos advierten sobre el reto de la IA (12/22)"
+    },
+    "Claude Conjectures와 생물학 현장 (12/22)": {
+      "en": "Claude Conjectures and real-world biology (12/22)",
+      "zh": "Claude 猜想与现实生物学实验室 (12/22)",
+      "zh-pinyin": "cāi xiǎng yǔ xiàn shí shēng wù xué shí yàn shì",
+      "ja": "Claude Conjecturesと生物学の現場 (12/22)",
+      "es": "Claude Conjectures y la biología real (12/22)"
+    },
+    "양자컴·핵융합·우주 4조 투입 (12/22)": {
+      "en": "₩4T push into quantum, fusion & space (12/22)",
+      "zh": "量子计算·核聚变·航天投入4万亿韩元 (12/22)",
+      "zh-pinyin": "liàng zǐ jì suàn hé jù biàn háng tiān tóu rù wàn yì hán yuán",
+      "ja": "量子・核融合・宇宙に4兆ウォン投入 (12/22)",
+      "es": "4 billones de wones para cuántica, fusión y espacio (12/22)"
+    },
+    "레이저 핵융합 내벽 과제 (12/22)": {
+      "en": "Can reactor walls handle laser fusion? (12/22)",
+      "zh": "激光核聚变反应堆内壁挑战 (12/22)",
+      "zh-pinyin": "jī guāng hé jù biàn fǎn yìng duī nèi bì tiǎo zhàn",
+      "ja": "レーザー核融合の内壁課題 (12/22)",
+      "es": "Reto de paredes en fusión láser (12/22)"
+    },
+    "G마켓 임직원 AI 컨퍼런스 (12/22)": {
+      "en": "Gmarket holds employee AI conference (12/22)",
+      "zh": "Gmarket 举办员工 AI 大会 (12/22)",
+      "zh-pinyin": "jǔ bàn yuán gōng dà huì",
+      "ja": "Gマーケット社員AIカンファレンス (12/22)",
+      "es": "Gmarket realiza conferencia de IA (12/22)"
+    },
+    "신세계백화점 굿바이 2026 팝업 (12/22)": {
+      "en": "Shinsegae Goodbye 2026 holiday pop-up (12/22)",
+      "zh": "新世界百货告别2026快闪店 (12/22)",
+      "zh-pinyin": "xīn shì jiè bǎi huò gào bié kuài shǎn diàn",
+      "ja": "新世界百貨店 Goodbye 2026 ポップアップ (12/22)",
+      "es": "Pop-up Goodbye 2026 en Shinsegae (12/22)"
+    },
+    "NASA 우주정거장 열시스템 점검 (12/22)": {
+      "en": "NASA checks ISS thermal system (12/22)",
+      "zh": "NASA 排查空间站热控系统故障 (12/22)",
+      "zh-pinyin": "pái chá kōng jiān zhàn rè kòng xì tǒng gù zhàng",
+      "ja": "NASA、ISS熱制御システム点検 (12/22)",
+      "es": "NASA revisa sistema térmico de la ISS (12/22)"
+    },
+    "SpaceX 슈퍼헤비 발사대 이동 (12/22)": {
+      "en": "SpaceX Super Heavy rolls to launch pad (12/22)",
+      "zh": "SpaceX 超重助推器移至发射台 (12/22)",
+      "zh-pinyin": "chāo zhòng zhù tuī qì yí zhì fā shè tái",
+      "ja": "SpaceX スーパーヘビー発射台へ移動 (12/22)",
+      "es": "Super Heavy de SpaceX llega a la plataforma (12/22)"
+    },
+    "AI 데이터센터 냉각 인수전 (12/22)": {
+      "en": "AI data center cooling M&A race (12/22)",
+      "zh": "AI 数据中心冷却技术并购潮 (12/22)",
+      "zh-pinyin": "shù jù zhōng xīn lěng què jì shù bìng gòu cháo",
+      "ja": "AIデータセンター冷却買収競争 (12/22)",
+      "es": "Carrera de adquisiciones en refrigeración IA (12/22)"
+    },
+    "이마트 설 선물세트 오더픽 도입 (12/22)": {
+      "en": "Emart launches Order-Pick for Seollal gifts (12/22)",
+      "zh": "易买得春节礼盒启用线上下单自提 (12/22)",
+      "zh-pinyin": "yì mǎi dé chūn jié lǐ hé qǐ yòng xiàn shàng xià dān zì tí",
+      "ja": "イーマート、旧正月ギフトにオーダーピック導入 (12/22)",
+      "es": "Emart lanza Order-Pick para regalos de Seollal (12/22)"
+    },
+    "광주신세계 헤리터 테이블웨어 (12/22)": {
+      "en": "Gwangju Shinsegae opens Heriter tableware (12/22)",
+      "zh": "光州新世界开设 Heriter 餐具店 (12/22)",
+      "zh-pinyin": "guāng zhōu xīn shì jiè kāi shè cān jù diàn",
+      "ja": "光州新世界、Heriterテーブルウェア出店 (12/22)",
+      "es": "Gwangju Shinsegae abre menaje Heriter (12/22)"
+    },
+    "캐나다 기후·경제 정책 충돌 (12/22)": {
+      "en": "Carney faces climate vs economy pushback (12/22)",
+      "zh": "加拿大面临气候与经济政策冲突 (12/22)",
+      "zh-pinyin": "jiā ná dà miàn lín qì hòu yǔ jīng jì zhèng cè chōng tū",
+      "ja": "カナダ、気候と経済政策の衝突 (12/22)",
+      "es": "Choque entre clima y economía en Canadá (12/22)"
+    },
+    "“예술은 거짓이지만, 우리에게 진실을 깨닫게 만드는 거짓이다.”": {
+      "en": "“Art is a lie that makes us realize the truth.”",
+      "zh": "“艺术是一种让我们看清真相的谎言。”",
+      "zh-pinyin": "yì shù shì yī zhǒng ràng wǒ men kàn qīng zhēn xiàng de huǎng yán",
+      "ja": "「芸術は私たちに真実を気づかせる嘘である。」",
+      "es": "“El arte es una mentira que nos hace ver la verdad.”"
+    },
+    "파블로 피카소 (Pablo Picasso) · 마드리드 레이나 소피아 국립미술관": {
+      "en": "Pablo Picasso · Museo Reina Sofía, Madrid",
+      "zh": "巴勃罗·毕加索 · 马德里索菲亚王后美术馆",
+      "zh-pinyin": "bā bó luó bì jiā suǒ mǎ dé lǐ suǒ fēi yà wáng hòu měi shù guǎn",
+      "ja": "パブロ・ピカソ · マドリード ソフィア王妃芸術センター",
+      "es": "Pablo Picasso · Museo Reina Sofía, Madrid"
+    },
+    "앨프레드 아이젠스타트 (Alfred Eisenstaedt) · 1945년 8월 14일 뉴욕": {
+      "en": "Alfred Eisenstaedt · Aug 14, 1945, New York",
+      "zh": "阿尔弗雷德·艾森施泰特 · 1945年8月14日纽约",
+      "zh-pinyin": "ā ěr fú léi dé ài sēn shī tài tè niǔ yuē",
+      "ja": "アルフレッド・アイゼンスタット · 1945年8月14日ニューヨーク",
+      "es": "Alfred Eisenstaedt · 14 ago 1945, Nueva York"
+    },
+    "찰나의 감정을 포착한 한 장의 흑백 보도사진이 한 세대의 기억을 대표합니다.": {
+      "en": "A single candid black-and-white photo captured the joy of an entire generation.",
+      "zh": "一张定格瞬间的黑白纪实照片，代表了一代人的共同记忆。",
+      "zh-pinyin": "yī zhāng dìng gé shùn jiān de hēi bái jì shí zhào piàn dài biǎo le yī dài rén de gòng tóng jì yì",
+      "ja": "一瞬の感情をとらえた1枚のモノクロ写真が、一世代の記憶を象徴します。",
+      "es": "Una sola foto en blanco y negro capturó la memoria de toda una generación."
+    },
+    "이론물리학자 · 1879~1955 · 노벨 물리학상 수상자": {
+      "en": "Theoretical Physicist · 1879–1955 · Nobel Laureate",
+      "zh": "理论物理学家 · 1879–1955 · 诺贝尔物理学奖得主",
+      "zh-pinyin": "lǐ lùn wù lǐ xué jiā nuò bèi ěr wù lǐ xué jiǎng dé zhǔ",
+      "ja": "理論物理学者 · 1879〜1955 · ノーベル物理学賞",
+      "es": "Físico teórico · 1879–1955 · Premio Nobel"
+    },
+    "“Imagination is more important than knowledge.” — 상상력은 지식보다 중요하다.": {
+      "en": "“Imagination is more important than knowledge.”",
+      "zh": "“想象力比知识更重要。”",
+      "zh-pinyin": "xiǎng xiàng lì bǐ zhī shí gèng zhòng yào",
+      "ja": "「想像力は知識よりも重要である。」",
+      "es": "“La imaginación es más importante que el conocimiento.”"
+    },
+    "교육 인권 운동가 · 1997~ · 파키스탄 · 최연소 노벨 평화상": {
+      "en": "Education Activist · b. 1997 · Pakistan · Youngest Nobel Laureate",
+      "zh": "教育人权活动家 · 1997~ · 巴基斯坦 · 最年轻诺贝尔和平奖得主",
+      "zh-pinyin": "jiào yù rén quán huó dòng jiā bā jī sī tǎn zuì nián qīng nuò bèi ěr hé píng jiǎng dé zhǔ",
+      "ja": "教育活動家 · 1997〜 · パキスタン · 最年少ノーベル平和賞",
+      "es": "Activista educativa · n. 1997 · Pakistán · Nobel más joven"
+    },
+    "“One child, one teacher, one book, one pen can change the world.” — 한 명의 아이, 한 명의 선생님, 한 권의 책, 한 자루의 펜이 세상을 바꿀 수 있습니다.": {
+      "en": "“One child, one teacher, one book, one pen can change the world.”",
+      "zh": "“一个孩子、一位老师、一本书、一支笔就能改变世界。”",
+      "zh-pinyin": "yī gè hái zi yī wèi lǎo shī yī běn shū yī zhī bǐ jiù néng gǎi biàn shì jiè",
+      "ja": "「1人の子ども、1人の先生、1冊の本、1本のペンが世界を変えられる。」",
+      "es": "“Un niño, un maestro, un libro y un lápiz pueden cambiar el mundo.”"
+    },
+    "“싸우지 않으면 이길 수 없다.” (戦わなければ勝てない。)": {
+      "en": "“If you don't fight, you can't win.”",
+      "zh": "“如果不战斗，就赢不了。”",
+      "zh-pinyin": "rú guǒ bù zhàn dòu jiù yíng bù liǎo",
+      "ja": "「戦わなければ勝てない。」",
+      "es": "“Si no luchas, no puedes ganar.”"
+    },
+    "“I suppose in the end, the whole of life becomes an act of letting go.” — 결국 인생 전체는 조금씩 놓아주는 법을 배우는 일인지도 모른다.": {
+      "en": "“I suppose in the end, the whole of life becomes an act of letting go.”",
+      "zh": "“到头来，整个人生或许就是一场学会放手的旅程。”",
+      "zh-pinyin": "dào tóu lái zhěng gè rén shēng huò xǔ jiù shì yī chǎng xué huì fàng shǒu de lǚ chéng",
+      "ja": "「結局のところ、人生は手放すことを学ぶ旅なのかもしれない。」",
+      "es": "“Al final, toda la vida se vuelve aprender a dejar ir.”"
+    },
+    "“어떤 일을 한 뒤에 얻게 되는 좋은 결과나 만족감”, 혹은 예전에는 “표시·징표”를 뜻했습니다.": {
+      "en": "A feeling of fulfillment after effort; historically it meant a mark or sign.",
+      "zh": "付出努力后的满足感与价值；古义曾指“记号、印记”。",
+      "zh-pinyin": "fù chū nǔ lì hòu de mǎn zú gǎn yǔ jià zhí gǔ yì céng zhǐ jì hào yìn jì",
+      "ja": "努力の後に得られる満足感・価値。古くは「しるし・印」を意味しました。",
+      "es": "Sensación de logro tras el esfuerzo; antiguamente significaba 'marca o señal'."
+    },
+    "사필귀정(事必歸正) — 모든 일은 결국 바른길로 돌아간다.": {
+      "en": "Truth always finds its way back to what is right.",
+      "zh": "事必归正 — 一切终将回归正轨。",
+      "zh-pinyin": "shì bì guī zhèng yī qiè zhōng jiāng huí guī zhèng guǐ",
+      "ja": "事必帰正 — 物事は必ず正しい道へ戻る。",
+      "es": "Todo acaba volviendo al camino correcto."
+    },
+    "자연 동굴이 아니라 치밀한 기하학 계산으로 화강암을 쌓아 올린 신라 최고의 인공 석굴 건축입니다.": {
+      "en": "Not a natural cave, but Silla's masterpiece artificial granite dome built with exact geometry.",
+      "zh": "并非天然洞穴，而是新罗人以精密几何计算堆砌而成的花岗岩人工石窟杰作。",
+      "zh-pinyin": "bìng fēi tiān rán dòng xué ér shì xīn luó rén yǐ jīng mì jǐ hé jì suàn duī qì ér chéng de huā gāng yán rén gōng shí kū jié zuò",
+      "ja": "自然洞窟ではなく、精密な幾何学計算で花崗岩を積み上げた新羅最高峰の人工石窟建築です。",
+      "es": "No es una cueva natural, sino una obra maestra artificial de granito construida por Silla con geometría exacta."
+    },
+    "손으로 늘여 뽑던 밀국수가 20세기 유탕 건조 기술을 만나 전 세계 식탁의 간편식이 되었습니다.": {
+      "en": "Hand-pulled wheat noodles met 20th-century flash-drying to become a global pantry staple.",
+      "zh": "手工拉制的麦面遇上20世纪油炸干燥技术，成为走上全球餐桌的便捷美食。",
+      "zh-pinyin": "shǒu gōng lā zhì de mài miàn yù shàng shì jì yóu zhá gān zào jì shù chéng wéi zǒu shàng quán qiú cān zhuō de biàn jié měi shí",
+      "ja": "手延べの小麦麺が20世紀の乾燥技術と出会い、世界中で愛される手軽な一皿になりました。",
+      "es": "Los fideos estirados a mano se unieron al secado del siglo XX para conquistar mesas de todo el mundo."
+    },
+    "AI 칩 수출 규제·지정학 긴장·노동 과부하 이슈가 겹친 오늘, 전쟁과 폭력의 충격을 흑백의 절제된 시선으로 기록해 시대를 초월한 공감을 끌어낸 대표 반전 명작입니다.": {
+      "en": "On a day marked by AI chip export curbs, geopolitical tension, and workplace burnout, this iconic anti-war masterpiece records the shock of violence in restrained monochrome that still resonates across generations.",
+      "zh": "在AI芯片出口管制、地缘政治紧张与职场过劳交织的今天，这部反战名作以克制的黑白画面记录战争冲击，跨越时代引发共鸣。",
+      "zh-pinyin": "<ruby>在<rt>zài</rt></ruby> AI <ruby>芯<rt>xīn</rt></ruby><ruby>片<rt>piàn</rt></ruby><ruby>出<rt>chū</rt></ruby><ruby>口<rt>kǒu</rt></ruby><ruby>管<rt>guǎn</rt></ruby><ruby>制<rt>zhì</rt></ruby>、<ruby>地<rt>dì</rt></ruby><ruby>缘<rt>yuán</rt></ruby><ruby>紧<rt>jǐn</rt></ruby><ruby>张<rt>zhāng</rt></ruby><ruby>与<rt>yǔ</rt></ruby><ruby>过<rt>guò</rt></ruby><ruby>劳<rt>láo</rt></ruby><ruby>交<rt>jiāo</rt></ruby><ruby>织<rt>zhī</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>今<rt>jīn</rt></ruby><ruby>天<rt>tiān</rt></ruby>，<ruby>这<rt>zhè</rt></ruby><ruby>部<rt>bù</rt></ruby><ruby>反<rt>fǎn</rt></ruby><ruby>战<rt>zhàn</rt></ruby><ruby>名<rt>míng</rt></ruby><ruby>作<rt>zuò</rt></ruby><ruby>以<rt>yǐ</rt></ruby><ruby>黑<rt>hēi</rt></ruby><ruby>白<rt>bái</rt></ruby><ruby>画<rt>huà</rt></ruby><ruby>面<rt>miàn</rt></ruby><ruby>跨<rt>kuà</rt></ruby><ruby>越<rt>yuè</rt></ruby><ruby>时<rt>shí</rt></ruby><ruby>代<rt>dài</rt></ruby><ruby>引<rt>yǐn</rt></ruby><ruby>发<rt>fā</rt></ruby><ruby>共<rt>gòng</rt></ruby><ruby>鸣<rt>míng</rt></ruby>。",
+      "ja": "AIチップ輸出規制・地政学緊張・過労が重なった今日、戦争の衝撃をモノクロの節制された視線で刻んだ反戦の名作です。",
+      "es": "En un día marcado por restricciones de chips de IA, tensión geopolítica y agotamiento laboral, esta obra maestra antibélica registra el impacto de la violencia en un sobrio blanco y negro.",
+      "keepOriginal": false
+    },
+    "연말 결산·과로와 회복을 동시에 다룬 오늘 브리핑처럼, 긴 위기 뒤에 터져 나오는 안도와 일상의 복귀를 가장 직관적으로 보여주는 다큐멘터리 사진입니다.": {
+      "en": "Like today’s briefing balancing year-end reviews, overwork, and recovery, this documentary photo captures the relief and return to everyday life after a long crisis.",
+      "zh": "正如今天兼顾年终盘点、过劳与恢复的简报，这张纪实照片直观展现了漫长危机后的如释重负与回归日常。",
+      "zh-pinyin": "<ruby>正<rt>zhèng</rt></ruby><ruby>如<rt>rú</rt></ruby><ruby>今<rt>jīn</rt></ruby><ruby>天<rt>tiān</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>简<rt>jiǎn</rt></ruby><ruby>报<rt>bào</rt></ruby>，<ruby>这<rt>zhè</rt></ruby><ruby>张<rt>zhāng</rt></ruby><ruby>纪<rt>jì</rt></ruby><ruby>实<rt>shí</rt></ruby><ruby>照<rt>zhào</rt></ruby><ruby>片<rt>piàn</rt></ruby><ruby>展<rt>zhǎn</rt></ruby><ruby>现<rt>xiàn</rt></ruby><ruby>了<rt>le</rt></ruby><ruby>危<rt>wēi</rt></ruby><ruby>机<rt>jī</rt></ruby><ruby>后<rt>hòu</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>安<rt>ān</rt></ruby><ruby>慰<rt>wèi</rt></ruby><ruby>与<rt>yǔ</rt></ruby><ruby>回<rt>huí</rt></ruby><ruby>归<rt>guī</rt></ruby><ruby>日<rt>rì</rt></ruby><ruby>常<rt>cháng</rt></ruby>。",
+      "ja": "年末決算・過労と回復を同時に扱った今日のブリーフィングのように、長い危機の後の安堵と日常への復帰を映し出す記録写真です。",
+      "es": "Como el resumen de hoy sobre balance anual, exceso de trabajo y recuperación, esta foto documental refleja el alivio y el regreso a la vida cotidiana tras una larga crisis.",
+      "keepOriginal": false
+    },
+    "퍼시 비시 셸리 (Percy Bysshe Shelley) · 1818년 The Examiner 게재": {
+      "en": "Percy Bysshe Shelley · Published in The Examiner (1818)",
+      "zh": "珀西·比希·雪莱 (Percy Bysshe Shelley) · 1818年发表于《The Examiner》",
+      "zh-pinyin": "<ruby>雪<rt>xuě</rt></ruby><ruby>莱<rt>lái</rt></ruby> (Percy Bysshe Shelley) · 1818 <ruby>年<rt>nián</rt></ruby><ruby>发<rt>fā</rt></ruby><ruby>表<rt>biǎo</rt></ruby><ruby>于<rt>yú</rt></ruby> The Examiner",
+      "ja": "パーシー・ビッシュ・シェリー · 1818年『The Examiner』掲載",
+      "es": "Percy Bysshe Shelley · Publicado en The Examiner (1818)",
+      "keepOriginal": false
+    },
+    "“Look on my Works, ye Mighty, and despair! / Nothing beside remains.” — 내 업적을 보라, 권세 있는 자들이여, 그리고 절망하라! 그러나 그 곁엔 아무것도 남지 않았다.": {
+      "en": "“Look on my Works, ye Mighty, and despair! / Nothing beside remains.”",
+      "zh": "“Look on my Works, ye Mighty, and despair! / Nothing beside remains.” — 看我的伟业吧，强者们，绝望吧！然而此外一无所有。",
+      "zh-pinyin": "“Look on my Works, ye Mighty, and despair! / Nothing beside remains.” — <ruby>看<rt>kàn</rt></ruby><ruby>我<rt>wǒ</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>伟<rt>wěi</rt></ruby><ruby>业<rt>yè</rt></ruby><ruby>吧<rt>ba</rt></ruby>，<ruby>然<rt>rán</rt></ruby><ruby>而<rt>ér</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>无<rt>wú</rt></ruby><ruby>所<rt>suǒ</rt></ruby><ruby>有<rt>yǒu</rt></ruby>。",
+      "ja": "「我が偉業を見よ、権力者たちよ、そして絶望せよ！ だがその傍らには何も残らない。」",
+      "es": "“Mirad mis obras, poderosos, y desesperad. / Nada más queda a su lado.”",
+      "keepOriginal": false
+    },
+    "거대한 제국과 자본도 시간 앞에서는 겸손해져야 한다는 14행 소네트입니다. 사모신용 부진·빅테크 AI 랠리 조정을 맞은 오늘 시장에 차분한 균형 감각을 줍니다.": {
+      "en": "A 14-line sonnet reminding us that even vast empires and fortunes must stay humble before time—offering calm perspective amid today’s private-credit slump and Big Tech AI pullback.",
+      "zh": "这首十四行诗提醒我们，再庞大的帝国与资本在时间面前也须保持谦卑，为私募信贷低迷与科技股回调的今天带来冷静的平衡感。",
+      "zh-pinyin": "<ruby>这<rt>zhè</rt></ruby><ruby>首<rt>shǒu</rt></ruby><ruby>诗<rt>shī</rt></ruby><ruby>提<rt>tí</rt></ruby><ruby>醒<rt>xǐng</rt></ruby><ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby>，<ruby>帝<rt>dì</rt></ruby><ruby>国<rt>guó</rt></ruby><ruby>与<rt>yǔ</rt></ruby><ruby>资<rt>zī</rt></ruby><ruby>本<rt>běn</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>时<rt>shí</rt></ruby><ruby>间<rt>jiān</rt></ruby><ruby>面<rt>miàn</rt></ruby><ruby>前<rt>qián</rt></ruby><ruby>也<rt>yě</rt></ruby><ruby>须<rt>xū</rt></ruby><ruby>谦<rt>qiān</rt></ruby><ruby>卑<rt>bēi</rt></ruby>。",
+      "ja": "巨大な帝国や資本も時の前では謙虚であるべきだと語る14行詩。プライベートクレジット不振とAI株調整の今日に落ち着いた均衡感をもたらします。",
+      "es": "Un soneto de 14 versos que recuerda que hasta los grandes imperios y capitales deben ser humildes ante el tiempo, aportando calma ante la pausa del crédito privado y el rally de IA.",
+      "keepOriginal": false
+    },
+    "마저리 커트니라티머 (Marjorie Courtenay-Latimer) · 이스트런던 항구": {
+      "en": "Marjorie Courtenay-Latimer · East London Harbor",
+      "zh": "玛乔丽·考特尼-拉蒂默 (Marjorie Courtenay-Latimer) · 东伦敦港",
+      "zh-pinyin": "Marjorie Courtenay-Latimer · <ruby>东<rt>dōng</rt></ruby><ruby>伦<rt>lún</rt></ruby><ruby>敦<rt>dūn</rt></ruby><ruby>港<rt>gǎng</rt></ruby>",
+      "ja": "マージョリー・コートニー＝ラティマー · イースト・ロンドン港",
+      "es": "Marjorie Courtenay-Latimer · Puerto de East London",
+      "keepOriginal": false
+    },
+    "6,600만 년 전 멸종했다고 믿었던 고대 어류 실러캔스가 1938년 12월 22일 어부의 그물에서 살아 있는 모습으로 발견되었습니다.": {
+      "en": "Thought extinct for 66 million years, the ancient coelacanth was discovered alive in a fisherman’s net on December 22, 1938.",
+      "zh": "被认为已灭绝6600万年的古老鱼类腔棘鱼，于1938年12月22日在渔网中被发现依然存活。",
+      "zh-pinyin": "<ruby>被<rt>bèi</rt></ruby><ruby>认<rt>rèn</rt></ruby><ruby>为<rt>wéi</rt></ruby><ruby>灭<rt>miè</rt></ruby><ruby>绝<rt>jué</rt></ruby> 6600 <ruby>万<rt>wàn</rt></ruby><ruby>年<rt>nián</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>腔<rt>qiāng</rt></ruby><ruby>棘<rt>jí</rt></ruby><ruby>鱼<rt>yú</rt></ruby><ruby>于<rt>yú</rt></ruby> 1938 <ruby>年<rt>nián</rt></ruby> 12 <ruby>月<rt>yuè</rt></ruby> 22 <ruby>日<rt>rì</rt></ruby><ruby>活<rt>huó</rt></ruby><ruby>着<rt>zhe</rt></ruby><ruby>被<rt>bèi</rt></ruby><ruby>发<rt>fā</rt></ruby><ruby>现<rt>xiàn</rt></ruby>。",
+      "ja": "6,600万年前に絶滅したと信じられていた古代魚シーラカンスが、1938年12月22日に漁師の網から生きたまま発見されました。",
+      "es": "Creído extinto durante 66 millones de años, el antiguo celacanto fue hallado vivo en una red de pesca el 22 de diciembre de 1938.",
+      "keepOriginal": false
+    },
+    "AI 생물학 가설 검증과 유전자 편집 연구가 화제인 오늘, '확정된 교과서 가설도 단 한 번의 현장 관찰로 뒤집힌다'는 과학사의 가장 짜릿한 교훈을 보여줍니다.": {
+      "en": "As AI biology verification and gene editing make headlines today, this discovery shows science’s boldest lesson: even settled textbook assumptions can be overturned by one real-world observation.",
+      "zh": "在AI生物假说验证与基因编辑成为热点的今天，这展示了科学史最震撼的教训：一次现场观察就能推翻教科书定论。",
+      "zh-pinyin": "<ruby>一<rt>yī</rt></ruby><ruby>次<rt>cì</rt></ruby><ruby>现<rt>xiàn</rt></ruby><ruby>场<rt>chǎng</rt></ruby><ruby>观<rt>guān</rt></ruby><ruby>察<rt>chá</rt></ruby><ruby>就<rt>jiù</rt></ruby><ruby>能<rt>néng</rt></ruby><ruby>推<rt>tuī</rt></ruby><ruby>翻<rt>fān</rt></ruby><ruby>教<rt>jiào</rt></ruby><ruby>科<rt>kē</rt></ruby><ruby>书<rt>shū</rt></ruby><ruby>定<rt>dìng</rt></ruby><ruby>论<rt>lùn</rt></ruby>。",
+      "ja": "AI生物学仮説の検証やゲノム編集が話題の今日、確立された教科書の定説も一度の現場観察で覆されるという科学史の教訓を示します。",
+      "es": "Con la verificación biológica con IA y la edición genética en portada, este hallazgo recuerda que una sola observación de campo puede revertir un supuesto de libro de texto.",
+      "keepOriginal": false
+    },
+    "양자컴퓨팅·핵융합·우주 산업에 4조 원 민관 공동 투자가 발표된 오늘, 기존 데이터 학습을 넘어 아직 없는 질문을 던지는 인간의 상상력을 다시 떠올리게 합니다.": {
+      "en": "With a 4 trillion won public-private push into quantum computing, fusion, and space announced today, this quote recalls the power of human imagination to ask questions no dataset has seen yet.",
+      "zh": "在官民联合向核聚变、量子与航天投入4万亿韩元的今天，这句名言让人重新想起超越既有数据的人类想象力。",
+      "zh-pinyin": "<ruby>这<rt>zhè</rt></ruby><ruby>句<rt>jù</rt></ruby><ruby>名<rt>míng</rt></ruby><ruby>言<rt>yán</rt></ruby><ruby>提<rt>tí</rt></ruby><ruby>醒<rt>xǐng</rt></ruby><ruby>我<rt>wǒ</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>人<rt>rén</rt></ruby><ruby>类<rt>lèi</rt></ruby><ruby>想<rt>xiǎng</rt></ruby><ruby>象<rt>xiàng</rt></ruby><ruby>力<rt>lì</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>力<rt>lì</rt></ruby><ruby>量<rt>liàng</rt></ruby>。",
+      "ja": "量子・核融合・宇宙産業への4兆ウォン官民共同投資が発表された今日、既存データ学習を超えて新しい問いを立てる人間の想像力を思い起こさせます。",
+      "es": "Con una inversión público-privada de 4 billones de wones en cuántica, fusión y espacio, esta cita recuerda la imaginación humana para formular preguntas inéditas.",
+      "keepOriginal": false
+    },
+    "임직원 AI 컨퍼런스와 조직문화 전환이 이어지는 오늘, 기술보다 앞서 사람과 배움의 기회가 변화의 출발점임을 일깨워 줍니다.": {
+      "en": "Amid employee AI conferences and workplace shifts today, this quote reminds us that people and learning—before technology—spark lasting change.",
+      "zh": "在员工AI大会与组织转型持续的今天，这句话提醒我们：比技术更早开启变革的，是人与学习的机会。",
+      "zh-pinyin": "<ruby>比<rt>bǐ</rt></ruby><ruby>技<rt>jì</rt></ruby><ruby>术<rt>shù</rt></ruby><ruby>更<rt>gèng</rt></ruby><ruby>早<rt>zǎo</rt></ruby><ruby>开<rt>kāi</rt></ruby><ruby>启<rt>qǐ</rt></ruby><ruby>变<rt>biàn</rt></ruby><ruby>革<rt>gé</rt></ruby><ruby>的<rt>de</rt></ruby>，<ruby>是<rt>shì</rt></ruby><ruby>人<rt>rén</rt></ruby><ruby>与<rt>yǔ</rt></ruby><ruby>学<rt>xué</rt></ruby><ruby>习<rt>xí</rt></ruby>。",
+      "ja": "社員向けAIカンファレンスや組織文化転換が進む今日、技術よりも先に人と学びの機会が変化の出発点であることを思い出させます。",
+      "es": "En medio de conferencias de IA y cambios culturales, esta cita recuerda que las personas y el aprendizaje son el verdadero punto de partida.",
+      "keepOriginal": false
+    },
+    "감독 이안 (Ang Lee) · 파이 파텔 역 수라즈 샤르마": {
+      "en": "Directed by Ang Lee · Suraj Sharma as Pi Patel",
+      "zh": "导演李安 (Ang Lee) · 苏拉·沙玛饰派·帕特尔",
+      "zh-pinyin": "<ruby>导<rt>dǎo</rt></ruby><ruby>演<rt>yǎn</rt></ruby><ruby>李<rt>lǐ</rt></ruby><ruby>安<rt>ān</rt></ruby> (Ang Lee) · <ruby>苏<rt>sū</rt></ruby><ruby>拉<rt>lā</rt></ruby>·<ruby>沙<rt>shā</rt></ruby><ruby>玛<rt>mǎ</rt></ruby>",
+      "ja": "監督アン・リー · パイ・パテル役 スラージ・シャルマ",
+      "es": "Dirigida por Ang Lee · Suraj Sharma como Pi Patel",
+      "keepOriginal": false
+    },
+    "‘굿바이 2026’ 연말 정산 시즌과 맞닿은 대사입니다. 통제할 수 없는 파도를 붙잡으려 애쓰기보다 침착하게 흘려보낼 때 새 항로가 보입니다.": {
+      "en": "A fitting line for the “Goodbye 2026” year-end season: rather than clinging to waves we can’t control, letting them pass calmly opens a new course.",
+      "zh": "这是一句契合“再见2026”年末盘点的台词：与其紧抓无法控制的浪潮，不如冷静放手以寻找新航道。",
+      "zh-pinyin": "<ruby>冷<rt>lěng</rt></ruby><ruby>静<rt>jìng</rt></ruby><ruby>放<rt>fàng</rt></ruby><ruby>手<rt>shǒu</rt></ruby>，<ruby>新<rt>xīn</rt></ruby><ruby>航<rt>háng</rt></ruby><ruby>道<rt>dào</rt></ruby><ruby>自<rt>zì</rt></ruby><ruby>会<rt>huì</rt></ruby><ruby>显<rt>xiǎn</rt></ruby><ruby>现<rt>xiàn</rt></ruby>。",
+      "ja": "「グッバイ2026」の年末シーズンに響く台詞です。制御できない波を抱え込むより、穏やかに手放すとき新しい航路が見えます。",
+      "es": "Una línea ideal para el cierre de 2026: en vez de aferrarse a olas incontrolables, soltarlas con calma abre una nueva ruta.",
+      "keepOriginal": false
+    },
+    "작가 이사야마 하지메 (Hajime Isayama) · 고단샤": {
+      "en": "Hajime Isayama · Kodansha",
+      "zh": "作者谏山创 (Hajime Isayama) · 讲谈社",
+      "zh-pinyin": "<ruby>作<rt>zuò</rt></ruby><ruby>者<rt>zhě</rt></ruby><ruby>谏<rt>jiàn</rt></ruby><ruby>山<rt>shān</rt></ruby><ruby>创<rt>chuàng</rt></ruby> · <ruby>讲<rt>jiǎng</rt></ruby><ruby>谈<rt>tán</rt></ruby><ruby>社<rt>shè</rt></ruby>",
+      "ja": "作者 諫山創 · 講談社",
+      "es": "Hajime Isayama · Kodansha",
+      "keepOriginal": false
+    },
+    "우주정거장 열시스템 문제 점검과 스페이스X 발사 준비 등 어려운 공학 현안 앞에서도 멈추지 않고 한 걸음씩 밀고 나가는 태도를 압축한 명대사입니다.": {
+      "en": "From space-station thermal checks to SpaceX launch prep, this line captures the resolve to keep pushing forward one step at a time.",
+      "zh": "从空间站热控检修到SpaceX发射筹备，这句台词浓缩了在难题面前依然一步步推进的态度。",
+      "zh-pinyin": "<ruby>在<rt>zài</rt></ruby><ruby>难<rt>nán</rt></ruby><ruby>题<rt>tí</rt></ruby><ruby>面<rt>miàn</rt></ruby><ruby>前<rt>qián</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>步<rt>bù</rt></ruby><ruby>步<rt>bù</rt></ruby><ruby>推<rt>tuī</rt></ruby><ruby>进<rt>jìn</rt></ruby>。",
+      "ja": "宇宙ステーションの熱システム点検やSpaceX打ち上げ準備など、難しい工学課題の前でも一歩ずつ前へ進む姿勢を凝縮した名台詞です。",
+      "es": "Desde revisiones térmicas en la estación espacial hasta los preparativos de SpaceX, resume la firmeza de avanzar paso a paso.",
+      "keepOriginal": false
+    },
+    "경상북도 경주시 토함산 · 김대성 창건 발원 · 유네스코 세계유산": {
+      "en": "Mount Toham, Gyeongju · Founded by Kim Dae-seong · UNESCO World Heritage",
+      "zh": "庆尚北道庆州市吐含山 · 金大城创建发愿 · 联合国教科文组织世界遗产",
+      "zh-pinyin": "<ruby>庆<rt>qìng</rt></ruby><ruby>州<rt>zhōu</rt></ruby><ruby>吐<rt>tǔ</rt></ruby><ruby>含<rt>hán</rt></ruby><ruby>山<rt>shān</rt></ruby> · <ruby>世<rt>shì</rt></ruby><ruby>界<rt>jiè</rt></ruby><ruby>遗<rt>yí</rt></ruby><ruby>产<rt>chǎn</rt></ruby>",
+      "ja": "慶尚北道慶州市吐含山 · 金大城創建発願 · ユネスコ世界遺産",
+      "es": "Monte Toham, Gyeongju · Fundado por Kim Dae-seong · Patrimonio Mundial UNESCO",
+      "keepOriginal": false
+    },
+    "AI 데이터센터 냉각 설계와 우주·핵융합 공학 이슈가 돋보이는 오늘, 1,200년 넘게 습도와 하중을 다스려 온 신라 건축 공학의 정수를 돌아봅니다.": {
+      "en": "On a day spotlighting AI data-center cooling, space, and fusion engineering, we revisit Silla’s architectural mastery of humidity and load balance over 1,200 years.",
+      "zh": "在AI数据中心散热与航天核聚变工程受关注的今天，回望1200多年来掌控湿度与承重的新罗建筑精华。",
+      "zh-pinyin": "<ruby>回<rt>huí</rt></ruby><ruby>望<rt>wàng</rt></ruby><ruby>新<rt>xīn</rt></ruby><ruby>罗<rt>luó</rt></ruby><ruby>建<rt>jiàn</rt></ruby><ruby>筑<rt>zhù</rt></ruby><ruby>工<rt>gōng</rt></ruby><ruby>程<rt>chéng</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>精<rt>jīng</rt></ruby><ruby>华<rt>huá</rt></ruby>。",
+      "ja": "AIデータセンター冷却や宇宙・核融合工学が注目の今日、1,200年以上にわたり湿度と荷重を制御してきた新羅建築の精髄を振り返ります。",
+      "es": "Con la refrigeración de centros de IA, el espacio y la fusión en foco, repasamos la ingeniería arquitectónica de Silla que controló humedad y carga por más de 1.200 años.",
+      "keepOriginal": false
+    },
+    "중국 납면(拉麵) → 1958 일본 인스턴트 라면 → 1963 한국 국물 라면": {
+      "en": "Chinese lamian → 1958 Japanese instant ramen → 1963 Korean broth ramyeon",
+      "zh": "中国拉面 → 1958年日本方便面 → 1963年韩国汤面拉面",
+      "zh-pinyin": "<ruby>中<rt>zhōng</rt></ruby><ruby>国<rt>guó</rt></ruby><ruby>拉<rt>lā</rt></ruby><ruby>面<rt>miàn</rt></ruby> → 1958 <ruby>日<rt>rì</rt></ruby><ruby>本<rt>běn</rt></ruby><ruby>方<rt>fāng</rt></ruby><ruby>便<rt>biàn</rt></ruby><ruby>面<rt>miàn</rt></ruby> → 1963 <ruby>韩<rt>hán</rt></ruby><ruby>国<rt>guó</rt></ruby><ruby>拉<rt>lā</rt></ruby><ruby>面<rt>miàn</rt></ruby>",
+      "ja": "中国拉麺 → 1958年日本の即席ラーメン → 1963年韓国スープラーメン",
+      "es": "Lamian chino → 1958 ramen instantáneo japonés → 1963 ramyeon coreano con caldo",
+      "keepOriginal": false
+    },
+    "이마트 설 선물세트 ‘오더픽’과 테이블웨어·간편식 유통 뉴스가 나온 오늘, 기술과 현지 입맛이 만나 거대 시장을 만든 라면의 여정을 살펴봅니다.": {
+      "en": "Alongside today’s news on Emart’s “Order Pick” gift sets and ready-meal retail, we trace how technology and local taste turned instant noodles into a global market.",
+      "zh": "结合今天易买得春节礼盒“Order Pick”与简餐零售新闻，回顾技术与本土口味如何造就拉面的巨大市场。",
+      "zh-pinyin": "<ruby>回<rt>huí</rt></ruby><ruby>顾<rt>gù</rt></ruby><ruby>技<rt>jì</rt></ruby><ruby>术<rt>shù</rt></ruby><ruby>与<rt>yǔ</rt></ruby><ruby>本<rt>běn</rt></ruby><ruby>土<rt>tǔ</rt></ruby><ruby>口<rt>kǒu</rt></ruby><ruby>味<rt>wèi</rt></ruby><ruby>如<rt>rú</rt></ruby><ruby>何<rt>hé</rt></ruby><ruby>造<rt>zào</rt></ruby><ruby>就<rt>jiù</rt></ruby><ruby>拉<rt>lā</rt></ruby><ruby>面<rt>miàn</rt></ruby><ruby>市<rt>shì</rt></ruby><ruby>场<rt>chǎng</rt></ruby>。",
+      "ja": "イーマートの旧正月ギフト「オーダーピック」や簡便食流通ニュースと合わせ、技術と現地の味覚が巨大市場を作ったラーメンの歩みをたどります。",
+      "es": "Junto con noticias sobre los sets de regalo de Emart y la comida lista para consumir, repasamos cómo la tecnología y el gusto local crearon un mercado global.",
+      "keepOriginal": false
+    },
+    "명사 · 순우리말 · 조선 후기~근현대 문헌·신문 정착": {
+      "en": "Noun · Native Korean · Established from late Joseon to modern texts",
+      "zh": "名词 · 纯韩语词 · 定型于朝鲜后期至近现代文献",
+      "zh-pinyin": "<ruby>名<rt>míng</rt></ruby><ruby>词<rt>cí</rt></ruby> · <ruby>纯<rt>chún</rt></ruby><ruby>韩<rt>hán</rt></ruby><ruby>语<rt>yǔ</rt></ruby><ruby>词<rt>cí</rt></ruby>",
+      "ja": "名詞 · 固有語 · 朝鮮後期〜近現代の文献で定着",
+      "es": "Sustantivo · Coreano nativo · Consolidado entre finales de Joseon y la era moderna",
+      "keepOriginal": false
+    },
+    "‘과로와 번아웃’ 결산 기사 옆에서, 지친 하루에 스스로 남기는 작은 표시이자 만족감인 ‘보람’의 본래 뜻을 되새겨 봅니다.": {
+      "en": "Beside today’s report on overwork and burnout, we reflect on the original meaning of boram—a small mark and quiet satisfaction left at the end of a tiring day.",
+      "zh": "在过劳与倦怠报道旁，重温“boram”最初的含义——在疲惫一天中留下的小小印记与满足感。",
+      "zh-pinyin": "<ruby>重<rt>chóng</rt></ruby><ruby>温<rt>wēn</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>疲<rt>pí</rt></ruby><ruby>惫<rt>bèi</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>天<rt>tiān</rt></ruby><ruby>留<rt>liú</rt></ruby><ruby>下<rt>xià</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>满<rt>mǎn</rt></ruby><ruby>足<rt>zú</rt></ruby><ruby>感<rt>gǎn</rt></ruby>。",
+      "ja": "過労と燃え尽きの決算記事の傍らで、疲れた一日に自ら残す小さな印であり満足感である「ポラム」本来の意味を見つめ直します。",
+      "es": "Junto al informe sobre exceso de trabajo y agotamiento, recordamos el sentido original de boram: una pequeña señal de satisfacción al cerrar un día agotador.",
+      "keepOriginal": false
+    },
+    "프랑스 제3공화국 · 알프레드 드레퓌스 대위 · 에밀 졸라 ‘나는 고발한다’": {
+      "en": "French Third Republic · Capt. Alfred Dreyfus · Émile Zola’s “J’accuse…!”",
+      "zh": "法兰西第三共和国 · 阿尔弗雷德·德雷福斯上尉 · 埃米尔·左拉《我控诉》",
+      "zh-pinyin": "<ruby>法<rt>fǎ</rt></ruby><ruby>兰<rt>lán</rt></ruby><ruby>西<rt>xī</rt></ruby><ruby>第<rt>dì</rt></ruby><ruby>三<rt>sān</rt></ruby><ruby>共<rt>gòng</rt></ruby><ruby>和<rt>hé</rt></ruby><ruby>国<rt>guó</rt></ruby> · <ruby>左<rt>zuǒ</rt></ruby><ruby>拉<rt>lā</rt></ruby>《<ruby>我<rt>wǒ</rt></ruby><ruby>控<rt>kòng</rt></ruby><ruby>诉<rt>sù</rt></ruby>》",
+      "ja": "フランス第三共和政 · アルフレッド・ドレフュス大尉 · エミール・ゾラ『私は弾劾する』",
+      "es": "Tercera República Francesa · Capitán Alfred Dreyfus · “J’accuse…!” de Émile Zola",
+      "keepOriginal": false
+    },
+    "AI 칩 규제 논란과 거버넌스 검증이 화두인 오늘, 절차적 정의와 언론의 독립성이 민주 사회의 안전판임을 보여준 결정적 날짜입니다.": {
+      "en": "With AI chip rules and governance audits in focus today, this pivotal date shows how procedural justice and an independent press safeguard democratic society.",
+      "zh": "在AI芯片监管与治理审计备受关注的今天，这一关键日期证明了程序正义与新闻独立是民主社会的安全阀。",
+      "zh-pinyin": "<ruby>程<rt>chéng</rt></ruby><ruby>序<rt>xù</rt></ruby><ruby>正<rt>zhèng</rt></ruby><ruby>义<rt>yì</rt></ruby><ruby>与<rt>yǔ</rt></ruby><ruby>新<rt>xīn</rt></ruby><ruby>闻<rt>wén</rt></ruby><ruby>独<rt>dú</rt></ruby><ruby>立<rt>lì</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>民<rt>mín</rt></ruby><ruby>主<rt>zhǔ</rt></ruby><ruby>社<rt>shè</rt></ruby><ruby>会<rt>huì</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>安<rt>ān</rt></ruby><ruby>全<rt>quán</rt></ruby><ruby>阀<rt>fá</rt></ruby>。",
+      "ja": "AIチップ規制とガバナンス検証が焦点の今日、手続き的正義と報道の独立が民主社会の安全弁であることを示した決定的な日付です。",
+      "es": "Con la regulación de chips de IA y las auditorías en el centro, esta fecha demuestra cómo la justicia procesal y la prensa libre protegen la democracia.",
+      "keepOriginal": false
+    }
+  },
+  "keepOriginal": {},
+  "literaryKept": []
+}

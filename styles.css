@@ -14372,7 +14372,7 @@ body[data-theme="espresso-dark"] .ref-lib-nav-btn-450 { color: #f5ece2; }
   .ref-drawer-450 { top: auto; height: 82vh; width: 100%; border-left: none; border-top: 1px solid rgba(15,23,42,0.2); border-radius: 16px 16px 0 0; }
 }
 
-/* === Phase 4.67: #refLibDrawer450 espresso-dark 고대비 수정 (4.5:1+) === */
+/* === Phase 4.69: #refLibDrawer450 espresso-dark 고대비 수정 (4.5:1+) === */
 [data-theme="espresso-dark"] .ref-drawer-450,
 [data-theme="espresso-dark"] .ref-drawer-450 * {
   box-sizing: border-box;
@@ -14445,7 +14445,7 @@ body[data-theme="espresso-dark"] .ref-lib-nav-btn-450 { color: #f5ece2; }
   border-color: rgba(245,236,226,0.35);
 }
 
-/* === Phase 4.67: 3개 테마 자동 적응형 영구 하이라이트 === */
+/* === Phase 4.69: 3개 테마 자동 적응형 영구 하이라이트 === */
 mark.pkos-hl-452 {
   border-radius: 4px;
   padding: 0 2px;
@@ -14498,7 +14498,7 @@ html[data-theme="espresso-dark"] mark.pkos-hl-452[data-hl-c="4"] { background: #
   background: #4a3d33;
 }
 
-/* === Phase 4.67: FF 3단계 큐 & 플래시카드 사전/등급 배지 === */
+/* === Phase 4.69: FF 3단계 큐 & 플래시카드 사전/등급 배지 === */
 .ff-stage-grid-452 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -14586,7 +14586,7 @@ html[data-theme="espresso-dark"] mark.pkos-hl-452[data-hl-c="4"] { background: #
   color: #f5ece2;
 }
 
-/* === Phase 4.67: 팟캐스트 에피소드 STAR 400자 요약 패널 (3테마 4.5:1+ 대비) === */
+/* === Phase 4.69: 팟캐스트 에피소드 STAR 400자 요약 패널 (3테마 4.5:1+ 대비) === */
 .pod-star-panel-453 {
   position: fixed;
   right: 14px;
@@ -14666,7 +14666,7 @@ html[data-theme="espresso-dark"] .pod-star-step-453 {
   }
 }
 
-/* === Phase 4.67: 좌측 고정 컴팩트 색감 전환 바 === */
+/* === Phase 4.69: 좌측 고정 컴팩트 색감 전환 바 === */
 #leftThemeRail456 {
   position: fixed;
   left: 10px;
@@ -14724,7 +14724,7 @@ html[data-theme="espresso-dark"] .theme-rail-btn-456 {
   }
 }
 
-/* === Phase 4.67: 컴팩트 팟캐스트 STAR 패널 + 타임스탬프 탭 === */
+/* === Phase 4.69: 컴팩트 팟캐스트 STAR 패널 + 타임스탬프 탭 === */
 .pod-star-panel-453 {
   max-height: 46vh !important;
 }
@@ -14762,7 +14762,7 @@ html[data-theme="espresso-dark"] .theme-rail-btn-456 {
   color: inherit;
 }
 
-/* === Phase 4.67: OPIc 전용 플래시카드 학습 덱 (영어·중국어) === */
+/* === Phase 4.69: OPIc 전용 플래시카드 학습 덱 (영어·중국어) === */
 #opicDeckSection459 {
   margin-top: 14px;
   padding: 14px;
@@ -14849,7 +14849,7 @@ html[data-theme="espresso-dark"] .opic-card-459 {
   font-weight: 700;
 }
 
-/* === Phase 4.67: OPIc 4개국어 독립 대분류 (#opic4Section461) === */
+/* === Phase 4.69: OPIc 4개국어 독립 대분류 (#opic4Section461) === */
 #opic4Section461 {
   margin: 12px auto;
   padding: 16px;
@@ -14917,7 +14917,7 @@ html[data-theme="espresso-dark"] .opic4-card-461 {
   .opic4-grid-461 { grid-template-columns: 1fr; }
 }
 
-/* Phase 4.67: OPIc Coaching Panel + Motivation Strip + Weather Source Panel */
+/* Phase 4.69: OPIc Coaching Panel + Motivation Strip + Weather Source Panel */
 #opicTipsPanel462 {
   margin: 10px 0 14px;
   padding: 12px 14px;
@@ -15021,7 +15021,7 @@ html[data-theme="espresso-dark"] #weatherSourcePanel462 {
   margin-left: 8px;
 }
 
-/* Phase 4.67: Automation Health Panel + Free Dictionary Enrichment */
+/* Phase 4.69: Automation Health Panel + Free Dictionary Enrichment */
 #autoHealthOpenBtn464 {
   position: fixed;
   right: 12px;
@@ -15091,7 +15091,7 @@ html[data-theme="espresso-dark"] #autoHealthPanel464 {
   font-size: 13px;
 }
 
-/* Phase 4.67: Multi-Period Insight Banner + Search AI Mode */
+/* Phase 4.69: Multi-Period Insight Banner + Search AI Mode */
 #periodInsightBanner465 {
   margin: 10px 0 12px;
   padding: 12px 14px;
@@ -15197,4 +15197,69 @@ details.p465-fold {
 details.p465-fold > summary {
   cursor: pointer;
   font-weight: 600;
+}
+
+
+/* Phase 4.69 */
+#navGroupPills418 {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+}
+#navGroupPills418 > .nav-group-item {
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  position: relative !important;
+}
+#navGroupPills418 .nav-group-btn,
+#navGroupPills418 .ref-lib-nav-btn-450 {
+  margin: 0 !important;
+  white-space: nowrap !important;
+}
+#weatherSourcePanel462 {
+  background: rgba(15, 23, 42, 0.82) !important;
+  color: #f5f8fc !important;
+  border: 1px solid rgba(148, 163, 184, 0.45) !important;
+}
+#weatherSourcePanel462 strong {
+  color: #ffffff !important;
+}
+#weatherSourcePanel462 a {
+  color: #93c5fd !important;
+  font-weight: 600 !important;
+  text-decoration: underline !important;
+}
+#podStarBtn453 {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+  padding: 5px 11px !important;
+  border-radius: 999px !important;
+  background: #0f766e !important;
+  color: #ffffff !important;
+  border: 1px solid #0d9488 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+}
+html[data-theme="espresso-dark"] #podStarBtn453 {
+  background: #d4a373 !important;
+  color: #1f1713 !important;
+  border-color: #e6be94 !important;
+}
+.p468-stage-badge {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid rgba(15, 118, 110, 0.4);
+  background: rgba(15, 118, 110, 0.12);
 }

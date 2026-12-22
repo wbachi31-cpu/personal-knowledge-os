@@ -3,7 +3,7 @@
   "generatedAt": "2026-12-22T03:23:51Z",
   "architecture": "on-demand-manifest-lazy-loading",
   "totalChunks": 24,
-  "totalBytes": 21275878,
+  "totalBytes": 21313044,
   "chunks": [
     {
       "id": "core-ui",
@@ -329,7 +329,7 @@
         "detail",
         "map"
       ],
-      "bytes": 50491,
+      "bytes": 87657,
       "dates": [
         "2026-12-22"
       ]

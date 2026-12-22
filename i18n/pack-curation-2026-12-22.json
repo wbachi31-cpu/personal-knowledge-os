@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "4.37",
+  "schemaVersion": "4.41",
   "date": "2026-12-22",
   "scope": "curation",
   "exact": {
@@ -584,6 +584,377 @@
       "ja": "AIチップ規制とガバナンス検証が焦点の今日、手続き的正義と報道の独立が民主社会の安全弁であることを示した決定的な日付です。",
       "es": "Con la regulación de chips de IA y las auditorías en el centro, esta fecha demuestra cómo la justicia procesal y la prensa libre protegen la democracia.",
       "keepOriginal": false
+    },
+    "AI 데이터센터 냉각 인수전": {
+      "en": "AI Data Center Cooling Buyout",
+      "zh": "AI数据中心冷却收购战",
+      "zh-pinyin": "AI<ruby>数<rt>shù</rt></ruby><ruby>据<rt>jù</rt></ruby><ruby>中<rt>zhōng</rt></ruby><ruby>心<rt>xīn</rt></ruby><ruby>冷<rt>lěng</rt></ruby><ruby>却<rt>què</rt></ruby><ruby>收<rt>shōu</rt></ruby><ruby>购<rt>gòu</rt></ruby><ruby>战<rt>zhàn</rt></ruby>",
+      "ja": "AIデータセンター冷却買収戦",
+      "es": "Adquisición en refrigeración de centros de datos IA"
+    },
+    "그림1 · 사진1 · 시1 · 과학사·우주1 · 명언2 · 영화1 · 만화1 · 한국사·전통1 · 음식·문화사1 · 국어·어원1 · 세계사1": {
+      "en": "Art 1 · Photo 1 · Poem 1 · Science 1 · Quotes 2 · Film 1 · Manga 1 · Korean History 1 · Food 1 · Word Origin 1 · World History 1",
+      "zh": "画作1 · 摄影1 · 诗1 · 科学史1 · 名言2 · 电影1 · 漫画1 · 韩国史1 · 饮食史1 · 词源1 · 世界史1",
+      "zh-pinyin": "<ruby>画<rt>huà</rt></ruby><ruby>作<rt>zuò</rt></ruby>1·<ruby>摄<rt>shè</rt></ruby><ruby>影<rt>yǐng</rt></ruby>1·<ruby>诗<rt>shī</rt></ruby>1·<ruby>科<rt>kē</rt></ruby><ruby>学<rt>xué</rt></ruby>1·<ruby>名<rt>míng</rt></ruby><ruby>言<rt>yán</rt></ruby>2·<ruby>电<rt>diàn</rt></ruby><ruby>影<rt>yǐng</rt></ruby>1·<ruby>漫<rt>màn</rt></ruby><ruby>画<rt>huà</rt></ruby>1·<ruby>韩<rt>hán</rt></ruby><ruby>国<rt>guó</rt></ruby><ruby>史<rt>shǐ</rt></ruby>1·<ruby>饮<rt>yǐn</rt></ruby><ruby>食<rt>shí</rt></ruby>1·<ruby>词<rt>cí</rt></ruby><ruby>源<rt>yuán</rt></ruby>1·<ruby>世<rt>shì</rt></ruby><ruby>界<rt>jiè</rt></ruby><ruby>史<rt>shǐ</rt></ruby>1",
+      "ja": "絵画1・写真1・詩1・科学史1・名言2・映画1・漫画1・韓国史1・食文化史1・語源1・世界史1",
+      "es": "Arte 1 · Foto 1 · Poema 1 · Ciencia 1 · Citas 2 · Cine 1 · Manga 1 · Historia de Corea 1 · Gastronomía 1 · Origen 1 · Historia mundial 1"
+    },
+    "상단 날짜(12/15(화)~12/22(화))를 바꿀 때마다 12개 카드(2열 6행)가 그날의 뉴스·한국사·음식문화사·On This Day 과학사·세계사·확장 인물 풀(36명)로 통째로 교체됩니다. (매주 일요일 저녁 8시경 주간 베스트 12종 채팅 알림)": {
+      "en": "Switching the top date (Dec 15–Dec 22) replaces all 12 cards (2×6 grid) with that day’s news, Korean history, food history, On This Day science, world history, and figures (36-person pool).",
+      "zh": "切换顶部日期（12/15~12/22）时，12张卡片（2列6行）将整体替换为当日新闻、韩国史、饮食文化史、科学史、世界史与人物精选。",
+      "zh-pinyin": "<ruby>切<rt>qiē</rt></ruby><ruby>换<rt>huàn</rt></ruby><ruby>顶<rt>dǐng</rt></ruby><ruby>部<rt>bù</rt></ruby><ruby>日<rt>rì</rt></ruby><ruby>期<rt>qī</rt></ruby>12/15–12/22，<ruby>12<rt>12</rt></ruby><ruby>张<rt>zhāng</rt></ruby><ruby>卡<rt>kǎ</rt></ruby><ruby>片<rt>piàn</rt></ruby><ruby>整<rt>zhěng</rt></ruby><ruby>体<rt>tǐ</rt></ruby><ruby>替<rt>tì</rt></ruby><ruby>换<rt>huàn</rt></ruby><ruby>为<rt>wéi</rt></ruby><ruby>当<rt>dāng</rt></ruby><ruby>日<rt>rì</rt></ruby><ruby>精<rt>jīng</rt></ruby><ruby>选<rt>xuǎn</rt></ruby>。",
+      "ja": "上部の日付（12/15〜12/22）を切り替えるたび、12枚（2列6行）のカードがその日のニュース・韓国史・食文化史・科学史・世界史・人物プールに丸ごと差し替わります。",
+      "es": "Al cambiar la fecha superior (15–22 dic), las 12 tarjetas (2×6) se actualizan por completo con historia, ciencia, cultura y figuras de ese día."
+    },
+    "통일신라 · 751~774": {
+      "en": "Unified Silla · 751–774",
+      "zh": "统一新罗 · 751~774",
+      "zh-pinyin": "<ruby>统<rt>tǒng</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>新<rt>xīn</rt></ruby><ruby>罗<rt>luó</rt></ruby> · 751–774",
+      "ja": "統一新羅・751〜774",
+      "es": "Silla Unificada · 751–774"
+    },
+    "김대성(창건 발원)·신라 석공 장인들": {
+      "en": "Kim Dae-seong (patron) & Silla master stonemasons",
+      "zh": "金大城（发起修建）及新罗石匠",
+      "zh-pinyin": "<ruby>金<rt>jīn</rt></ruby><ruby>大<rt>dà</rt></ruby><ruby>城<rt>chéng</rt></ruby>（<ruby>发<rt>fā</rt></ruby><ruby>起<rt>qǐ</rt></ruby>）<ruby>与<rt>yǔ</rt></ruby><ruby>新<rt>xīn</rt></ruby><ruby>罗<rt>luó</rt></ruby><ruby>石<rt>shí</rt></ruby><ruby>匠<rt>jiàng</rt></ruby>",
+      "ja": "金大城（発願）・新羅の石工たち",
+      "es": "Kim Dae-seong (promotor) y canteros de Silla"
+    },
+    "751~774년 (통일신라 경덕왕~혜공왕)": {
+      "en": "751–774 CE (Kings Gyeongdeok to Hyegong, Unified Silla)",
+      "zh": "751~774年（统一新罗景德王至惠恭王）",
+      "zh-pinyin": "751–774<ruby>年<rt>nián</rt></ruby>（<ruby>统<rt>tǒng</rt></ruby><ruby>一<rt>yī</rt></ruby><ruby>新<rt>xīn</rt></ruby><ruby>罗<rt>luó</rt></ruby>）",
+      "ja": "751〜774年（統一新羅・景徳王〜恵恭王）",
+      "es": "751–774 d. C. (Reyes Gyeongdeok a Hyegong, Silla)"
+    },
+    "경상북도 경주시 토함산": {
+      "en": "Mt. Toham, Gyeongju, North Gyeongsang",
+      "zh": "庆尚北道庆州市吐含山",
+      "zh-pinyin": "<ruby>庆<rt>qìng</rt></ruby><ruby>州<rt>zhōu</rt></ruby><ruby>吐<rt>tǔ</rt></ruby><ruby>含<rt>hán</rt></ruby><ruby>山<rt>shān</rt></ruby>",
+      "ja": "慶尚北道慶州市・吐含山",
+      "es": "Monte Toham, Gyeongju, Gyeongsang del Norte"
+    },
+    "화강암 360여 개로 돔을 쌓아 올린 인공 석굴 사찰": {
+      "en": "An artificial stone grotto temple built with a dome of ~360 granite blocks",
+      "zh": "用360余块花岗岩砌成穹顶的人工石窟寺院",
+      "zh-pinyin": "360<ruby>余<rt>yú</rt></ruby><ruby>块<rt>kuài</rt></ruby><ruby>花<rt>huā</rt></ruby><ruby>岗<rt>gǎng</rt></ruby><ruby>岩<rt>yán</rt></ruby><ruby>人<rt>rén</rt></ruby><ruby>工<rt>gōng</rt></ruby><ruby>石<rt>shí</rt></ruby><ruby>窟<rt>kū</rt></ruby>",
+      "ja": "約360個の花崗岩でドームを組んだ人工石窟寺院",
+      "es": "Templo en gruta artificial con cúpula de unos 360 bloques de granito"
+    },
+    "치밀한 기하학 설계와 하중 분산·습도 조절 공학 적용": {
+      "en": "Precision geometric design with load-distribution and humidity-control engineering",
+      "zh": "运用精密几何设计、荷载分散与湿度调节工程",
+      "zh-pinyin": "<ruby>精<rt>jīng</rt></ruby><ruby>密<rt>mì</rt></ruby><ruby>几<rt>jǐ</rt></ruby><ruby>何<rt>hé</rt></ruby><ruby>与<rt>yǔ</rt></ruby><ruby>湿<rt>shī</rt></ruby><ruby>度<rt>dù</rt></ruby><ruby>控<rt>kòng</rt></ruby><ruby>制<rt>zhì</rt></ruby><ruby>工<rt>gōng</rt></ruby><ruby>程<rt>chéng</rt></ruby>",
+      "ja": "緻密な幾何学設計と荷重分散・湿度調整工学を適用",
+      "es": "Diseño geométrico preciso con ingeniería de carga y control de humedad"
+    },
+    "전생·현생 부모를 기리고 나라의 평안을 염원": {
+      "en": "Built to honor past and present parents and pray for the nation’s peace",
+      "zh": "缅怀前世今生父母并祈愿国家平安",
+      "zh-pinyin": "<ruby>纪<rt>jì</rt></ruby><ruby>念<rt>niàn</rt></ruby><ruby>父<rt>fù</rt></ruby><ruby>母<rt>mǔ</rt></ruby><ruby>祈<rt>qí</rt></ruby><ruby>愿<rt>yuàn</rt></ruby><ruby>平<rt>píng</rt></ruby><ruby>安<rt>ān</rt></ruby>",
+      "ja": "前世・現世の父母を偲び、国の平安を願って建立",
+      "es": "Para honrar a sus padres y rogar por la paz del reino"
+    },
+    "“백지장도 맞들면 낫다.” — 정밀한 석재 가공과 공학적 분업이 만든 1,200년의 내구성.": {
+      "en": "“Many hands make light work.” — Precision stonework and division of labor created 1,200 years of durability.",
+      "zh": "“众人拾柴火焰高。”——精密石材加工与工程分工造就了1200年的耐久力。",
+      "zh-pinyin": "“<ruby>众<rt>zhòng</rt></ruby><ruby>人<rt>rén</rt></ruby><ruby>拾<rt>shí</rt></ruby><ruby>柴<rt>chái</rt></ruby><ruby>火<rt>huǒ</rt></ruby><ruby>焰<rt>yàn</rt></ruby><ruby>高<rt>gāo</rt></ruby>”——<ruby>精<rt>jīng</rt></ruby><ruby>密<rt>mì</rt></ruby><ruby>分<rt>fēn</rt></ruby><ruby>工<rt>gōng</rt></ruby><ruby>造<rt>zào</rt></ruby><ruby>就<rt>jiù</rt></ruby>1200<ruby>年<rt>nián</rt></ruby><ruby>耐<rt>nài</rt></ruby><ruby>久<rt>jiǔ</rt></ruby>。",
+      "ja": "「白紙も二人で持てば軽い」— 精密な石材加工と分業が生んだ1,200年の耐久性。",
+      "es": "«Entre dos se lleva mejor hasta una hoja». La precisión y división del trabajo lograron 1.200 años de solidez."
+    },
+    "이미지 라이선스: CC BY-SA / Public Reference": {
+      "en": "Image License: CC BY-SA / Public Reference",
+      "zh": "图片许可：CC BY-SA / 公共参考",
+      "zh-pinyin": "<ruby>图<rt>tú</rt></ruby><ruby>片<rt>piàn</rt></ruby><ruby>许<rt>xǔ</rt></ruby><ruby>可<rt>kě</rt></ruby>：CC BY-SA / Public Reference",
+      "ja": "画像ライセンス: CC BY-SA / Public Reference",
+      "es": "Licencia de imagen: CC BY-SA / Referencia pública"
+    },
+    "동아시아 교차": {
+      "en": "East Asian Crossroad",
+      "zh": "东亚交汇",
+      "zh-pinyin": "<ruby>东<rt>dōng</rt></ruby><ruby>亚<rt>yà</rt></ruby><ruby>交<rt>jiāo</rt></ruby><ruby>汇<rt>huì</rt></ruby>",
+      "ja": "東アジアの交差",
+      "es": "Cruce de Asia Oriental"
+    },
+    "유래 복수 설(중국 납면 기원설 · 일본 인스턴트화 · 한국 매운맛 정착)": {
+      "en": "Multiple Origins (Chinese lamian · Japanese instant ramen · Korean spicy broth)",
+      "zh": "多重起源说（中国拉面起源 · 日本速食化 · 韩国辣汤定型）",
+      "zh-pinyin": "<ruby>多<rt>duō</rt></ruby><ruby>重<rt>chóng</rt></ruby><ruby>起<rt>qǐ</rt></ruby><ruby>源<rt>yuán</rt></ruby>（<ruby>中<rt>zhōng</rt></ruby><ruby>国<rt>guó</rt></ruby><ruby>拉<rt>lā</rt></ruby><ruby>面<rt>miàn</rt></ruby>·<ruby>日<rt>rì</rt></ruby><ruby>本<rt>běn</rt></ruby><ruby>速<rt>sù</rt></ruby><ruby>食<rt>shí</rt></ruby>·<ruby>韩<rt>hán</rt></ruby><ruby>国<rt>guó</rt></ruby><ruby>辣<rt>là</rt></ruby><ruby>汤<rt>tāng</rt></ruby>）",
+      "ja": "複数起源説（中国拉麺起源・日本インスタント化・韓国の旨辛定着）",
+      "es": "Orígenes múltiples (lamian chino · ramen instantáneo japonés · caldo picante coreano)"
+    },
+    "유래에 대해서는 ① 중국의 손으로 뽑는 면 ‘라몐(拉麵)’ 전파설이 가장 유력하며, ② 1958년 안도 모모후쿠가 치킨라멘으로 인스턴트화했고, ③ 1963년 한국에 도입된 뒤 얼큰한 고춧가루·국물 문화와 결합해 독자적 장르(K-라면)로 발전했습니다.": {
+      "en": "① The hand-pulled Chinese lamian theory is strongest; ② Momofuku Ando invented instant ramen in 1958; ③ introduced to Korea in 1963, it merged with spicy red-pepper broth culture into K-ramyeon.",
+      "zh": "① 中国手工拉面传播说最为有力；② 1958年安藤百福发明鸡汁方便面；③ 1963年传入韩国后与辣汤文化结合，发展出K-拉面。",
+      "zh-pinyin": "①<ruby>中<rt>zhōng</rt></ruby><ruby>国<rt>guó</rt></ruby><ruby>拉<rt>lā</rt></ruby><ruby>面<rt>miàn</rt></ruby><ruby>说<rt>shuō</rt></ruby>；②1958<ruby>安<rt>ān</rt></ruby><ruby>藤<rt>téng</rt></ruby><ruby>百<rt>bǎi</rt></ruby><ruby>福<rt>fú</rt></ruby><ruby>发<rt>fā</rt></ruby><ruby>明<rt>míng</rt></ruby><ruby>方<rt>fāng</rt></ruby><ruby>便<rt>biàn</rt></ruby><ruby>面<rt>miàn</rt></ruby>；③1963<ruby>传<rt>chuán</rt></ruby><ruby>入<rt>rù</rt></ruby><ruby>韩<rt>hán</rt></ruby><ruby>国<rt>guó</rt></ruby><ruby>形<rt>xíng</rt></ruby><ruby>成<rt>chéng</rt></ruby>K-<ruby>拉<rt>lā</rt></ruby><ruby>面<rt>miàn</rt></ruby>。",
+      "ja": "①中国の手延べ麺「拉麺」伝播説が有力、②1958年に安藤百福がチキンラーメンを発明、③1963年に韓国へ渡り旨辛スープ文化と結びつきK-ラーメンへ発展しました。",
+      "es": "① Destaca el origen en el lamian chino; ② en 1958 Momofuku Ando creó el ramen instantáneo; ③ en 1963 llegó a Corea y evolucionó al K-ramyeon picante."
+    },
+    "1950년대: 구황·간편식 (안도 모모후쿠 치킨라멘 개발),1970~80년대: 컵라면 대중화와 한국 매운 국물 맛 표준화,2020년대: 글로벌 한류 대표 간편식 수출 품목 성장": {
+      "en": "1950s: Post-war quick meal (Chikin Ramen) · 1970s–80s: Cup noodles & spicy Korean broth standard · 2020s: Global K-food export icon",
+      "zh": "1950年代：救荒速食（鸡汁拉面） · 1970~80年代：杯面普及与韩式辣汤定型 · 2020年代：全球韩流代表出口食品",
+      "zh-pinyin": "1950s:<ruby>速<rt>sù</rt></ruby><ruby>食<rt>shí</rt></ruby> · 1970–80s:<ruby>杯<rt>bēi</rt></ruby><ruby>面<rt>miàn</rt></ruby><ruby>普<rt>pǔ</rt></ruby><ruby>及<rt>jí</rt></ruby> · 2020s:<ruby>全<rt>quán</rt></ruby><ruby>球<rt>qiú</rt></ruby><ruby>出<rt>chū</rt></ruby><ruby>口<rt>kǒu</rt></ruby>",
+      "ja": "1950年代：手軽な保存食（チキンラーメン開発）、1970〜80年代：カップ麺普及と韓国旨辛味の定着、2020年代：世界的な韓流輸出食品へ成長",
+      "es": "1950s: comida rápida de posguerra · 1970s–80s: fideos en vaso y caldo picante · 2020s: icono global de exportación coreana"
+    },
+    "이마트·편의점·설 선물세트 유통 혁신과 맞물려 한국식 간편식(HMR) 생태계의 상징이 되었습니다.": {
+      "en": "Paired with Emart, convenience stores, and holiday gift sets, it became a symbol of Korea’s home meal replacement (HMR) ecosystem.",
+      "zh": "与易买得、便利店及年货礼盒创新结合，成为韩国便捷餐食（HMR）生态的象征。",
+      "zh-pinyin": "<ruby>与<rt>yǔ</rt></ruby><ruby>便<rt>biàn</rt></ruby><ruby>利<rt>lì</rt></ruby><ruby>店<rt>diàn</rt></ruby><ruby>礼<rt>lǐ</rt></ruby><ruby>盒<rt>hé</rt></ruby><ruby>结<rt>jié</rt></ruby><ruby>合<rt>hé</rt></ruby>，<ruby>成<rt>chéng</rt></ruby><ruby>为<rt>wéi</rt></ruby>HMR<ruby>生<rt>shēng</rt></ruby><ruby>态<rt>tài</rt></ruby><ruby>象<rt>xiàng</rt></ruby><ruby>征<rt>zhēng</rt></ruby>。",
+      "ja": "イーマートやコンビニ・旧正月ギフトの流通革新と結びつき、韓国式HMR生態系の象徴となりました。",
+      "es": "Junto con Emart, tiendas de conveniencia y estuches festivos, simboliza el ecosistema coreano de comida lista (HMR)."
+    },
+    "“금강산도 식후경.” — 일상 속 가장 가까운 한 그릇이 국경을 넘는 문화 코드가 됩니다.": {
+      "en": "“Even Mt. Geumgang is best seen after a meal.” — An everyday bowl crosses borders to become a cultural code.",
+      "zh": "“民以食为天。”——日常最贴近生活的一碗面，成为跨越国界的文化符号。",
+      "zh-pinyin": "“<ruby>民<rt>mín</rt></ruby><ruby>以<rt>yǐ</rt></ruby><ruby>食<rt>shí</rt></ruby><ruby>为<rt>wéi</rt></ruby><ruby>天<rt>tiān</rt></ruby>”——<ruby>一<rt>yī</rt></ruby><ruby>碗<rt>wǎn</rt></ruby><ruby>面<rt>miàn</rt></ruby><ruby>成<rt>chéng</rt></ruby><ruby>为<rt>wéi</rt></ruby><ruby>文<rt>wén</rt></ruby><ruby>化<rt>huà</rt></ruby><ruby>符<rt>fú</rt></ruby><ruby>号<rt>hào</rt></ruby>。",
+      "ja": "「花より団子」— 日常に最も近い一杯が国境を越える文化コードになります。",
+      "es": "«Barriga llena, corazón contento». Un plato cotidiano cruza fronteras y se vuelve cultura."
+    },
+    "이미지 라이선스: Public Reference": {
+      "en": "Image License: Public Reference",
+      "zh": "图片许可：公共参考",
+      "zh-pinyin": "<ruby>图<rt>tú</rt></ruby><ruby>片<rt>piàn</rt></ruby><ruby>许<rt>xǔ</rt></ruby><ruby>可<rt>kě</rt></ruby>：Public Reference",
+      "ja": "画像ライセンス: Public Reference",
+      "es": "Licencia de imagen: Referencia pública"
+    },
+    "옛말·어원": {
+      "en": "Old Word · Etymology",
+      "zh": "古语·词源",
+      "zh-pinyin": "<ruby>古<rt>gǔ</rt></ruby><ruby>语<rt>yǔ</rt></ruby>·<ruby>词<rt>cí</rt></ruby><ruby>源<rt>yuán</rt></ruby>",
+      "ja": "古語・語源",
+      "es": "Palabra antigua · Etimología"
+    },
+    "보람": {
+      "en": "Boram (Fulfillment)",
+      "zh": "Boram（成就感·收获）",
+      "zh-pinyin": "Boram（<ruby>成<rt>chéng</rt></ruby><ruby>就<rt>jiù</rt></ruby><ruby>感<rt>gǎn</rt></ruby>）",
+      "ja": "Boram（やりがい）",
+      "es": "Boram (Satisfacción)"
+    },
+    "1800~1900년대 시어": {
+      "en": "1800s–1900s Poetic Term",
+      "zh": "1800~1900年代诗语",
+      "zh-pinyin": "1800–1900<ruby>年<rt>nián</rt></ruby><ruby>代<rt>dài</rt></ruby><ruby>诗<rt>shī</rt></ruby><ruby>语<rt>yǔ</rt></ruby>",
+      "ja": "1800〜1900年代の詩語",
+      "es": "Término poético (1800–1900)"
+    },
+    "그날의 고된 준비가 드디어 값진 보람으로 돌아왔다.": {
+      "en": "That day’s hard preparation finally returned as a rewarding sense of fulfillment.",
+      "zh": "那天辛苦的准备终于化作了珍贵的成就与满足。",
+      "zh-pinyin": "<ruby>那<rt>nà</rt></ruby><ruby>天<rt>tiān</rt></ruby><ruby>辛<rt>xīn</rt></ruby><ruby>苦<rt>kǔ</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>准<rt>zhǔn</rt></ruby><ruby>备<rt>bèi</rt></ruby><ruby>终<rt>zhōng</rt></ruby><ruby>于<rt>yú</rt></ruby><ruby>化<rt>huà</rt></ruby><ruby>作<rt>zuò</rt></ruby><ruby>珍<rt>zhēn</rt></ruby><ruby>贵<rt>guì</rt></ruby><ruby>收<rt>shōu</rt></ruby><ruby>获<rt>huò</rt></ruby>。",
+      "ja": "あの日の苦労した準備が、ついに価値あるやりがいとなって返ってきた。",
+      "es": "Aquel arduo esfuerzo finalmente se convirtió en una valiosa satisfacción."
+    },
+    "보람: 노력 끝에 가슴에 남는 뿌듯한 값어치": {
+      "en": "Boram: proud inner worth left after sustained effort",
+      "zh": "Boram：努力后留在心底的充实价值感",
+      "zh-pinyin": "Boram：<ruby>努<rt>nǔ</rt></ruby><ruby>力<rt>lì</rt></ruby><ruby>后<rt>hòu</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>充<rt>chōng</rt></ruby><ruby>实<rt>shí</rt></ruby><ruby>价<rt>jià</rt></ruby><ruby>值<rt>zhí</rt></ruby>",
+      "ja": "Boram：努力の末に胸に残る誇らしい価値",
+      "es": "Boram: valía interior que deja el esfuerzo constante"
+    },
+    "결실: 과정을 거쳐 눈앞에 맺힌 구체적 성과": {
+      "en": "Gyeolsil (Fruit): concrete results earned through a process",
+      "zh": "Gyeolsil（硕果）：经历过程后结出的具体成果",
+      "zh-pinyin": "Gyeolsil：<ruby>具<rt>jù</rt></ruby><ruby>体<rt>tǐ</rt></ruby><ruby>成<rt>chéng</rt></ruby><ruby>果<rt>guǒ</rt></ruby>",
+      "ja": "結実：過程を経て目の前に結ばれた具体的成果",
+      "es": "Gyeolsil (Fruto): resultado concreto de un proceso"
+    },
+    "성취: 목표한 바를 실제로 이루어 낸 기쁨": {
+      "en": "Seongchwi (Achievement): the joy of reaching a goal",
+      "zh": "Seongchwi（成就）：实现目标后的喜悦",
+      "zh-pinyin": "Seongchwi：<ruby>实<rt>shí</rt></ruby><ruby>现<rt>xiàn</rt></ruby><ruby>目<rt>mù</rt></ruby><ruby>标<rt>biāo</rt></ruby><ruby>之<rt>zhī</rt></ruby><ruby>喜<rt>xǐ</rt></ruby>",
+      "ja": "成就：目標を実際に成し遂げた喜び",
+      "es": "Seongchwi (Logro): la alegría de cumplir una meta"
+    },
+    "중세국어 ‘보’(표시·자국) → 근대국어 ‘보람’(신표·기념) → 현대국어 ‘보람’(노력의 값어치·만족감)": {
+      "en": "Middle Korean “boram” (mark/trace) → Early Modern “boram” (token/memento) → Modern “boram” (worth & fulfillment)",
+      "zh": "中古韩语“标记·痕迹” → 近代“信物·纪念” → 现代“努力的价值与满足感”",
+      "zh-pinyin": "<ruby>标<rt>biāo</rt></ruby><ruby>记<rt>jì</rt></ruby> → <ruby>信<rt>xìn</rt></ruby><ruby>物<rt>wù</rt></ruby> → <ruby>努<rt>nǔ</rt></ruby><ruby>力<rt>lì</rt></ruby><ruby>价<rt>jià</rt></ruby><ruby>值<rt>zhí</rt></ruby>",
+      "ja": "中世韓国語「印・跡」→ 近代「しるし・記念」→ 現代「努力の価値・やりがい」",
+      "es": "Coreano medio (marca) → moderno temprano (recuerdo) → actual (valor y satisfacción)"
+    },
+    "조선 후기: ‘그 자리에 보람을 두다’(표시·자국을 남기다)": {
+      "en": "Late Joseon: “leave a boram at that spot” (leave a mark or sign)",
+      "zh": "朝鲜后期：“在原处留下标记”",
+      "zh-pinyin": "<ruby>朝<rt>cháo</rt></ruby><ruby>鲜<rt>xiān</rt></ruby><ruby>后<rt>hòu</rt></ruby><ruby>期<rt>qī</rt></ruby>：<ruby>留<rt>liú</rt></ruby><ruby>下<rt>xià</rt></ruby><ruby>标<rt>biāo</rt></ruby><ruby>记<rt>jì</rt></ruby>",
+      "ja": "朝鮮後期：「その場に印（ボラム）を置く」（跡を残す）",
+      "es": "Joseon tardío: «dejar un boram en ese lugar» (dejar una señal)"
+    },
+    "개화기~근대(1900년대): 신문·시에서 ‘수고의 보람’이라는 뜻으로 확장": {
+      "en": "Early 1900s: Expanded in newspapers and poems to mean “the reward of hard work”",
+      "zh": "开化期~近代（1900年代）：报刊诗歌中扩展为“辛劳的回报”",
+      "zh-pinyin": "1900s：<ruby>扩<rt>kuò</rt></ruby><ruby>展<rt>zhǎn</rt></ruby><ruby>为<rt>wéi</rt></ruby><ruby>辛<rt>xīn</rt></ruby><ruby>劳<rt>láo</rt></ruby><ruby>回<rt>huí</rt></ruby><ruby>报<rt>bào</rt></ruby>",
+      "ja": "開化期〜近代（1900年代）：新聞や詩で「苦労の甲斐」へと意味が拡張",
+      "es": "Inicios de 1900: se amplió en prensa y poesía a «la recompensa del esfuerzo»"
+    },
+    "현대: 하루의 노력과 성장을 평가하는 대표적인 긍정 어휘": {
+      "en": "Modern day: A signature positive word reflecting daily effort and growth",
+      "zh": "现代：衡量日常努力与成长的代表性积极词汇",
+      "zh-pinyin": "<ruby>现<rt>xiàn</rt></ruby><ruby>代<rt>dài</rt></ruby>：<ruby>积<rt>jī</rt></ruby><ruby>极<rt>jí</rt></ruby><ruby>词<rt>cí</rt></ruby><ruby>汇<rt>huì</rt></ruby>",
+      "ja": "現代：日々の努力と成長を映す代表的な前向き語彙",
+      "es": "Hoy: palabra positiva clave para valorar el esfuerzo diario"
+    },
+    "내면 만족·가치": {
+      "en": "Inner satisfaction & worth",
+      "zh": "内在满足与价值",
+      "zh-pinyin": "<ruby>内<rt>nèi</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>满<rt>mǎn</rt></ruby><ruby>足<rt>zú</rt></ruby>",
+      "ja": "内面の満足・価値",
+      "es": "Satisfacción interior"
+    },
+    "노력 끝에 가슴에 남는 뿌듯한 값어치": {
+      "en": "Proud inner worth remaining after effort",
+      "zh": "努力后留在心中的充实价值",
+      "zh-pinyin": "<ruby>努<rt>nǔ</rt></ruby><ruby>力<rt>lì</rt></ruby><ruby>后<rt>hòu</rt></ruby><ruby>价<rt>jià</rt></ruby><ruby>值<rt>zhí</rt></ruby>",
+      "ja": "努力の末に胸に残る誇らしい価値",
+      "es": "Valor que queda tras el esfuerzo"
+    },
+    "외부 수치·결과": {
+      "en": "External metrics & results",
+      "zh": "外部指标与结果",
+      "zh-pinyin": "<ruby>外<rt>wài</rt></ruby><ruby>部<rt>bù</rt></ruby><ruby>结<rt>jié</rt></ruby><ruby>果<rt>guǒ</rt></ruby>",
+      "ja": "外部の数値・結果",
+      "es": "Métricas externas"
+    },
+    "객관적으로 잴 수 있는 구체적 산출물": {
+      "en": "Tangible outputs that can be measured objectively",
+      "zh": "可以客观衡量的具体产出",
+      "zh-pinyin": "<ruby>可<rt>kě</rt></ruby><ruby>衡<rt>héng</rt></ruby><ruby>量<rt>liàng</rt></ruby><ruby>产<rt>chǎn</rt></ruby><ruby>出<rt>chū</rt></ruby>",
+      "ja": "客観的に測れる具体的な成果物",
+      "es": "Resultados concretos medibles objetivamente"
+    },
+    "보람차다 · 보람되다 · 보람스럽다": {
+      "en": "boramchada (rewarding) · boramdoeda (worthwhile) · boramseureopda (fulfilling)",
+      "zh": "充实而有意义 · 值得 · 富有成就感",
+      "zh-pinyin": "<ruby>充<rt>chōng</rt></ruby><ruby>实<rt>shí</rt></ruby> · <ruby>值<rt>zhí</rt></ruby><ruby>得<rt>de</rt></ruby> · <ruby>满<rt>mǎn</rt></ruby><ruby>足<rt>zú</rt></ruby>",
+      "ja": "やりがいがある · 意義深い · 誇らしい",
+      "es": "gratificante · valioso · satisfactorio"
+    },
+    "EN: a sense of reward (뿌듯한 보람) / fulfillment (충만한 만족감)": {
+      "en": "EN: a sense of reward / deep fulfillment",
+      "zh": "EN: a sense of reward（充实回报）/ fulfillment（满足感）",
+      "zh-pinyin": "EN: reward（<ruby>回<rt>huí</rt></ruby><ruby>报<rt>bào</rt></ruby>）/ fulfillment（<ruby>满<rt>mǎn</rt></ruby><ruby>足<rt>zú</rt></ruby>）",
+      "ja": "EN: a sense of reward（やりがい）/ fulfillment（充足感）",
+      "es": "EN: a sense of reward / fulfillment"
+    },
+    "(성취감) ·": {
+      "en": "(achievement) ·",
+      "zh": "（成就感）·",
+      "zh-pinyin": "（<ruby>成<rt>chéng</rt></ruby><ruby>就<rt>jiù</rt></ruby><ruby>感<rt>gǎn</rt></ruby>）·",
+      "ja": "（達成感）・",
+      "es": "(logro) ·"
+    },
+    "(가치)": {
+      "en": "(value)",
+      "zh": "（价值）",
+      "zh-pinyin": "（<ruby>价<rt>jià</rt></ruby><ruby>值<rt>zhí</rt></ruby>）",
+      "ja": "（価値）",
+      "es": "(valor)"
+    },
+    "노력 끝에 내면에 남는 뿌듯한 값어치를 강조하며, 외부 수치 결과인 성과와 구별됩니다.": {
+      "en": "It emphasizes the proud inner value left after effort, distinct from external numeric performance.",
+      "zh": "它强调努力后留在内心的充实价值，有别于外部量化绩效。",
+      "zh-pinyin": "<ruby>强<rt>qiáng</rt></ruby><ruby>调<rt>diào</rt></ruby><ruby>内<rt>nèi</rt></ruby><ruby>在<rt>zài</rt></ruby><ruby>价<rt>jià</rt></ruby><ruby>值<rt>zhí</rt></ruby>，<ruby>区<rt>qū</rt></ruby><ruby>别<rt>bié</rt></ruby><ruby>于<rt>yú</rt></ruby><ruby>外<rt>wài</rt></ruby><ruby>部<rt>bù</rt></ruby><ruby>数<rt>shù</rt></ruby><ruby>值<rt>zhí</rt></ruby>。",
+      "ja": "努力の末に内面に残る誇らしい価値を強調し、外部の数値結果である成果と区別されます。",
+      "es": "Destaca el valor interior tras el esfuerzo, distinto de los números externos."
+    },
+    "써보기 예문 (문학적 결):": {
+      "en": "Try-it Sentences (Literary Tone):",
+      "zh": "例句练习（文学语感）：",
+      "zh-pinyin": "<ruby>例<rt>lì</rt></ruby><ruby>句<rt>jù</rt></ruby><ruby>练<rt>liàn</rt></ruby><ruby>习<rt>xí</rt></ruby>：",
+      "ja": "例文（文学的ニュアンス）：",
+      "es": "Ejemplos (tono literario):"
+    },
+    "“매일 아침 뉴스를 정리하며 작은 배움의 보람을 느낀다.”": {
+      "en": "“Each morning, organizing the news brings me the quiet reward of small learning.”",
+      "zh": "“每天清晨整理新闻，都能感受到微小学习的满足与收获。”",
+      "zh-pinyin": "“<ruby>每<rt>měi</rt></ruby><ruby>天<rt>tiān</rt></ruby><ruby>整<rt>zhěng</rt></ruby><ruby>理<rt>lǐ</rt></ruby><ruby>新<rt>xīn</rt></ruby><ruby>闻<rt>wén</rt></ruby>，<ruby>感<rt>gǎn</rt></ruby><ruby>受<rt>shòu</rt></ruby><ruby>学<rt>xué</rt></ruby><ruby>习<rt>xí</rt></ruby><ruby>收<rt>shōu</rt></ruby><ruby>获<rt>huò</rt></ruby>。”",
+      "ja": "「毎朝ニュースを整理しながら、小さな学びのやりがいを感じる。」",
+      "es": "«Cada mañana, ordenar las noticias me deja la satisfacción de aprender algo pequeño.»"
+    },
+    "“힘들었던 프로젝트지만 팀원 모두가 보람찬 마무리를 지었다.”": {
+      "en": "“It was a tough project, yet the whole team closed it with genuine fulfillment.”",
+      "zh": "“虽然项目很艰难，但所有成员都收获了充实圆满的收尾。”",
+      "zh-pinyin": "“<ruby>虽<rt>suī</rt></ruby><ruby>然<rt>rán</rt></ruby><ruby>项<rt>xiàng</rt></ruby><ruby>目<rt>mù</rt></ruby><ruby>艰<rt>jiān</rt></ruby><ruby>难<rt>nán</rt></ruby>，<ruby>但<rt>dàn</rt></ruby><ruby>全<rt>quán</rt></ruby><ruby>队<rt>duì</rt></ruby><ruby>圆<rt>yuán</rt></ruby><ruby>满<rt>mǎn</rt></ruby><ruby>收<rt>shōu</rt></ruby><ruby>尾<rt>wěi</rt></ruby>。”",
+      "ja": "「大変なプロジェクトだったが、メンバー全員が充実した締めくくりを迎えた。」",
+      "es": "«Fue un proyecto duro, pero todo el equipo lo cerró con plena satisfacción.»"
+    },
+    "유럽 · 프랑스": {
+      "en": "Europe · France",
+      "zh": "欧洲 · 法国",
+      "zh-pinyin": "<ruby>欧<rt>ōu</rt></ruby><ruby>洲<rt>zhōu</rt></ruby> · <ruby>法<rt>fǎ</rt></ruby><ruby>国<rt>guó</rt></ruby>",
+      "ja": "ヨーロッパ・フランス",
+      "es": "Europa · Francia"
+    },
+    "알프레드 드레퓌스 대위·프랑스 군법회의·에밀 졸라": {
+      "en": "Capt. Alfred Dreyfus · French military court · Émile Zola",
+      "zh": "阿尔弗雷德·德雷福斯上尉 · 法国军事法庭 · 埃米尔·左拉",
+      "zh-pinyin": "<ruby>德<rt>dé</rt></ruby><ruby>雷<rt>léi</rt></ruby><ruby>福<rt>fú</rt></ruby><ruby>斯<rt>sī</rt></ruby>·<ruby>法<rt>fǎ</rt></ruby><ruby>国<rt>guó</rt></ruby><ruby>军<rt>jūn</rt></ruby><ruby>法<rt>fǎ</rt></ruby><ruby>庭<rt>tíng</rt></ruby>·<ruby>左<rt>zuǒ</rt></ruby><ruby>拉<rt>lā</rt></ruby>",
+      "ja": "アルフレド・ドレフュス大尉・仏軍法会議・エミール・ゾラ",
+      "es": "Capitán Alfred Dreyfus · tribunal militar francés · Émile Zola"
+    },
+    "1894년 12월 22일": {
+      "en": "December 22, 1894",
+      "zh": "1894年12月22日",
+      "zh-pinyin": "1894<ruby>年<rt>nián</rt></ruby>12<ruby>月<rt>yuè</rt></ruby>22<ruby>日<rt>rì</rt></ruby>",
+      "ja": "1894年12月22日",
+      "es": "22 de diciembre de 1894"
+    },
+    "프랑스 파리": {
+      "en": "Paris, France",
+      "zh": "法国巴黎",
+      "zh-pinyin": "<ruby>法<rt>fǎ</rt></ruby><ruby>国<rt>guó</rt></ruby><ruby>巴<rt>bā</rt></ruby><ruby>黎<rt>lí</rt></ruby>",
+      "ja": "フランス・パリ",
+      "es": "París, Francia"
+    },
+    "유대계 장교 반역죄 유죄 판결 및 12년 진실 공방": {
+      "en": "Wrongful treason conviction of a Jewish officer and 12-year battle for truth",
+      "zh": "犹太裔军官被判叛国罪及长达12年的真相之争",
+      "zh-pinyin": "<ruby>犹<rt>yóu</rt></ruby><ruby>太<rt>tài</rt></ruby><ruby>军<rt>jūn</rt></ruby><ruby>官<rt>guān</rt></ruby><ruby>案<rt>àn</rt></ruby><ruby>与<rt>yǔ</rt></ruby>12<ruby>年<rt>nián</rt></ruby><ruby>真<rt>zhēn</rt></ruby><ruby>相<rt>xiàng</rt></ruby><ruby>之<rt>zhī</rt></ruby><ruby>争<rt>zhēng</rt></ruby>",
+      "ja": "ユダヤ系将校への反逆罪有罪判決と12年間の真実攻防",
+      "es": "Condena injusta por traición a un oficial judío y 12 años buscando la verdad"
+    },
+    "에밀 졸라 공개서한 ‘나는 고발한다’로 재심 여론 결집 → 1906년 무죄": {
+      "en": "Émile Zola’s open letter “J’Accuse…!” rallied public support → exonerated in 1906",
+      "zh": "左拉发表公开信《我控诉》凝聚重审舆论 → 1906年昭雪无罪",
+      "zh-pinyin": "<ruby>左<rt>zuǒ</rt></ruby><ruby>拉<rt>lā</rt></ruby>《<ruby>我<rt>wǒ</rt></ruby><ruby>控<rt>kòng</rt></ruby><ruby>诉<rt>sù</rt></ruby>》→ 1906<ruby>年<rt>nián</rt></ruby><ruby>无<rt>wú</rt></ruby><ruby>罪<rt>zuì</rt></ruby>",
+      "ja": "ゾラの公開書簡『私は弾劾する』で再審世論が結集 → 1906年無罪",
+      "es": "La carta «J’Accuse…!» de Zola impulsó el nuevo juicio → absuelto en 1906"
+    },
+    "반유대주의 편견과 군부 은폐에 맞선 법치·언론 독립": {
+      "en": "Rule of law and press freedom against antisemitic bias and military cover-up",
+      "zh": "反对反犹偏见与军方掩盖，捍卫法治与新闻独立",
+      "zh-pinyin": "<ruby>反<rt>fǎn</rt></ruby><ruby>对<rt>duì</rt></ruby><ruby>偏<rt>piān</rt></ruby><ruby>见<rt>jiàn</rt></ruby>，<ruby>捍<rt>hàn</rt></ruby><ruby>卫<rt>wèi</rt></ruby><ruby>法<rt>fǎ</rt></ruby><ruby>治<rt>zhì</rt></ruby><ruby>与<rt>yǔ</rt></ruby><ruby>新<rt>xīn</rt></ruby><ruby>闻<rt>wén</rt></ruby><ruby>独<rt>dú</rt></ruby><ruby>立<rt>lì</rt></ruby>",
+      "ja": "反ユダヤ主義的偏見と軍の隠蔽に抗った法治・報道の独立",
+      "es": "Estado de derecho y prensa libre frente al prejuicio y el encubrimiento militar"
+    },
+    "알프레드 드레퓌스 (당사자) · 에밀 졸라 (소설가·고발장 기고) · 조르주 클레망소 (언론인)": {
+      "en": "Alfred Dreyfus (accused) · Émile Zola (novelist) · Georges Clemenceau (journalist)",
+      "zh": "阿尔弗雷德·德雷福斯（当事人）· 埃米尔·左拉（作家）· 乔治·克列孟梭（记者）",
+      "zh-pinyin": "<ruby>德<rt>dé</rt></ruby><ruby>雷<rt>léi</rt></ruby><ruby>福<rt>fú</rt></ruby><ruby>斯<rt>sī</rt></ruby>·<ruby>左<rt>zuǒ</rt></ruby><ruby>拉<rt>lā</rt></ruby>·<ruby>克<rt>kè</rt></ruby><ruby>列<rt>liè</rt></ruby><ruby>孟<rt>mèng</rt></ruby><ruby>梭<rt>suō</rt></ruby>",
+      "ja": "アルフレド・ドレフュス・エミール・ゾラ（小説家）・ジョルジュ・クレマンソー（記者）",
+      "es": "Alfred Dreyfus · Émile Zola (escritor) · Georges Clemenceau (periodista)"
+    },
+    "공통점: 조직 내부의 잘못된 판단과 여론 왜곡을 데이터·증거로 바로잡는 과정. 차이점: 1894년엔 종이 신문과 공개서한이 핵심이었고, 오늘날엔 AI·디지털 감사 체계가 그 역할을 맡습니다.": {
+      "en": "Similar: correcting flawed internal judgment and distortion with evidence. Different: in 1894 print papers led; today AI and digital audit systems fill that role.",
+      "zh": "相同：用证据纠正组织误判与舆论扭曲。不同：1894年靠报纸公开信，今天靠AI与数字审计。",
+      "zh-pinyin": "<ruby>相<rt>xiāng</rt></ruby><ruby>同<rt>tóng</rt></ruby>：<ruby>证<rt>zhèng</rt></ruby><ruby>据<rt>jù</rt></ruby><ruby>纠<rt>jiū</rt></ruby><ruby>错<rt>cuò</rt></ruby>；<ruby>不<rt>bù</rt></ruby><ruby>同<rt>tóng</rt></ruby>：1894<ruby>报<rt>bào</rt></ruby><ruby>纸<rt>zhǐ</rt></ruby>，<ruby>今<rt>jīn</rt></ruby><ruby>天<rt>tiān</rt></ruby>AI<ruby>审<rt>shěn</rt></ruby><ruby>计<rt>jì</rt></ruby>。",
+      "ja": "共通点：証拠で組織の誤判と世論の歪みを正す点。相違点：1894年は新聞と公開書簡、現代はAI・デジタル監査がその役割を担います。",
+      "es": "Similitud: corregir errores internos con pruebas. Diferencia: en 1894 fue la prensa impresa; hoy son la IA y auditoría digital."
+    },
+    "같은 해 1894년 조선에서는 동학농민운동과 갑오개혁이 일어나 근대 제도로의 큰 전환을 겪고 있었습니다.": {
+      "en": "In that same year (1894), Joseon experienced the Donghak Peasant Revolution and Gabo Reform, marking a major shift toward modern institutions.",
+      "zh": "同年1894年，朝鲜半岛发生东学农民运动与甲午改革，开启向近代制度的重大转型。",
+      "zh-pinyin": "1894<ruby>年<rt>nián</rt></ruby><ruby>朝<rt>cháo</rt></ruby><ruby>鲜<rt>xiān</rt></ruby><ruby>东<rt>dōng</rt></ruby><ruby>学<rt>xué</rt></ruby><ruby>运<rt>yùn</rt></ruby><ruby>动<rt>dòng</rt></ruby><ruby>与<rt>yǔ</rt></ruby><ruby>甲<rt>jiǎ</rt></ruby><ruby>午<rt>wǔ</rt></ruby><ruby>改<rt>gǎi</rt></ruby><ruby>革<rt>gé</rt></ruby>。",
+      "ja": "同年1894年、朝鮮では東学農民運動と甲午改革が起こり、近代制度への大きな転換期を迎えていました。",
+      "es": "Ese mismo año 1894, Joseon vivió la Revolución Donghak y la Reforma Gabo hacia instituciones modernas."
+    },
+    "라이선스: Public Domain": {
+      "en": "License: Public Domain",
+      "zh": "许可：公有领域",
+      "zh-pinyin": "<ruby>许<rt>xǔ</rt></ruby><ruby>可<rt>kě</rt></ruby>：<ruby>公<rt>gōng</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>领<rt>lǐng</rt></ruby><ruby>域<rt>yù</rt></ruby>",
+      "ja": "ライセンス: Public Domain",
+      "es": "Licencia: Dominio público"
     }
   },
   "keepOriginal": {},

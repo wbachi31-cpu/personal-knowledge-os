@@ -9195,7 +9195,7 @@
         haystack: [f.title, (f.domains || []).join(' '), f.commonPrinciple, f.differences, f.application].join(' ')
       });
     });
-    (state.fusionLogs || []).forEach(f => {
+    (Array.isArray(state.fusionLogs) ? state.fusionLogs : []).forEach(f => {
       docs.push({
         type: '융합·전이',
         badge: 'badge-mint',
@@ -9239,7 +9239,7 @@
         haystack: [g.title, g.desc, g.prompt].join(' ')
       });
     });
-    (state.growthLogs || []).forEach(g => {
+    (Array.isArray(state.growthLogs) ? state.growthLogs : []).forEach(g => {
       docs.push({
         type: '성장 기록',
         badge: 'badge-gray',
@@ -9342,7 +9342,7 @@
 
   /* ---------- Phase 3 View 1: 토론 채팅 (PART 17 · 10단계) ---------- */
   function viewDebate() {
-    const session = (state.debateSessions || []).find(s => s.id === state.activeDebateId) || state.debateSessions[0];
+    const _debList = Array.isArray(state.debateSessions) ? state.debateSessions : []; const session = _debList.find(s => s && s.id === state.activeDebateId) || _debList[0] || { id: 'deb-fallback', title: '새 토론 세션', topic: '', steps: {}, createdAt: '' }; if (!session.steps || typeof session.steps !== 'object') session.steps = {};
     const stepIdx = Math.max(0, Math.min(9, Number(state.activeDebateStep) || 0));
     const stepObj = PHASE3_DATA.debateSteps[stepIdx];
     const filledCount = PHASE3_DATA.debateSteps.filter(s => (session.steps[s.key] || '').trim().length > 0).length;
@@ -9362,7 +9362,7 @@
 
         <div class="row-wrap">
           <select id="debateSessionSelect" class="select" style="flex:1 1 260px;">
-            ${(state.debateSessions || []).map(s => `<option value="${esc(s.id)}" ${s.id === session.id ? 'selected' : ''}>${esc(s.topic)} (${s.createdAt})</option>`).join('')}
+            ${(Array.isArray(state.debateSessions) ? state.debateSessions : []).map(s => `<option value="${esc(s.id)}" ${s.id === session.id ? 'selected' : ''}>${esc(s.topic)} (${s.createdAt})</option>`).join('')}
           </select>
           <button type="button" class="btn btn-sm" id="exportDebateMdBtn">토론 기록 MD 복사</button>
         </div>
@@ -14125,7 +14125,7 @@
   }
 
   function renderSectionMemo(tabKey) {
-    const memos = (state.sectionMemos || []).filter(m => m.tabKey === tabKey);
+    const memos = (Array.isArray(state.sectionMemos) ? state.sectionMemos : normalizeSectionMemos436_(state.sectionMemos)).filter(m => m && m.tabKey === tabKey);
     const defaultCat = suggestMemoCategory('', tabKey);
     return `<section class="card section-memo-card stack-sm" style="margin-top:16px;">
       <div class="row-between">
@@ -17647,7 +17647,7 @@ function viewCrossIndustry() {
   }
 
   function buildCareerPromptText() {
-    const selected = (state.careerCompanies || []).slice();
+    const selected = (Array.isArray(state.careerCompanies) ? state.careerCompanies : []).slice();
     const custom = String(state.careerCustomCompany || '').trim();
     if (custom) selected.push(custom);
     const exp = String(state.careerExperience || '').trim() || '(여기에 본인 아르바이트·프로젝트·전공·관심 경험을 간단히 적어주세요)';
@@ -19494,7 +19494,7 @@ function viewCrossIndustry() {
     main.querySelectorAll('[data-compare-remove]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.compareRemove;
       state.compareLimitMsg = '';
-      state.compareCompanyIds = (state.compareCompanyIds || []).filter(x => x !== id);
+      state.compareCompanyIds = (Array.isArray(state.compareCompanyIds) ? state.compareCompanyIds : []).filter(x => x !== id);
       saveState(); render();
     }));
     main.querySelectorAll('[data-compare-clear]').forEach(b => b.addEventListener('click', () => {
@@ -20156,7 +20156,7 @@ function viewCrossIndustry() {
     if (debSel) debSel.addEventListener('change', () => { state.activeDebateId = debSel.value; state.activeDebateStep = 0; saveState(); render(); });
     main.querySelectorAll('[data-debate-step]').forEach(b => b.addEventListener('click', () => {
       const inp = document.getElementById('debateStepInput');
-      const s = (state.debateSessions || []).find(x => x.id === state.activeDebateId);
+      const s = (Array.isArray(state.debateSessions) ? state.debateSessions : []).find(x => x && x.id === state.activeDebateId);
       if (inp && s) s.steps[state.activeDebateStep] = inp.value;
       state.activeDebateStep = Number(b.dataset.debateStep);
       saveState(); render();
@@ -20182,7 +20182,7 @@ function viewCrossIndustry() {
     });
     const saveDebBtn = document.getElementById('saveDebateStepBtn');
     if (saveDebBtn) saveDebBtn.addEventListener('click', () => {
-      const s = (state.debateSessions || []).find(x => x.id === state.activeDebateId);
+      const s = (Array.isArray(state.debateSessions) ? state.debateSessions : []).find(x => x && x.id === state.activeDebateId);
       const inp = document.getElementById('debateStepInput');
       if (s && inp) {
         s.steps[state.activeDebateStep] = inp.value;
@@ -20193,7 +20193,7 @@ function viewCrossIndustry() {
     });
     const askCoachBtn = document.getElementById('askDebateCoachBtn');
     if (askCoachBtn) askCoachBtn.addEventListener('click', async () => {
-      const s = (state.debateSessions || []).find(x => x.id === state.activeDebateId);
+      const s = (Array.isArray(state.debateSessions) ? state.debateSessions : []).find(x => x && x.id === state.activeDebateId);
       const inp = document.getElementById('debateStepInput');
       if (!s || !inp) return;
       const stepObj = PHASE3_DATA.debateSteps[state.activeDebateStep];
@@ -20225,7 +20225,7 @@ function viewCrossIndustry() {
     });
     const expDebBtn = document.getElementById('exportDebateMdBtn');
     if (expDebBtn) expDebBtn.addEventListener('click', () => {
-      const s = (state.debateSessions || []).find(x => x.id === state.activeDebateId);
+      const s = (Array.isArray(state.debateSessions) ? state.debateSessions : []).find(x => x && x.id === state.activeDebateId);
       if (!s) return;
       const md = '# 토론 기록: ' + s.topic + '\n- 작성일: ' + s.createdAt + '\n\n' +
         PHASE3_DATA.debateSteps.map(st => '## ' + (st.key + 1) + '. ' + st.label + '\n' + (s.steps[st.key] || '(미작성)')).join('\n\n');
@@ -20433,7 +20433,7 @@ function viewCrossIndustry() {
       memoBtn.addEventListener('click', () => {
         const content = memoTxt.value.trim();
         if (!content) { showToast('메모 내용을 입력해 주세요.'); return; }
-        state.sectionMemos = state.sectionMemos || [];
+        state.sectionMemos = normalizeSectionMemos436_(state.sectionMemos);
         state.sectionMemos.push({
           id: 'memo-' + Date.now(),
           tabKey: memoBtn.dataset.memoTab,
@@ -20445,11 +20445,11 @@ function viewCrossIndustry() {
       });
     }
     main.querySelectorAll('[data-del-memo]').forEach(b => b.addEventListener('click', () => {
-      state.sectionMemos = (state.sectionMemos || []).filter(m => m.id !== b.dataset.delMemo);
+      state.sectionMemos = normalizeSectionMemos436_(state.sectionMemos).filter(m => m && m.id !== b.dataset.delMemo);
       saveState(); render();
     }));
     document.getElementById('exportAllMemosBtn')?.addEventListener('click', () => {
-      const md = '# 개인 지식 OS 화면별 메모 모음\n\n' + (state.sectionMemos || []).map(m =>
+      const md = '# 개인 지식 OS 화면별 메모 모음\n\n' + normalizeSectionMemos436_(state.sectionMemos).map(m =>
         '## [' + m.category + '] (' + m.tabKey + ' · ' + m.createdAt + ')\n' + m.content
       ).join('\n\n');
       copyText(md, '모든 메모가 Markdown으로 복사되었습니다.');
@@ -20740,6 +20740,56 @@ function viewCrossIndustry() {
     window.__PKOS_LATEST_DATE_428__ = { latestDate: latest, selectedMonth: state.selectedMonth, previousSaved: cur, autoCorrected: corrected };
   }
 
+  // Phase 4.36-hotfix3: Safe array normalization to prevent "(state.* || []).filter is not a function"
+  function normalizeSectionMemos436_(val) {
+    if (Array.isArray(val)) return val.filter(x => x && typeof x === 'object');
+    if (typeof val === 'string' && val.trim()) {
+      try {
+        const parsed = JSON.parse(val);
+        return normalizeSectionMemos436_(parsed);
+      } catch (e) {
+        return [];
+      }
+    }
+    if (val && typeof val === 'object') {
+      return Object.values(val).filter(x => x && typeof x === 'object' && (x.text || x.content || x.tabKey || x.id));
+    }
+    return [];
+  }
+
+  function mergeSectionMemosArray436_(remoteVal, localVal) {
+    const localArr = normalizeSectionMemos436_(localVal);
+    const remoteArr = normalizeSectionMemos436_(remoteVal);
+    const seen = new Set();
+    const out = [];
+    const pushUnique = (m) => {
+      if (!m || typeof m !== 'object') return;
+      const key = m.id ? ('id:' + String(m.id)) : ('k:' + String(m.tabKey || '') + '|' + String(m.createdAt || '') + '|' + String(m.text || m.content || ''));
+      if (seen.has(key)) return;
+      seen.add(key);
+      out.push(m);
+    };
+    localArr.forEach(pushUnique);
+    remoteArr.forEach(pushUnique);
+    return out;
+  }
+
+  function normalizeArrayStateFields436_(st) {
+    if (!st || typeof st !== 'object') return st;
+    st.sectionMemos = normalizeSectionMemos436_(st.sectionMemos);
+    const arrKeys = ['notes', 'dictationLogs', 'careerCompanies', 'compareCompanyIds', 'debateSessions', 'fusionLogs', 'growthLogs'];
+    for (let i = 0; i < arrKeys.length; i++) {
+      const k = arrKeys[i];
+      if (!Array.isArray(st[k])) {
+        st[k] = (st[k] && typeof st[k] === 'object') ? Object.values(st[k]) : [];
+      }
+    }
+    return st;
+  }
+
+  // Immediately normalize loaded state before any render() runs
+  normalizeArrayStateFields436_(state);
+
   // Phase 4.36-hotfix: Initialize sheet sync badge state BEFORE boot render()
   // Fixes ReferenceError: Cannot access '_sheetSyncClass390' before initialization when activeTab === 'books'
   var _sheetSyncLabel390 = '로컬 저장됨';
@@ -20749,6 +20799,7 @@ function viewCrossIndustry() {
   var _sheetSyncInFlight390 = false;
 
   try {
+    normalizeArrayStateFields436_(state);
     ensureLatestDateOnBoot428();
     const hasRemoteUrl = applyInitialSourceStatus();
     bindGlobalEvents();
@@ -21063,7 +21114,7 @@ function viewCrossIndustry() {
       action: 'saveUserState',
       bookTracker388: state.bookTracker388 || {},
       bookCategories391: state.bookCategories391 || { customCats: [], assignments: {} },
-      sectionMemos: state.sectionMemos || {},
+      sectionMemos: normalizeSectionMemos436_(state.sectionMemos),
       notes: Array.isArray(state.notes) ? state.notes : [],
       updatedAt: new Date().toISOString()
     };
@@ -21085,9 +21136,10 @@ function viewCrossIndustry() {
         if (json.bookTracker388 && typeof json.bookTracker388 === 'object') {
           state.bookTracker388 = Object.assign({}, json.bookTracker388, state.bookTracker388 || {});
         }
-        if (json.sectionMemos && typeof json.sectionMemos === 'object') {
-          state.sectionMemos = Object.assign({}, json.sectionMemos, state.sectionMemos || {});
+        if (json.sectionMemos !== undefined && json.sectionMemos !== null) {
+          state.sectionMemos = mergeSectionMemosArray436_(json.sectionMemos, state.sectionMemos);
         }
+        normalizeArrayStateFields436_(state);
         if (Array.isArray(json.notes) && json.notes.length > 0 && (!Array.isArray(state.notes) || state.notes.length === 0)) {
           state.notes = json.notes;
         }

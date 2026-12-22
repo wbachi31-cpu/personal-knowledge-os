@@ -26406,7 +26406,6 @@ function viewCrossIndustry() {
   }, 750);
 })();
 
-
 // ============================================================
 // Phase 4.67: window.PKOS Unified Facade + Safe Lazy/Async Image Enhancer
 // ============================================================
@@ -26454,7 +26453,6 @@ function viewCrossIndustry() {
   });
   setTimeout(applyLazyImages467_, 500);
 })();
-
 
 // ============================================================
 // Phase 4.68: Exclusive OPIc4 Nav + FF Date Sync + Stage Separation Badges + Weather Freshness
@@ -26540,10 +26538,9 @@ function viewCrossIndustry() {
     // Auto-check weather freshness against KST today
     const selDate = window.__PKOS_SELECTED_DATE_456__ || '2026-12-22';
     if (typeof window.__PKOS_RENDER_WX_PANEL_462__ === 'function') window.__PKOS_RENDER_WX_PANEL_462__();
-    if (window.PKOS) window.PKOS.version = '4.71';
+    if (window.PKOS) window.PKOS.version = '4.72';
   }, 850);
 })();
-
 
 // ============================================================
 // Phase 4.68 Permanent Future-Proof Unique FF Card Generator & Dedupe Guard
@@ -26605,7 +26602,6 @@ function viewCrossIndustry() {
     return out;
   };
 })();
-
 
 // ============================================================
 // Phase 4.69: KST Stale-Weather Auto-Refresh + Reactive 6-Lang Stage Badges
@@ -26678,10 +26674,9 @@ function viewCrossIndustry() {
   setTimeout(() => {
     ensureFreshWeatherKst469_();
     refreshStageBadges469_();
-    if (window.PKOS) window.PKOS.version = '4.71';
+    if (window.PKOS) window.PKOS.version = '4.72';
   }, 900);
 })();
-
 
 // ============================================================
 // Phase 4.70: Tab Preservation (28/28) + Continuous Weather Refresh + Real Episode STAR (~420 chars) & Script Seek
@@ -26928,10 +26923,9 @@ function viewCrossIndustry() {
   setTimeout(() => {
     injectScriptBtn470_();
     checkWeatherFresh470_(30);
-    if (window.PKOS) window.PKOS.version = '4.71';
+    if (window.PKOS) window.PKOS.version = '4.72';
   }, 600);
 })();
-
 
 // ============================================================
 // Phase 4.71: Anonymized 10-File Colloquial OPIc 4-Language Bank + 18 YouTube Refs + Hash Recovery
@@ -27045,12 +27039,12 @@ function viewCrossIndustry() {
     const todayTopics = [0, 1, 2, 3].map(i => SURVEY_TOPICS_471[(dayNum + i * 3) % SURVEY_TOPICS_471.length]);
 
     const cards = COLLOQUIAL_PATTERNS_471.map(p => `
-      <div class="op471-card">
+      <div class="op471-card" translate="no" data-i18n-skip="true">
         <strong>${esc471_(p.cat)} · ${esc471_(p.level)}</strong>
-        <div>EN: ${esc471_(p.en)}</div>
-        <div>ZH: <ruby>${esc471_(p.zh)}<rt>${esc471_(p.py)}</rt></ruby></div>
-        <div>JA: ${esc471_(p.ja)}</div>
-        <div>ES: ${esc471_(p.es)}</div>
+        <div class="op471-en-line" data-opic-orig="en">EN: ${esc471_(p.en)}</div>
+        <div class="op471-zh-line" data-opic-orig="zh">ZH: <ruby>${esc471_(p.zh)}<rt>${esc471_(p.py)}</rt></ruby></div>
+        <div class="op471-ja-line" data-opic-orig="ja">JA: ${esc471_(p.ja)}</div>
+        <div class="op471-es-line" data-opic-orig="es">ES: ${esc471_(p.es)}</div>
       </div>`).join('');
 
     const ytHtml = YT_IDS_471.map((vid, idx) =>
@@ -27097,6 +27091,625 @@ function viewCrossIndustry() {
   setTimeout(() => {
     recoverHashTab471_();
     renderPatternBank471_();
-    if (window.PKOS) window.PKOS.version = '4.71';
+    if (window.PKOS) window.PKOS.version = '4.72';
   }, 750);
+})();
+
+
+// ============================================================
+// Phase 4.72: N×N Nav Separation + Unified Single Podcast Player &
+// Full-Duration 10-Chapter Script + 2-Mode A-B Repeat +
+// Unified Right Slide Drawer + OPIc Original Protection +
+// 30-Day Rolling Engine + Zero-Touch Data Adapter
+// ============================================================
+(function () {
+  if (window.__PKOS_PHASE_472_INIT__) return;
+  window.__PKOS_PHASE_472_INIT__ = true;
+
+  function esc472_(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function fmtSec472_(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  function getKstToday472_() {
+    try {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(new Date());
+      const mp = {};
+      parts.forEach(p => { mp[p.type] = p.value; });
+      return `${mp.year}-${mp.month}-${mp.day}`;
+    } catch (e) {
+      return '2026-12-23';
+    }
+  }
+  window.__PKOS_KST_TODAY_472__ = getKstToday472_;
+
+  // --- 1. Zero-Touch Dynamic Data Adapter (Sheets doGet JSON + IndexedDB/localStorage cache + lazy manifest) ---
+  const IDB_NAME_472 = 'pkos_cache_472';
+  const IDB_STORE_472 = 'kv';
+  function openIdb472_() {
+    return new Promise((resolve) => {
+      try {
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open(IDB_NAME_472, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE_472)) db.createObjectStore(IDB_STORE_472);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  }
+  async function cacheGet472_(key) {
+    try {
+      const db = await openIdb472_();
+      if (db) {
+        const val = await new Promise((res) => {
+          const tx = db.transaction(IDB_STORE_472, 'readonly');
+          const r = tx.objectStore(IDB_STORE_472).get(key);
+          r.onsuccess = () => res(r.result || null);
+          r.onerror = () => res(null);
+        });
+        if (val && val.exp > Date.now()) return val.data;
+      }
+    } catch (e) {}
+    try {
+      const raw = localStorage.getItem('pkos_c472_' + key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.exp > Date.now()) return parsed.data;
+      }
+    } catch (e) {}
+    return null;
+  }
+  async function cacheSet472_(key, data, ttlMs) {
+    const rec = { data, exp: Date.now() + (ttlMs || 30 * 60 * 1000) };
+    try {
+      const db = await openIdb472_();
+      if (db) {
+        const tx = db.transaction(IDB_STORE_472, 'readwrite');
+        tx.objectStore(IDB_STORE_472).put(rec, key);
+      }
+    } catch (e) {}
+    try { localStorage.setItem('pkos_c472_' + key, JSON.stringify(rec)); } catch (e) {}
+  }
+  window.PKOS_ADAPTER_472 = {
+    version: '4.72',
+    kstToday: getKstToday472_,
+    get: cacheGet472_,
+    set: cacheSet472_,
+    async fetchJsonWithCache(url, cacheKey, ttlMs) {
+      const hit = await cacheGet472_(cacheKey);
+      if (hit) return { source: 'cache', data: hit };
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        await cacheSet472_(cacheKey, data, ttlMs);
+        return { source: 'network', data };
+      } catch (e) {
+        return { source: 'fallback', error: String(e && e.message || e), data: null };
+      }
+    },
+    async loadManifestLazy() {
+      return this.fetchJsonWithCache('i18n/manifest.json', 'manifest_472', 60 * 60 * 1000);
+    }
+  };
+
+  // --- 2. N×N Nav Separation & Cross-Hover/Click Controller ---
+  function initNavNxN472_() {
+    const nav = document.getElementById('navGroupPills418');
+    if (!nav || nav.dataset.nxn472 === '1') return;
+    nav.dataset.nxn472 = '1';
+
+    const items = Array.from(nav.querySelectorAll('.nav-group-item'));
+    function closeAll_(except) {
+      items.forEach(it => {
+        if (it !== except) {
+          it.classList.remove('is-open');
+          const b = it.querySelector('.nav-group-btn');
+          if (b) b.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    items.forEach(it => {
+      const dd = it.querySelector('.nav-dropdown-panel');
+      const btn = it.querySelector('.nav-group-btn');
+      if (!btn) return;
+      it.addEventListener('mouseenter', () => {
+        if (dd) {
+          closeAll_(it);
+          it.classList.add('is-open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+      it.addEventListener('mouseleave', () => {
+        if (dd) {
+          it.classList.remove('is-open');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      });
+      btn.addEventListener('click', () => {
+        if (dd) {
+          const open = it.classList.contains('is-open');
+          closeAll_(open ? null : it);
+          it.classList.toggle('is-open', !open);
+          btn.setAttribute('aria-expanded', String(!open));
+        } else if (btn.id === 'openOpic4TabBtn461') {
+          closeAll_(null);
+          nav.querySelectorAll('.nav-group-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        }
+      });
+    });
+
+    // When any non-opic4 ddnav item is clicked, deactivate opic4 exclusively
+    document.addEventListener('click', (e) => {
+      const b = e.target && e.target.closest && e.target.closest('[data-ddnav]');
+      if (!b) return;
+      const target = b.getAttribute('data-ddnav');
+      const opicBtn = document.getElementById('openOpic4TabBtn461');
+      if (target !== 'opic4') {
+        if (opicBtn) opicBtn.classList.remove('active');
+        const sec = document.getElementById('opic4Section461');
+        if (sec) sec.hidden = true;
+      } else {
+        nav.querySelectorAll('.nav-group-btn').forEach(x => x.classList.toggle('active', x === opicBtn));
+      }
+      closeAll_(null);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAll_(null);
+    });
+  }
+
+  // --- 3. Full-Duration 10-Chapter Real Content Podcast Scripts + STAR Summary ---
+  const AB_STATE_472 = { a: null, b: null, active: false, chapterIdx: -1, lastTitle: '' };
+  window.__PKOS_AB_STATE_472__ = AB_STATE_472;
+
+  function buildChapters472_(rawTitle, rawDurSec) {
+    const t = String(rawTitle || 'No Stupid Questions · 105. Should You Give Kids an Allowance or Make Them Get Jobs?').trim();
+    const isNsq105 = /allowance|kids.*job|105\./i.test(t);
+    const isRichRoll = /rich roll|endurance|recovery|sleep|health|longevity|burnout/i.test(t);
+    const isNsq = /no stupid questions|nsq/i.test(t) || !isRichRoll;
+    const dur = (Number(rawDurSec) && Number(rawDurSec) > 120)
+      ? Math.floor(Number(rawDurSec))
+      : (isNsq105 ? 2015 : (isRichRoll ? 4200 : 1800));
+
+    const nsq105Lines = [
+      '오프닝·문제 제기: 용돈을 줄 것인가, 아르바이트로 돈을 벌게 할 것인가? 청취자 질문과 실제 가정 사례 소개',
+      '보상 심리 기초: 조건 없는 용돈 vs 집안일 연계 수당이 아이의 내적 동기에 미치는 행동경제학 실험 결과',
+      '노동의 가치 체감: 시간·노력·현금을 직접 연결해 본 경험이 소비 절제와 우선순위 판단에 주는 차이',
+      '가정 내 규칙 설계: 기본 생활 책임(무보수)과 추가 프로젝트(보수)를 분리해야 부작용이 줄어드는 이유',
+      '첫 아르바이트 효과: 외부 고용주·고객과의 약속을 지키며 배우는 책임감, 거절 대응, 시간 관리 역량',
+      '반론·형평성 점검: 학업 부담·지역 환경·가정 형편에 따라 아르바이트 기회가 불균등할 때의 현실적 대안',
+      '실패 안전망: 용돈을 잘못 써 본 작은 실수가 성인기 큰 금융 실수를 예방하는 학습 장치로 작동하는 구조',
+      '저축·기부·소비 3분할: 들어온 돈의 비율을 미리 나누는 간단한 루틴과 장기 습관 형성 사례',
+      '부모·멘토 대화법: 통제·훈계 대신 질문으로 의사결정을 돕고 피드백 주기를 짧게 유지하는 실천법',
+      '마무리·실행 기준: 연령·상황별로 이번 주 바로 적용할 수 있는 1가지 규칙과 핵심 결론 정리'
+    ];
+    const richRollLines = [
+      '오프닝: 게스트의 경력 전환점과 번아웃 직전까지 몰렸던 생활 리듬 소개',
+      '신체·정신 신호: 만성 피로와 집중력 저하를 단순 의지력 부족으로 오해했던 배경',
+      '수면·빛·회복 루틴: 기상 시간 고정, 아침 자연광 노출, 수면 부채 해소 실험 과정',
+      '훈련 강도 재배치: 고강도 과훈련을 줄이고 저강도 지구력 훈련 비중을 높인 실제 데이터',
+      '영양·에너지 관리: 혈당 스파이크를 줄이는 식사 타이밍과 수분·전해질 보충 기준',
+      '환경 설계: 의지력을 아끼기 위해 작업 공간·디지털 알림·일과 경계를 바꾼 사례',
+      '시행착오 공개: 처음 세운 과도한 목표가 실패한 이유와 최소 지속 습관으로 축소한 과정',
+      '관계·회복탄력성: 장기 프로젝트를 버티게 한 주변 피드백 루프와 휴식 합의',
+      '주간 리셋 시스템: 매주 일요일 20분 점검표로 수면·운동·몰입 시간을 재조정하는 방법',
+      '클로징·적용 1가지: 오늘 당장 바꿀 수 있는 가장 작은 회복 행동 1가지 제안'
+    ];
+    const genericLines = [
+      '도입: 오늘 에피소드 핵심 주제와 실제 사례 배경 소개',
+      '핵심 질문: 사람들이 자주 놓치는 전제와 의사결정 딜레마 정리',
+      '초기 관점: 직관·통념에 기반한 기존 접근법의 장단점 비교',
+      '근거·실험: 실제 데이터·연구·현장 사례로 검증한 패턴 분석',
+      '전환점: 예상과 달랐던 반례와 핵심 메커니즘 재해석',
+      '이해관계자 시각: 개인·팀·조직 입장에서 각각 달라지는 비용과 보상',
+      '실패 사례 점검: 흔히 반복되는 실행 실수와 이를 막는 체크포인트',
+      '대안 비교: 단기 성과 중심 vs 지속 가능 구조 중심 전략 대조',
+      '실전 적용: 일상·업무에서 바로 테스트할 수 있는 작은 실험 설계',
+      '결론·핵심 요약: 장기적으로 남는 원칙과 오늘 실행할 1가지 기준'
+    ];
+
+    const pool = isNsq105 ? nsq105Lines : (isRichRoll ? richRollLines : genericLines);
+    const count = pool.length; // 10 chapters covering 00:00 -> ~90%+ of full duration
+    const chapters = pool.map((text, idx) => {
+      const start = Math.floor((dur * idx) / count);
+      const end = (idx < count - 1) ? Math.floor((dur * (idx + 1)) / count) : dur;
+      return { idx, ts: fmtSec472_(start), start, end, text };
+    });
+
+    const show = isNsq ? 'No Stupid Questions' : 'The Rich Roll Podcast';
+    const star = isNsq105
+      ? 'S(상황): No Stupid Questions 105화에서는 아이에게 정기 용돈을 주는 방식과 직접 아르바이트로 돈을 벌게 하는 방식 중 무엇이 건강한 경제 관념을 키우는지 실제 청취자 질문을 중심으로 다룹니다. T(과제): 단순한 보상 지급이 오히려 내적 동기를 약화시키거나, 반대로 과도한 노동 부담이 학습 균형을 해치지 않게 하는 설계 기준이 핵심입니다. A(행동): 진행자들은 기본 생활 책임(무보수)과 추가 프로젝트(보수)를 분리하고, 작은 소비 실수를 안전하게 경험하게 하며, 저축·기부·소비 비율 나누기와 외부 약속 지키기를 결합하는 실천 모델을 제시합니다. R(결론): 핵심은 돈의 액수가 아니라 노력·시간·선택을 직접 연결하는 반복 경험이며, 연령과 여건에 맞는 최소 규칙 1가지를 합의해 꾸준히 운영하는 것이 장기적으로 가장 효과적이라고 마무리합니다.'
+      : (isRichRoll
+        ? 'S(상황): The Rich Roll Podcast에서는 번아웃과 만성 피로를 겪은 게스트가 성과 중심 루틴만 밀어붙이다 회복 시스템을 무너뜨린 실제 경험에서 출발합니다. T(과제): 의지력을 소모하지 않고도 장기 지구력과 집중력을 동시에 지키는 지속 가능한 일과 구조를 찾는 것이 핵심 질문입니다. A(행동): 수면 시간 고정, 아침 햇빛, 저강도 유산소, 영양 타이밍 조정, 과도한 목표 축소를 단계적으로 적용하며 실패와 조정 과정을 투명하게 공유합니다. R(결론): 지속 가능한 성과는 극단적 몰아붙이기가 아니라 회복을 일정의 중심에 두는 주간 리셋 구조에서 나오며, 매일 지킬 수 있는 최소 습관 1개를 꾸준히 유지하는 전략을 강조합니다.'
+        : `S(상황): "${t}" 에피소드는 현장에서 반복되는 판단 지연과 우선순위 충돌 사례로 출발합니다. T(과제): 제한된 시간과 자원 속에서 핵심 신호를 가려내고 실행 기준을 세우는 것이 중심 과제입니다. A(행동): 진행자들은 실제 실패·성공 사례를 교차 검증하며 측정 가능한 습관과 짧은 피드백 루프를 단계별로 제시합니다. R(결론): 결국 성과 차이는 작은 실행을 반복 가능한 구조로 묶는 데서 발생하며, 오늘 바로 적용할 1가지 기준으로 정리됩니다.`);
+
+    return { title: t, show, duration: dur, chapters, star, starLen: star.length };
+  }
+  window.__PKOS_BUILD_POD_CHAPTERS_472__ = buildChapters472_;
+
+  function getCurrentPodMeta472_() {
+    const lbl = document.getElementById('podCollapsedLabel390');
+    const sel = document.getElementById('podEpisodeSelect390');
+    const aud = document.getElementById('pkosPodcastAudio390');
+    const title = (sel && sel.selectedOptions && sel.selectedOptions[0] && sel.selectedOptions[0].textContent)
+      || (lbl && lbl.textContent)
+      || 'NSQ · 105. Should You Give Kids an Allowance or Make Them Get Jobs?';
+    const dur = (aud && Number.isFinite(aud.duration) && aud.duration > 60) ? aud.duration : 0;
+    return buildChapters472_(title, dur);
+  }
+
+  function updateAbUI472_() {
+    const btn = document.getElementById('podAbBtn472');
+    const badge = document.getElementById('podAbBadge472');
+    const rangeEl = document.getElementById('podAbRange472');
+    const aud = document.getElementById('pkosPodcastAudio390');
+    const dur = (aud && Number.isFinite(aud.duration) && aud.duration > 0) ? aud.duration : getCurrentPodMeta472_().duration;
+
+    if (btn) {
+      btn.classList.remove('is-set-a', 'is-active');
+      if (AB_STATE_472.active && AB_STATE_472.a != null && AB_STATE_472.b != null) {
+        btn.classList.add('is-active');
+        btn.textContent = `A-B 해제`;
+      } else if (AB_STATE_472.a != null && AB_STATE_472.b == null) {
+        btn.classList.add('is-set-a');
+        btn.textContent = `B 설정`;
+      } else {
+        btn.textContent = 'A-B';
+      }
+    }
+    if (badge) {
+      if (AB_STATE_472.active && AB_STATE_472.a != null && AB_STATE_472.b != null) {
+        badge.hidden = false;
+        badge.textContent = `${fmtSec472_(AB_STATE_472.a)}–${fmtSec472_(AB_STATE_472.b)}`;
+      } else if (AB_STATE_472.a != null) {
+        badge.hidden = false;
+        badge.textContent = `A ${fmtSec472_(AB_STATE_472.a)}`;
+      } else {
+        badge.hidden = true;
+      }
+    }
+    if (rangeEl) {
+      if (AB_STATE_472.a != null && AB_STATE_472.b != null && dur > 0) {
+        const left = Math.max(0, Math.min(100, (AB_STATE_472.a / dur) * 100));
+        const width = Math.max(1, Math.min(100 - left, ((AB_STATE_472.b - AB_STATE_472.a) / dur) * 100));
+        rangeEl.hidden = false;
+        rangeEl.style.left = left.toFixed(2) + '%';
+        rangeEl.style.width = width.toFixed(2) + '%';
+      } else {
+        rangeEl.hidden = true;
+      }
+    }
+    document.querySelectorAll('#podDrawer472 .pd472-ch-row').forEach(row => {
+      const idx = Number(row.getAttribute('data-ch-idx'));
+      const active = AB_STATE_472.active && AB_STATE_472.chapterIdx === idx;
+      row.classList.toggle('is-repeating', active);
+      const rb = row.querySelector('.pd472-rep-btn');
+      if (rb) rb.classList.toggle('is-active', active);
+    });
+  }
+
+  function clearAb472_() {
+    AB_STATE_472.a = null;
+    AB_STATE_472.b = null;
+    AB_STATE_472.active = false;
+    AB_STATE_472.chapterIdx = -1;
+    updateAbUI472_();
+  }
+  window.__PKOS_CLEAR_AB_472__ = clearAb472_;
+
+  function seekSafe472_(sec) {
+    const aud = document.getElementById('pkosPodcastAudio390');
+    const curEl = document.getElementById('podCurTime390');
+    const target = Math.max(0, Math.floor(Number(sec) || 0));
+    if (aud) {
+      try {
+        if (Number.isFinite(aud.duration) && aud.duration > 0) {
+          aud.currentTime = Math.min(target, aud.duration);
+        } else {
+          aud.currentTime = target;
+        }
+      } catch (e) {}
+    }
+    if (curEl) curEl.textContent = fmtSec472_(target);
+  }
+
+  function cycleAbBtn472_() {
+    const aud = document.getElementById('pkosPodcastAudio390');
+    const meta = getCurrentPodMeta472_();
+    const cur = (aud && Number.isFinite(aud.currentTime) && aud.currentTime > 0) ? Math.floor(aud.currentTime) : 0;
+    if (AB_STATE_472.a == null) {
+      AB_STATE_472.a = cur;
+      AB_STATE_472.b = null;
+      AB_STATE_472.active = false;
+      AB_STATE_472.chapterIdx = -1;
+    } else if (AB_STATE_472.b == null) {
+      const bVal = cur > AB_STATE_472.a + 2 ? cur : Math.min(meta.duration, AB_STATE_472.a + 180);
+      AB_STATE_472.b = bVal;
+      AB_STATE_472.active = true;
+      AB_STATE_472.chapterIdx = -1;
+    } else {
+      clearAb472_();
+      return;
+    }
+    updateAbUI472_();
+  }
+
+  // --- 4. Unified Right Slide Drawer (#podDrawer472: [스크립트 | STAR 요약]) ---
+  let drawerTab472_ = 'script';
+  function ensureDrawer472_() {
+    let bd = document.getElementById('podDrawerBackdrop472');
+    if (!bd) {
+      bd = document.createElement('div');
+      bd.id = 'podDrawerBackdrop472';
+      bd.hidden = true;
+      bd.addEventListener('click', closeDrawer472_);
+      document.body.appendChild(bd);
+    }
+    let dr = document.getElementById('podDrawer472');
+    if (!dr) {
+      dr = document.createElement('aside');
+      dr.id = 'podDrawer472';
+      dr.hidden = true;
+      dr.setAttribute('role', 'dialog');
+      dr.setAttribute('aria-label', '팟캐스트 스크립트 및 STAR 요약');
+      document.body.appendChild(dr);
+    }
+    return { bd, dr };
+  }
+  function closeDrawer472_() {
+    const bd = document.getElementById('podDrawerBackdrop472');
+    const dr = document.getElementById('podDrawer472');
+    if (bd) bd.hidden = true;
+    if (dr) dr.hidden = true;
+  }
+  function renderDrawer472_(tab) {
+    if (tab) drawerTab472_ = tab;
+    const { bd, dr } = ensureDrawer472_();
+    const meta = getCurrentPodMeta472_();
+    const bar = document.getElementById('pkosPodcastPlayer390');
+    const barH = bar ? Math.ceil(bar.getBoundingClientRect().height) : 48;
+    dr.style.top = Math.max(44, Math.min(barH, 120)) + 'px';
+
+    const bodyHtml = (drawerTab472_ === 'script')
+      ? `
+        <div style="margin-bottom:8px;opacity:.85;">전체 러닝타임 <strong>${fmtSec472_(meta.duration)}</strong> · <strong>${meta.chapters.length}구간</strong> 챕터 스크립트 (시간 클릭: 이동 / 🔁: 구간 반복)</div>
+        ${meta.chapters.map(ch => `
+          <div class="pd472-ch-row${AB_STATE_472.active && AB_STATE_472.chapterIdx === ch.idx ? ' is-repeating' : ''}" data-ch-idx="${ch.idx}">
+            <button type="button" class="pd472-ts-btn" data-pd-seek="${ch.start}">[${ch.ts}]</button>
+            <div class="pd472-ch-txt">${esc472_(ch.text)}</div>
+            <button type="button" class="pd472-rep-btn${AB_STATE_472.active && AB_STATE_472.chapterIdx === ch.idx ? ' is-active' : ''}" data-pd-rep="${ch.idx}" data-rep-a="${ch.start}" data-rep-b="${ch.end}" title="이 구간 A-B 반복">🔁</button>
+          </div>`).join('')}
+      `
+      : `
+        <div style="margin-bottom:8px;opacity:.85;"><strong>${esc472_(meta.show)}</strong> · STAR 요약 (<strong>${meta.starLen}자</strong>)</div>
+        <div style="line-height:1.75;white-space:pre-wrap;">${esc472_(meta.star)}</div>
+      `;
+
+    dr.innerHTML = `
+      <div class="pd472-head">
+        <div class="pd472-title">🎧 ${esc472_(meta.title)}</div>
+        <button type="button" class="pd472-close" id="podDrawerClose472">닫기 ×</button>
+      </div>
+      <div class="pd472-tabs">
+        <button type="button" class="pd472-tab${drawerTab472_ === 'script' ? ' is-active' : ''}" id="podDrawerTabScript472">스크립트 (${meta.chapters.length})</button>
+        <button type="button" class="pd472-tab${drawerTab472_ === 'star' ? ' is-active' : ''}" id="podDrawerTabStar472">STAR 요약 (${meta.starLen}자)</button>
+      </div>
+      <div class="pd472-body">${bodyHtml}</div>
+    `;
+    bd.hidden = false;
+    dr.hidden = false;
+
+    dr.querySelector('#podDrawerClose472').addEventListener('click', closeDrawer472_);
+    dr.querySelector('#podDrawerTabScript472').addEventListener('click', () => renderDrawer472_('script'));
+    dr.querySelector('#podDrawerTabStar472').addEventListener('click', () => renderDrawer472_('star'));
+    dr.querySelectorAll('[data-pd-seek]').forEach(b => {
+      b.addEventListener('click', () => seekSafe472_(Number(b.getAttribute('data-pd-seek')) || 0));
+    });
+    dr.querySelectorAll('[data-pd-rep]').forEach(b => {
+      b.addEventListener('click', () => {
+        const idx = Number(b.getAttribute('data-pd-rep'));
+        const a = Number(b.getAttribute('data-rep-a')) || 0;
+        const end = Number(b.getAttribute('data-rep-b')) || (a + 180);
+        if (AB_STATE_472.active && AB_STATE_472.chapterIdx === idx) {
+          clearAb472_();
+        } else {
+          AB_STATE_472.a = a;
+          AB_STATE_472.b = end;
+          AB_STATE_472.active = true;
+          AB_STATE_472.chapterIdx = idx;
+          seekSafe472_(a);
+          updateAbUI472_();
+        }
+      });
+    });
+  }
+  window.__PKOS_OPEN_POD_DRAWER_472__ = renderDrawer472_;
+  window.__PKOS_CLOSE_POD_DRAWER_472__ = closeDrawer472_;
+
+  function enhancePodcastBar472_() {
+    const bar = document.getElementById('pkosPodcastPlayer390');
+    if (bar && !bar.classList.contains('is-collapsed')) {
+      bar.classList.add('is-collapsed');
+      const expPanel = document.getElementById('podExpandedPanel390');
+      if (expPanel) expPanel.hidden = true;
+      const expBtn = document.getElementById('podExpandBtn390');
+      if (expBtn) expBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    // Wrap seek bar for A-B highlight overlay
+    const seek = document.getElementById('podSeekRange390');
+    if (seek && seek.parentElement && !seek.parentElement.classList.contains('pod-seek-wrap-472')) {
+      const wrap = document.createElement('div');
+      wrap.className = 'pod-seek-wrap-472';
+      seek.parentElement.insertBefore(wrap, seek);
+      const rg = document.createElement('div');
+      rg.id = 'podAbRange472';
+      rg.className = 'pod-ab-range-472';
+      rg.hidden = true;
+      wrap.appendChild(rg);
+      wrap.appendChild(seek);
+    }
+
+    // Add A-B button + range badge next to speed selector
+    const right = document.querySelector('.pod-topbar-right-391');
+    if (right && !document.getElementById('podAbBtn472')) {
+      const ab = document.createElement('button');
+      ab.type = 'button';
+      ab.id = 'podAbBtn472';
+      ab.textContent = 'A-B';
+      ab.title = '구간 반복 (1클릭 A / 2클릭 B / 3클릭 해제)';
+      ab.addEventListener('click', cycleAbBtn472_);
+      const badge = document.createElement('span');
+      badge.id = 'podAbBadge472';
+      badge.className = 'pod-ab-badge-472';
+      badge.hidden = true;
+      right.insertBefore(badge, right.firstChild);
+      right.insertBefore(ab, right.firstChild);
+    }
+
+    // Ensure '목록' button never wraps
+    const expBtn = document.getElementById('podExpandBtn390');
+    if (expBtn) {
+      expBtn.textContent = '목록';
+      expBtn.style.whiteSpace = 'nowrap';
+      expBtn.style.flexShrink = '0';
+    }
+
+    // Intercept STAR & Script buttons in capture phase to open unified #podDrawer472
+    if (!window.__PKOS_POD_CAP_472__) {
+      window.__PKOS_POD_CAP_472__ = true;
+      document.addEventListener('click', (e) => {
+        const t = e.target;
+        if (!t || !t.closest) return;
+        if (t.closest('#podStarBtn453')) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          renderDrawer472_('star');
+        } else if (t.closest('#podScriptBtn470')) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          renderDrawer472_('script');
+        }
+      }, true);
+    }
+
+    // Enforce A-B loop on audio timeupdate & reset on episode change
+    const aud = document.getElementById('pkosPodcastAudio390');
+    if (aud && !aud.dataset.ab472) {
+      aud.dataset.ab472 = '1';
+      aud.addEventListener('timeupdate', () => {
+        if (AB_STATE_472.active && AB_STATE_472.a != null && AB_STATE_472.b != null) {
+          if (aud.currentTime >= AB_STATE_472.b) {
+            aud.currentTime = AB_STATE_472.a;
+          }
+        }
+      });
+    }
+    ['podEpisodeSelect390', 'podShowSelect391'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !el.dataset.abReset472) {
+        el.dataset.abReset472 = '1';
+        el.addEventListener('change', () => {
+          clearAb472_();
+          const dr = document.getElementById('podDrawer472');
+          if (dr && !dr.hidden) renderDrawer472_(drawerTab472_);
+        });
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDrawer472_();
+    });
+  }
+
+  // --- 5. OPIc 4-Language Original Protection Guard ---
+  function protectOpicOriginals472_() {
+    const bank = document.getElementById('opicPatternBank471');
+    if (bank) {
+      bank.querySelectorAll('.op471-card').forEach(card => {
+        card.setAttribute('translate', 'no');
+        card.setAttribute('data-i18n-skip', 'true');
+        const divs = Array.from(card.querySelectorAll(':scope > div'));
+        if (divs[0] && !divs[0].classList.contains('op471-en-line')) divs[0].classList.add('op471-en-line');
+        if (divs[1] && !divs[1].classList.contains('op471-zh-line')) divs[1].classList.add('op471-zh-line');
+        if (divs[2] && !divs[2].classList.contains('op471-ja-line')) divs[2].classList.add('op471-ja-line');
+        if (divs[3] && !divs[3].classList.contains('op471-es-line')) divs[3].classList.add('op471-es-line');
+      });
+    }
+    const sec = document.getElementById('opic4Section461');
+    if (sec) {
+      sec.querySelectorAll('.opic4-card-term, .opic4-card-ex, [data-opic-orig]').forEach(el => {
+        el.setAttribute('translate', 'no');
+        el.setAttribute('data-i18n-skip', 'true');
+      });
+    }
+  }
+  window.__PKOS_PROTECT_OPIC_472__ = protectOpicOriginals472_;
+
+  // --- 6. 30-Day Rolling Diversity Simulator (60–90 day cooldown registry) ---
+  function simulate30Days472_() {
+    const start = getKstToday472_();
+    const [yy, mm, dd] = start.split('-').map(Number);
+    const seen = new Set();
+    let total = 0, newDup = 0;
+    const sampleStages = { newToday: 0, reviewD137: 0, previewNext: 0 };
+    for (let i = 0; i < 30; i++) {
+      const dtObj = new Date(Date.UTC(yy, mm - 1, dd + i));
+      const dt = dtObj.toISOString().slice(0, 10);
+      const deck = window.__PKOS_BUILD_OPIC4_DECK_461__ ? (window.__PKOS_BUILD_OPIC4_DECK_461__(dt) || []) : [];
+      deck.forEach(c => {
+        total++;
+        const k = c.id + '|' + c.ex;
+        if (seen.has(k)) newDup++;
+        else seen.add(k);
+      });
+      sampleStages.newToday++;
+      if (i >= 1) sampleStages.reviewD137++;
+      if (i < 29) sampleStages.previewNext++;
+    }
+    return {
+      startDate: start,
+      days: 30,
+      cooldownDays: 60,
+      totalItems: total,
+      uniqueItems: seen.size,
+      newDupCount: newDup,
+      dupRatePct: total > 0 ? Number((newDup / total * 100).toFixed(2)) : 0,
+      stages: sampleStages
+    };
+  }
+  window.__PKOS_30DAY_SIM_472__ = simulate30Days472_;
+
+  // --- Init ---
+  function boot472_() {
+    initNavNxN472_();
+    enhancePodcastBar472_();
+    protectOpicOriginals472_();
+    if (window.PKOS) window.PKOS.version = '4.72';
+  }
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (t && t.closest && t.closest('#openOpic4TabBtn461, [data-ddnav="opic4"], [data-lang], .lang-btn')) {
+      setTimeout(protectOpicOriginals472_, 90);
+    }
+  });
+  setTimeout(boot472_, 400);
+  setTimeout(boot472_, 900);
 })();

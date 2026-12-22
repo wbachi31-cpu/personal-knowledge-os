@@ -14077,3 +14077,244 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
     min-height: 30px;
   }
 }
+
+/* Phase 4.42: 통합 '맨 위로' 버튼 (#floatingLangDock440 내부 우측 — 기존 #scrollTopBtn 중복 제거) */
+.fl-divider-442 {
+  width: 1px;
+  height: 18px;
+  background: var(--border, #d8cec0);
+  margin: 0 3px;
+  flex-shrink: 0;
+}
+.fl-top-btn-442 {
+  appearance: none;
+  border: 1px solid var(--border, #d8cec0);
+  background: var(--card-alt, #f0e8dc);
+  color: var(--text, #2f241c);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 6px 10px;
+  min-height: 30px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.fl-top-btn-442:hover {
+  background: var(--accent, #5c4033);
+  border-color: var(--accent, #5c4033);
+  color: #ffffff;
+}
+[data-theme="classic-green"] .fl-top-btn-442 {
+  background: #edf4ef;
+  border-color: #b7d3c0;
+  color: #1c3a29;
+}
+[data-theme="classic-green"] .fl-top-btn-442:hover {
+  background: #1f6b45;
+  border-color: #1f6b45;
+  color: #ffffff;
+}
+[data-theme="espresso-dark"] .fl-divider-442 {
+  background: #5a483d;
+}
+[data-theme="espresso-dark"] .fl-top-btn-442 {
+  background: #3b2f28;
+  border-color: #5a483d;
+  color: #f5ece2;
+}
+[data-theme="espresso-dark"] .fl-top-btn-442:hover {
+  background: #d2a679;
+  border-color: #d2a679;
+  color: #1b1512;
+}
+@media (max-width: 600px) {
+  .fl-divider-442 {
+    margin: 0 2px;
+    height: 15px;
+  }
+  .fl-top-btn-442 {
+    font-size: 10px;
+    padding: 6px 7px;
+    min-height: 28px;
+  }
+  .floating-lang-dock-440 {
+    max-width: calc(100vw - 12px);
+    padding: 3px 4px;
+    gap: 1px;
+  }
+  .fl-lang-btn-440 {
+    font-size: 10px;
+    padding: 6px 5px;
+    min-height: 28px;
+  }
+}
+
+/* Phase 4.43: 비한국어 5개 언어 마우스 호버 단일어 사전 툴팁 */
+.pkos-dict-term-443 {
+  border-bottom: 1px dotted rgba(92, 64, 51, 0.55);
+  cursor: help;
+  border-radius: 2px;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.pkos-dict-term-443:hover,
+.pkos-dict-term-443:focus-visible {
+  background: rgba(180, 134, 78, 0.16);
+  border-bottom-color: var(--accent, #5c4033);
+  outline: none;
+}
+[data-theme="classic-green"] .pkos-dict-term-443 {
+  border-bottom-color: rgba(31, 107, 69, 0.55);
+}
+[data-theme="classic-green"] .pkos-dict-term-443:hover,
+[data-theme="classic-green"] .pkos-dict-term-443:focus-visible {
+  background: rgba(31, 107, 69, 0.14);
+}
+[data-theme="espresso-dark"] .pkos-dict-term-443 {
+  border-bottom-color: rgba(210, 166, 121, 0.65);
+}
+[data-theme="espresso-dark"] .pkos-dict-term-443:hover,
+[data-theme="espresso-dark"] .pkos-dict-term-443:focus-visible {
+  background: rgba(210, 166, 121, 0.22);
+}
+
+#pkosDictTooltip443 {
+  position: fixed;
+  z-index: 1200;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #cbbba7);
+  background: var(--card, #fffdf9);
+  color: var(--text, #261d17);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  font-size: 12.5px;
+  line-height: 1.5;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity 0.12s ease, transform 0.12s ease, visibility 0.12s ease;
+}
+#pkosDictTooltip443.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+[data-theme="espresso-dark"] #pkosDictTooltip443 {
+  background: #2b221d;
+  border-color: #5c483d;
+  color: #f4ebe1;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+[data-theme="classic-green"] #pkosDictTooltip443 {
+  background: #f6fbf8;
+  border-color: #9ec4ac;
+  color: #163022;
+}
+.pkos-dict-head-443 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.pkos-dict-word-443 {
+  font-weight: 700;
+  font-size: 13.5px;
+}
+.pkos-dict-pos-443 {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--card-alt, #efe5d8);
+  color: var(--text-muted, #5c4b3f);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+[data-theme="espresso-dark"] .pkos-dict-pos-443 {
+  background: #40332b;
+  color: #e4c39e;
+}
+.pkos-dict-def-443 {
+  margin: 0 0 4px;
+}
+.pkos-dict-ex-443 {
+  margin: 0;
+  font-size: 11.5px;
+  opacity: 0.85;
+  font-style: italic;
+}
+.weather-fresh-badge-443 {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--card-alt, #f1e9dd);
+  border: 1px solid var(--border, #d8cec0);
+  color: var(--text, #2f241c);
+}
+[data-theme="espresso-dark"] .weather-fresh-badge-443 {
+  background: #3b2f28;
+  border-color: #5c483d;
+  color: #f4ebe1;
+}
+
+/* Phase 4.44: Lightweight Automation Status Strip & Refresh Button */
+.auto-status-bar-444 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  border-radius: 10px;
+  background: var(--card-alt, #f1e9dd);
+  border: 1px solid var(--border, #d8cec0);
+  font-size: 12px;
+  color: var(--text, #2f241c);
+}
+.auto-status-bar-444 .auto-stat-item-444 {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.auto-status-bar-444 .auto-refresh-btn-444 {
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border, #b8a48e);
+  background: var(--card, #fffdf9);
+  color: var(--text, #2f241c);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.auto-status-bar-444 .auto-refresh-btn-444:hover {
+  filter: brightness(0.96);
+}
+[data-theme="espresso-dark"] .auto-status-bar-444 {
+  background: #332720;
+  border-color: #5c483d;
+  color: #f4ebe1;
+}
+[data-theme="espresso-dark"] .auto-status-bar-444 .auto-refresh-btn-444 {
+  background: #44352c;
+  border-color: #70584a;
+  color: #f4ebe1;
+}
+[data-theme="classic-green"] .auto-status-bar-444 {
+  background: #eaf4ee;
+  border-color: #a9cdb7;
+  color: #163022;
+}

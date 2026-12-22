@@ -15740,3 +15740,11 @@ html[data-theme="espresso-dark"] .op471-card rt {
   overflow: visible !important;
   word-break: break-word;
 }
+
+/* Phase 4.73: Strict Single-Tab Isolation & Zero Scroll Jump */
+#opic4Section461[hidden] {
+  display: none !important;
+}
+main > .pkos-hidden-by-tab-473 {
+  display: none !important;
+}

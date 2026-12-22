@@ -14372,7 +14372,7 @@ body[data-theme="espresso-dark"] .ref-lib-nav-btn-450 { color: #f5ece2; }
   .ref-drawer-450 { top: auto; height: 82vh; width: 100%; border-left: none; border-top: 1px solid rgba(15,23,42,0.2); border-radius: 16px 16px 0 0; }
 }
 
-/* === Phase 4.69: #refLibDrawer450 espresso-dark 고대비 수정 (4.5:1+) === */
+/* === Phase 4.71: #refLibDrawer450 espresso-dark 고대비 수정 (4.5:1+) === */
 [data-theme="espresso-dark"] .ref-drawer-450,
 [data-theme="espresso-dark"] .ref-drawer-450 * {
   box-sizing: border-box;
@@ -14445,7 +14445,7 @@ body[data-theme="espresso-dark"] .ref-lib-nav-btn-450 { color: #f5ece2; }
   border-color: rgba(245,236,226,0.35);
 }
 
-/* === Phase 4.69: 3개 테마 자동 적응형 영구 하이라이트 === */
+/* === Phase 4.71: 3개 테마 자동 적응형 영구 하이라이트 === */
 mark.pkos-hl-452 {
   border-radius: 4px;
   padding: 0 2px;
@@ -14498,7 +14498,7 @@ html[data-theme="espresso-dark"] mark.pkos-hl-452[data-hl-c="4"] { background: #
   background: #4a3d33;
 }
 
-/* === Phase 4.69: FF 3단계 큐 & 플래시카드 사전/등급 배지 === */
+/* === Phase 4.71: FF 3단계 큐 & 플래시카드 사전/등급 배지 === */
 .ff-stage-grid-452 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -14586,7 +14586,7 @@ html[data-theme="espresso-dark"] mark.pkos-hl-452[data-hl-c="4"] { background: #
   color: #f5ece2;
 }
 
-/* === Phase 4.69: 팟캐스트 에피소드 STAR 400자 요약 패널 (3테마 4.5:1+ 대비) === */
+/* === Phase 4.71: 팟캐스트 에피소드 STAR 400자 요약 패널 (3테마 4.5:1+ 대비) === */
 .pod-star-panel-453 {
   position: fixed;
   right: 14px;
@@ -14666,7 +14666,7 @@ html[data-theme="espresso-dark"] .pod-star-step-453 {
   }
 }
 
-/* === Phase 4.69: 좌측 고정 컴팩트 색감 전환 바 === */
+/* === Phase 4.71: 좌측 고정 컴팩트 색감 전환 바 === */
 #leftThemeRail456 {
   position: fixed;
   left: 10px;
@@ -14724,7 +14724,7 @@ html[data-theme="espresso-dark"] .theme-rail-btn-456 {
   }
 }
 
-/* === Phase 4.69: 컴팩트 팟캐스트 STAR 패널 + 타임스탬프 탭 === */
+/* === Phase 4.71: 컴팩트 팟캐스트 STAR 패널 + 타임스탬프 탭 === */
 .pod-star-panel-453 {
   max-height: 46vh !important;
 }
@@ -14762,7 +14762,7 @@ html[data-theme="espresso-dark"] .theme-rail-btn-456 {
   color: inherit;
 }
 
-/* === Phase 4.69: OPIc 전용 플래시카드 학습 덱 (영어·중국어) === */
+/* === Phase 4.71: OPIc 전용 플래시카드 학습 덱 (영어·중국어) === */
 #opicDeckSection459 {
   margin-top: 14px;
   padding: 14px;
@@ -14849,7 +14849,7 @@ html[data-theme="espresso-dark"] .opic-card-459 {
   font-weight: 700;
 }
 
-/* === Phase 4.69: OPIc 4개국어 독립 대분류 (#opic4Section461) === */
+/* === Phase 4.71: OPIc 4개국어 독립 대분류 (#opic4Section461) === */
 #opic4Section461 {
   margin: 12px auto;
   padding: 16px;
@@ -14917,7 +14917,7 @@ html[data-theme="espresso-dark"] .opic4-card-461 {
   .opic4-grid-461 { grid-template-columns: 1fr; }
 }
 
-/* Phase 4.69: OPIc Coaching Panel + Motivation Strip + Weather Source Panel */
+/* Phase 4.71: OPIc Coaching Panel + Motivation Strip + Weather Source Panel */
 #opicTipsPanel462 {
   margin: 10px 0 14px;
   padding: 12px 14px;
@@ -15021,7 +15021,7 @@ html[data-theme="espresso-dark"] #weatherSourcePanel462 {
   margin-left: 8px;
 }
 
-/* Phase 4.69: Automation Health Panel + Free Dictionary Enrichment */
+/* Phase 4.71: Automation Health Panel + Free Dictionary Enrichment */
 #autoHealthOpenBtn464 {
   position: fixed;
   right: 12px;
@@ -15091,7 +15091,7 @@ html[data-theme="espresso-dark"] #autoHealthPanel464 {
   font-size: 13px;
 }
 
-/* Phase 4.69: Multi-Period Insight Banner + Search AI Mode */
+/* Phase 4.71: Multi-Period Insight Banner + Search AI Mode */
 #periodInsightBanner465 {
   margin: 10px 0 12px;
   padding: 12px 14px;
@@ -15200,7 +15200,7 @@ details.p465-fold > summary {
 }
 
 
-/* Phase 4.69 */
+/* Phase 4.71 */
 #navGroupPills418 {
   display: flex !important;
   flex-wrap: wrap !important;
@@ -15262,4 +15262,109 @@ html[data-theme="espresso-dark"] #podStarBtn453 {
   font-weight: 700;
   border: 1px solid rgba(15, 118, 110, 0.4);
   background: rgba(15, 118, 110, 0.12);
+}
+
+
+/* Phase 4.71: Podcast Script Button + Timestamp Seek Panel */
+#podScriptBtn470 {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+  padding: 5px 10px !important;
+  border-radius: 999px !important;
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  border: 1px solid #475569 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+}
+html[data-theme="espresso-dark"] #podScriptBtn470 {
+  background: #3b2d26 !important;
+  color: #f5ebe0 !important;
+  border-color: #d4a373 !important;
+}
+#podScriptPanel470 {
+  position: fixed;
+  top: 64px;
+  right: 14px;
+  z-index: 970;
+  width: min(440px, calc(100% - 24px));
+  max-height: 54vh;
+  overflow-y: auto;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 118, 110, 0.4);
+  background: #ffffff;
+  color: #1f2937;
+  font-size: 13px;
+  line-height: 1.55;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+}
+html[data-theme="espresso-dark"] #podScriptPanel470 {
+  background: #241c18;
+  color: #f5ebe0;
+  border-color: rgba(212, 163, 115, 0.45);
+}
+.pod-ts-btn-470 {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(15, 118, 110, 0.45);
+  background: rgba(15, 118, 110, 0.1);
+  color: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+
+/* Phase 4.71: Colloquial OPIc Pattern Bank & 18 Verified YouTube Refs */
+#opicPatternBank471 {
+  margin: 10px 0 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 118, 110, 0.32);
+  background: rgba(15, 118, 110, 0.05);
+  font-size: 13px;
+  line-height: 1.5;
+}
+html[data-theme="espresso-dark"] #opicPatternBank471 {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(212, 163, 115, 0.4);
+  color: #f5ebe0;
+}
+.op471-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.op471-card {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  background: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+}
+html[data-theme="espresso-dark"] .op471-card {
+  background: rgba(36, 28, 24, 0.86);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.op471-yt-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.op471-yt-chip {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 118, 110, 0.35);
+  background: rgba(15, 118, 110, 0.08);
+  color: inherit;
+  font-size: 13px;
+  text-decoration: none;
 }

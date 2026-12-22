@@ -14417,7 +14417,7 @@ body[data-theme="espresso-dark"] .ref-lib-nav-btn-450 { color: #f5ece2; }
   .ref-drawer-450 { top: auto; height: 82vh; width: 100%; border-left: none; border-top: 1px solid rgba(15,23,42,0.2); border-radius: 16px 16px 0 0; }
 }
 
-/* === Phase 4.55: #refLibDrawer450 espresso-dark 고대비 수정 (4.5:1+) === */
+/* === Phase 4.60: #refLibDrawer450 espresso-dark 고대비 수정 (4.5:1+) === */
 [data-theme="espresso-dark"] .ref-drawer-450,
 [data-theme="espresso-dark"] .ref-drawer-450 * {
   box-sizing: border-box;
@@ -14490,7 +14490,7 @@ body[data-theme="espresso-dark"] .ref-lib-nav-btn-450 { color: #f5ece2; }
   border-color: rgba(245,236,226,0.35);
 }
 
-/* === Phase 4.55: 3개 테마 자동 적응형 영구 하이라이트 === */
+/* === Phase 4.60: 3개 테마 자동 적응형 영구 하이라이트 === */
 mark.pkos-hl-452 {
   border-radius: 4px;
   padding: 0 2px;
@@ -14543,7 +14543,7 @@ html[data-theme="espresso-dark"] mark.pkos-hl-452[data-hl-c="4"] { background: #
   background: #4a3d33;
 }
 
-/* === Phase 4.55: FF 3단계 큐 & 플래시카드 사전/등급 배지 === */
+/* === Phase 4.60: FF 3단계 큐 & 플래시카드 사전/등급 배지 === */
 .ff-stage-grid-452 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -14631,7 +14631,7 @@ html[data-theme="espresso-dark"] mark.pkos-hl-452[data-hl-c="4"] { background: #
   color: #f5ece2;
 }
 
-/* === Phase 4.55: 팟캐스트 에피소드 STAR 400자 요약 패널 (3테마 4.5:1+ 대비) === */
+/* === Phase 4.60: 팟캐스트 에피소드 STAR 400자 요약 패널 (3테마 4.5:1+ 대비) === */
 .pod-star-panel-453 {
   position: fixed;
   right: 14px;
@@ -14709,4 +14709,187 @@ html[data-theme="espresso-dark"] .pod-star-step-453 {
     bottom: 62px;
     max-height: 58vh;
   }
+}
+
+/* === Phase 4.60: 좌측 고정 컴팩트 색감 전환 바 === */
+#leftThemeRail456 {
+  position: fixed;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 940;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+html[data-theme="warm-brown"] #leftThemeRail456 {
+  background: rgba(252, 246, 238, 0.94);
+  border-color: rgba(60, 42, 26, 0.24);
+}
+html[data-theme="espresso-dark"] #leftThemeRail456 {
+  background: rgba(30, 24, 20, 0.94);
+  border-color: rgba(245, 236, 226, 0.24);
+}
+.theme-rail-btn-456 {
+  font-size: 13px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  background: transparent;
+  color: #191f28;
+  cursor: pointer;
+  white-space: nowrap;
+}
+html[data-theme="espresso-dark"] .theme-rail-btn-456 {
+  color: #f5ece2;
+}
+.theme-rail-btn-456.is-active {
+  background: #03C75A;
+  border-color: #03C75A;
+  color: #fff;
+  font-weight: 700;
+}
+@media (max-width: 768px) {
+  #leftThemeRail456 {
+    top: auto;
+    bottom: 12px;
+    left: 8px;
+    transform: none;
+    flex-direction: row;
+    padding: 4px;
+    gap: 4px;
+  }
+  .theme-rail-btn-456 {
+    padding: 4px 6px;
+  }
+}
+
+/* === Phase 4.60: 컴팩트 팟캐스트 STAR 패널 + 타임스탬프 탭 === */
+.pod-star-panel-453 {
+  max-height: 46vh !important;
+}
+.pod-star-tabs-456 {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.pod-star-tab-456 {
+  font-size: 13px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.pod-star-tab-456.is-active {
+  background: #03C75A;
+  border-color: #03C75A;
+  color: #fff;
+  font-weight: 700;
+}
+.interest-grid-456 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+.interest-chip-456 {
+  font-size: 13px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 128, 128, 0.28);
+  color: inherit;
+}
+
+/* === Phase 4.60: OPIc 전용 플래시카드 학습 덱 (영어·중국어) === */
+#opicDeckSection459 {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(3, 199, 90, 0.35);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-ink, #191f28);
+  font-size: 13px;
+}
+html[data-theme="warm-brown"] #opicDeckSection459 {
+  background: #fcf6ee;
+  color: #241911;
+  border-color: rgba(120, 82, 48, 0.32);
+}
+html[data-theme="espresso-dark"] #opicDeckSection459 {
+  background: #221c17;
+  color: #f5ece2;
+  border-color: rgba(245, 236, 226, 0.25);
+}
+.opic-controls-459 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 12px;
+  align-items: center;
+}
+.opic-pill-459 {
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.opic-pill-459.is-active {
+  background: #03C75A;
+  border-color: #03C75A;
+  color: #ffffff;
+  font-weight: 700;
+}
+.opic-grid-459 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+.opic-card-459 {
+  border: 1px solid rgba(128, 128, 128, 0.26);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  background: rgba(128, 128, 128, 0.03);
+}
+html[data-theme="espresso-dark"] .opic-card-459 {
+  background: #2b231d;
+  border-color: rgba(245, 236, 226, 0.2);
+}
+.opic-card-459 ruby rt {
+  font-size: 0.68em;
+  opacity: 0.9;
+}
+.opic-srs-row-459 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.opic-srs-btn-459 {
+  font-size: 13px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.opic-srs-btn-459.is-selected {
+  background: #03C75A;
+  border-color: #03C75A;
+  color: #fff;
+  font-weight: 700;
 }

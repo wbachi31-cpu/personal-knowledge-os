@@ -8622,7 +8622,7 @@ html[data-theme="espresso-dark"] .ind-ref-disclaimer,
   flex-direction: column;
   justify-content: center;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
-  transition: background-color 0.2s ease, color 0.2s ease;
+  
 }
 .csg-safe-zone {
   position: absolute;
@@ -14393,7 +14393,7 @@ body[data-theme="espresso-dark"] .ref-lib-nav-btn-450 { color: #f5ece2; }
   font-size: 13px;
 }
 .ref-drawer-450[hidden] { display: none !important; }
-body[data-theme="espresso-dark"] .ref-drawer-450 {
+[data-theme="espresso-dark"] .ref-drawer-450, body[data-theme="espresso-dark"] .ref-drawer-450 {
   background: #231d19;
   color: #f5ece2;
   border-left-color: rgba(245, 236, 226, 0.18);
@@ -14415,4 +14415,298 @@ body[data-theme="espresso-dark"] .ref-drawer-450 {
 @media (max-width: 768px) {
   .ref-lib-nav-btn-450 { margin-left: 0; }
   .ref-drawer-450 { top: auto; height: 82vh; width: 100%; border-left: none; border-top: 1px solid rgba(15,23,42,0.2); border-radius: 16px 16px 0 0; }
+}
+
+/* === Phase 4.55: #refLibDrawer450 espresso-dark 고대비 수정 (4.5:1+) === */
+[data-theme="espresso-dark"] .ref-drawer-450,
+[data-theme="espresso-dark"] .ref-drawer-450 * {
+  box-sizing: border-box;
+}
+[data-theme="espresso-dark"] .ref-drawer-450 {
+  background: #1e1814 !important;
+  color: #f5ece2 !important;
+  border-left-color: rgba(245, 236, 226, 0.24) !important;
+}
+[data-theme="espresso-dark"] .ref-drawer-450 input,
+[data-theme="espresso-dark"] .ref-drawer-450 select {
+  background: #2b231d !important;
+  color: #f5ece2 !important;
+  border: 1px solid rgba(245, 236, 226, 0.28) !important;
+}
+[data-theme="espresso-dark"] .ref-drawer-450 input::placeholder {
+  color: #cbbba8 !important;
+}
+[data-theme="espresso-dark"] .ref-cat-pill-450 {
+  background: #2b231d !important;
+  color: #f5ece2 !important;
+  border-color: rgba(245, 236, 226, 0.28) !important;
+}
+[data-theme="espresso-dark"] .ref-cat-pill-450.is-active {
+  background: #28a745 !important;
+  border-color: #28a745 !important;
+  color: #ffffff !important;
+}
+[data-theme="espresso-dark"] .ref-item-450 {
+  background: #27201b !important;
+  border-color: rgba(245, 236, 226, 0.2) !important;
+  color: #f5ece2 !important;
+}
+[data-theme="espresso-dark"] .ref-item-link-450 {
+  color: #f8efe4 !important;
+}
+[data-theme="espresso-dark"] .ref-item-450 .muted,
+[data-theme="espresso-dark"] .ref-item-450 small,
+[data-theme="espresso-dark"] .ref-meta-450 {
+  color: #d9cbb8 !important;
+}
+[data-theme="espresso-dark"] .ref-icon-btn-450 {
+  background: #332a23 !important;
+  color: #f5ece2 !important;
+  border-color: rgba(245, 236, 226, 0.28) !important;
+}
+[data-theme="espresso-dark"] .ref-icon-btn-450.is-active {
+  background: #1f5c35 !important;
+  border-color: #4ade80 !important;
+  color: #f5ece2 !important;
+}
+[data-theme="espresso-dark"] .ref-badge-ref-450,
+[data-theme="espresso-dark"] .ref-drawer-450 .badge {
+  background: #3a2f26 !important;
+  color: #fde68a !important;
+  border: 1px solid rgba(253, 230, 138, 0.4) !important;
+}
+.ref-drawer-close-450 {
+  background: transparent;
+  color: inherit;
+  border: 1px solid rgba(128,128,128,0.35);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+[data-theme="espresso-dark"] .ref-drawer-close-450 {
+  background: #332a23;
+  color: #f5ece2;
+  border-color: rgba(245,236,226,0.35);
+}
+
+/* === Phase 4.55: 3개 테마 자동 적응형 영구 하이라이트 === */
+mark.pkos-hl-452 {
+  border-radius: 4px;
+  padding: 0 2px;
+  cursor: pointer;
+  
+}
+/* classic-green (기본 라이트) */
+html mark.pkos-hl-452[data-hl-c="0"], [data-theme="classic-green"] mark.pkos-hl-452[data-hl-c="0"] { background: #fff3a1; color: #191f28; }
+html mark.pkos-hl-452[data-hl-c="1"], [data-theme="classic-green"] mark.pkos-hl-452[data-hl-c="1"] { background: #ffd6e0; color: #191f28; }
+html mark.pkos-hl-452[data-hl-c="2"], [data-theme="classic-green"] mark.pkos-hl-452[data-hl-c="2"] { background: #c8f7e4; color: #191f28; }
+html mark.pkos-hl-452[data-hl-c="3"], [data-theme="classic-green"] mark.pkos-hl-452[data-hl-c="3"] { background: #d4f1c5; color: #191f28; }
+html mark.pkos-hl-452[data-hl-c="4"], [data-theme="classic-green"] mark.pkos-hl-452[data-hl-c="4"] { background: #e5e7eb; color: #191f28; }
+/* warm-brown */
+html[data-theme="warm-brown"] mark.pkos-hl-452[data-hl-c="0"] { background: #fde68a; color: #2d1e12; }
+html[data-theme="warm-brown"] mark.pkos-hl-452[data-hl-c="1"] { background: #f5c2b8; color: #2d1e12; }
+html[data-theme="warm-brown"] mark.pkos-hl-452[data-hl-c="2"] { background: #d8ead2; color: #2d1e12; }
+html[data-theme="warm-brown"] mark.pkos-hl-452[data-hl-c="3"] { background: #f2dfb6; color: #2d1e12; }
+html[data-theme="warm-brown"] mark.pkos-hl-452[data-hl-c="4"] { background: #e6dcd0; color: #2d1e12; }
+/* espresso-dark (고대비 다크) */
+html[data-theme="espresso-dark"] mark.pkos-hl-452[data-hl-c="0"] { background: #b45309; color: #fff8ed; }
+html[data-theme="espresso-dark"] mark.pkos-hl-452[data-hl-c="1"] { background: #9f1239; color: #fff1f2; }
+html[data-theme="espresso-dark"] mark.pkos-hl-452[data-hl-c="2"] { background: #166534; color: #f0fdf4; }
+html[data-theme="espresso-dark"] mark.pkos-hl-452[data-hl-c="3"] { background: #f5ece2; color: #1e1814; }
+html[data-theme="espresso-dark"] mark.pkos-hl-452[data-hl-c="4"] { background: #574a40; color: #f5ece2; }
+
+#pkosHlBar452 {
+  position: fixed;
+  z-index: 10050;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: #1e1814;
+  color: #f5ece2;
+  border: 1px solid rgba(245, 236, 226, 0.25);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  font-size: 13px;
+}
+#pkosHlBar452 button {
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(245, 236, 226, 0.3);
+  background: #332a23;
+  color: #f5ece2;
+  cursor: pointer;
+}
+#pkosHlBar452 button:hover {
+  background: #4a3d33;
+}
+
+/* === Phase 4.55: FF 3단계 큐 & 플래시카드 사전/등급 배지 === */
+.ff-stage-grid-452 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.ff-stage-box-452 {
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ff-stage-box-452 h4 {
+  margin: 0;
+  font-size: 14px;
+}
+.ff-dict-links-452 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+.ff-dict-chip-452 {
+  font-size: 13px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  text-decoration: none;
+  color: inherit;
+}
+.ff-exam-badge-452 {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(3, 199, 90, 0.14);
+  color: inherit;
+  border: 1px solid rgba(3, 199, 90, 0.35);
+}
+.ff-tts-bar-452 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 4px;
+}
+.ff-tts-btn-452 {
+  font-size: 13px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.ff-card-img-452 {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
+.ff-card-img-fb-452 {
+  width: 100%;
+  height: 120px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+  color: #f5ece2;
+  background: linear-gradient(135deg, #2b3a33 0%, #1e2421 100%);
+}
+[data-theme="espresso-dark"] .ff-stage-box-452 {
+  background: #27201b;
+  border-color: rgba(245, 236, 226, 0.22);
+  color: #f5ece2;
+}
+
+/* === Phase 4.55: 팟캐스트 에피소드 STAR 400자 요약 패널 (3테마 4.5:1+ 대비) === */
+.pod-star-panel-453 {
+  position: fixed;
+  right: 14px;
+  bottom: 68px;
+  width: min(440px, calc(100% - 28px));
+  max-height: 62vh;
+  overflow-y: auto;
+  z-index: 9985;
+  padding: 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #191f28;
+  border: 1px solid rgba(15, 23, 42, 0.2);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.pod-star-panel-453[hidden] { display: none !important; }
+html[data-theme="warm-brown"] .pod-star-panel-453 {
+  background: #fcf6ee;
+  color: #241911;
+  border-color: rgba(60, 42, 26, 0.25);
+}
+html[data-theme="espresso-dark"] .pod-star-panel-453 {
+  background: #1e1814;
+  color: #f5ece2;
+  border-color: rgba(245, 236, 226, 0.28);
+}
+.pod-star-head-453 {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.pod-star-title-453 { font-weight: 700; font-size: 14px; }
+.pod-star-close-453 {
+  font-size: 13px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.pod-star-step-453 {
+  padding: 6px 8px;
+  margin-top: 6px;
+  border-radius: 8px;
+  background: rgba(128, 128, 128, 0.08);
+}
+html[data-theme="espresso-dark"] .pod-star-step-453 {
+  background: #2b231d;
+  color: #f5ece2;
+}
+.pod-star-badge-453 {
+  display: inline-block;
+  font-weight: 700;
+  margin-right: 4px;
+}
+.pod-star-trigger-453 {
+  font-size: 13px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+@media (max-width: 768px) {
+  .pod-star-panel-453 {
+    right: 8px;
+    left: 8px;
+    width: auto;
+    bottom: 62px;
+    max-height: 58vh;
+  }
 }

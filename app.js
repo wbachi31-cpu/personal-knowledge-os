@@ -20777,6 +20777,45 @@ function viewCrossIndustry() {
   // Expose helper only for safe runtime debugging if needed
   window.PKOS_SYNC = { check: function () { return tryRemoteSync(true); } };
 
+  /* === Phase 4.39: 전역 이미지 onerror 자가 치유(SVG/타이포그래피 폴백, 무한 루프 차단) === */
+  function handleImageFallback439_(img) {
+    if (!img || img.nodeName !== 'IMG') return false;
+    if (img.dataset && img.dataset.pkosFallbackDone === '1') return false;
+    if (img.dataset) img.dataset.pkosFallbackDone = '1';
+    try {
+      const cs = getComputedStyle(document.documentElement);
+      const bg = (cs.getPropertyValue('--surface') || cs.getPropertyValue('--card') || '#f6f1ea').trim();
+      const fg = (cs.getPropertyValue('--text') || cs.getPropertyValue('--ink') || '#3b2e25').trim();
+      const muted = (cs.getPropertyValue('--muted') || '#7c6a5b').trim();
+      const border = (cs.getPropertyValue('--border') || '#dfd5c8').trim();
+      const rawAlt = String(img.getAttribute('alt') || 'Image').replace(/[<>&"']/g, '').trim().slice(0, 36) || 'Image unavailable';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">` +
+        `<rect width="640" height="360" rx="14" fill="${bg}" stroke="${border}" stroke-width="2"/>` +
+        `<circle cx="320" cy="146" r="28" fill="none" stroke="${muted}" stroke-width="2.5" opacity="0.65"/>` +
+        `<path d="M306 154l10-12 8 9 7-8 9 11" fill="none" stroke="${muted}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>` +
+        `<text x="320" y="206" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="18" font-weight="600" fill="${fg}">${rawAlt}</text>` +
+        `<text x="320" y="232" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="${muted}">Theme-matched fallback (image offline / unavailable)</text>` +
+        `</svg>`;
+      img.onerror = null;
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      img.classList.add('pkos-img-fallback-439');
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  window.handleImageFallback439_ = handleImageFallback439_;
+  if (typeof document !== 'undefined' && !window.__PKOS_IMG_FALLBACK_BOUND_439__) {
+    window.__PKOS_IMG_FALLBACK_BOUND_439__ = true;
+    document.addEventListener('error', function (ev) {
+      const t = ev && ev.target;
+      if (t && t.nodeName === 'IMG') {
+        handleImageFallback439_(t);
+      }
+    }, true);
+  }
+
+
   // Phase 4.28: On boot/reload, auto-correct selectedDate to latest available date
   // whenever localStorage held an older date or one missing from available articles.
   // Users can still freely click any past date during the active session.
@@ -22478,7 +22517,7 @@ function viewCrossIndustry() {
         return added;
       };
       window.__PKOS_I18N_429__ = window.__PKOS_I18N_428__ = window.__PKOS_I18N_427__ = {
-        phase: '4.38',
+        phase: '4.39',
         apply: applyUiLanguage,
         getLang: () => currentLang,
         getExactCount: () => Object.keys(EXACT_DICT).length,

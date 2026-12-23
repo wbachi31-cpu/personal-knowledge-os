@@ -15748,3 +15748,107 @@ html[data-theme="espresso-dark"] .op471-card rt {
 main > .pkos-hidden-by-tab-473 {
   display: none !important;
 }
+
+
+/* ============================================================
+   Phase 4.74: Strict Exclusive Tab Routing & Dropdown Recovery
+   ============================================================ */
+#opic4Section461[hidden],
+.pkos-hidden-by-tab-473 {
+  display: none !important;
+}
+#navGroupPills418 .nav-dropdown-panel {
+  display: flex;
+  flex-direction: column;
+  z-index: 1260 !important;
+}
+#navGroupPills418 .nav-group-item:hover > .nav-dropdown-panel,
+#navGroupPills418 .nav-group-item:focus-within > .nav-dropdown-panel,
+#navGroupPills418 .nav-group-item.is-open > .nav-dropdown-panel {
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: translateY(0) !important;
+}
+
+
+/* ============================================================
+   Phase 4.75: OPIc 4-Language Isolated Tabs + Fluent Forever
+   ============================================================ */
+.o475-shell { display: flex; flex-direction: column; gap: 14px; font-size: 13px; max-width: 100%; box-sizing: border-box; }
+.o475-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(3, 199, 90, 0.35); background: rgba(3, 199, 90, 0.08); }
+.o475-title-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.o475-title { font-size: 17px; font-weight: 800; margin: 0; }
+.o475-sub { font-size: 13px; opacity: 0.9; }
+.o475-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.o475-toggle-btn { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(3, 199, 90, 0.55); background: var(--surface-card, #fff); color: var(--text-ink, #191f28); font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.o475-toggle-btn.is-on { background: #03C75A; color: #fff; border-color: #03C75A; }
+.o475-progress { padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(15, 118, 110, 0.35); background: rgba(15, 118, 110, 0.1); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.o475-panel { padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(128, 128, 128, 0.25); background: var(--surface-card, #fff); box-sizing: border-box; }
+html[data-theme="warm-brown"] .o475-panel { background: #fffaf3; border-color: rgba(120, 82, 48, 0.28); }
+html[data-theme="espresso-dark"] .o475-panel { background: #2b231d; border-color: rgba(245, 236, 226, 0.22); }
+.o475-panel-title { font-size: 14px; font-weight: 800; margin: 0 0 8px 0; }
+.o475-mp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.o475-mp-card { padding: 10px; border-radius: 10px; border: 1px solid rgba(3, 199, 90, 0.28); background: rgba(3, 199, 90, 0.05); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.o475-mp-card ruby, .o475-pat-card ruby, .o475-card ruby { ruby-position: over; line-height: 2.25; }
+.o475-mp-card rt, .o475-pat-card rt, .o475-card rt { font-size: 13px; line-height: 1.15; }
+.o475-cloze-box { display: flex; flex-direction: column; gap: 8px; }
+.o475-cloze-q { font-size: 14px; font-weight: 700; line-height: 1.65; }
+.o475-cloze-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.o475-cloze-opt { padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(128, 128, 128, 0.4); background: transparent; color: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.o475-cloze-opt.is-right { background: #03C75A; color: #fff; border-color: #03C75A; }
+.o475-cloze-opt.is-wrong { background: #dc2626; color: #fff; border-color: #dc2626; }
+.o475-cloze-fb { font-size: 13px; font-weight: 600; }
+.o475-pat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.o475-pat-card { padding: 10px; border-radius: 10px; border: 1px solid rgba(128, 128, 128, 0.25); background: rgba(128, 128, 128, 0.04); display: flex; flex-direction: column; gap: 5px; height: auto; overflow: visible; }
+.o475-deck-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.o475-card { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; border: 1px solid rgba(128, 128, 128, 0.28); background: var(--surface-card, #fff); min-width: 0; box-sizing: border-box; height: auto; overflow: visible; }
+html[data-theme="warm-brown"] .o475-card { background: #fffaf3; border-color: rgba(120, 82, 48, 0.28); }
+html[data-theme="espresso-dark"] .o475-card { background: #2b231d; border-color: rgba(245, 236, 226, 0.24); }
+.o475-card-img { width: 100%; height: 120px; object-fit: cover; border-radius: 8px; }
+.o475-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.o475-badge { padding: 2px 8px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid rgba(3, 199, 90, 0.4); background: rgba(3, 199, 90, 0.1); white-space: nowrap; }
+.o475-badge-rev { border-color: rgba(217, 119, 6, 0.5); background: rgba(217, 119, 6, 0.12); }
+.o475-badge-pre { border-color: rgba(37, 99, 235, 0.45); background: rgba(37, 99, 235, 0.1); }
+.o475-term { font-size: 15px; font-weight: 800; line-height: 1.5; word-break: break-word; }
+.o475-tts-row, .o475-dict-row, .o475-srs-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.o475-mini-btn { padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(128, 128, 128, 0.4); background: transparent; color: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.o475-mini-btn.is-active { background: #0f766e; color: #fff; border-color: #0f766e; }
+.o475-dict-link { padding: 3px 7px; border-radius: 6px; border: 1px solid rgba(15, 118, 110, 0.35); color: inherit; text-decoration: none; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.o475-dict-link:hover { background: rgba(15, 118, 110, 0.12); }
+.o475-memo { width: 100%; box-sizing: border-box; padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(128, 128, 128, 0.38); background: transparent; color: inherit; font-size: 13px; }
+.o475-shell.no-trans .o475-ko-hint { display: none !important; }
+.o475-synant { font-size: 13px; opacity: 0.92; line-height: 1.45; }
+@media (max-width: 768px) {
+  .o475-deck-grid { grid-template-columns: 1fr; }
+  .o475-mp-grid { grid-template-columns: 1fr; }
+  .o475-pat-grid { grid-template-columns: 1fr; }
+}
+
+
+/* ============================================================
+   Phase 4.76: Click-Only Dropdown Guarantee & Clear Active State
+   ============================================================ */
+#navGroupPills418 .nav-group-btn.active,
+#navGroupPills418 .nav-group-btn[aria-expanded="true"] {
+  background: #0f766e !important;
+  color: #ffffff !important;
+  border-color: #0d9488 !important;
+  box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.25) !important;
+}
+#navGroupPills418 .nav-group-item.is-open > .nav-dropdown-panel {
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: translateY(0) !important;
+  z-index: 1500 !important;
+}
+@media (max-width: 768px) {
+  #navGroupPills418 {
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    max-width: 100% !important;
+  }
+}

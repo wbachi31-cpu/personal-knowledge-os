@@ -689,3 +689,11 @@
    - **배포 → 배포 관리 → 수정(연필) → 버전: 새 버전 → 배포** 클릭
    - (선택) `setupSheets()` 1회 실행해 `ARTICLES` 시트에 `sourceHash` 헤더가 즉시 추가되었는지 확인
 
+
+
+## Phase 5.22 배포 체크리스트 (Unified Language Supply Engine)
+1. `Code.gs` 새 버전 배포 (`phase: '5.22'`)
+2. 최초 실행 시 Google Drive(`DriveApp`) 권한 **1회 승인** (무인 `DROP_FOLDER_ID` 감시용)
+3. Apps Script 편집기에서 `setupSheets()` → `bootstrapFullAutoSystem()` **1회 실행** (`RssSources` 12종 자동 시드)
+4. (선택) Script Properties에 `DROP_FOLDER_ID` 설정 — 미설정 시 조용히 스킵(`skipped: 'NO_DROP_FOLDER_ID'`)
+5. GitHub Pages 파일 업로드 후 브라우저 `Ctrl+Shift+R` 강력 새로고침

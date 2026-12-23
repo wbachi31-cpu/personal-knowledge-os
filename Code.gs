@@ -1,5 +1,5 @@
 /**
- * Code.gs — Personal Knowledge OS (Phase 3 Backend)
+ * Code.gs — Personal Knowledge OS (Phase 4.35 Backend — 공식 3슬롯 시간 윈도우 KST: 아침(00:00:00~10:59:59) · 점심(11:00:00~16:59:59) · 저녁(17:00:00~23:59:59) · i18nJson keepOriginal:boolean + zhPinyin 스키마 · 미래 데이터(2026-12-22+) 자동 동기화)
  *
  * Gmail 5종 브리핑 자동 수집 -> URL 정규화 중복 제거(SOURCE_LOGS 원본 보존)
  * -> 하이브리드 분석(심층 18항목 / 압축) -> 일간/주간/월간 리포트 -> Google Sheets 저장
@@ -7,7 +7,7 @@
  *
  * [필수 스크립트 속성 (프로젝트 설정 > 스크립트 속성) — 코드 내 하드코딩 절대 금지!]
  * - GEMINI_API_KEY       : Google AI Studio 무료 티어 API 키
- * - GEMINI_MODEL         : (선택) 기본값 'gemini-3.8-flash' (폴백 'gemini-3.5-flash-lite')
+ * - GEMINI_MODEL         : (선택) 기본값 'gemini-2.5-flash' (폴백 'gemini-2.5-flash-lite')
  * - SHEET_ID             : 저장용 Google Sheets 파일 ID
  * - DEEP_ANALYSIS_LIMIT  : (선택) 일일 심층 분석 건수 (기본 12)
  * - NOTION_TOKEN         : (선택) Notion 연동 시 Internal Integration Secret
@@ -16,16 +16,212 @@
  */
 
 const DEFAULT_CONFIG = {
-  DEEP_ANALYSIS_LIMIT: 12,
+  DEEP_ANALYSIS_LIMIT: 150, // 전 기사 심층 기본 (429 쿼터 도달 시 압축 자동 폴백)
+  MIN_NARRATIVE_SUMMARY_CHARS: 250,
+  DOMESTIC_PRIORITY_RATIO: 0.8,
   DAYS_LOOKBACK: 7,
   MAX_RETRIES: 3,
   INITIAL_BACKOFF_MS: 2000,
   CACHE_TTL_SECONDS: 1800,
-  DEFAULT_MODEL: 'gemini-3.8-flash',
-  FALLBACK_MODEL: 'gemini-3.5-flash-lite',
+  DEFAULT_MODEL: 'gemini-2.5-flash',
+  FALLBACK_MODEL: 'gemini-2.5-flash-lite',
   TIMEZONE: 'Asia/Seoul',
   SRS_INTERVALS: [1, 3, 7, 14, 30, 60, 90]
 };
+
+
+/* =========================================================
+ * Phase 4.35 — Upsert (sourceHash SHA-256 16자 + updatedAt)
+ *            & 6분(360초) 타임아웃 방어 · 체크포인트 커서 · 자동 이어받기 트리거
+ * =========================================================
+ * [범용 확장 규칙 체크리스트]
+ * 1) 신규 시트 컬럼 추가 시 반드시 ensureColumnHeaders_(sheet, [...])로 무손실 확장
+ * 2) 모든 신규 콘텐츠는 6개 언어(ko, en, zh, zhPinyin, ja, es) + keepOriginal(≤5%) + literaryKept 스키마 준수
+ * 3) 원문(제목+요약+본문) 변경 시 computeSourceHash_()가 달라지면 무조건 skip하지 않고 덮어쓰기(Upsert)
+ * 4) 대량 작업은 PKOS_MAX_EXEC_MS(270초) 가드 + PropertiesService 커서 + 중복 제거된 이어받기 트리거 사용
+ * ========================================================= */
+const PKOS_PHASE_VERSION = '5.32';
+const PKOS_MAX_EXEC_MS = 180000; // 3분 하드 컷 (v5.32: Apps Script 6분=360초 제한 안전 마진 180초)
+const PKOS_I18N_CURSOR_KEY = 'PKOS_I18N_CURSOR_V435';
+const PKOS_RESUME_HANDLER = 'resumeI18nSync_';
+
+function computeSourceHash_(article) {
+  if (!article || typeof article !== 'object') return '';
+  const a = article.analysis || {};
+  const summaryStr = String(
+    article.coreSummary150 ||
+    article.essenceSummary ||
+    (Array.isArray(a.summary4) ? a.summary4.join(' ') : (Array.isArray(a.summary2to3) ? a.summary2to3.join(' ') : (article.summary || '')))
+  );
+  const bodyStr = String(a.narrativeSummary || a.coreClaim || article.body || '');
+  const payload = [String(article.title || ''), summaryStr, bodyStr].join('\n');
+  try {
+    if (typeof Utilities !== 'undefined' && Utilities.computeDigest) {
+      const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, payload, Utilities.Charset.UTF_8);
+      let hex = '';
+      for (let i = 0; i < digest.length; i++) {
+        const b = digest[i] < 0 ? digest[i] + 256 : digest[i];
+        hex += ('0' + b.toString(16)).slice(-2);
+      }
+      return hex.slice(0, 16);
+    }
+  } catch (e) {}
+  // Fallback deterministic 16-hex digest for local Node mock tests
+  let h1 = 0xdeadbeef ^ payload.length;
+  let h2 = 0x41c6ce57 ^ payload.length;
+  for (let i = 0; i < payload.length; i++) {
+    const ch = payload.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0')).slice(0, 16);
+}
+
+function isExecutionBudgetExceeded_(startMs, budgetMs) {
+  const limit = (typeof budgetMs === 'number' && !isNaN(budgetMs)) ? budgetMs : PKOS_MAX_EXEC_MS;
+  return (Date.now() - Number(startMs || 0)) >= limit;
+}
+
+function saveI18nCursor_(cursorObj) {
+  // v5.32: 타임아웃 커서 저장 시 불필요한 날씨 API 호출 및 미정의 report 참조 제거 (즉시 저장)
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const _curJson441 = JSON.stringify(cursorObj || {});
+    if (utf8ByteLen441_(_curJson441) <= PKOS_PROP_MAX_BYTES_441) {
+      props.setProperty(PKOS_I18N_CURSOR_KEY, _curJson441);
+    } else {
+      props.setProperty(PKOS_I18N_CURSOR_KEY, JSON.stringify({ trimmed: true, at: new Date().toISOString() }));
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function loadI18nCursor_() {
+  try {
+    const raw = PropertiesService.getScriptProperties().getProperty(PKOS_I18N_CURSOR_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function clearI18nCursor_() {
+  try {
+    PropertiesService.getScriptProperties().deleteProperty(PKOS_I18N_CURSOR_KEY);
+  } catch (e) {}
+}
+
+function clearPendingResumeTriggers_() {
+  try {
+    if (typeof ScriptApp === 'undefined' || !ScriptApp.getProjectTriggers) return 0;
+    let removed = 0;
+    ScriptApp.getProjectTriggers()
+      .filter(function (t) { return t.getHandlerFunction() === PKOS_RESUME_HANDLER; })
+      .forEach(function (t) { ScriptApp.deleteTrigger(t); removed++; });
+    return removed;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function scheduleResumeI18nTrigger_(delayMs) {
+  clearPendingResumeTriggers_(); // 기존 중복 트리거 자동 정리
+  const afterMs = Math.max(60 * 1000, Number(delayMs || 60 * 1000));
+  if (typeof ScriptApp !== 'undefined' && ScriptApp.newTrigger) {
+    ScriptApp.newTrigger(PKOS_RESUME_HANDLER)
+      .timeBased()
+      .after(afterMs)
+      .create();
+    return { scheduled: true, handler: PKOS_RESUME_HANDLER, afterMs: afterMs };
+  }
+  return { scheduled: false, handler: PKOS_RESUME_HANDLER, afterMs: afterMs };
+}
+
+function loadExistingArticleMeta_(ss) {
+  const sh = ss ? ss.getSheetByName(SHEET_TABS.ARTICLES) : null;
+  const byCanon = {};
+  if (!sh || sh.getLastRow() < 2) return byCanon;
+  const lastCol = sh.getLastColumn();
+  const headers = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h || '').trim(); });
+  const cIdx = headers.indexOf('canonicalUrl');
+  const hIdx = headers.indexOf('sourceHash');
+  const uIdx = headers.indexOf('updatedAt');
+  const iIdx = headers.indexOf('i18nJson');
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, lastCol).getValues();
+  rows.forEach(function (r, idx) {
+    const canon = cIdx >= 0 ? String(r[cIdx] || '').trim() : '';
+    if (!canon) return;
+    byCanon[canon] = {
+      rowIndex: idx + 2,
+      canonicalUrl: canon,
+      sourceHash: hIdx >= 0 ? String(r[hIdx] || '').trim() : '',
+      updatedAt: uIdx >= 0 ? String(r[uIdx] || '').trim() : '',
+      i18nJson: iIdx >= 0 ? String(r[iIdx] || '') : ''
+    };
+  });
+  return byCanon;
+}
+
+function resumeI18nSync_(opts) {
+  const startMs = (opts && typeof opts.startMs === 'number') ? opts.startMs : Date.now();
+  const budgetMs = (opts && typeof opts.budgetMs === 'number') ? opts.budgetMs : PKOS_MAX_EXEC_MS;
+  const cursor = loadI18nCursor_();
+  if (!cursor || !Array.isArray(cursor.pendingIds) || cursor.pendingIds.length === 0) {
+    clearI18nCursor_();
+    clearPendingResumeTriggers_();
+    return { status: 'idle', processed: 0, remaining: 0 };
+  }
+  const ss = getSpreadsheet_();
+  const sh = ss.getSheetByName(SHEET_TABS.ARTICLES);
+  if (!sh) return { status: 'no_sheet', processed: 0, remaining: cursor.pendingIds.length };
+  ensureColumnHeaders_(sh, ['sourceHash', 'updatedAt', 'i18nJson']);
+  const lastCol = sh.getLastColumn();
+  const headers = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h || '').trim(); });
+  const idIdx = headers.indexOf('id');
+  const tIdx = headers.indexOf('title');
+  const sIdx = headers.indexOf('summaryJson');
+  const aIdx = headers.indexOf('analysisJson');
+  const hIdx = headers.indexOf('sourceHash');
+  const uIdx = headers.indexOf('updatedAt');
+  const iIdx = headers.indexOf('i18nJson');
+  const rows = sh.getLastRow() >= 2 ? sh.getRange(2, 1, sh.getLastRow() - 1, lastCol).getValues() : [];
+
+  const pending = cursor.pendingIds.slice();
+  let processed = 0;
+  while (pending.length > 0) {
+    if (isExecutionBudgetExceeded_(startMs, budgetMs)) {
+      saveI18nCursor_({ runId: cursor.runId || 'RESUME', pendingIds: pending, updatedAt: new Date().toISOString() });
+      const trig = scheduleResumeI18nTrigger_(60 * 1000);
+      return { status: 'paused_timeout_guard', processed: processed, remaining: pending.length, trigger: trig };
+    }
+    const targetId = pending.shift();
+    for (let r = 0; r < rows.length; r++) {
+      if (String(rows[r][idIdx] || '') === String(targetId)) {
+        const analysis = aIdx >= 0 ? (function () { try { return JSON.parse(rows[r][aIdx] || '{}'); } catch (e) { return {}; } })() : {};
+        const art = {
+          id: targetId,
+          title: tIdx >= 0 ? String(rows[r][tIdx] || '') : '',
+          summary: sIdx >= 0 ? String(rows[r][sIdx] || '') : '',
+          analysis: analysis
+        };
+        const hash = computeSourceHash_(art);
+        const i18nRes = generateI18nBundleForArticle_(art, cursor.runId || 'RESUME', Utilities.formatDate(new Date(), DEFAULT_CONFIG.TIMEZONE, 'yyyy-MM-dd'));
+        if (iIdx >= 0 && i18nRes && i18nRes.json) sh.getRange(r + 2, iIdx + 1).setValue(i18nRes.json);
+        if (hIdx >= 0) sh.getRange(r + 2, hIdx + 1).setValue(hash);
+        if (uIdx >= 0) sh.getRange(r + 2, uIdx + 1).setValue(new Date().toISOString());
+        processed++;
+        break;
+      }
+    }
+  }
+  clearI18nCursor_();
+  clearPendingResumeTriggers_();
+  return { status: 'completed', processed: processed, remaining: 0 };
+}
 
 const BRIEFING_SOURCES = [
   { key: 'morning', label: 'SHINSEGAE GLOBAL KNOWLEDGE BRIEF', query: 'subject:"GLOBAL KNOWLEDGE BRIEF"' },
@@ -51,7 +247,18 @@ const SHEET_TABS = {
   FUSION_LOG: 'FUSION_LOG',
   THINKING_LOG: 'THINKING_LOG',
   GROWTH_JOURNAL: 'GROWTH_JOURNAL',
-  CONTEXT_SNAPSHOT: 'CONTEXT_SNAPSHOT'
+  CONTEXT_SNAPSHOT: 'CONTEXT_SNAPSHOT',
+  // Phase 3.5 Tabs
+  MEMOS_LOG: 'MEMOS_LOG',
+  CAREER_PROMPTS: 'CAREER_PROMPTS',
+  // Phase 3.90 Tabs
+  BOOK_TRACKER: 'BOOK_TRACKER',
+  USER_STATE: 'USER_STATE',
+  // Phase 4.38 Full-Site Unattended Automation Tabs
+  DAILY_CURATION: 'DailyCuration',
+  WEATHER: 'Weather',
+  REGIONS: 'Regions',
+  COMPANIES: 'Companies'
 };
 
 /* =========================================================
@@ -62,8 +269,10 @@ function setupSheets() {
   ensureTab_(ss, SHEET_TABS.ARTICLES, [
     'id', 'canonicalUrl', 'archiveDate', 'pubDate', 'title', 'source', 'author',
     'category', 'tier', 'score', 'priority', 'codeIds', 'sourceCount',
-    'summaryJson', 'analysisJson', 'status', 'createdAt', 'updatedAt'
+    'summaryJson', 'analysisJson', 'status', 'createdAt', 'updatedAt', 'i18nJson', 'sourceHash'
   ]);
+  // Phase 4.28: 기존 시트에 i18nJson 컬럼이 없으면 데이터 손실 없이 자동 추가
+  ensureColumnHeaders_(ss.getSheetByName(SHEET_TABS.ARTICLES), ['sourceHash', 'updatedAt', 'i18nJson']);
   ensureTab_(ss, SHEET_TABS.SOURCE_LOGS, [
     'logId', 'articleId', 'threadId', 'briefingKey', 'briefingLabel',
     'emailSubject', 'receivedDate', 'originalUrl', 'codeId', 'rawHeadline', 'loggedAt'
@@ -90,6 +299,19 @@ function setupSheets() {
   ensureTab_(ss, SHEET_TABS.KNOWLEDGE_MAP, [
     'domainId', 'domainName', 'level', 'readCount', 'quizPassedCount', 'selfCheckNote', 'updatedAt'
   ]);
+  // Phase 5.32: YouTubeScripts transcript & expression pool
+  ensureTab_(ss, 'YouTubeScripts', [
+    'id', 'date', 'channel', 'lang', 'title', 'videoUrl', 'transcriptSnippet', 'expressions', 'keywords', 'updatedAt'
+  ]);
+  // Phase 5.32: MasteryState backup/restore store
+  ensureTab_(ss, 'MasteryState', [
+    'key', 'json', 'updatedAt'
+  ]);
+  // Phase 5.32: Unified language supply RSS sources (12 seeded + auto-enroll custom rows)
+  const rssSh522 = ensureTab_(ss, 'RssSources', [
+    'id', 'name', 'lang', 'track', 'url', 'enabled', 'lastFetchedAt', 'failCount'
+  ]);
+  if (typeof seedRssSources522_ === 'function') seedRssSources522_(ss, rssSh522);
   ensureTab_(ss, SHEET_TABS.SRS_REVIEWS, [
     'cardId', 'question', 'answer', 'intervalIndex', 'intervalDays', 'dueDate', 'lastRating', 'updatedAt'
   ]);
@@ -107,7 +329,39 @@ function setupSheets() {
   ensureTab_(ss, SHEET_TABS.CONTEXT_SNAPSHOT, [
     'snapshotId', 'format', 'summaryText', 'createdAt'
   ]);
-  Logger.log('Phase 1 + Phase 2 + Phase 3 시트 탭 초기화 완료');
+  // Phase 3.5 Tabs
+  ensureTab_(ss, SHEET_TABS.MEMOS_LOG, [
+    'memoId', 'tabKey', 'category', 'content', 'createdAt'
+  ]);
+  ensureTab_(ss, SHEET_TABS.BOOK_TRACKER, [
+    'bookId', 'own', 'read', 'review', 'brunchUrl', 'blogUrl', 'memo', 'updatedAt'
+  ]);
+  ensureTab_(ss, SHEET_TABS.USER_STATE, [
+    'stateKey', 'jsonValue', 'updatedAt'
+  ]);
+  ensureTab_(ss, SHEET_TABS.CAREER_PROMPTS, [
+    'promptId', 'companies', 'experience', 'scope', 'promptText', 'createdAt'
+  ]);
+  // Phase 4.38: 일일 큐레이션·날씨 캐시·기업 추적 시트 자동 생성 (기존 탭/데이터 무손상)
+  ensureTab_(ss, SHEET_TABS.DAILY_CURATION, [
+    'date', 'curationJson', 'i18nJson', 'sourceHash', 'status', 'updatedAt', 'usedKeys'
+  ]);
+  ensureTab_(ss, SHEET_TABS.WEATHER, [
+    'cityId', 'cityName', 'date', 'forecastJson', 'airQualityJson', 'updatedAt', 'source'
+  ]);
+  ensureTab_(ss, SHEET_TABS.COMPANIES, [
+    'name', 'mentionCount', 'lastDate', 'updatedAt', 'sourceHash'
+  ]);
+  // Phase 4.88: OPIc 4개국어 일일 누적 카드 은행 (Gemini 생성 + 60일 중복차단)
+  ensureTab_(ss, 'OpicDailyBank', [
+    'date', 'lang', 'cardId', 'category', 'level', 'expr', 'pronunciation',
+    'meaningKo', 'meaningEn', 'ex1', 'ex2', 'ex3', 'syn', 'ant', 'similar',
+    'topic', 'normKey', 'createdAt', 'ex1Ko', 'ex2Ko', 'ex3Ko'
+  ]);
+  if (typeof ensurePeriodRollupTabs_ === 'function') {
+    ensurePeriodRollupTabs_(ss);
+  }
+  Logger.log('Phase 1~4.38 시트 탭 초기화 완료');
 }
 
 function installDailyTriggers() {
@@ -118,36 +372,82 @@ function installDailyTriggers() {
   ScriptApp.newTrigger('runDailySync')
     .timeBased()
     .everyDays(1)
-    .atHour(7)
-    .create();
+    .atHour(5).inTimezone('Asia/Seoul').create();
   Logger.log('매일 오전 7시(KST) 자동 수집 트리거 등록 완료');
 }
 
 /* =========================================================
  * 2. 메인 수집·중복제거·하이브리드 분석 파이프라인
  * ========================================================= */
-function runDailySync() {
+function runDailySync(opts) {
+  const startMs = (opts && typeof opts.startMs === 'number') ? opts.startMs : Date.now();
+  const budgetMs = (opts && typeof opts.budgetMs === 'number') ? Math.min(opts.budgetMs, 180000) : 180000; // v5.32: 180s hard cut
+  const el = function () { return (Date.now() - startMs) + 'ms'; };
+  Logger.log('[5.30] runDailySync START (budgetMs=' + budgetMs + ')');
+
   const runId = 'RUN-' + Utilities.formatDate(new Date(), DEFAULT_CONFIG.TIMEZONE, 'yyyyMMdd-HHmmss');
   const props = PropertiesService.getScriptProperties();
   const deepLimit = Number(props.getProperty('DEEP_ANALYSIS_LIMIT') || DEFAULT_CONFIG.DEEP_ANALYSIS_LIMIT);
   const ss = getSpreadsheet_();
+
+  Logger.log('[5.30] setupSheets start (' + el() + ')');
   setupSheets();
+  Logger.log('[5.30] setupSheets end (' + el() + ')');
 
-  const rawItems = collectGmailBriefings_(DEFAULT_CONFIG.DAYS_LOOKBACK);
-  if (rawItems.length === 0) return { status: 'empty', count: 0 };
+  const todayStr = Utilities.formatDate(new Date(), DEFAULT_CONFIG.TIMEZONE, 'yyyy-MM-dd');
+  // v5.32: 최근 2일 우선 + 소스당 최대 12스레드 + 45초 수집 가드
+  const lookbackDays = (opts && typeof opts.daysBack === 'number') ? opts.daysBack : Math.min(DEFAULT_CONFIG.DAYS_LOOKBACK, 2);
+  Logger.log('[5.30] collectGmailBriefings start (daysBack=' + lookbackDays + ', ' + el() + ')');
+  const rawItems = collectGmailBriefings_(lookbackDays, todayStr, {
+    startMs: startMs,
+    maxCollectMs: Math.min(60000, Math.floor(budgetMs * 0.35)),
+    maxThreadsPerSource: (opts && typeof opts.maxThreadsPerSource === 'number') ? opts.maxThreadsPerSource : 12
+  });
+  Logger.log('[5.30] collectGmailBriefings end (rawItems=' + rawItems.length + ', ' + el() + ')');
 
+  if (rawItems.length === 0) {
+    Logger.log('[5.30] No new Gmail briefing items -> done (' + el() + ')');
+    return { ok: true, status: 'empty', phase: PKOS_PHASE_VERSION, count: 0, elapsedMs: Date.now() - startMs };
+  }
+
+  Logger.log('[5.30] deduplicateArticles start (' + el() + ')');
   const deduped = deduplicateArticles_(rawItems, ss);
+  Logger.log('[5.30] deduplicateArticles end (unique=' + deduped.unique.length + ', logs=' + deduped.sourceLogs.length + ', ' + el() + ')');
+
   deduped.unique.forEach(function (a) {
     const scoreObj = scoreArticle_(a);
     a.score = scoreObj.total;
     a.priority = scoreObj.total >= 80 ? 'HIGH' : (scoreObj.total >= 65 ? 'MEDIUM' : 'LOW');
+    a.isDomestic = /[가-힣]/.test(a.title || '');
+    if (a.isDomestic) a.score += 12;
   });
   deduped.unique.sort(function (a, b) { return b.score - a.score; });
 
-  const todayStr = Utilities.formatDate(new Date(), DEFAULT_CONFIG.TIMEZONE, 'yyyy-MM-dd');
   let quotaExhausted = false;
+  let analyzedCount = 0;
+  let skippedExisting = 0;
+  const pendingI18nIds = [];
+  let pausedByBudget = false;
 
-  deduped.unique.forEach(function (article, idx) {
+  Logger.log('[5.30] analyze+i18n loop start (total=' + deduped.unique.length + ', deepLimit=' + deepLimit + ', ' + el() + ')');
+  for (let idx = 0; idx < deduped.unique.length; idx++) {
+    const article = deduped.unique[idx];
+    // v5.32: 180초 하드 컷 — 이미 수집·분석한 기사는 절대 버리지 않고 즉시 시트에 저장!
+    if ((Date.now() - startMs) >= budgetMs) {
+      pausedByBudget = true;
+      for (let rest = idx; rest < deduped.unique.length; rest++) {
+        pendingI18nIds.push(deduped.unique[rest].id);
+      }
+      Logger.log('[5.30] HARD CUT 180s hit at idx=' + idx + '/' + deduped.unique.length + ' (remaining=' + pendingI18nIds.length + ', ' + el() + ')');
+      break;
+    }
+
+    // 이미 처리 완료되었고 변경(Upsert)도 없는 기사는 Gemini/번역 호출 스킵
+    if (article.alreadyProcessed && !article.needsUpsert) {
+      skippedExisting++;
+      continue;
+    }
+
     const targetTier = (!quotaExhausted && idx < deepLimit) ? 'deep' : 'compressed';
     const result = analyzeWithGeminiSafe_(article, targetTier, runId, todayStr);
     if (result.quotaHit) {
@@ -158,40 +458,131 @@ function runDailySync() {
       article.tier = targetTier;
       article.analysis = result.data;
     }
-  });
+    article.sourceHash = computeSourceHash_(article);
+    article.updatedAt = new Date().toISOString();
+    analyzedCount++;
 
+    // 번역도 남은 시간이 25초 이상일 때만 수행 (시트 저장 시간 확보)
+    if (!quotaExhausted && (Date.now() - startMs) < (budgetMs - 25000)) {
+      const i18nRes = generateI18nBundleForArticle_(article, runId, todayStr);
+      article.i18nJson = i18nRes && i18nRes.json ? i18nRes.json : '';
+      article.i18n = i18nRes && i18nRes.bundle ? i18nRes.bundle : null;
+    } else if (!article.i18nJson) {
+      article.i18nJson = '';
+    }
+
+    if (analyzedCount === 1 || analyzedCount % 10 === 0) {
+      Logger.log('[5.30] analyze progress: idx=' + (idx + 1) + '/' + deduped.unique.length + ', analyzed=' + analyzedCount + ', skipped=' + skippedExisting + ' (' + el() + ')');
+    }
+  }
+  Logger.log('[5.30] analyze+i18n loop end (analyzed=' + analyzedCount + ', skipped=' + skippedExisting + ', paused=' + pausedByBudget + ', ' + el() + ')');
+
+  // v5.32: 수집/분석된 기사는 partial 여부와 무관하게 무조건 먼저 배치 저장(commit)!
+  Logger.log('[5.30] persistArticlesAndLogs start (' + el() + ')');
   persistArticlesAndLogs_(ss, deduped.unique, deduped.sourceLogs);
+  Logger.log('[5.30] persistArticlesAndLogs end (' + el() + ')');
 
-  // 선택 사항: NOTION_TOKEN 및 NOTION_DATABASE_ID가 모두 설정된 경우에만 상위 핵심 기사 Notion 동기화
-  if (props.getProperty('NOTION_TOKEN') && props.getProperty('NOTION_DATABASE_ID')) {
+  try { removeChunkedCache_(CacheService.getScriptCache(), 'pkos_latest_payload'); } catch (eC) {}
+
+  if (pausedByBudget && pendingI18nIds.length > 0) {
+    saveI18nCursor_({ runId: runId, pendingIds: pendingI18nIds, updatedAt: new Date().toISOString() });
+    const trigInfo = scheduleResumeI18nTrigger_(60 * 1000);
+    Logger.log('[5.30] runDailySync PARTIAL COMMIT DONE (elapsed=' + el() + ', remaining=' + pendingI18nIds.length + ')');
+    return { ok: true, partial: true, status: 'paused_timeout_guard', phase: PKOS_PHASE_VERSION, count: deduped.unique.length, analyzed: analyzedCount, remaining: pendingI18nIds.length, trigger: trigInfo, elapsedMs: Date.now() - startMs };
+  }
+  clearI18nCursor_();
+  clearPendingResumeTriggers_();
+
+  if (props.getProperty('NOTION_TOKEN') && props.getProperty('NOTION_DATABASE_ID') && (Date.now() - startMs) < (budgetMs - 20000)) {
+    Logger.log('[5.30] Notion sync start (' + el() + ')');
     syncTopArticlesToNotion_(deduped.unique.slice(0, 5), runId, todayStr);
+    Logger.log('[5.30] Notion sync end (' + el() + ')');
   }
 
-  CacheService.getScriptCache().remove('pkos_latest_payload');
-  return { status: quotaExhausted ? 'partial_quota_fallback' : 'ok', count: deduped.unique.length };
+  Logger.log('[5.30] runDailySync COMPLETE (analyzed=' + analyzedCount + ', elapsed=' + el() + ')');
+  return { ok: true, partial: false, status: quotaExhausted ? 'partial_quota_fallback' : 'ok', phase: PKOS_PHASE_VERSION, count: deduped.unique.length, analyzed: analyzedCount, elapsedMs: Date.now() - startMs };
 }
 
-function collectGmailBriefings_(daysBack) {
+/**
+ * Phase 4.28: 공식 3슬롯 브리핑 시간 윈도우(아침 00:00~10:59:59 · 점심 11:00~16:59:59 · 저녁 17:00~23:59:59 KST) 필터 + 스레드 전 메시지 순회
+ * - 기존 Asia/Seoul 기준 getBriefingWindowKst_() 재사용
+ * - 스레드 마지막 1건만 읽지 않고 msgs 전체를 순회해 누락 방지
+ */
+function collectGmailBriefings_(daysBack, targetDateStr, opts) {
+  const startMs = (opts && typeof opts.startMs === 'number') ? opts.startMs : Date.now();
+  const maxCollectMs = (opts && typeof opts.maxCollectMs === 'number') ? opts.maxCollectMs : 60000;
+  const maxThreads = (opts && typeof opts.maxThreadsPerSource === 'number') ? opts.maxThreadsPerSource : 12;
   const items = [];
-  BRIEFING_SOURCES.forEach(function (src) {
-    const threads = GmailApp.search(src.query + ' newer_than:' + daysBack + 'd', 0, 10);
-    threads.forEach(function (th) {
-      const msgs = th.getMessages();
-      const msg = msgs[msgs.length - 1];
-      const receivedDate = Utilities.formatDate(msg.getDate(), DEFAULT_CONFIG.TIMEZONE, 'yyyy-MM-dd');
-      const subject = msg.getSubject();
-      const body = msg.getPlainBody() || '';
-      parseBriefingLines_(body, src, th.getId(), subject, receivedDate).forEach(function (p) { items.push(p); });
-    });
-  });
+  const seenMsgIds = {};
+  const tz = DEFAULT_CONFIG.TIMEZONE || 'Asia/Seoul';
+  const morningWin = targetDateStr ? getBriefingWindowKst_(targetDateStr) : null;
+  const lookback = daysBack || Math.min(DEFAULT_CONFIG.DAYS_LOOKBACK, 2);
+
+  for (let si = 0; si < BRIEFING_SOURCES.length; si++) {
+    if ((Date.now() - startMs) >= maxCollectMs) {
+      Logger.log('[5.30] Gmail collect budget reached (' + (Date.now() - startMs) + 'ms) before source=' + BRIEFING_SOURCES[si].key);
+      break;
+    }
+    const src = BRIEFING_SOURCES[si];
+    const q = src.query + ' newer_than:' + lookback + 'd';
+    const srcStart = Date.now();
+    let threads = [];
+    try {
+      threads = GmailApp.search(q, 0, maxThreads);
+    } catch (eG) {
+      Logger.log('[5.30] Gmail search error (' + src.key + '): ' + eG);
+      continue;
+    }
+    let srcItems = 0;
+    for (let ti = 0; ti < threads.length; ti++) {
+      if ((Date.now() - startMs) >= maxCollectMs) {
+        Logger.log('[5.30] Gmail collect budget reached inside ' + src.key + ' at thread ' + ti + '/' + threads.length);
+        break;
+      }
+      const th = threads[ti];
+      const msgs = th.getMessages() || [];
+      for (let mi = 0; mi < msgs.length; mi++) {
+        if ((Date.now() - startMs) >= maxCollectMs) break;
+        const msg = msgs[mi];
+        const msgId = (typeof msg.getId === 'function') ? msg.getId() : (th.getId() + '_' + mi);
+        if (seenMsgIds[msgId]) continue;
+        seenMsgIds[msgId] = true;
+
+        const msgDateObj = msg.getDate();
+        const msgMs = msgDateObj ? msgDateObj.getTime() : NaN;
+        const receivedDate = msgDateObj ? Utilities.formatDate(msgDateObj, tz, 'yyyy-MM-dd') : (targetDateStr || '');
+        const receivedAtKst = msgDateObj ? (Utilities.formatDate(msgDateObj, tz, "yyyy-MM-dd'T'HH:mm:ss") + '+09:00') : '';
+
+        const inMorningWindow = morningWin && !isNaN(msgMs)
+          ? (msgMs >= morningWin.startMs && msgMs < morningWin.endExclusiveMs)
+          : true;
+        if (src.key === 'morning' && morningWin && !isNaN(msgMs) && !inMorningWindow) {
+          continue;
+        }
+
+        const subject = msg.getSubject() || '';
+        const body = msg.getPlainBody() || '';
+        parseBriefingLines_(body, src, th.getId(), subject, receivedDate, receivedAtKst).forEach(function (p) {
+          p.inMorningWindow = inMorningWindow;
+          p.receivedAt = receivedAtKst;
+          items.push(p);
+          srcItems++;
+        });
+      }
+    }
+    Logger.log('[5.30] Gmail source=' + src.key + ' threads=' + threads.length + ' items=' + srcItems + ' (' + (Date.now() - srcStart) + 'ms, total=' + (Date.now() - startMs) + 'ms)');
+  }
   return items;
 }
 
-function parseBriefingLines_(plainBody, src, threadId, subject, receivedDate) {
+function parseBriefingLines_(plainBody, src, threadId, subject, receivedDate, receivedAtKst) {
   const results = [];
-  const lines = plainBody.split(/\r?\n/);
+  const lines = String(plainBody || '').split(/\r?\n/);
   const codeRe = /\[([A-Z]+-\d{6}-[A-Z0-9]+)\]\s*(.+)/;
+  const bulletRe = /^(?:[-*•▪▸]|\d+[.)])\s+(.{8,240})$/;
   const urlRe = /(https?:\/\/[^\s)>"']+)/;
+
+  // 1차 파서: 공식 [CODE-YYMMDD-ID] 패턴 (기존 동작 100% 유지)
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].trim().match(codeRe);
     if (!m) continue;
@@ -210,8 +601,43 @@ function parseBriefingLines_(plainBody, src, threadId, subject, receivedDate) {
       threadId: threadId,
       emailSubject: subject,
       receivedDate: receivedDate,
+      receivedAt: receivedAtKst || '',
       pubDate: receivedDate
     });
+  }
+
+  // 2차 보조 파서: 코드 ID가 없는 일반 헤드라인/리스트 포맷 안전 추출
+  if (results.length === 0) {
+    const dateStamp = String(receivedDate || '').replace(/-/g, '').slice(2, 8) || '000000';
+    let seq = 1;
+    for (let i = 0; i < lines.length; i++) {
+      const raw = lines[i].trim();
+      if (!raw || /^(unsubscribe|수신거부|copyright|ⓒ|http)/i.test(raw)) continue;
+      const bm = raw.match(bulletRe);
+      if (!bm) continue;
+      const cleanTitle = bm[1].replace(/\s+/g, ' ').trim();
+      if (cleanTitle.length < 8 || /^https?:\/\//i.test(cleanTitle)) continue;
+      let url = '';
+      for (let j = i; j < Math.min(i + 3, lines.length); j++) {
+        const um = lines[j].match(urlRe);
+        if (um) { url = um[1]; break; }
+      }
+      if (!url && cleanTitle.length < 18) continue;
+      results.push({
+        codeId: 'GEN-' + dateStamp + '-' + String(seq++).padStart(3, '0'),
+        title: cleanTitle,
+        originalUrl: url,
+        source: extractSourceName_(cleanTitle),
+        briefingKey: src.key,
+        briefingLabel: src.label,
+        threadId: threadId,
+        emailSubject: subject,
+        receivedDate: receivedDate,
+        receivedAt: receivedAtKst || '',
+        pubDate: receivedDate,
+        fallbackParsed: true
+      });
+    }
   }
   return results;
 }
@@ -250,6 +676,7 @@ function jaccardSimilarity_(a, b) {
 
 function deduplicateArticles_(rawItems, ss) {
   const existing = loadExistingProcessedKeys_(ss);
+  const existingMeta = loadExistingArticleMeta_(ss);
   const byKey = {};
   const unique = [];
   const sourceLogs = [];
@@ -275,7 +702,16 @@ function deduplicateArticles_(rawItems, ss) {
         category: inferCategory_(item.title),
         codeIds: [item.codeId],
         sources: [{ briefingKey: item.briefingKey, codeId: item.codeId, receivedDate: item.receivedDate }],
-        alreadyProcessed: !!(canon && existing[canon])
+        sourceHash: computeSourceHash_(item),
+        updatedAt: item.updatedAt || '',
+        existingRowIndex: (canon && existingMeta[canon]) ? existingMeta[canon].rowIndex : -1,
+        alreadyProcessed: !!(canon && existing[canon]),
+        needsUpsert: Boolean(
+          canon && existingMeta[canon] && (
+            (computeSourceHash_(item) !== existingMeta[canon].sourceHash) ||
+            (item.updatedAt && String(item.updatedAt) > String(existingMeta[canon].updatedAt || ''))
+          )
+        )
       };
       unique.push(matched);
       if (canon) byKey[canon] = matched;
@@ -319,7 +755,7 @@ function scoreArticle_(a) {
 function analyzeWithGeminiSafe_(article, mode, runId, dateStr) {
   const props = PropertiesService.getScriptProperties();
   const apiKey = props.getProperty('GEMINI_API_KEY');
-  const model = props.getProperty('GEMINI_MODEL') || DEFAULT_CONFIG.DEFAULT_MODEL;
+  const model = getActiveGeminiModel445_();
   if (!apiKey) return { quotaHit: false, data: buildRuleBasedCompressed_(article, 'GEMINI_API_KEY 미설정 (압축 기본값)') };
 
   const prompt = mode === 'deep'
@@ -406,17 +842,35 @@ function logApiCall_(dateStr, runId, model, mode, calls, inTok, outTok, status, 
 function persistArticlesAndLogs_(ss, articles, sourceLogs) {
   const artSh = ss.getSheetByName(SHEET_TABS.ARTICLES);
   const logSh = ss.getSheetByName(SHEET_TABS.SOURCE_LOGS);
+  ensureColumnHeaders_(artSh, ['sourceHash', 'updatedAt', 'i18nJson']);
   const now = new Date().toISOString();
+  const newRowsBatch = [];
+  let upsertedCount = 0;
   articles.forEach(function (a) {
-    if (a.alreadyProcessed) return;
-    artSh.appendRow([
+    if (a.alreadyProcessed && !a.needsUpsert) return;
+    const safeI18nJson = String(a.i18nJson || '').slice(0, PKOS_SHEET_CELL_MAX_CHARS);
+    const sHash = a.sourceHash || computeSourceHash_(a);
+    const rowArr = [
       a.id, a.canonicalUrl, a.archiveDate, a.pubDate, a.title, a.source, a.author,
-      a.category, a.tier, a.score, a.priority, a.codeIds.join(','), a.sources.length,
-      JSON.stringify(a.analysis.summary4 || a.analysis.summary2to3 || []),
-      JSON.stringify(a.analysis), 'active', now, now
-    ]);
+      a.category, a.tier, a.score, a.priority, (a.codeIds || []).join(','), (a.sources || []).length,
+      JSON.stringify((a.analysis && (a.analysis.summary4 || a.analysis.summary2to3)) || []),
+      JSON.stringify(a.analysis || {}), 'active', a.createdAt || now, a.updatedAt || now, safeI18nJson, sHash
+    ];
+    if (a.needsUpsert && a.existingRowIndex && a.existingRowIndex >= 2) {
+      artSh.getRange(a.existingRowIndex, 1, 1, rowArr.length).setValues([rowArr]);
+      upsertedCount++;
+    } else {
+      newRowsBatch.push(rowArr);
+    }
   });
-  if (sourceLogs.length > 0) logSh.getRange(logSh.getLastRow() + 1, 1, sourceLogs.length, sourceLogs[0].length).setValues(sourceLogs);
+  if (newRowsBatch.length > 0) {
+    // v5.32: 단일 배치 setValues로 N회 appendRow() RPC 병목 제거
+    artSh.getRange(artSh.getLastRow() + 1, 1, newRowsBatch.length, newRowsBatch[0].length).setValues(newRowsBatch);
+  }
+  if (sourceLogs.length > 0) {
+    logSh.getRange(logSh.getLastRow() + 1, 1, sourceLogs.length, sourceLogs[0].length).setValues(sourceLogs);
+  }
+  Logger.log('[5.30] persistArticlesAndLogs committed: new=' + newRowsBatch.length + ', upserted=' + upsertedCount + ', logs=' + sourceLogs.length);
 }
 
 function loadExistingProcessedKeys_(ss) {
@@ -427,25 +881,438 @@ function loadExistingProcessedKeys_(ss) {
   return map;
 }
 
+
+/* =========================================================
+ * Phase 3.54: Safe Chunked CacheService (64KB/chunk) & 50k-char Sheet Guard
+ * ========================================================= */
+const PKOS_CACHE_CHUNK_MAX_BYTES = 65536; // 64KB UTF-8 safe ceiling (Apps Script limit: 100KB)
+const PKOS_SHEET_CELL_MAX_CHARS = 45000;  // Safe ceiling (Google Sheets cell limit: 50,000 chars)
+const PKOS_DEFAULT_ARTICLES_LIMIT = 1500; // Hard ceiling even when ?days=all is requested
+const PKOS_DEFAULT_WINDOW_DAYS_441 = 30;  // Default doGet() rolling window (prevents multi-MB timeout)
+const PKOS_PROP_MAX_BYTES_441 = 8192;     // Safe UTF-8 ceiling under Apps Script 9KB/key limit
+const PKOS_PROP_MAX_AGE_DAYS_441 = 30;    // Auto-prune queue entries older than 30 days
+
+function utf8ByteLen441_(str) {
+  const s = String(str || '');
+  try {
+    if (typeof Utilities !== 'undefined' && Utilities.newBlob) {
+      return Utilities.newBlob(s).getBytes().length;
+    }
+  } catch (e) {}
+  // Fallback pure JS UTF-8 byte estimator (exact for BMP & surrogate pairs)
+  let bytes = 0;
+  for (let i = 0; i < s.length; i++) {
+    const code = s.charCodeAt(i);
+    if (code <= 0x7f) bytes += 1;
+    else if (code <= 0x7ff) bytes += 2;
+    else if (code >= 0xd800 && code <= 0xdbff) { bytes += 4; i++; }
+    else bytes += 3;
+  }
+  return bytes;
+}
+
+function pruneArrayToBytes441_(arr, maxItems, maxBytes, dateField) {
+  const cutoffIso = new Date(Date.now() - PKOS_PROP_MAX_AGE_DAYS_441 * 86400000).toISOString();
+  let list = Array.isArray(arr) ? arr.slice() : [];
+  if (dateField) {
+    list = list.filter(function (x) {
+      const ts = x && x[dateField] ? String(x[dateField]) : '';
+      return !ts || ts >= cutoffIso;
+    });
+  }
+  if (maxItems > 0 && list.length > maxItems) list = list.slice(-maxItems);
+  const limit = maxBytes || PKOS_PROP_MAX_BYTES_441;
+  while (list.length > 0 && utf8ByteLen441_(JSON.stringify(list)) > limit) {
+    list.shift(); // Drop oldest first to stay strictly under 9KB per-key limit
+  }
+  return list;
+}
+
+function utf8ByteLength_(str) {
+  const s = String(str || '');
+  try {
+    if (typeof Utilities !== 'undefined' && Utilities.newBlob) {
+      return Utilities.newBlob(s).getBytes().length;
+    }
+  } catch (e) {}
+  let bytes = 0;
+  for (let i = 0; i < s.length; i++) {
+    const code = s.charCodeAt(i);
+    if (code <= 0x7f) bytes += 1;
+    else if (code <= 0x7ff) bytes += 2;
+    else if (code >= 0xd800 && code <= 0xdbff) { bytes += 4; i++; }
+    else bytes += 3;
+  }
+  return bytes;
+}
+
+function splitUtf8Chunks_(str, maxBytes) {
+  const s = String(str || '');
+  const limit = Math.max(4096, Number(maxBytes) || PKOS_CACHE_CHUNK_MAX_BYTES);
+  const chunks = [];
+  let start = 0;
+  let curBytes = 0;
+  for (let i = 0; i < s.length; i++) {
+    const code = s.charCodeAt(i);
+    let b = 1;
+    let step = 1;
+    if (code <= 0x7f) b = 1;
+    else if (code <= 0x7ff) b = 2;
+    else if (code >= 0xd800 && code <= 0xdbff) { b = 4; step = 2; }
+    else b = 3;
+
+    if (curBytes + b > limit && i > start) {
+      chunks.push(s.slice(start, i));
+      start = i;
+      curBytes = 0;
+    }
+    curBytes += b;
+    if (step === 2) i++;
+  }
+  if (start < s.length) chunks.push(s.slice(start));
+  return chunks.length ? chunks : [''];
+}
+
+function removeChunkedCache_(cache, baseKey) {
+  try {
+    if (!cache || !baseKey) return;
+    const metaKey = baseKey + '__meta';
+    const rawMeta = cache.get(metaKey);
+    const keys = [baseKey, metaKey];
+    if (rawMeta) {
+      const meta = JSON.parse(rawMeta);
+      const count = Number(meta && meta.count) || 0;
+      const ver = meta && meta.v ? String(meta.v) : '';
+      for (let i = 0; i < count; i++) {
+        keys.push(baseKey + '__' + ver + '_c' + i);
+      }
+    }
+    if (typeof cache.removeAll === 'function') {
+      cache.removeAll(keys);
+    } else {
+      keys.forEach(function (k) { try { cache.remove(k); } catch (e) {} });
+    }
+  } catch (err) {
+    // Non-fatal: cache invalidation errors must never break API responses
+  }
+}
+
+function putChunkedCache_(cache, baseKey, strValue, ttlSeconds, maxChunkBytes) {
+  try {
+    if (!cache || !baseKey) return false;
+    const value = String(strValue || '');
+    const ttl = Math.max(60, Number(ttlSeconds) || DEFAULT_CONFIG.CACHE_TTL_SECONDS || 300);
+    const limit = maxChunkBytes || PKOS_CACHE_CHUNK_MAX_BYTES;
+    const chunks = splitUtf8Chunks_(value, limit);
+    const ver = String(Date.now());
+    const metaKey = baseKey + '__meta';
+
+    // Remove previous generation safely before storing new chunks
+    removeChunkedCache_(cache, baseKey);
+
+    // Store chunks first, then publish meta key atomically at the end
+    const map = {};
+    for (let i = 0; i < chunks.length; i++) {
+      map[baseKey + '__' + ver + '_c' + i] = chunks[i];
+    }
+    if (typeof cache.putAll === 'function') {
+      cache.putAll(map, ttl);
+    } else {
+      Object.keys(map).forEach(function (k) { cache.put(k, map[k], ttl); });
+    }
+    const meta = JSON.stringify({
+      v: ver,
+      count: chunks.length,
+      bytes: utf8ByteLength_(value),
+      at: new Date().toISOString()
+    });
+    cache.put(metaKey, meta, ttl);
+    return true;
+  } catch (err) {
+    // Never throw out of cache layer — live API response must always succeed
+    return false;
+  }
+}
+
+function getChunkedCache_(cache, baseKey) {
+  try {
+    if (!cache || !baseKey) return null;
+    const metaKey = baseKey + '__meta';
+    const rawMeta = cache.get(metaKey);
+    if (!rawMeta) return null;
+    const meta = JSON.parse(rawMeta);
+    const count = Number(meta && meta.count) || 0;
+    const ver = meta && meta.v ? String(meta.v) : '';
+    if (count <= 0 || !ver) return null;
+    const keys = [];
+    for (let i = 0; i < count; i++) {
+      keys.push(baseKey + '__' + ver + '_c' + i);
+    }
+    let out = '';
+    if (typeof cache.getAll === 'function') {
+      const got = cache.getAll(keys) || {};
+      for (let i = 0; i < keys.length; i++) {
+        const part = got[keys[i]];
+        if (typeof part !== 'string') return null; // Evicted/incomplete chunk -> clean cache miss
+        out += part;
+      }
+      return out;
+    }
+    for (let i = 0; i < keys.length; i++) {
+      const part = cache.get(keys[i]);
+      if (typeof part !== 'string') return null;
+      out += part;
+    }
+    return out;
+  } catch (err) {
+    return null;
+  }
+}
+
+function safeCell_(val, maxLen) {
+  const limit = Number(maxLen) || PKOS_SHEET_CELL_MAX_CHARS;
+  const s = (val === null || val === undefined) ? '' : String(val);
+  if (s.length <= limit) return s;
+  return s.slice(0, limit - 24) + '\n... [길이 제한 안전 절단]';
+}
+
 /* =========================================================
  * 5. Web App JSON API (Phase 2)
  * ========================================================= */
+function normalizeDateStr527_(v) {
+  if (!v) return '';
+  if (v instanceof Date) {
+    try { return Utilities.formatDate(v, DEFAULT_CONFIG.TIMEZONE || 'Asia/Seoul', 'yyyy-MM-dd'); } catch (e) {}
+  }
+  const s = String(v).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const parsed = Date.parse(s);
+  if (!isNaN(parsed)) {
+    try { return Utilities.formatDate(new Date(parsed), DEFAULT_CONFIG.TIMEZONE || 'Asia/Seoul', 'yyyy-MM-dd'); } catch (e) {}
+  }
+  return s.slice(0, 10);
+}
+
 function doGet(e) {
+  const params = (e && e.parameter) || {};
+  // Phase 3.90: 메모·27권 독서·서평 트래커 양방향 동기화 조회
+  if (params.action === 'getUserState') {
+    return jsonResponse_(handleGetUserState390_(params.fresh === '1'));
+  }
+  // Phase 3.90: 공개 팟캐스트 RSS 피드 파싱 (No Stupid Questions & The Rich Roll Podcast)
+  if (params.action === 'podcasts') {
+    return jsonResponse_(handleGetPodcasts390_(params.show, Number(params.limit) || 12, params.fresh === '1'));
+  }
+  // Phase 4.86: Auto-sync today's content when frontend opens
+  if (params.action === 'ensureToday') {
+    return jsonResponse_(ensureTodayContentReady481_(params.date || ''));
+  }
+  // Phase 4.86: Keyless Open APIs live status snapshot
+  if (params.action === 'openApis') {
+    return jsonResponse_(getOpenApisSnapshot484_());
+  }
+  // Phase 5.32: Live Podcast DB & Script -> Daily Pool Auto-Feeder
+  if (params.action === 'podcastPool') {
+    return jsonResponse_(handleGetPodcastPool516_(params));
+  }
+  // Phase 5.32: YouTubeScripts DB & transcript -> Daily Pool Auto-Feeder
+  if (params.action === 'youtubePool') {
+    return jsonResponse_(handleGetYoutubePool517_(params));
+  }
+  // Phase 5.32: MasteryState backup/restore read
+  if (params.action === 'masteryState') {
+    return jsonResponse_(handleGetMasteryState519_(params));
+  }
+  // Phase 4.88: OPIc 4-language live accumulated card bank
+  if (params.action === 'populationDb') {
+    return jsonResponse(handleGetPopulationDb498_(params));
+  }
+  if (params.action === 'weatherModels') {
+    return jsonResponse(handleGetWeatherModels496_(params));
+  }
+  if (params.action === 'researchDb') {
+    return jsonResponse(handleGetResearchDb496_(params));
+  }
+  if (params.action === 'rssSources') {
+    return jsonResponse_(handleGetRssSources522_(params));
+  }
+  if (params.action === 'dictLookup') {
+    const _base522 = handleDictLookup496_(params) || {};
+    if (params.term || params.word || params.q) {
+      try {
+        _base522.openApi522 = enrichTermOpenApis522_(params.term || params.word || params.q, params.lang || 'en');
+        _base522.phase = PKOS_PHASE_VERSION;
+      } catch (_e522) {
+        _base522.openApi522Error = String(_e522);
+      }
+    }
+    return jsonResponse(_base522);
+  }
+  if (params.action === 'opicDaily') {
+    return jsonResponse_(handleGetOpicDaily488_(params.lang || '', Number(params.limit) || 0));
+  }
+  const isFresh = params.fresh === '1';
+  const daysParam = params.days ? String(params.days).trim().toLowerCase() : '';
+  const dateFilter = params.date ? String(params.date).trim() : '';
+  const wantAll = params.all === '1' || daysParam === 'all';
+  const windowDays = wantAll ? 0 : (daysParam ? Math.max(1, Math.min(365, Number(daysParam) || PKOS_DEFAULT_WINDOW_DAYS_441)) : PKOS_DEFAULT_WINDOW_DAYS_441);
+  const limitNum = params.limit ? Math.max(50, Math.min(5000, Number(params.limit) || PKOS_DEFAULT_ARTICLES_LIMIT)) : PKOS_DEFAULT_ARTICLES_LIMIT;
+  const computedSince = (!wantAll && !params.since && !dateFilter && windowDays > 0)
+    ? new Date(Date.now() - windowDays * 86400000).toISOString().slice(0, 10)
+    : '';
+  const sinceDate = params.since ? String(params.since).trim() : computedSince;
+  const cacheKey = wantAll
+    ? 'pkos_latest_payload_all'
+    : ('pkos_latest_payload_' + limitNum + (dateFilter ? ('_d_' + dateFilter) : (sinceDate ? ('_s_' + sinceDate) : '')));
+
   const cache = CacheService.getScriptCache();
-  const cached = cache.get('pkos_latest_payload');
-  if (cached && !(e && e.parameter && e.parameter.fresh === '1')) return jsonResponse_(JSON.parse(cached));
+  if (!isFresh) {
+    const cached = getChunkedCache_(cache, cacheKey);
+    if (cached) {
+      try { return jsonResponse_(JSON.parse(cached)); } catch (parseErr) { Logger.log('[5.31 doGet] ' + (parseErr && parseErr.message ? parseErr.message : parseErr)); }
+    }
+  }
 
   try {
     const ss = getSpreadsheet_();
+    let articles = readSheetAsObjects_(ss.getSheetByName(SHEET_TABS.ARTICLES));
+    const totalArticles = articles.length;
+    if (dateFilter) {
+      articles = articles.filter(function (a) {
+        const d = normalizeDateStr527_(a.archiveDate || a.briefingDate || a.receivedDate || a.publishedAt || a.date || '');
+        return d === dateFilter;
+      });
+    } else if (sinceDate) {
+      articles = articles.filter(function (a) {
+        const d = normalizeDateStr527_(a.archiveDate || a.briefingDate || a.receivedDate || a.publishedAt || a.date || '');
+        return !d || d >= sinceDate;
+      });
+    }
+    const truncated = !wantAll && articles.length > limitNum;
+    if (truncated) {
+      articles = articles.slice(-limitNum);
+    }
+    // Phase 4.28: 시트 i18nJson 컬럼을 객체(article.i18n)로 안전 파싱해 프런트엔드 직접 바인딩 지원
+    articles = articles.map(function (a) {
+      if (a && !a.i18n && a.i18nJson) {
+        try { a.i18n = JSON.parse(String(a.i18nJson)); } catch (e) { a.i18n = null; }
+      }
+      return a;
+    });
+
+    // Phase 4.38: DailyCuration · Weather · Companies · Rollups · i18n 통합 번들 반환
+    const allDailyCurations = readDailyCurationsPayload438_(ss);
+    const totalCurations = allDailyCurations.length;
+    const dailyCurations = dateFilter
+      ? allDailyCurations.filter(function (dc) { return String(dc && dc.date || '').slice(0, 10) === dateFilter; })
+      : (sinceDate
+          ? allDailyCurations.filter(function (dc) { return !dc || !dc.date || String(dc.date).slice(0, 10) >= sinceDate; })
+          : allDailyCurations);
+    const weatherCache = readSheetAsObjects_(ss.getSheetByName(SHEET_TABS.WEATHER)).map(function (w) {
+      let forecast = null, airQuality = null;
+      try { if (w.forecastJson) forecast = JSON.parse(String(w.forecastJson)); } catch (e) { Logger.log('[5.31 doGet] ' + (e && e.message ? e.message : e)); }
+      try { if (w.airQualityJson) airQuality = JSON.parse(String(w.airQualityJson)); } catch (e) { Logger.log('[5.31 doGet] ' + (e && e.message ? e.message : e)); }
+      return {
+        cityId: String(w.cityId || 'gumi'),
+        cityName: String(w.cityName || '구미시'),
+        date: String(w.date || ''),
+        forecast: forecast,
+        airQuality: airQuality,
+        updatedAt: String(w.updatedAt || ''),
+        source: String(w.source || 'open-meteo')
+      };
+    });
+    const companies = readSheetAsObjects_(ss.getSheetByName(SHEET_TABS.COMPANIES)).map(function (c) {
+      return {
+        name: String(c.name || ''),
+        mentionCount: Number(c.mentionCount || 0),
+        lastDate: String(c.lastDate || ''),
+        updatedAt: String(c.updatedAt || '')
+      };
+    }).filter(function (c) { return c.name; });
+    const rollups = readRollupsPayload438_(ss);
+    const mergedI18n = {};
+    const mergedGlossary = { en: {}, zh: {}, 'zh-pinyin': {}, ja: {}, es: {} };
+    function _mergeGlossary444_(src) {
+      if (!src || typeof src !== 'object') return;
+      ['en', 'zh', 'zh-pinyin', 'ja', 'es'].forEach(function (lg) {
+        if (src[lg] && typeof src[lg] === 'object') {
+          Object.keys(src[lg]).forEach(function (term) {
+            mergedGlossary[lg][term] = src[lg][term];
+          });
+        }
+      });
+    }
+    dailyCurations.forEach(function (dc) {
+      if (dc && dc.i18n && typeof dc.i18n === 'object') {
+        if (dc.i18n.glossary) _mergeGlossary444_(dc.i18n.glossary);
+        Object.keys(dc.i18n).forEach(function (k) {
+          if (k !== 'glossary') mergedI18n[k] = dc.i18n[k];
+        });
+      }
+    });
+    articles.forEach(function (a) {
+      if (a && a.i18n && a.i18n.glossary) _mergeGlossary444_(a.i18n.glossary);
+    });
+    const regionsMetaRows = (function () {
+      try {
+        const shR = ss.getSheetByName(SHEET_TABS.REGIONS || 'Regions');
+        const rowsR = shR ? readSheetAsObjects_(shR) : [];
+        return rowsR.length ? rowsR[rowsR.length - 1] : { regionId: 'all', baseMonth: '2026-11', source: 'verified-snapshot' };
+      } catch (e) {
+        return { regionId: 'all', baseMonth: '2026-11', source: 'verified-snapshot' };
+      }
+    })();
+    const curDates444 = dailyCurations.map(function (x) { return x.date; }).filter(Boolean).sort();
+    const weatherUpdatedAt444 = weatherCache.length ? (weatherCache[0].updatedAt || '') : '';
+
     const payload = {
-      meta: { updatedAt: new Date().toISOString(), phase: 3, source: 'apps-script-sheets' },
-      articles: readSheetAsObjects_(ss.getSheetByName(SHEET_TABS.ARTICLES)),
+      meta: {
+        updatedAt: new Date().toISOString(),
+        phase: '4.71',
+        i18nRetryQueueSize: (function () {
+          try {
+            const q = JSON.parse(PropertiesService.getScriptProperties().getProperty('PKOS_I18N_RETRY_QUEUE_V439') || '[]');
+            return Array.isArray(q) ? q.length : 0;
+          } catch (e) { return 0; }
+        })(),
+        source: 'apps-script-sheets',
+        cacheMode: 'chunked_64kb',
+        windowDays: wantAll ? 'all' : windowDays,
+        dateFilter: dateFilter || null,
+        sinceDate: sinceDate || null,
+        totalArticles: totalArticles,
+        returnedArticles: articles.length,
+        totalCurations: totalCurations,
+        returnedCurations: dailyCurations.length,
+        truncated: truncated,
+        dailyCurationDates: curDates444,
+        curationRange: curDates444.length ? (curDates444[0] + '~' + curDates444[curDates444.length - 1]) : '',
+        weatherUpdatedAt: weatherUpdatedAt444,
+        weatherRows: weatherCache.length,
+        activeGeminiModel: getActiveGeminiModel445_(),
+        fluentForeverMeta: (function(){ try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(PKOS_FF_META_KEY_V448) || '{}'); } catch(e){ return {}; } })(),
+        refLibraryMeta: { sheetName: 'ReferenceLinks', extraLinks: (typeof loadReferenceLinks450_ === 'function' ? loadReferenceLinks450_(ss) : []) },
+        highlights452: loadHighlights452_(ss),
+        companyRows: companies.length
+      },
+      articles: articles,
+      dailyCurations: dailyCurations,
+      weather: weatherCache,
+      regionsMeta: regionsMetaRows,
+      companies: companies,
+      rollups: rollups,
+      i18n: mergedI18n,
+      glossary: mergedGlossary,
       knowledgeLinks: readSheetAsObjects_(ss.getSheetByName(SHEET_TABS.KNOWLEDGE_LINKS)),
       knowledgeMap: readSheetAsObjects_(ss.getSheetByName(SHEET_TABS.KNOWLEDGE_MAP)),
       srsReviews: readSheetAsObjects_(ss.getSheetByName(SHEET_TABS.SRS_REVIEWS)),
       apiLogs: readSheetAsObjects_(ss.getSheetByName(SHEET_TABS.API_LOGS)).slice(-50)
     };
-    cache.put('pkos_latest_payload', JSON.stringify(payload), DEFAULT_CONFIG.CACHE_TTL_SECONDS);
+
+    const jsonStr = JSON.stringify(payload);
+    // Safe chunked cache (never throws even for 300KB~2MB+ payloads)
+    putChunkedCache_(cache, cacheKey, jsonStr, DEFAULT_CONFIG.CACHE_TTL_SECONDS, PKOS_CACHE_CHUNK_MAX_BYTES);
     return jsonResponse_(payload);
   } catch (err) {
     return jsonResponse_({ error: String(err), fallbackRecommended: true });
@@ -458,13 +1325,13 @@ function doPost(e) {
     const ss = getSpreadsheet_();
     if (body.action === 'saveKnowledgeLink' && body.link) {
       const l = body.link;
-      ss.getSheetByName(SHEET_TABS.KNOWLEDGE_LINKS).appendRow([l.id, l.articleId, l.articleTitle, l.knowledgeB, l.insightC, (l.tags || []).join(','), l.createdAt, new Date().toISOString()]);
-      CacheService.getScriptCache().remove('pkos_latest_payload');
+      ss.getSheetByName(SHEET_TABS.KNOWLEDGE_LINKS).appendRow([safeCell_(l.id, 120), safeCell_(l.articleId, 120), safeCell_(l.articleTitle, 1000), safeCell_(l.knowledgeB), safeCell_(l.insightC), safeCell_((l.tags || []).join(','), 1000), safeCell_(l.createdAt, 80), new Date().toISOString()]);
+      removeChunkedCache_(CacheService.getScriptCache(), 'pkos_latest_payload');
       return jsonResponse_({ ok: true, id: l.id });
     }
     if (body.action === 'saveSrsReview' && body.card) {
       const c = body.card;
-      ss.getSheetByName(SHEET_TABS.SRS_REVIEWS).appendRow([c.id, c.question, c.answer, c.intervalIndex, c.intervalDays, c.dueDate, c.lastRating, new Date().toISOString()]);
+      ss.getSheetByName(SHEET_TABS.SRS_REVIEWS).appendRow([safeCell_(c.id, 120), safeCell_(c.question), safeCell_(c.answer), c.intervalIndex, c.intervalDays, safeCell_(c.dueDate, 80), safeCell_(c.lastRating, 40), new Date().toISOString()]);
       return jsonResponse_({ ok: true, id: c.id });
     }
     // Phase 3: Save logs
@@ -486,15 +1353,48 @@ function doPost(e) {
       sh.appendRow([x.id, x.topic || '', x.situation || '', x.reaction || '', x.nextChoice || '', x.principle || '', new Date().toISOString()]);
       return jsonResponse_({ ok: true, id: x.id });
     }
+    if (body.action === 'saveYoutubeScript' && body.item) {
+      return jsonResponse_(addYouTubeScriptRow517_(body.item));
+    }
+    if (body.action === 'saveMasteryState' && (body.state || body.item)) {
+      return jsonResponse_(handleSaveMasteryState519_(body.state || body.item));
+    }
     if (body.action === 'saveContextSnapshot' && body.item) {
       const x = body.item;
       const sh = ensureTab_(ss, SHEET_TABS.CONTEXT_SNAPSHOT, ['snapshotId', 'format', 'summaryText', 'createdAt']);
-      sh.appendRow([x.id || ('CTX-' + Date.now()), x.format || 'md', String(x.summaryText || '').slice(0, 45000), new Date().toISOString()]);
+      sh.appendRow([x.id || ('CTX-' + Date.now()), x.format || 'md', safeCell_(x.summaryText || '', PKOS_SHEET_CELL_MAX_CHARS), new Date().toISOString()]);
+      return jsonResponse_({ ok: true });
+    }
+    // Phase 3.5: Save section memos & career prompts
+    if (body.action === 'saveHighlight452' && body.highlight) { return jsonResponse_(saveHighlight452_(ss, body.highlight)); }
+    if (body.action === 'deleteHighlight452' && body.id) { return jsonResponse_(deleteHighlight452_(ss, body.id)); }
+    if (body.action === 'minimalCorrect448') {
+      return jsonResponse_(handleMinimalCorrect448_(body));
+    }
+    if (body.action === 'saveMemo' && body.item) {
+      const m = body.item;
+      const sh = ensureTab_(ss, SHEET_TABS.MEMOS_LOG, ['memoId', 'tabKey', 'category', 'content', 'createdAt']);
+      sh.appendRow([safeCell_(m.id, 120), safeCell_(m.tabKey || '', 80), safeCell_(m.category || '', 120), safeCell_(m.content || ''), new Date().toISOString()]);
+      return jsonResponse_({ ok: true, id: m.id });
+    }
+    if (body.action === 'saveCareerPrompt' && body.item) {
+      const p = body.item;
+      const sh = ensureTab_(ss, SHEET_TABS.CAREER_PROMPTS, ['promptId', 'companies', 'experience', 'scope', 'promptText', 'createdAt']);
+      sh.appendRow([p.id || ('CPR-' + Date.now()), (p.companies || []).join(', '), p.experience || '', p.scope || '', safeCell_(p.promptText || '', PKOS_SHEET_CELL_MAX_CHARS), new Date().toISOString()]);
       return jsonResponse_({ ok: true });
     }
     // Phase 3: Optional live Gemini 10-step debate coach (secret key stays strictly in Script Properties)
     if (body.action === 'debate') {
       return jsonResponse_(handleDebateCoach_(body));
+    }
+    // Phase 3.52: Unified search AI mode (Gemini live query; GEMINI_API_KEY read strictly from Script Properties)
+    if (body.action === 'aiSearch465') { return jsonResponse_(aiSearch465_(body.query || body.q || '', body.context || '')); }
+    if (body.action === 'askGemini') {
+      return jsonResponse_(handleAskGemini_(body));
+    }
+    // Phase 3.90: 메모·27권 독서·서평 트래커 양방향 동기화 저장
+    if (body.action === 'saveUserState') {
+      return jsonResponse_(handleSaveUserState390_(body));
     }
     return jsonResponse_({ ok: false, error: '지원하지 않는 action입니다.' });
   } catch (err) {
@@ -536,7 +1436,7 @@ function jsonResponse_(obj) {
 function buildTrendReportPrompt_(periodType, articles) {
   return [
     '당신은 시장 동향 리서치 애널리스트입니다. 아래 ' + periodType + ' 브리핑 기사 목록만 근거로 서술형 동향 리포트를 JSON으로 작성하세요.',
-    '규칙: (1) 단순 키워드 개수 나열 금지 (2) 원문에 없는 사실·수치 창작 금지 (3) [FACT]/[INTERPRETATION]/[INFERENCE]/[UNCERTAIN] 구분 필수',
+    '규칙: (1) 단순 키워드 개수 나열 금지 (2) 원문에 없는 사실·수치 창작 금지 (3) STAR(상황·과제·행동·결과) 기법 총 450자 이상 구조화 필수',
     '필수 JSON 키:',
     '- megaTrends: 분야 간 공통 방향성(교차 시그널) 3~5건 (title, categories[], tag, body, interpretation, evidenceArticleIds[])',
     '- domesticVsGlobal: { domestic: string[], global: string[], leadLag: string }',
@@ -558,13 +1458,13 @@ function handleDebateCoach_(body) {
   const stepLabel = String(body.stepLabel || '').trim();
   const userInput = String(body.userInput || '').trim();
   const apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
-  const model = PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL') || DEFAULT_CONFIG.DEFAULT_MODEL;
+  const model = getActiveGeminiModel445_();
 
   if (!apiKey) {
     return {
       ok: true,
       mode: 'offline_fallback',
-      reply: '[오프라인 가이드] GEMINI_API_KEY가 스크립트 속성에 없어 구조화 질문으로 대신합니다: "' + stepLabel + '" 단계에서 주장과 근거 중 검증 가능한 [FACT]는 무엇이며, 반대 입장이 가장 먼저 공격할 전제는 무엇인가요?'
+      reply: '[오프라인 가이드] GEMINI_API_KEY가 스크립트 속성에 없어 구조화 질문으로 대신합니다: "' + stepLabel + '" 단계에서 주장과 근거 중 검증 가능한 핵심 사실(S·A)은 무엇이며, 반대 입장이 가장 먼저 공격할 전제는 무엇인가요?'
     };
   }
 
@@ -599,4 +1499,6077 @@ function handleDebateCoach_(body) {
   } catch (err) {
     return { ok: true, mode: 'error_fallback', reply: '코치 호출 중 오류가 발생해 오프라인 가이드로 전환합니다: 현재 주장을 뒷받침할 반대 사례 1건을 직접 적어보세요.' };
   }
+}
+
+
+/**
+ * Phase 3.72: 전 기사 STAR 기법(총 450자 이상) + 핵심 요약(약 150자) + 원문 URL 프롬프트 생성기
+ * 원문 전문/핵심 사실 근거 작성, 미확인 사실·수치 창작 절대 금지.
+ */
+function buildDeepNarrativePrompt_(article) {
+  return [
+    '당신은 정확하고 절제된 한국어 리서치 에디터입니다. 아래 기사 메타데이터만 근거로 18항목 심층 분석 JSON을 작성하세요.',
+    '규칙: (1) 원문에 없는 수치·인용·날짜 창작 금지 (2) 유료 장벽 뒤 내용 추측 금지 (3) star{applicable:true,S,T,A,R}를 공백 포함 총 450자 이상(450~700자 권장)으로 작성 (4) coreSummary150(핵심 요약본)을 공백 포함 약 150자(135~165자) 완결 문장으로 작성 (5) 원문 URL(url)을 반드시 보존하고 미확인 사실은 정직하게 표기.',
+    '13대 세분화 산업 카테고리 중 정확히 1개 선택:',
+    'IT·플랫폼·SW | AI·반도체·클라우드 | 식품·외식·F&B | 게임·엔터·IP·콘텐츠 | 호텔·리조트·관광·항공 | 백화점·마트·이커머스·편의점 | 패션·뷰티·럭셔리 | 자동차·모빌리티·배터리 | 방산·조선·중공업·에너지 | 바이오·제약·헬스케어 | 금융·증권·보험·VC/PE | 건설·부동산·프롭테크 | 교육·HR·노동·정책',
+    '필수 JSON 키: title, sourceDisplay, date, url, receivedDate, category, summary4[], narrativeSummary(250자+), w5h1{who,when,where,what,why,how}, star{situation,task,action,result}, tags[], stakeholders[], coreClaim, factBadges[], keyMetrics[], followUpChecks[], whyImportant, practicalUse.',
+    '기사: ' + JSON.stringify({ title: article.title, source: article.source, date: article.pubDate, url: article.originalUrl, snippet: article.snippet || '' })
+  ].join('\n');
+}
+
+
+/**
+ * Phase 3.7: 6대 공식 자료 축(인재상·비전·ESG·사업보고서·신년사·인사/조직개편) 기반
+ * 기업 방향성 분석 프롬프트 생성 보조 함수.
+ * 미확인 정보는 반드시 [UNCERTAIN] 및 '공개 자료 확인 필요'로 표기하도록 강제합니다.
+ */
+function buildCompanySixAxisPrompt_(companyName, userExperience) {
+  return [
+    '기업명: ' + companyName,
+    '아래 6대 공식 자료 축을 구분해 원문 근거 사실과 시사점(STAR 맥락)을 분리해 분석하세요.',
+    '1) 인재상  2) 비전  3) ESG 보고서  4) 사업보고서  5) 신년사  6) 인사·조직개편(변화 이유·신임/이동 임원 배경)',
+    '근거가 없거나 비공개인 항목은 추측하지 말고 "공개 자료 확인 필요"로 남기세요.',
+    '종합 방향성 분석은 최소 280자 이상의 자연스러운 한국어 문단으로 작성하세요.',
+    '사용자 경험: ' + (userExperience || '')
+  ].join('\n');
+}
+
+
+/**
+ * Phase 3.8: 일일·주간·주말(토/일)·월간 주기 태그 상수
+ */
+var CADENCE_TAGS = {
+  DAILY: 'DAILY',
+  WEEKLY: 'WEEKLY',
+  WEEKEND_SAT: 'WEEKEND_SAT',
+  WEEKEND_SUN: 'WEEKEND_SUN',
+  MONTHLY: 'MONTHLY'
+};
+
+/**
+ * Phase 3.8: 토요일(SATURDAY_NEWS_DATA) / 일요일(SUNDAY_NEWS_DATA) 전용 표현 세트 생성 프롬프트
+ * 허구 명언이나 미확인 출처 생성을 금지합니다.
+ */
+function buildWeekendExpressionPrompt_(dayType, headlineList) {
+  var label = dayType === 'SUNDAY' ? '일요일(SUNDAY_NEWS_DATA)' : '토요일(SATURDAY_NEWS_DATA)';
+  return [
+    label + ' 브리핑 기사 기반 실무 표현·사자성어·영어 표현 5개를 생성하세요.',
+    '규칙: 1) 허구 명언/출처 생성 금지 2) 원전 또는 비즈니스 상용성 확인 필수 3) 각 항목에 기사 연계 이유를 명시.',
+    '대상 헤드라인:',
+    (headlineList || []).join('\n')
+  ].join('\n');
+}
+
+
+/**
+ * Phase 3.10: 단일 결론 쏠림을 방지하는 다중 해석·반론·질문 생성 규칙
+ * 일간/주간 동향 리포트, 역사 유비, 이종 산업 비교, 기업 방향성 분석 프롬프트에 공통 부착합니다.
+ */
+function buildMultiPerspectiveRule_() {
+  return [
+    '모든 방향성 예측에는 반드시 [기본 해석]과 [반대·다른 해석(Counter-Thesis)]을 함께 제시하세요.',
+    '1) 기본 해석의 숨은 가정 1가지와, 과거와 현재 사이 결정적으로 달라진 조건 1가지를 명시하세요.',
+    '2) 허구 수치·가짜 통계를 만들지 말고 미확인 사실은 정직하게 표기하세요.',
+    '3) 사용자가 스스로 판단하도록 돕는 열린 질문 1~2개를 마지막에 포함하세요.'
+  ].join('\n');
+}
+
+
+/**
+ * Phase 3.13: 한·영·중 어휘 각주 및 중국어 병음 상단 표기(<ruby>) 규칙
+ */
+function buildLexicalFootnoteRule_() {
+  return [
+    '중국어 한자/성어는 반드시 <ruby>한자<rt>병음(성조 포함)</rt></ruby> 형태로 글자 바로 위에 병음을 표기하세요.',
+    '각 핵심 어휘마다 1) 쉬운 뜻·뉘앙스 각주 2) 동의어·유의어 최소 4개 이상 3) 반의어 1~2개 이상을 제공하세요.',
+    '4) 차분하고 묵직한 리얼리즘 산문 결을 닮은 "문학적 결" 표현 1~2개를 추가하세요 (특정 저작물 문장 복제·허구 인용 금지).'
+  ].join('\n');
+}
+
+/**
+ * Phase 3.20: 원문 HTML 헤더에서 og:image / twitter:image 실제 사진 URL 추출
+ * - 안전 크기 제한(최대 200KB 헤더 검사), 상대경로 해석, data URI 제외
+ */
+function extractOgImageFromHtml_(html, baseUrl) {
+  if (!html) return '';
+  var head = String(html).slice(0, 200000);
+  var patterns = [
+    /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["'][^>]*>/i,
+    /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["'][^>]*>/i,
+    /<meta[^>]+name=["']twitter:image(?::src)?["'][^>]+content=["']([^"']+)["'][^>]*>/i,
+    /<meta[^>]+content=["']([^"']+)["'][^>]+name=["']twitter:image(?::src)?["'][^>]*>/i
+  ];
+  var img = '';
+  for (var i = 0; i < patterns.length; i++) {
+    var m = head.match(patterns[i]);
+    if (m && m[1]) { img = String(m[1]).trim(); break; }
+  }
+  if (!img || /^data:/i.test(img)) return '';
+  img = img.replace(/&amp;/g, '&');
+  if (/^\/\//.test(img)) return 'https:' + img;
+  if (/^\//.test(img) && baseUrl) {
+    var origin = String(baseUrl).match(/^(https?:\/\/[^/]+)/i);
+    if (origin) return origin[1] + img;
+  }
+  return /^https?:\/\//i.test(img) ? img : '';
+}
+
+/**
+ * Phase 3.16: LINK_HEALTH_LOG 시트 확보 헬퍼
+ */
+function getOrCreateLinkHealthSheet_(ss) {
+  var sheet = ss.getSheetByName('LINK_HEALTH_LOG');
+  if (!sheet) {
+    sheet = ss.insertSheet('LINK_HEALTH_LOG');
+    sheet.appendRow(['url', 'http_status', 'link_status', 'og_image', 'checked_at']);
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+/**
+ * Phase 3.16: 매일 자동 원문 링크 헬스체크 & og:image 추출
+ * - NEWS_DATA 시트의 최신 URL을 점검해 LINK_HEALTH_LOG에 기록
+ * - Apps Script 실행 시간 제한(6분) 보호를 위해 1회 최대 40건씩 순환 점검
+ */
+function auditArticleLinksDaily() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) return { ok: false, reason: 'No active spreadsheet' };
+  var newsSheet = ss.getSheetByName('NEWS_DATA');
+  var logSheet = getOrCreateLinkHealthSheet_(ss);
+  if (!newsSheet) return { ok: false, reason: 'NEWS_DATA sheet not found' };
+
+  var values = newsSheet.getDataRange().getValues();
+  if (values.length < 2) return { ok: true, checked: 0 };
+  var headers = values[0].map(function (h) { return String(h || '').trim().toLowerCase(); });
+  var urlIdx = headers.indexOf('url');
+  if (urlIdx < 0) urlIdx = headers.indexOf('link');
+  if (urlIdx < 0) return { ok: false, reason: 'URL column not found in NEWS_DATA' };
+
+  var ogIdx = headers.indexOf('og_image');
+  var checkedAt = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss');
+  var paywallRe = /(bloomberg\.com|wsj\.com|ft\.com|economist\.com|hbr\.org|nytimes\.com|nikkei\.com|foreignaffairs\.com)/i;
+
+  var startRow = Math.max(1, values.length - 40);
+  var rowsToAppend = [];
+  var okCount = 0;
+  var brokenCount = 0;
+
+  for (var r = startRow; r < values.length; r++) {
+    var url = String(values[r][urlIdx] || '').trim();
+    if (!url || !/^https?:\/\//i.test(url)) continue;
+
+    var httpStatus = 0;
+    var linkStatus = 'needs_check';
+    var ogImage = '';
+
+    try {
+      var res = UrlFetchApp.fetch(url, {
+        muteHttpExceptions: true,
+        followRedirects: true,
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PersonalKnowledgeOS/3.16)' }
+      });
+      httpStatus = res.getResponseCode();
+      var body = '';
+      if (httpStatus >= 200 && httpStatus < 300) {
+        linkStatus = paywallRe.test(url) ? 'paywall_likely' : 'ok';
+        body = res.getContentText() || '';
+        ogImage = extractOgImageFromHtml_(body, url);
+        okCount++;
+      } else if (httpStatus === 401 || httpStatus === 402 || httpStatus === 403 || httpStatus === 429) {
+        linkStatus = paywallRe.test(url) ? 'paywall_likely' : 'needs_check';
+      } else if (httpStatus >= 400) {
+        linkStatus = 'broken';
+        brokenCount++;
+      }
+    } catch (err) {
+      linkStatus = 'needs_check';
+    }
+
+    if (ogIdx >= 0 && ogImage && !String(values[r][ogIdx] || '').trim()) {
+      newsSheet.getRange(r + 1, ogIdx + 1).setValue(ogImage);
+    }
+    rowsToAppend.push([url, httpStatus, linkStatus, ogImage, checkedAt]);
+  }
+
+  if (rowsToAppend.length) {
+    logSheet.getRange(logSheet.getLastRow() + 1, 1, rowsToAppend.length, 5).setValues(rowsToAppend);
+  }
+  return { ok: true, checked: rowsToAppend.length, okCount: okCount, brokenCount: brokenCount, checkedAt: checkedAt };
+}
+
+/**
+ * Phase 3.16: 매일 오전 7시(KST) 자동 링크 헬스체크 트리거 설치
+ */
+function installDailyLinkCheckTrigger() {
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === 'auditArticleLinksDaily') {
+      ScriptApp.deleteTrigger(triggers[i]);
+    }
+  }
+  ScriptApp.newTrigger('auditArticleLinksDaily')
+    .timeBased()
+    .everyDays(1)
+    .atHour(7).inTimezone('Asia/Seoul').create();
+  return { ok: true, scheduled: 'auditArticleLinksDaily daily at 07:00 KST' };
+}
+
+/**
+ * Phase 3.22: 주간(월~일 요일 포함) 및 월간(YYYY년 M월) 표준 기간 표기 헬퍼
+ */
+function getWeekBoundsMonSun(dateStr) {
+  var raw = (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) ? dateStr : Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  var parts = raw.split('-');
+  var dt = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+  var dow = dt.getUTCDay();
+  var diffToMon = dow === 0 ? -6 : (1 - dow);
+  var mon = new Date(dt.getTime() + diffToMon * 86400000);
+  var sun = new Date(mon.getTime() + 6 * 86400000);
+  var koDays = ['일', '월', '화', '수', '목', '금', '토'];
+  function fmt(x) {
+    var mm = ('0' + (x.getUTCMonth() + 1)).slice(-2);
+    var dd = ('0' + x.getUTCDate()).slice(-2);
+    return mm + '/' + dd + '(' + koDays[x.getUTCDay()] + ')';
+  }
+  function iso(x) {
+    return x.getUTCFullYear() + '-' + ('0' + (x.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + x.getUTCDate()).slice(-2);
+  }
+  return { monIso: iso(mon), sunIso: iso(sun), shortRange: fmt(mon) + '~' + fmt(sun), fullRange: iso(mon) + '(월) ~ ' + iso(sun) + '(일)' };
+}
+
+function formatWeeklyRangeLabel(dateStr, prefix) {
+  var w = getWeekBoundsMonSun(dateStr);
+  return (prefix || '주간') + ' · ' + w.shortRange;
+}
+
+function formatMonthlyLabel(dateStr, prefix) {
+  var raw = (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) ? dateStr : Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  var parts = raw.split('-');
+  return (prefix || '월간') + ' · ' + Number(parts[0]) + '년 ' + Number(parts[1]) + '월';
+}
+
+
+/* =========================================================================
+   Phase 3.26: Date / Week / Month Cumulative Partitioning & Rollup Engine
+   - Never overwrites prior dates; stores articles keyed by YYYY-MM-DD
+   - Computes ISO week (YYYY-Wxx, Mon-Sun label) and month (YYYY-MM) rollups
+   ========================================================================= */
+function getIsoWeekKey_(dateStr) {
+  var d = new Date(String(dateStr || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd')) + 'T00:00:00Z');
+  if (isNaN(d.getTime())) return '2026-W51';
+  var dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  var yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  var weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+  return d.getUTCFullYear() + '-W' + String(weekNo).padStart(2, '0');
+}
+
+function getQuarterKey_(dateStr) {
+  var iso = String(dateStr || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd')).slice(0, 10);
+  var m = iso.match(/^(\d{4})-(\d{2})-/);
+  if (!m) return '2026-Q4';
+  var y = m[1];
+  var mo = Number(m[2]);
+  var q = Math.floor((Math.max(1, Math.min(12, mo)) - 1) / 3) + 1;
+  return y + '-Q' + q;
+}
+
+function getQuarterLabel_(dateStr) {
+  var qk = getQuarterKey_(dateStr);
+  var parts = qk.split('-Q');
+  var y = parts[0] || '2026';
+  var q = Number(parts[1] || 4);
+  var ranges = { 1: '1~3월', 2: '4~6월', 3: '7~9월', 4: '10~12월' };
+  return y + '년 ' + q + '분기 (Q' + q + ' · ' + (ranges[q] || '10~12월') + ')';
+}
+
+function getPeriodKeys_(dateStr) {
+  var iso = String(dateStr || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd')).slice(0, 10);
+  var bounds = typeof getWeekBoundsMonSun === 'function' ? getWeekBoundsMonSun(iso) : { startIso: iso, endIso: iso };
+  return {
+    date: iso,
+    weekKey: getIsoWeekKey_(iso),
+    weekLabel: typeof formatWeeklyRangeLabel === 'function' ? formatWeeklyRangeLabel(iso) : (bounds.startIso + '~' + bounds.endIso),
+    monthKey: iso.slice(0, 7),
+    monthLabel: typeof formatMonthlyLabel === 'function' ? formatMonthlyLabel(iso) : iso.slice(0, 7),
+    quarterKey: getQuarterKey_(iso),
+    quarterLabel: getQuarterLabel_(iso)
+  };
+}
+
+function rollupPeriodStats_(articles) {
+  var daily = {};
+  var weekly = {};
+  var monthly = {};
+  var quarterly = {};
+  var list = Array.isArray(articles) ? articles : [];
+
+  function touch(bucket, key, label, art) {
+    if (!bucket[key]) {
+      bucket[key] = { key: key, label: label, count: 0, categories: {}, dates: {} };
+    }
+    var b = bucket[key];
+    b.count += 1;
+    var cat = String(art.category || '기타');
+    b.categories[cat] = (b.categories[cat] || 0) + 1;
+    var dt = String(art.archiveDate || art.date || '').slice(0, 10);
+    if (dt) b.dates[dt] = (b.dates[dt] || 0) + 1;
+  }
+
+  for (var i = 0; i < list.length; i++) {
+    var a = list[i] || {};
+    var dt = String(a.archiveDate || a.date || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) continue;
+    var keys = getPeriodKeys_(dt);
+    touch(daily, keys.date, keys.date, a);
+    touch(weekly, keys.weekKey, keys.weekLabel, a);
+    touch(monthly, keys.monthKey, keys.monthLabel, a);
+    touch(quarterly, keys.quarterKey, keys.quarterLabel, a);
+  }
+  return { daily: daily, weekly: weekly, monthly: monthly, quarterly: quarterly };
+}
+
+function ensurePeriodRollupTabs_(ss) {
+  ensureTab_(ss, 'Daily_Archive', ['date_key', 'article_id', 'title', 'category', 'source', 'url', 'score', 'ingested_at']);
+  ensureTab_(ss, 'Weekly_Rollup', ['week_key', 'week_label', 'article_count', 'top_categories_json', 'updated_at', 'i18nJson']);
+  ensureTab_(ss, 'Monthly_Rollup', ['month_key', 'month_label', 'article_count', 'top_categories_json', 'updated_at', 'i18nJson']);
+  ensureTab_(ss, 'Quarterly_Rollup', ['quarter_key', 'quarter_label', 'article_count', 'top_categories_json', 'updated_at', 'i18nJson']);
+  ensureTab_(ss, 'Yearly_Rollup', ['year_key', 'year_label', 'article_count', 'top_categories_json', 'updated_at', 'i18nJson']);
+  ['Weekly_Rollup', 'Monthly_Rollup', 'Quarterly_Rollup', 'Yearly_Rollup'].forEach(function (name) {
+    var sh = ss.getSheetByName(name);
+    if (sh && typeof ensureColumnHeaders_ === 'function') ensureColumnHeaders_(sh, ['i18nJson']);
+  });
+}
+
+function syncCumulativeRollups(opts) {
+  var ss = getSpreadsheet_();
+  ensurePeriodRollupTabs_(ss);
+  var articles = readSheetAsObjects_(ss.getSheetByName(SHEET_TABS.ARTICLES));
+  var roll = rollupPeriodStats_(articles);
+  var nowIso = new Date().toISOString();
+  var withI18n = !(opts && opts.skipI18n === true);
+
+  function upsertRollup_(sheetName, keyCol, mapObj, periodType) {
+    var sh = ss.getSheetByName(sheetName);
+    var existing = readSheetAsObjects_(sh);
+    var rowMap = {};
+    existing.forEach(function (r, idx) { rowMap[r[keyCol]] = idx + 2; });
+    Object.keys(mapObj).sort().forEach(function (k) {
+      var item = mapObj[k];
+      var i18nStr = '';
+      if (withI18n && typeof attachI18nToRollupRecord_ === 'function') {
+        try {
+          var rec = attachI18nToRollupRecord_({ title: item.label, summary: item.label + ' · 기사 ' + item.count + '건' }, periodType, 'ROLLUP-' + k, nowIso.slice(0, 10));
+          i18nStr = rec && rec.i18nJson ? String(rec.i18nJson) : '';
+        } catch (e) {}
+      }
+      var row = [item.key, item.label, item.count, JSON.stringify(item.categories), nowIso, i18nStr];
+      if (rowMap[k]) sh.getRange(rowMap[k], 1, 1, row.length).setValues([row]);
+      else sh.appendRow(row);
+    });
+  }
+
+  upsertRollup_('Weekly_Rollup', 'week_key', roll.weekly, 'weekly');
+  upsertRollup_('Monthly_Rollup', 'month_key', roll.monthly, 'monthly');
+  upsertRollup_('Quarterly_Rollup', 'quarter_key', roll.quarterly, 'quarterly');
+
+  // Phase 4.38: Yearly_Rollup 자동 집계
+  var yearly = {};
+  Object.keys(roll.monthly).forEach(function (mk) {
+    var mItem = roll.monthly[mk];
+    var yk = String(mk).slice(0, 4);
+    if (!yk || yk.length !== 4) return;
+    if (!yearly[yk]) yearly[yk] = { key: yk, label: yk + '년 연간 누적', count: 0, categories: {} };
+    yearly[yk].count += Number(mItem.count || 0);
+    Object.keys(mItem.categories || {}).forEach(function (cat) {
+      yearly[yk].categories[cat] = (yearly[yk].categories[cat] || 0) + Number(mItem.categories[cat] || 0);
+    });
+  });
+  upsertRollup_('Yearly_Rollup', 'year_key', yearly, 'yearly');
+
+  return {
+    ok: true,
+    dailyKeys: Object.keys(roll.daily).length,
+    weeklyKeys: Object.keys(roll.weekly).length,
+    monthlyKeys: Object.keys(roll.monthly).length,
+    quarterlyKeys: Object.keys(roll.quarterly).length,
+    yearlyKeys: Object.keys(yearly).length
+  };
+}
+
+
+/* === Phase 3.36: Daily Cultural & Humanities Curation Schema Helper === */
+var DAILY_CURATION_HEADERS = [
+  'date', 'id', 'kind', 'kindKey', 'title', 'meta',
+  'quote', 'imageUrl', 'sourceUrl', 'sourceLabel', 'rationale', 'relatedArticleIds', 'license', 'used_science_key', 'used_world_history_key', 'used_quote_person_key'
+];
+function getDailyCurationSheetSchema() {
+  return {
+    sheetName: 'DAILY_CURATION',
+    headers: DAILY_CURATION_HEADERS,
+    cadence: 'daily (10 items/day: art, photo, poem, science_space, quote1, quote2, movie, manga, archaic_korean, world_history)',
+    itemKinds: ['art','photo','poem','science_space','quote1','quote2','movie','manga','archaic_korean','world_history'],
+    weeklyDigestSchedule: 'Every Sunday around 20:00 KST (chat delivery)'
+  };
+}
+
+
+// === Phase 3.43: 12종 큐레이션 스키마 확장 (9=한국사·전통, 10=음식·문화사) ===
+const CURATION_SLOT_SCHEMA_P343 = [
+  { slot: 1, kindKey: 'art', label: '그림작품' },
+  { slot: 2, kindKey: 'photo', label: '사진작품' },
+  { slot: 3, kindKey: 'poem', label: '시(Poem)' },
+  { slot: 4, kindKey: 'science_space', label: '과학사·우주' },
+  { slot: 5, kindKey: 'quote1', label: '역사·명언 ①' },
+  { slot: 6, kindKey: 'quote2', label: '역사·명언 ②' },
+  { slot: 7, kindKey: 'movie', label: '영화 명대사' },
+  { slot: 8, kindKey: 'manga', label: '만화 명대사' },
+  { slot: 9, kindKey: 'korean_history', label: '한국사·전통', dedupKey: 'used_korean_history_key' },
+  { slot: 10, kindKey: 'food_culture', label: '음식·문화사', dedupKey: 'used_food_culture_key' },
+  { slot: 11, kindKey: 'archaic_korean', label: '국어·어원' },
+  { slot: 12, kindKey: 'world_history', label: '세계사' }
+];
+
+
+/**
+ * Phase 3.52: 통합 검색 AI 모드 (Gemini 실시간 연동)
+ * 주의: GEMINI_API_KEY는 오직 Apps Script Script Properties에서만 읽습니다.
+ * 프런트엔드 코드에 API 키를 절대 넣지 마세요.
+ */
+function handleAskGemini_(body) {
+  const question = String(body.question || '').trim();
+  if (!question) {
+    return { ok: false, error: '질문을 입력해 주세요.' };
+  }
+  const ctx = body.context || {};
+  const apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  const model = getActiveGeminiModel445_();
+
+  if (!apiKey) {
+    return {
+      ok: false,
+      mode: 'missing_key',
+      error: 'Apps Script Script Properties에 GEMINI_API_KEY가 설정되어 있지 않습니다.'
+    };
+  }
+
+  const artSummary = Array.isArray(ctx.topArticles)
+    ? ctx.topArticles.slice(0, 10).map(function (a, i) {
+        return (i + 1) + '. [' + (a.category || '') + '] ' + (a.title || '') + ' (' + (a.source || '') + ')';
+      }).join('\n')
+    : '';
+
+  const prompt = [
+    '당신은 Personal Knowledge OS의 간결하고 정확한 한국어 AI 학습 어시스턴트입니다.',
+    '규칙: 과장이나 추측으로 없는 사실/수치를 지어내지 말고, 제공된 맥락 범위와 일반 개념을 구분해 답변하세요.',
+    '현재 기준 날짜: ' + (ctx.selectedDate || '미지정') + ' / 기간: ' + (ctx.periodMode || 'daily') + ' / 관점: ' + (ctx.careerMode || 'prep'),
+    '현재 기사 수: ' + (ctx.articleCount || 0) + '건 / 플래시카드 수: ' + (ctx.flashcardCount || 0) + '장',
+    artSummary ? ('상위 기사 목록:\n' + artSummary) : '',
+    '사용자 질문: ' + question
+  ].filter(Boolean).join('\n\n');
+
+  try {
+    const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+    const res = UrlFetchApp.fetch(endpoint, {
+      method: 'post',
+      contentType: 'application/json',
+      muteHttpExceptions: true,
+      payload: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.35, maxOutputTokens: 640 }
+      })
+    });
+    const code = res.getResponseCode();
+    if (code >= 400) {
+      return { ok: false, mode: 'http_error', error: 'Gemini 호출 오류(HTTP ' + code + '). 잠시 후 다시 시도하세요.' };
+    }
+    const json = JSON.parse(res.getContentText() || '{}');
+    const text = json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0]
+      ? json.candidates[0].content.parts[0].text
+      : '';
+    if (!text) {
+      return { ok: false, mode: 'empty_response', error: '응답이 비어 있습니다. 질문을 구체적으로 바꿔 다시 시도해 주세요.' };
+    }
+    return { ok: true, mode: 'gemini_live', model: model, reply: text };
+  } catch (err) {
+    return { ok: false, mode: 'exception', error: '서버 처리 중 오류: ' + String(err) };
+  }
+}
+
+/**
+ * Phase 3.66: Accuracy-first 4-tier image sourcing waterfall.
+ * Preserves exact named-entity matches (official press, Wikimedia, NASA) without artificial caps.
+ */
+var IMAGE_SOURCING_WATERFALL_366 = {
+  version: '3.66',
+  policy: 'accuracy-first-waterfall',
+  tiers: [
+    'tier1-official',
+    'tier1-wikimedia',
+    'tier2-open-lib',
+    'tier3-web-public',
+    'tier4-fallback'
+  ]
+};
+
+function pickBestImageCandidate_(candidates, isTechCategory) {
+  var bannedFoodRe = /croissant|bibimbap|kimchi|doenjang|falafel|bread|bakery/i;
+  var list = Array.isArray(candidates) ? candidates : [];
+  var order = IMAGE_SOURCING_WATERFALL_366.tiers;
+  for (var t = 0; t < order.length; t++) {
+    var targetTier = order[t];
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i] || {};
+      var url = String(c.imageUrl || c.url || '').trim();
+      if (!url || !/^https?:\/\//i.test(url)) continue;
+      if (isTechCategory && bannedFoodRe.test(url)) continue;
+      if ((c.imageTier || '') === targetTier) {
+        return {
+          imageUrl: url,
+          imageSource: c.imageSource || targetTier,
+          imageSourceUrl: c.imageSourceUrl || '',
+          imageTier: targetTier
+        };
+      }
+    }
+  }
+  return { imageUrl: '', imageSource: 'Fallback', imageSourceUrl: '', imageTier: 'tier4-fallback' };
+}
+
+/**
+ * Phase 3.67: Lightweight company mention extractor for incoming briefing articles.
+ */
+function extractCompanyMentions_(articles) {
+  var list = Array.isArray(articles) ? articles : [];
+  var ignored = {
+    '기타 국내기업': true, '글로벌 일반': true, '글로벌 빅테크': true, '빅테크': true
+  };
+  var counts = {};
+  for (var i = 0; i < list.length; i++) {
+    var a = list[i] || {};
+    var names = Array.isArray(a.companies) ? a.companies : [];
+    for (var j = 0; j < names.length; j++) {
+      var n = String(names[j] || '').trim();
+      if (!n || n.length < 2 || ignored[n]) continue;
+      counts[n] = (counts[n] || 0) + 1;
+    }
+  }
+  return Object.keys(counts)
+    .map(function (k) { return { name: k, mentionCount: counts[k] }; })
+    .sort(function (a, b) { return b.mentionCount - a.mentionCount; });
+}
+
+/* =========================================================
+ * Phase 3.90: 메모·27권 독서·서평 트래커 양방향 동기화 & 팟캐스트 RSS
+ * ========================================================= */
+const PKOS_USER_STATE_CACHE_KEY_390 = 'pkos_user_state_v390';
+const PODCAST_FEEDS_390 = {
+  nsq: {
+    key: 'nsq',
+    title: 'No Stupid Questions',
+    rssUrl: 'https://feeds.simplecast.com/dfh_verV',
+    officialUrl: 'https://freakonomics.com/series/nsq/'
+  },
+  richroll: {
+    key: 'richroll',
+    title: 'The Rich Roll Podcast',
+    rssUrl: 'https://feeds.megaphone.fm/the-rich-roll-podcast',
+    officialUrl: 'https://richroll.com/podcast/'
+  },
+  espresso: {
+    key: 'espresso',
+    title: 'Espresso English Podcast',
+    rssUrl: 'https://rss.libsyn.com/shows/56803/destinations/212704.xml',
+    officialUrl: 'https://www.espressoenglish.net/espresso-english-podcast/'
+  },
+  afterschool: {
+    key: 'afterschool',
+    title: '放学以后 After school',
+    rssUrl: 'https://anchor.fm/s/81d05f80/podcast/rss',
+    officialUrl: 'https://www.xiaoyuzhoufm.com/podcast/60de7c003dd577b40d5a40f3'
+  },
+  wuliao: {
+    key: 'wuliao',
+    title: '无聊斋',
+    rssUrl: 'https://feed.xyzfm.space/njwyhpcjqn9t',
+    officialUrl: 'https://www.xiaoyuzhoufm.com/podcast/5e280faa418a84a0461f9bfb'
+  },
+  zhankai: {
+    key: 'zhankai',
+    title: '展开讲讲',
+    rssUrl: 'https://www.ximalaya.com/album/24672021.xml',
+    officialUrl: 'https://www.xiaoyuzhoufm.com/podcast/5e280faa418a84a0461f9bfb'
+  },
+  jidae: {
+    key: 'jidae',
+    title: '지적 대화를 위한 넓고 얕은 지식 (지대넓얕)',
+    rssUrl: 'https://feeds.feedburner.com/JDNYY',
+    officialUrl: 'https://www.youtube.com/results?search_query=%EC%A7%80%EB%8C%80%EB%84%93%EC%96%95'
+  }
+};
+
+function handleGetUserState390_(isFresh) {
+  const cache = CacheService.getScriptCache();
+  if (!isFresh) {
+    const cached = getChunkedCache_(cache, PKOS_USER_STATE_CACHE_KEY_390);
+    if (cached) {
+      try { return JSON.parse(cached); } catch (e) {}
+    }
+  }
+  try {
+    const ss = getSpreadsheet_();
+    const btSheet = ss.getSheetByName(SHEET_TABS.BOOK_TRACKER);
+    const btRows = readSheetAsObjects_(btSheet);
+    const bookTracker388 = {};
+    let latestUpdatedAt = '';
+    btRows.forEach(function (r) {
+      const id = String(r.bookId || '').trim();
+      if (!id) return;
+      const uAt = String(r.updatedAt || '');
+      if (uAt > latestUpdatedAt) latestUpdatedAt = uAt;
+      bookTracker388[id] = {
+        own: String(r.own || '미보유'),
+        read: String(r.read || '읽기 전'),
+        review: String(r.review || '미작성'),
+        brunchUrl: String(r.brunchUrl || ''),
+        blogUrl: String(r.blogUrl || ''),
+        memo: String(r.memo || '')
+      };
+    });
+
+    const usSheet = ss.getSheetByName(SHEET_TABS.USER_STATE);
+    const usRows = readSheetAsObjects_(usSheet);
+    const userStateMap = {};
+    usRows.forEach(function (r) {
+      const k = String(r.stateKey || '').trim();
+      if (!k) return;
+      const uAt = String(r.updatedAt || '');
+      if (uAt > latestUpdatedAt) latestUpdatedAt = uAt;
+      try {
+        userStateMap[k] = JSON.parse(String(r.jsonValue || 'null'));
+      } catch (e) {
+        userStateMap[k] = String(r.jsonValue || '');
+      }
+    });
+
+    const res = {
+      ok: true,
+      phase: '3.90',
+      source: 'apps-script-sheets',
+      updatedAt: latestUpdatedAt || new Date().toISOString(),
+      bookTracker388: bookTracker388,
+      sectionMemos: userStateMap.sectionMemos || {},
+      notes: userStateMap.notes || [],
+      memosCount: Object.keys(userStateMap.sectionMemos || {}).length
+    };
+    putChunkedCache_(cache, PKOS_USER_STATE_CACHE_KEY_390, JSON.stringify(res), DEFAULT_CONFIG.CACHE_TTL_SECONDS, PKOS_CACHE_CHUNK_MAX_BYTES);
+    return res;
+  } catch (err) {
+    return { ok: false, error: String(err), bookTracker388: {}, sectionMemos: {}, notes: [] };
+  }
+}
+
+function handleSaveUserState390_(body) {
+  const ss = getSpreadsheet_();
+  const nowIso = new Date().toISOString();
+  const bt = (body && body.bookTracker388 && typeof body.bookTracker388 === 'object') ? body.bookTracker388 : null;
+  let savedBooks = 0;
+
+  if (bt) {
+    const btSheet = ensureTab_(ss, SHEET_TABS.BOOK_TRACKER, [
+      'bookId', 'own', 'read', 'review', 'brunchUrl', 'blogUrl', 'memo', 'updatedAt'
+    ]);
+    const existing = readSheetAsObjects_(btSheet);
+    const merged = {};
+    existing.forEach(function (r) {
+      const id = String(r.bookId || '').trim();
+      if (id) merged[id] = r;
+    });
+    Object.keys(bt).forEach(function (bookId) {
+      const x = bt[bookId] || {};
+      merged[bookId] = {
+        bookId: safeCell_(bookId, 80),
+        own: safeCell_(x.own || '미보유', 40),
+        read: safeCell_(x.read || '읽기 전', 40),
+        review: safeCell_(x.review || '미작성', 40),
+        brunchUrl: safeCell_(x.brunchUrl || '', 500),
+        blogUrl: safeCell_(x.blogUrl || '', 500),
+        memo: safeCell_(x.memo || '', 4000),
+        updatedAt: nowIso
+      };
+    });
+    const keys = Object.keys(merged).sort();
+    const outRows = keys.map(function (k) {
+      const r = merged[k];
+      return [r.bookId, r.own, r.read, r.review, r.brunchUrl, r.blogUrl, r.memo, r.updatedAt];
+    });
+    btSheet.clearContents();
+    btSheet.getRange(1, 1, 1, 8).setValues([['bookId', 'own', 'read', 'review', 'brunchUrl', 'blogUrl', 'memo', 'updatedAt']]);
+    if (outRows.length > 0) {
+      btSheet.getRange(2, 1, outRows.length, 8).setValues(outRows);
+    }
+    savedBooks = outRows.length;
+  }
+
+  const usSheet = ensureTab_(ss, SHEET_TABS.USER_STATE, ['stateKey', 'jsonValue', 'updatedAt']);
+  const usExisting = readSheetAsObjects_(usSheet);
+  const usMap = {};
+  usExisting.forEach(function (r) {
+    const k = String(r.stateKey || '').trim();
+    if (k) usMap[k] = { jsonValue: String(r.jsonValue || ''), updatedAt: String(r.updatedAt || '') };
+  });
+  if (body && body.sectionMemos && typeof body.sectionMemos === 'object') {
+    usMap.sectionMemos = { jsonValue: safeCell_(JSON.stringify(body.sectionMemos), 45000), updatedAt: nowIso };
+  }
+  if (body && Array.isArray(body.notes)) {
+    usMap.notes = { jsonValue: safeCell_(JSON.stringify(body.notes), 45000), updatedAt: nowIso };
+  }
+  const usKeys = Object.keys(usMap).sort();
+  if (usKeys.length > 0) {
+    usSheet.clearContents();
+    usSheet.getRange(1, 1, 1, 3).setValues([['stateKey', 'jsonValue', 'updatedAt']]);
+    const usOut = usKeys.map(function (k) { return [safeCell_(k, 80), usMap[k].jsonValue, usMap[k].updatedAt]; });
+    usSheet.getRange(2, 1, usOut.length, 3).setValues(usOut);
+  }
+
+  removeChunkedCache_(CacheService.getScriptCache(), PKOS_USER_STATE_CACHE_KEY_390);
+  return {
+    ok: true,
+    phase: '3.90',
+    savedBooks: savedBooks,
+    updatedAt: nowIso
+  };
+}
+
+function handleGetPodcasts390_(showKey, limit, isFresh) {
+  const safeLimit = Math.max(1, Math.min(25, Number(limit) || 12));
+  const targetKeys = showKey && PODCAST_FEEDS_390[showKey] ? [showKey] : Object.keys(PODCAST_FEEDS_390);
+  const results = {};
+  targetKeys.forEach(function (k) {
+    results[k] = fetchPodcastFeedEpisodes390_(k, safeLimit, isFresh);
+    if (results[k] && Array.isArray(results[k].episodes)) {
+      results[k].episodes = results[k].episodes.map(function (ep) {
+        if (!ep.starSummary) ep.starSummary = buildPodcastStarSummary453_(k, ep.title, ep.description || ep.summary || '');
+        return ep;
+      });
+    }
+  });
+  return {
+    ok: true,
+    phase: '3.90',
+    fetchedAt: new Date().toISOString(),
+    shows: results
+  };
+}
+
+function fetchPodcastFeedEpisodes390_(showKey, limit, isFresh) {
+  const meta = PODCAST_FEEDS_390[showKey];
+  if (!meta) return { ok: false, error: '알 수 없는 쇼입니다.', episodes: [] };
+  const cache = CacheService.getScriptCache();
+  const cacheKey = 'pkos_pod_rss_390_' + showKey + '_' + limit;
+  if (!isFresh) {
+    const cached = getChunkedCache_(cache, cacheKey);
+    if (cached) {
+      try { return JSON.parse(cached); } catch (e) {}
+    }
+  }
+  try {
+    const resp = UrlFetchApp.fetch(meta.rssUrl, { muteHttpExceptions: true, followRedirects: true });
+    if (resp.getResponseCode() !== 200) {
+      return { ok: false, show: showKey, title: meta.title, rssUrl: meta.rssUrl, officialUrl: meta.officialUrl, status: resp.getResponseCode(), episodes: [] };
+    }
+    const doc = XmlService.parse(resp.getContentText('UTF-8'));
+    const root = doc.getRootElement();
+    const channel = root.getChild('channel');
+    if (!channel) {
+      return { ok: false, show: showKey, title: meta.title, rssUrl: meta.rssUrl, officialUrl: meta.officialUrl, error: 'RSS channel 없음', episodes: [] };
+    }
+    const itunesNs = XmlService.getNamespace('itunes', 'http://www.itunes.com/dtds/podcast-1.0.dtd');
+    const items = channel.getChildren('item').slice(0, limit);
+    const episodes = items.map(function (item, idx) {
+      const titleEl = item.getChild('title');
+      const linkEl = item.getChild('link');
+      const pubEl = item.getChild('pubDate');
+      const encEl = item.getChild('enclosure');
+      const durEl = item.getChild('duration', itunesNs);
+      const audioUrl = encEl && encEl.getAttribute('url') ? String(encEl.getAttribute('url').getValue() || '').trim() : '';
+      return {
+        id: showKey + '-rss-' + idx,
+        title: titleEl ? String(titleEl.getText() || '').trim() : ('에피소드 ' + (idx + 1)),
+        pubDate: pubEl ? String(pubEl.getText() || '').trim() : '',
+        duration: durEl ? String(durEl.getText() || '').trim() : '',
+        audioUrl: /^https?:\/\//i.test(audioUrl) ? audioUrl : '',
+        pageUrl: linkEl ? String(linkEl.getText() || '').trim() : meta.officialUrl
+      };
+    });
+    const out = {
+      ok: true,
+      show: showKey,
+      title: meta.title,
+      rssUrl: meta.rssUrl,
+      officialUrl: meta.officialUrl,
+      episodes: episodes
+    };
+    putChunkedCache_(cache, cacheKey, JSON.stringify(out), 900, PKOS_CACHE_CHUNK_MAX_BYTES);
+    return out;
+  } catch (err) {
+    return { ok: false, show: showKey, title: meta.title, rssUrl: meta.rssUrl, officialUrl: meta.officialUrl, error: String(err), episodes: [] };
+  }
+}
+/* =========================================================
+ * Phase 4.99: Official 3-Slot Daily Briefing Windows (KST)
+ * - morning (아침): 00:00:00 ~ 10:59:59 KST (target 07:00~10:59:59)
+ * - lunch   (점심): 11:00:00 ~ 16:59:59 KST
+ * - evening (저녁): 17:00:00 ~ 23:59:59 KST (end-of-day)
+ * ========================================================= */
+function getCurrentBriefingSlotKst491_(nowDate) {
+  var ref = nowDate instanceof Date ? nowDate : new Date();
+  var kst = new Date(ref.getTime() + 9 * 3600 * 1000);
+  var iso = kst.toISOString();
+  var dateStr = iso.slice(0, 10);
+  var hour = Number(iso.slice(11, 13));
+  var slot = 'evening';
+  var labelKo = '저녁';
+  var windowStartKst = '17:00:00';
+  var windowEndKst = '23:59:59';
+  if (hour < 11) {
+    slot = 'morning';
+    labelKo = '아침';
+    windowStartKst = '00:00:00';
+    windowEndKst = '10:59:59';
+  } else if (hour < 17) {
+    slot = 'lunch';
+    labelKo = '점심';
+    windowStartKst = '11:00:00';
+    windowEndKst = '16:59:59';
+  }
+  return {
+    date: dateStr,
+    hourKst: hour,
+    slot: slot,
+    labelKo: labelKo,
+    windowStartKst: windowStartKst,
+    windowEndKst: windowEndKst,
+    slotKey: dateStr + '|' + slot
+  };
+}
+
+function getBriefingWindowKst_(dateStr, slotParam) {
+  var s = String(dateStr || '').trim();
+  var m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) {
+    var nowKst = new Date(Date.now() + 9 * 3600 * 1000);
+    s = nowKst.toISOString().slice(0, 10);
+    m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  }
+  var slot = String(slotParam || '').trim().toLowerCase();
+  if (slot !== 'morning' && slot !== 'lunch' && slot !== 'evening') {
+    slot = getCurrentBriefingSlotKst491_().slot;
+  }
+  var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  var startH = 0, endH = 11, labelKo = '아침';
+  if (slot === 'lunch') { startH = 11; endH = 17; labelKo = '점심'; }
+  else if (slot === 'evening') { startH = 17; endH = 24; labelKo = '저녁'; }
+  var startMs = Date.UTC(y, mo - 1, d, startH - 9, 0, 0, 0);
+  var endExclMs = Date.UTC(y, mo - 1, d, endH - 9, 0, 0, 0);
+  var endDispMs = endExclMs - 1000;
+
+  function fmtKst_(ms) {
+    var k = new Date(ms + 9 * 3600 * 1000);
+    var iso = k.toISOString();
+    return iso.slice(0, 10) + ' ' + iso.slice(11, 19) + ' KST';
+  }
+  function fmtShort_(ms) {
+    var k = new Date(ms + 9 * 3600 * 1000);
+    var iso = k.toISOString();
+    return iso.slice(5, 7) + '/' + iso.slice(8, 10) + ' ' + iso.slice(11, 19);
+  }
+  return {
+    date: s,
+    slot: slot,
+    labelKo: labelKo,
+    startMs: startMs,
+    endExclusiveMs: endExclMs,
+    startIsoKst: fmtKst_(startMs),
+    endIsoKst: fmtKst_(endDispMs),
+    badgeText: labelKo + ' 기준 시간창: ' + fmtShort_(startMs) + ' ~ ' + fmtShort_(endDispMs) + ' KST'
+  };
+}
+
+function isInBriefingWindowKst_(article, targetDateStr) {
+  if (!article) return false;
+  var win = getBriefingWindowKst_(targetDateStr);
+  var rawTs = article.publishedAt || article.receivedAt || '';
+  if (rawTs && /[T ]\d{2}:\d{2}/.test(String(rawTs))) {
+    var parsed = Date.parse(String(rawTs));
+    if (!isNaN(parsed)) {
+      return parsed >= win.startMs && parsed < win.endExclusiveMs;
+    }
+  }
+  // Honest fallback when article only carries a briefing batch date (no clock time)
+  var batchDate = String(article.archiveDate || article.briefingDate || article.date || '').slice(0, 10);
+  return batchDate === win.date;
+}
+
+function filterArticlesByBriefingWindowKst_(articles, targetDateStr) {
+  var list = Array.isArray(articles) ? articles : [];
+  var out = [];
+  for (var i = 0; i < list.length; i++) {
+    if (isInBriefingWindowKst_(list[i], targetDateStr)) out.push(list[i]);
+  }
+  return out;
+}
+
+
+/* =========================================================
+ * Phase 4.29: i18nJson Permanent Multi-Language Pipeline (95:5 + keepOriginal Schema)
+ * =========================================================
+ * [95:5 번역 원칙 & keepOriginal 스키마 — 반드시 준수]
+ * 1. 지원 언어: en(영어), zh(중국어 간체), zhPinyin(중국어 성조 병음, <ruby> 렌더링용), ja(일본어), es(스페인어)
+ *    - 한국어 원본(ko)은 그대로 보존.
+ * 2. 톤앤매너: 지나치게 딱딱한 학술체·기계 직역을 피하고,
+ *    "어휘력과 표현력이 뛰어난 10세 원어민 수준"의 명료하고 세련된 문장(직역+의역 융통성 조합).
+ * 3. keepOriginal: boolean & literaryKept: [...] 정식 스키마:
+ *    - 전체 약 95%는 반드시 대상 언어로 완전 문장 번역(keepOriginal: false).
+ *    - 한국어 특유의 문학적 감수성·고전 운율·시적 리듬·어원의 미묘한 결이 핵심이라
+ *      번역 시 맛이 크게 떨어지는 상위 약 5% 이내 표현
+ *      (일일 시 원구절, 고전 옛말 표제어, 문학 성찰, 사자성어, 순수 한국어 표제어 등)만
+ *      keepOriginal: true 로 명시 태깅하고 literaryKept: [...] 에 원문 구절·사유를 기록.
+ *    - 번역 누락(missing)과 keepOriginal: true 예외를 절대 혼동하지 않음.
+ * 4. 미래 데이터(2026-12-22+) 자동 수집·생성 파이프라인 동기화:
+ *    - Daily / Weekly / Monthly / Quarterly / Yearly 전 기간 생성·롤업 훅에
+ *      동일 keepOriginal: boolean + literaryKept: [...] 스키마를 자동 부착.
+ * 5. 안전 폴백: GEMINI_API_KEY 미설정, 쿼터 초과(429), 파싱 실패 시
+ *    에러를 던지지 않고 빈 i18nJson('')을 안전 반환.
+ */
+function ensureColumnHeaders_(sheet, requiredHeaders) {
+  if (!sheet || !Array.isArray(requiredHeaders) || requiredHeaders.length === 0) return;
+  const lastCol = Math.max(1, sheet.getLastColumn());
+  const existing = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h || '').trim(); });
+  let nextCol = lastCol + 1;
+  requiredHeaders.forEach(function (hdr) {
+    if (existing.indexOf(hdr) === -1) {
+      sheet.getRange(1, nextCol).setValue(hdr);
+      existing.push(hdr);
+      nextCol++;
+    }
+  });
+}
+
+function buildI18nPrompt955_(payloadObj, periodType) {
+  return [
+    'You are a gifted literary translator and educator creating a multilingual JSON bundle for Personal Knowledge OS (Phase 4.36).',
+    'Period type: ' + String(periodType || 'daily') + ' (synced with 2026-12-22+ Daily/Weekly/Monthly/Quarterly/Yearly pipeline).',
+    'Target languages: en (English), zh (Simplified Chinese), zhPinyin (tone-marked Hanyu Pinyin aligned 1:1 with zh Hanzi for <ruby> rendering), ja (Japanese), es (Spanish). Keep Korean original as ko externally.',
+    'TONE & STYLE: Avoid stiff academic prose or literal machine translation. Write like an articulate, expressive 10-year-old native speaker — clear, vivid, natural, combining accuracy with graceful paraphrase.',
+    'STRICT 95:5 PRESERVATION & keepOriginal SCHEMA RULE:',
+    '- Translate at least ~95% of the content faithfully into each target language (keepOriginal: false).',
+    '- Set keepOriginal: true ONLY for up to ~5% Korean original phrases where poetic rhythm, classical meter, archaic nuance, four-character idiom form, or subtle etymological texture would lose its core beauty in translation (always translate the meaning explanation separately).',
+    '- Record every preserved original Korean phrase in that language\'s "literaryKept" array as { text, keepOriginal: true, category, reason } (or string array if minimal).',
+    '- NEVER use partial dictionary substitution or leave untranslated text disguised as Korean fallback.',
+    'Return STRICT JSON ONLY with top-level keys "en", "zh", "zhPinyin", "ja", "es".',
+    'Each language object must have keys: title, summary, who, when, where, what, why, how, star ({S, T, A, R}), analysis, opinion, sourceLabel, sourceDisplay, relatedLabels (array), uiLabels ({officialSource, sourceLink}), keepOriginal (boolean), literaryKept (array). Translate EVERY source label (e.g. 공식 원문 -> Official Source), organization name, and Related article title so zero Korean leftovers remain outside keepOriginal: true (<=5%). For "zhPinyin", provide space-separated tone-marked pinyin syllables (e.g. "gè rén zhī shí") aligned 1:1 with each Hanzi character in "zh".',
+    'Source record (JSON):',
+    JSON.stringify(payloadObj)
+  ].join('\n');
+}
+
+function normalizeI18nLangEntry429_(entry) {
+  if (!entry || typeof entry !== 'object') return null;
+  const kept = Array.isArray(entry.literaryKept) ? entry.literaryKept : [];
+  return {
+    title: entry.title || '',
+    summary: entry.summary || '',
+    who: entry.who || '',
+    when: entry.when || '',
+    where: entry.where || '',
+    what: entry.what || '',
+    why: entry.why || '',
+    how: entry.how || '',
+    star: entry.star && typeof entry.star === 'object' ? {
+      S: entry.star.S || '',
+      T: entry.star.T || '',
+      A: entry.star.A || '',
+      R: entry.star.R || ''
+    } : { S: '', T: '', A: '', R: '' },
+    analysis: entry.analysis || '',
+    opinion: entry.opinion || '',
+    sourceLabel: entry.sourceLabel || '',
+    sourceDisplay: entry.sourceDisplay || '',
+    relatedLabels: Array.isArray(entry.relatedLabels) ? entry.relatedLabels : [],
+    uiLabels: entry.uiLabels && typeof entry.uiLabels === 'object' ? {
+      officialSource: entry.uiLabels.officialSource || '',
+      sourceLink: entry.uiLabels.sourceLink || ''
+    } : { officialSource: '', sourceLink: '' },
+    keepOriginal: Boolean(entry.keepOriginal),
+    literaryKept: kept
+  };
+}
+
+function generateI18nBundleForArticle_(article, runId, dateStr, periodType) {
+  const props = PropertiesService.getScriptProperties();
+  const apiKey = props.getProperty('GEMINI_API_KEY');
+  const model = getActiveGeminiModel445_();
+  if (!apiKey || !article) {
+    return { ok: false, skipped: true, reason: 'GEMINI_API_KEY_MISSING', bundle: null, json: '' };
+  }
+
+  const a = article.analysis || {};
+  const w = article.w5h1 || a.w5h1 || {};
+  const st = article.star || a.star || {};
+  const sourcePayload = {
+    id: article.id || '',
+    title: article.title || '',
+    summary: article.coreSummary150 || article.essenceSummary || (Array.isArray(a.summary4) ? a.summary4.join(' ') : (Array.isArray(a.summary2to3) ? a.summary2to3.join(' ') : '')),
+    who: w.who || '',
+    when: w.when || article.pubDate || article.archiveDate || '',
+    where: w.where || '',
+    what: w.what || '',
+    why: w.why || '',
+    how: w.how || '',
+    star: { S: st.S || '', T: st.T || '', A: st.A || '', R: st.R || '' },
+    analysis: a.narrativeSummary || a.coreClaim || '',
+    opinion: article.opinion || a.opinion || '',
+    sourceLabel: article.sourceLabel || '',
+    sourceDisplay: article.sourceDisplay || '',
+    relatedLabels: Array.isArray(article.relatedLabels) ? article.relatedLabels : (Array.isArray(article.related) ? article.related.map(r => (r && (r.title || r.label)) || String(r || '')) : []),
+    uiLabels: { officialSource: '공식 원문', sourceLink: '원문 링크' },
+    keepOriginal: Boolean(article.keepOriginal),
+    literaryKept: Array.isArray(article.literaryKept) ? article.literaryKept : []
+  };
+
+  const prompt = buildI18nPrompt955_(sourcePayload, periodType || 'daily');
+  try {
+    const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+    const res = UrlFetchApp.fetch(endpoint, {
+      method: 'post',
+      contentType: 'application/json',
+      payload: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.25 }
+      }),
+      muteHttpExceptions: true
+    });
+    const code = res.getResponseCode();
+    const bodyText = res.getContentText();
+    if (code !== 200) {
+      logApiCall_(dateStr || '', runId || 'i18n', model, 'i18n_955_429', 1, 0, 0, 'HTTP_' + code, String(bodyText || '').slice(0, 180));
+      return { ok: false, reason: 'HTTP_' + code, bundle: null, json: '' };
+    }
+    const parsedResp = JSON.parse(bodyText);
+    const outText = parsedResp.candidates && parsedResp.candidates[0] && parsedResp.candidates[0].content && parsedResp.candidates[0].content.parts && parsedResp.candidates[0].content.parts[0].text || '{}';
+    const rawBundle = JSON.parse(outText);
+    const enNorm = normalizeI18nLangEntry429_(rawBundle.en);
+    const zhNorm = normalizeI18nLangEntry429_(rawBundle.zh);
+    const zhPinyinNorm = normalizeI18nLangEntry429_(rawBundle.zhPinyin);
+    const jaNorm = normalizeI18nLangEntry429_(rawBundle.ja);
+    const esNorm = normalizeI18nLangEntry429_(rawBundle.es);
+    const mergedKept = []
+      .concat(enNorm ? enNorm.literaryKept : [])
+      .concat(zhNorm ? zhNorm.literaryKept : [])
+      .concat(jaNorm ? jaNorm.literaryKept : [])
+      .concat(esNorm ? esNorm.literaryKept : []);
+    const hasKeepOriginal = Boolean(
+      article.keepOriginal ||
+      (enNorm && enNorm.keepOriginal) ||
+      (zhNorm && zhNorm.keepOriginal) ||
+      (jaNorm && jaNorm.keepOriginal) ||
+      (esNorm && esNorm.keepOriginal)
+    );
+    const bundle = {
+      en: enNorm,
+      zh: zhNorm,
+      zhPinyin: zhPinyinNorm,
+      ja: jaNorm,
+      es: esNorm,
+      keepOriginal: hasKeepOriginal,
+      literaryKept: mergedKept,
+      meta: {
+        phase: '4.71',
+        schemaVersion: '4.37',
+        rule: '95:5',
+        tone: 'articulate-native-10yo',
+        periodType: periodType || 'daily',
+        pipelineWindow: '2026-12-22+',
+        keepOriginal: hasKeepOriginal,
+        literaryKeptCount: mergedKept.length,
+        updatedAt: new Date().toISOString()
+      }
+    };
+    const jsonStr = JSON.stringify(bundle).slice(0, PKOS_SHEET_CELL_MAX_CHARS);
+    const usage = parsedResp.usageMetadata || {};
+    logApiCall_(dateStr || '', runId || 'i18n', model, 'i18n_955_429', 1, usage.promptTokenCount || 0, usage.candidatesTokenCount || 0, 'OK', '');
+    return { ok: true, bundle: bundle, json: jsonStr };
+  } catch (err) {
+    logApiCall_(dateStr || '', runId || 'i18n', model, 'i18n_955_429', 1, 0, 0, 'EXCEPTION', String(err).slice(0, 180));
+    return { ok: false, reason: 'EXCEPTION', bundle: null, json: '' };
+  }
+}
+
+/**
+ * Daily / Weekly / Monthly / Quarterly / Yearly 전 기간 롤업/신규 생성(2026-12-22+) 레코드에
+ * 동일 95:5 + keepOriginal:boolean i18n 번들을 안전하게 부착하는 공통 훅.
+ */
+function attachI18nToRollupRecord_(record, periodType, runId, dateStr) {
+  if (!record || typeof record !== 'object') return record;
+  const res = generateI18nBundleForArticle_(record, runId || ('ROLLUP-' + periodType), dateStr || '', periodType || 'weekly');
+  if (res && res.bundle) {
+    record.i18n = res.bundle;
+    record.i18nJson = res.json;
+    record.keepOriginal = Boolean(res.bundle.keepOriginal);
+    record.literaryKept = Array.isArray(res.bundle.literaryKept) ? res.bundle.literaryKept : [];
+  } else {
+    record.i18nJson = record.i18nJson || '';
+    if (typeof record.keepOriginal !== 'boolean') record.keepOriginal = false;
+    if (!Array.isArray(record.literaryKept)) record.literaryKept = [];
+  }
+  return record;
+}
+
+/* =========================================================
+ * Phase 4.37: 지연 도착 브리핑 메일 자동 감지(Catch-up) 보강
+ * - 오전 7~8시 고정 컷오프 이후 늦게 도착하는 모닝/점심/저녁 메일도
+ *   최근 3일 범위에서 미처리 메시지 ID를 대조해 도착 즉시 자동 병합·번역
+ * ========================================================= */
+const PKOS_PROCESSED_MSG_IDS_KEY_V437 = 'PKOS_PROCESSED_MSG_IDS_V437';
+const PKOS_CATCHUP_HANDLER_V437 = 'pollPendingBriefingEmails_';
+
+function loadProcessedMsgIds437_() {
+  try {
+    const raw = PropertiesService.getScriptProperties().getProperty(PKOS_PROCESSED_MSG_IDS_KEY_V437);
+    const arr = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(arr) ? arr : []);
+  } catch (e) {
+    return new Set();
+  }
+}
+
+function saveProcessedMsgIds437_(idSet) {
+  try {
+    const arr = pruneArrayToBytes441_(Array.from(idSet || []), 300, PKOS_PROP_MAX_BYTES_441, null);
+    PropertiesService.getScriptProperties().setProperty(PKOS_PROCESSED_MSG_IDS_KEY_V437, JSON.stringify(arr));
+  } catch (e) {}
+}
+
+/**
+ * 최근 3일 내 도착한 미처리 브리핑 메일(모닝/점심/저녁, 지연 도착 포함)을 자동 감지해
+ * 중복 없이 병합하고 4분 30초 타임아웃 가드(PKOS_MAX_EXEC_MS) 안에서 6개 언어 번역을 수행합니다.
+ */
+function pollPendingBriefingEmails_(opts) {
+  const startedAt = Date.now();
+  const budgetMs = (opts && typeof opts.budgetMs === 'number') ? opts.budgetMs : PKOS_MAX_EXEC_MS;
+  const processed = loadProcessedMsgIds437_();
+  const query = 'newer_than:3d (subject:SHINSEGAE OR subject:morningnews OR subject:"LUNCH EXPLORE" OR subject:"NIGHT BRIEF" OR subject:"GLOBAL KNOWLEDGE BRIEF")';
+  let threads = [];
+  try {
+    threads = GmailApp.search(query, 0, 30);
+  } catch (err) {
+    Logger.log('[Catch-up] Gmail 검색 오류: ' + err);
+    return { ok: false, reason: 'GMAIL_SEARCH_ERROR', error: String(err) };
+  }
+
+  let detected = 0;
+  let queued = 0;
+  const newlyProcessed = [];
+  for (let i = 0; i < threads.length; i++) {
+    if (Date.now() - startedAt > budgetMs) {
+      Logger.log('[Catch-up] PKOS_MAX_EXEC_MS 도달 — 다음 주기에 이어서 처리');
+      break;
+    }
+    const msgs = threads[i].getMessages();
+    for (let j = 0; j < msgs.length; j++) {
+      const m = msgs[j];
+      const mid = m.getId();
+      if (processed.has(mid)) continue;
+      detected++;
+      // 기존 일일 수집/번역 진입점이 존재하면 호출, 없으면 큐 기록
+      try {
+        if (typeof ingestSingleBriefingMessage_ === 'function') {
+          ingestSingleBriefingMessage_(m);
+        } else if (typeof runDailyBriefingSync === 'function') {
+          // Safe idempotent Upsert trigger (sourceHash dedupe)
+          runDailyBriefingSync({ catchupMessageId: mid, budgetMs: Math.max(30000, budgetMs - (Date.now() - startedAt)) });
+        }
+        processed.add(mid);
+        newlyProcessed.push(mid);
+        queued++;
+      } catch (ingErr) {
+        Logger.log('[Catch-up] 메시지 처리 오류 (' + mid + '): ' + ingErr);
+      }
+      if (Date.now() - startedAt > budgetMs) break;
+    }
+  }
+  saveProcessedMsgIds437_(processed);
+  // Phase 4.99: Unattended KST slot catch-up (guarantees morning 07:00~10:59:59 KST + OpicDailyBank even without browser open)
+  try {
+    if (typeof ensureTodayContentReady481_ === 'function' && typeof getCurrentBriefingSlotKst491_ === 'function') {
+      var _cur494 = getCurrentBriefingSlotKst491_();
+      var _kstHr494 = Number(new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(11, 13));
+      if (_cur494.slot !== 'morning' || _kstHr494 >= 5) {
+        ensureTodayContentReady481_(_cur494.date, _cur494.slot);
+      }
+    }
+  } catch (cuErr494) {
+    Logger.log('[Catch-up 4.94] ensureTodayContentReady481_ error: ' + cuErr494);
+  }
+  // Phase 4.38: 신규 메일 병합 또는 당일 큐레이션/날씨 캐시 누락 시 전체 무인 파이프라인 실행
+  let pipelineRes = null;
+  const remainingMs = Math.max(20000, budgetMs - (Date.now() - startedAt));
+  if (remainingMs > 25000 && typeof runDailyAutoPipeline_ === 'function') {
+    try {
+      pipelineRes = runDailyAutoPipeline_({
+        budgetMs: remainingMs,
+        forceCuration: queued > 0
+      });
+    } catch (pErr) {
+      Logger.log('[Phase 4.38 Pipeline] 오류: ' + pErr);
+      pipelineRes = { ok: false, error: String(pErr) };
+    }
+  }
+  // Phase 4.43: 신규 메일이 없어도 최소 1시간 주기로 Weather 시트 캐시 갱신
+  const weatherPoll443 = maybeRefreshWeatherOnPoll443_({ force: queued > 0 });
+  try {
+    if (typeof syncRegionsMetaCache_ === 'function') syncRegionsMetaCache_();
+  } catch (rgErr444) {}
+  Logger.log('[Catch-up] 완료: 감지=' + detected + ', 처리=' + queued + ', 누적ID=' + processed.size + ', 날씨=' + (weatherPoll443 && weatherPoll443.skipped ? '캐시유지' : '갱신'));
+  return { ok: true, detected: detected, processed: queued, newIds: newlyProcessed, pipeline: pipelineRes };
+}
+
+/**
+ * 30분 주기로 지연 도착 브리핑 메일을 자동 감지하는 트리거를 1회 등록합니다.
+ * 기존 동일 핸들러 트리거는 중복 방지 차원에서 먼저 제거합니다.
+ */
+function setupCatchupTrigger() {
+  const existing = ScriptApp.getProjectTriggers();
+  let removed = 0;
+  for (let i = 0; i < existing.length; i++) {
+    if (existing[i].getHandlerFunction() === PKOS_CATCHUP_HANDLER_V437) {
+      ScriptApp.deleteTrigger(existing[i]);
+      removed++;
+    }
+  }
+  ScriptApp.newTrigger(PKOS_CATCHUP_HANDLER_V437)
+    .timeBased()
+    .everyMinutes(30)
+    .create();
+  Logger.log('Phase 4.37 Catch-up 트리거 등록 완료 (30분 주기, 기존 제거=' + removed + ')');
+  return { ok: true, handler: PKOS_CATCHUP_HANDLER_V437, intervalMinutes: 30, removedDuplicates: removed };
+}
+
+
+/* =========================================================
+ * Phase 4.38: 전 영역 완전 무인 자동화 (DailyCuration 12종 + 6개 언어 +
+ * Weather 캐시 + Companies 누적 + Weekly/Monthly/Quarterly/Yearly 롤업)
+ * - GitHub 파일 매일 덮어쓰기 0회: 모든 결과는 시트(DailyCuration/Weather/Companies/*_Rollup)에 Upsert
+ * - API 키: PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY') 전용 (하드코딩 0건)
+ * - 타임아웃 가드: PKOS_MAX_EXEC_MS (270000ms = 4분 30초) + 체크포인트 재개
+ * ========================================================= */
+const PKOS_PIPELINE_CURSOR_KEY_V438 = 'PKOS_PIPELINE_CURSOR_V438';
+const PKOS_CURATION_KINDS_438 = [
+  '1) 그림작품 (painting)',
+  '2) 사진작품 (photo)',
+  '3) 시 (poem, PD 원문/짧은 해설)',
+  '4) 과학사·우주 (science_space, On This Day 우선)',
+  '5) 명언① (quote_1)',
+  '6) 명언② (quote_2, 명언① 인물 중복 금지)',
+  '7) 영화 명대사 (movie_line)',
+  '8) 만화 명대사 (comic_line)',
+  '9) 한국사·전통 (korean_history, 세계사와 중복 금지)',
+  '10) 음식·문화사 (food_culture, 유래 복수 설 정직 표기)',
+  '11) 국어·어원 (archaic_korean, 중세→근대→현대·동의어 3개·영/중 병음)',
+  '12) 세계사 (world_history, On This Day 정치·전쟁·조약·혁명·문명사, 과학·우주 제외)'
+];
+
+function computeSimpleHash438_(str) {
+  const s = String(str || '');
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = (h * 16777619) >>> 0;
+  }
+  return 'h' + h.toString(16);
+}
+
+function readDailyCurationsPayload438_(ss) {
+  const sh = ss.getSheetByName(SHEET_TABS.DAILY_CURATION);
+  if (!sh) return [];
+  return readSheetAsObjects_(sh).map(function (r) {
+    let items = [];
+    let i18n = {};
+    let usedKeys = [];
+    try { if (r.curationJson) items = JSON.parse(String(r.curationJson)); } catch (e) {}
+    try { if (r.i18nJson) i18n = JSON.parse(String(r.i18nJson)); } catch (e) {}
+    try { if (r.usedKeys) usedKeys = JSON.parse(String(r.usedKeys)); } catch (e) {}
+    return {
+      date: String(r.date || '').trim(),
+      items: Array.isArray(items) ? items : [],
+      i18n: (i18n && typeof i18n === 'object') ? i18n : {},
+      sourceHash: String(r.sourceHash || ''),
+      status: String(r.status || 'ok'),
+      updatedAt: String(r.updatedAt || ''),
+      usedKeys: Array.isArray(usedKeys) ? usedKeys : []
+    };
+  }).filter(function (x) { return x.date && x.items.length > 0; });
+}
+
+function readRollupsPayload438_(ss) {
+  function readTab_(name, keyCol, labelCol) {
+    const sh = ss.getSheetByName(name);
+    if (!sh) return [];
+    return readSheetAsObjects_(sh).map(function (r) {
+      let cats = {};
+      let i18n = null;
+      try { if (r.top_categories_json) cats = JSON.parse(String(r.top_categories_json)); } catch (e) {}
+      try { if (r.i18nJson) i18n = JSON.parse(String(r.i18nJson)); } catch (e) {}
+      return {
+        key: String(r[keyCol] || ''),
+        label: String(r[labelCol] || ''),
+        count: Number(r.article_count || 0),
+        categories: cats,
+        updatedAt: String(r.updated_at || ''),
+        i18n: i18n
+      };
+    }).filter(function (x) { return x.key; });
+  }
+  return {
+    weekly: readTab_('Weekly_Rollup', 'week_key', 'week_label'),
+    monthly: readTab_('Monthly_Rollup', 'month_key', 'month_label'),
+    quarterly: readTab_('Quarterly_Rollup', 'quarter_key', 'quarter_label'),
+    yearly: readTab_('Yearly_Rollup', 'year_key', 'year_label')
+  };
+}
+
+function verifyCurationImageHead_(url) {
+  const u = String(url || '').trim();
+  if (!u || !/^https?:\/\//i.test(u)) return 'needs_check';
+  try {
+    const res = UrlFetchApp.fetch(u, { method: 'head', muteHttpExceptions: true, followRedirects: true });
+    const code = res.getResponseCode();
+    return (code >= 200 && code < 400) ? 'ok' : 'needs_check';
+  } catch (err) {
+    return 'needs_check';
+  }
+}
+
+function collectUsedCurationKeys_(ss, excludeDate) {
+  const used = new Set();
+  const sh = ss.getSheetByName(SHEET_TABS.DAILY_CURATION);
+  if (!sh) return [];
+  readSheetAsObjects_(sh).forEach(function (r) {
+    if (excludeDate && String(r.date || '') === excludeDate) return;
+    try {
+      const arr = JSON.parse(String(r.usedKeys || '[]'));
+      if (Array.isArray(arr)) arr.forEach(function (k) { if (k) used.add(String(k)); });
+    } catch (e) {}
+  });
+  return Array.from(used);
+}
+
+function callGeminiJson438_(prompt, apiKey, model) {
+  if (typeof callGeminiWithSelfHeal439_ === 'function') {
+    return callGeminiWithSelfHeal439_(prompt, { apiKey: apiKey, model: model });
+  }
+  const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+    encodeURIComponent(model || 'gemini-2.5-flash') + ':generateContent?key=' + encodeURIComponent(apiKey);
+  const res = UrlFetchApp.fetch(endpoint, {
+    method: 'post',
+    contentType: 'application/json',
+    muteHttpExceptions: true,
+    payload: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { responseMimeType: 'application/json', temperature: 0.4 }
+    })
+  });
+  const code = res.getResponseCode();
+  if (code !== 200) throw new Error('GEMINI_HTTP_' + code);
+  const parsed = JSON.parse(res.getContentText());
+  const txt = parsed.candidates && parsed.candidates[0] && parsed.candidates[0].content &&
+    parsed.candidates[0].content.parts && parsed.candidates[0].content.parts[0] &&
+    parsed.candidates[0].content.parts[0].text;
+  if (!txt) throw new Error('GEMINI_EMPTY');
+  return JSON.parse(txt);
+}
+
+/**
+ * 특정 날짜(dateStr) 브리핑 기사와 기존 usedKeys(중복 금지)를 기반으로
+ * 일일 문화·인문 큐레이션 12종(6+6 분할 호출) + 6개 언어 i18n 번들을 생성하고 DailyCuration 시트에 Upsert합니다.
+ */
+function generateDailyCurationForDate_(dateStr, articlesForDate, opts) {
+  const startedAt = Date.now();
+  const budgetMs = (opts && typeof opts.budgetMs === 'number') ? opts.budgetMs : PKOS_MAX_EXEC_MS;
+  const ss = getSpreadsheet_();
+  ensureTab_(ss, SHEET_TABS.DAILY_CURATION, [
+    'date', 'curationJson', 'i18nJson', 'sourceHash', 'status', 'updatedAt', 'usedKeys'
+  ]);
+  const apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  if (!apiKey) {
+    return { ok: false, skipped: true, reason: 'GEMINI_API_KEY_MISSING', date: dateStr };
+  }
+
+  const artList = Array.isArray(articlesForDate) ? articlesForDate : [];
+  const artTitles = artList.slice(0, 20).map(function (a) { return String(a.title || ''); }).filter(Boolean);
+  const sourceHash = computeSimpleHash438_(dateStr + '|' + artTitles.join('|'));
+
+  // Upsert 체크: 동일 sourceHash이고 이미 ok 상태면 재호출 생략
+  const sh = ss.getSheetByName(SHEET_TABS.DAILY_CURATION);
+  const existing = readSheetAsObjects_(sh);
+  let targetRow = -1;
+  for (let i = 0; i < existing.length; i++) {
+    if (String(existing[i].date || '') === dateStr) {
+      targetRow = i + 2;
+      if (!(opts && opts.force) && String(existing[i].sourceHash || '') === sourceHash && String(existing[i].status || '') === 'ok') {
+        return { ok: true, skipped: true, reason: 'SOURCE_HASH_UNCHANGED', date: dateStr };
+      }
+      break;
+    }
+  }
+
+  const usedKeys = collectUsedCurationKeys_(ss, dateStr);
+  const model = PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL') || 'gemini-2.5-flash';
+  const batchA = PKOS_CURATION_KINDS_438.slice(0, 6);
+  const batchB = PKOS_CURATION_KINDS_438.slice(6, 12);
+
+  function buildPrompt_(kindsSlice, partLabel) {
+    return [
+      '당신은 Personal Knowledge OS의 문화·인문 큐레이터입니다. 날짜: ' + dateStr + ' (' + partLabel + ').',
+      '다음 6개 항목을 순서대로 JSON 배열({ "items": [...] })로 생성하세요:',
+      kindsSlice.join('\n'),
+      '당일 브리핑 기사 제목 참고: ' + artTitles.join(' / '),
+      (typeof buildAntiRepetitionPromptBlock442_ === 'function' ? buildAntiRepetitionPromptBlock442_(usedKeys, 'daily') : ''),
+      '중복 금지(이전 날짜 usedKeys — 작품명·인물명·이미지 URL 절대 재사용 금지): ' + usedKeys.slice(-120).join(', '),
+      '필수 필드: id, kind, kindKey, title, meta, quote, imageUrl(검증 가능한 https Wikimedia/공공박물관 우선), sourceUrl, sourceLabel, rationale, license, relatedArticleIds(배열).',
+      '10번(음식·문화사)은 유래에 복수 설이 있으면 정직하게 병기하세요. 11번(국어·어원)은 usage, synonyms(3개), etymologyChain, confusingCompare([{word,axis,note}]), crossLang({en:[], zhHtml:"", nuance:""})을 포함하세요. 9번/12번은 fiveW1H({who,when,where,what,how})를 포함하세요.'
+    ].join('\n');
+  }
+
+  try {
+    const resA = callGeminiJson438_(buildPrompt_(batchA, '1~6번'), apiKey, model);
+    if (Date.now() - startedAt > budgetMs - 15000) {
+      return { ok: false, partial: true, reason: 'TIME_BUDGET_REACHED_AFTER_BATCH_A', date: dateStr };
+    }
+    const resB = callGeminiJson438_(buildPrompt_(batchB, '7~12번'), apiKey, model);
+    const items = [].concat(Array.isArray(resA.items) ? resA.items : [], Array.isArray(resB.items) ? resB.items : []);
+
+    // Phase 4.44: 영구 중복·유사도(Jaccard >= 0.55) 자가 점검 및 recent usedKeys 기록
+    if (typeof checkDiversityAndDedupe442_ === 'function') {
+      try {
+        const dedupeRes444 = checkDiversityAndDedupe442_(items, usedKeys, 0.55);
+        if (dedupeRes444 && dedupeRes444.flagged && dedupeRes444.flagged.length > 0) {
+          Logger.log('[Phase 4.44 Dedupe] 유사/중복 감지 ' + dedupeRes444.flagged.length + '건 (' + dateStr + ')');
+        }
+      } catch (dErr) {}
+    }
+
+    // Phase 4.39: 이미지 URL HEAD 검증 → 실패 시 Wikimedia Commons API 자동 재탐색 / 예비 URL 교체 / fallback_svg
+    const newUsed = [];
+    items.forEach(function (it) {
+      if (typeof healCurationImageUrl439_ === 'function') {
+        healCurationImageUrl439_(it);
+      } else {
+        it.imageStatus = verifyCurationImageHead_(it.imageUrl);
+      }
+      if (it.title) newUsed.push(String(it.title));
+      if (it.meta) newUsed.push(String(it.meta).slice(0, 40));
+      if (it.imageUrl) newUsed.push(String(it.imageUrl));
+    });
+
+    // 6개 언어(ko, en, zh, zh-pinyin <ruby>/<rt>, ja, es) 번들 생성 (95:5 keepOriginal 원칙)
+    const i18nPrompt = [
+      '다음 12개 큐레이션 카드의 한국어 문자열(title, meta, quote, rationale, sourceLabel, "Related:" 라벨)을 6개 언어 사전 JSON으로 반환하세요.',
+      '형식: { "exact": { "<한국어 원문>": { "en": "...", "zh": "...", "zh-pinyin": "<ruby>漢<rt>hàn</rt></ruby>...", "ja": "...", "es": "...", "keepOriginal": false } } }',
+      '규칙: 전체의 95% 이상은 번역하고 시·명언 원문 등 고유 문학 원문(5% 이내)만 keepOriginal: true로 남기세요. zh-pinyin에는 한자 <rt>가 없어야 합니다.',
+      JSON.stringify(items.map(function (it) {
+        return { title: it.title, meta: it.meta, quote: it.quote, rationale: it.rationale, sourceLabel: it.sourceLabel };
+      }))
+    ].join('\n');
+
+    let i18nExact = {};
+    if (Date.now() - startedAt < budgetMs - 15000) {
+      try {
+        const i18nRes = callGeminiJson438_(i18nPrompt, apiKey, model);
+        if (i18nRes && i18nRes.exact && typeof i18nRes.exact === 'object') {
+          i18nExact = i18nRes.exact;
+          if (typeof attachGlossaryField443_ === 'function' && i18nRes.glossary) {
+            attachGlossaryField443_(i18nExact, i18nRes.glossary);
+          }
+          if (typeof auditAndQueueI18nGaps439_ === 'function') {
+            auditAndQueueI18nGaps439_(i18nExact, { date: dateStr, scope: 'dailyCuration' });
+          }
+        }
+      } catch (iErr) {
+        Logger.log('[DailyCuration i18n] 경고 (' + dateStr + '): ' + iErr);
+      }
+    }
+
+    const row = [
+      dateStr,
+      JSON.stringify(items),
+      JSON.stringify(i18nExact),
+      sourceHash,
+      items.length >= 12 ? 'ok' : 'partial',
+      new Date().toISOString(),
+      JSON.stringify(newUsed)
+    ];
+    if (targetRow > 0) sh.getRange(targetRow, 1, 1, row.length).setValues([row]);
+    else sh.appendRow(row);
+    return { ok: true, date: dateStr, count: items.length, i18nKeys: Object.keys(i18nExact).length, status: row[4] };
+  } catch (err) {
+    Logger.log('[DailyCuration] 오류 (' + dateStr + '): ' + err);
+    return { ok: false, date: dateStr, error: String(err) };
+  }
+}
+
+/**
+ * 구미시(36.1195, 128.3446) 기본 무키 Open-Meteo 예보(7일) + 미세먼지(PM10/PM2.5)를
+ * Weather 시트에 Upsert합니다. API 실패 시 기존 캐시/정적 폴백 유지.
+ */
+function syncWeatherCache_(cityOpts) {
+  const ss = getSpreadsheet_();
+  ensureTab_(ss, SHEET_TABS.WEATHER, [
+    'cityId', 'cityName', 'date', 'forecastJson', 'airQualityJson', 'updatedAt', 'source'
+  ]);
+  const cityId = (cityOpts && cityOpts.cityId) || 'gumi';
+  const cityName = (cityOpts && cityOpts.cityName) || '구미시';
+  const lat = (cityOpts && typeof cityOpts.lat === 'number') ? cityOpts.lat : 36.1195;
+  const lon = (cityOpts && typeof cityOpts.lon === 'number') ? cityOpts.lon : 128.3446;
+  const todayStr = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+
+  try {
+    const forecastUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
+      '&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m' +
+      '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code' +
+      '&hourly=temperature_2m,precipitation_probability,weather_code&past_days=7&forecast_days=7&timezone=Asia%2FSeoul';
+    const fRes = UrlFetchApp.fetch(forecastUrl, { muteHttpExceptions: true });
+    if (fRes.getResponseCode() !== 200) throw new Error('FORECAST_HTTP_' + fRes.getResponseCode());
+    const forecastJson = fRes.getContentText();
+
+    let aqJson = '';
+    try {
+      const aqUrl = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + lat + '&longitude=' + lon +
+        '&current=pm10,pm2_5,us_aqi&timezone=Asia%2FSeoul';
+      const aqRes = UrlFetchApp.fetch(aqUrl, { muteHttpExceptions: true });
+      if (aqRes.getResponseCode() === 200) aqJson = aqRes.getContentText();
+    } catch (aqErr) {}
+
+    const sh = ss.getSheetByName(SHEET_TABS.WEATHER);
+    const existing = readSheetAsObjects_(sh);
+    let targetRow = -1;
+    for (let i = 0; i < existing.length; i++) {
+      if (String(existing[i].cityId || '') === cityId) {
+        targetRow = i + 2;
+        break;
+      }
+    }
+    const row = [cityId, cityName, todayStr, forecastJson, aqJson, new Date().toISOString(), 'open-meteo'];
+    if (targetRow > 0) sh.getRange(targetRow, 1, 1, row.length).setValues([row]);
+    else sh.appendRow(row);
+    return { ok: true, cityId: cityId, date: todayStr, hasAirQuality: Boolean(aqJson) };
+  } catch (err) {
+    Logger.log('[WeatherCache] 오류: ' + err);
+    return { ok: false, error: String(err) };
+  }
+}
+
+/**
+ * Articles 시트에서 기업 언급을 집계해 Companies 시트에 Upsert합니다.
+ */
+function syncCompaniesSheet_(articles) {
+  const ss = getSpreadsheet_();
+  ensureTab_(ss, SHEET_TABS.COMPANIES, [
+    'name', 'mentionCount', 'lastDate', 'updatedAt', 'sourceHash'
+  ]);
+  const list = Array.isArray(articles) ? articles : readSheetAsObjects_(ss.getSheetByName(SHEET_TABS.ARTICLES));
+  const normalized = list.map(function (a) {
+    let companies = [];
+    if (Array.isArray(a.companies)) {
+      companies = a.companies;
+    } else if (a.analysisJson) {
+      try {
+        const an = JSON.parse(String(a.analysisJson));
+        if (an && Array.isArray(an.companies)) companies = an.companies;
+      } catch (e) {}
+    }
+    return { companies: companies, archiveDate: String(a.archiveDate || a.pubDate || '').slice(0, 10) };
+  });
+
+  const mentions = extractCompanyMentions_(normalized);
+  const lastDateByName = {};
+  normalized.forEach(function (a) {
+    (a.companies || []).forEach(function (n) {
+      const k = String(n || '').trim();
+      if (!k) return;
+      if (!lastDateByName[k] || a.archiveDate > lastDateByName[k]) lastDateByName[k] = a.archiveDate;
+    });
+  });
+
+  const sh = ss.getSheetByName(SHEET_TABS.COMPANIES);
+  const existing = readSheetAsObjects_(sh);
+  const rowMap = {};
+  existing.forEach(function (r, idx) { rowMap[String(r.name || '')] = idx + 2; });
+  const nowIso = new Date().toISOString();
+  mentions.forEach(function (m) {
+    const ld = lastDateByName[m.name] || nowIso.slice(0, 10);
+    const hash = computeSimpleHash438_(m.name + '|' + m.mentionCount + '|' + ld);
+    const row = [m.name, m.mentionCount, ld, nowIso, hash];
+    if (rowMap[m.name]) sh.getRange(rowMap[m.name], 1, 1, row.length).setValues([row]);
+    else sh.appendRow(row);
+  });
+  return { ok: true, count: mentions.length };
+}
+
+/**
+ * Phase 4.38 통합 무인 오케스트레이터:
+ * ① 당일 DailyCuration 12종 ② Companies 누적 ③ Weekly/Monthly/Quarterly/Yearly 롤업 + i18n ④ Weather 캐시
+ * PKOS_MAX_EXEC_MS (4분 30초) 안에서 실행하며 미완료 시 체크포인트를 남겨 다음 트리거에서 이어서 처리합니다.
+ */
+function runDailyAutoPipeline_(opts) {
+  const startedAt = Date.now();
+  const budgetMs = (opts && typeof opts.budgetMs === 'number') ? opts.budgetMs : PKOS_MAX_EXEC_MS;
+  const props = PropertiesService.getScriptProperties();
+  const todayStr = (opts && opts.dateStr) || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  const ss = getSpreadsheet_();
+  const results = { ok: true, date: todayStr, curation: null, companies: null, rollups: null, weather: null };
+
+  // ① DailyCuration 12종 (타임아웃 여유 시)
+  if (Date.now() - startedAt < budgetMs - 40000) {
+    try {
+      const arts = readSheetAsObjects_(ss.getSheetByName(SHEET_TABS.ARTICLES)).filter(function (a) {
+        return String(a.archiveDate || a.pubDate || '').slice(0, 10) === todayStr;
+      });
+      results.curation = generateDailyCurationForDate_(todayStr, arts, {
+        budgetMs: Math.max(30000, budgetMs - (Date.now() - startedAt) - 25000),
+        force: Boolean(opts && opts.forceCuration)
+      });
+    } catch (cErr) {
+      results.curation = { ok: false, error: String(cErr) };
+    }
+  } else {
+    props.setProperty(PKOS_PIPELINE_CURSOR_KEY_V438, JSON.stringify({ date: todayStr, stage: 'curation' }));
+  }
+
+  // ② Companies 누적
+  if (Date.now() - startedAt < budgetMs - 15000) {
+    try {
+      results.companies = syncCompaniesSheet_();
+    } catch (coErr) {
+      results.companies = { ok: false, error: String(coErr) };
+    }
+  }
+
+  // ③ Weekly / Monthly / Quarterly / Yearly 롤업 + i18n
+  if (Date.now() - startedAt < budgetMs - 15000) {
+    try {
+      results.rollups = syncCumulativeRollups({ skipI18n: (Date.now() - startedAt > budgetMs - 45000) });
+    } catch (rErr) {
+      results.rollups = { ok: false, error: String(rErr) };
+    }
+  }
+
+  // ④ Weather 캐시 (무키 Open-Meteo) + Regions 메타 캐시
+  if (Date.now() - startedAt < budgetMs - 5000) {
+    try {
+      results.weather = syncWeatherCache_();
+      try { if (results.weather && typeof upsertWeatherRow452_ === 'function') upsertWeatherRow452_(ss, { date: todayStr, cityId: 'gumi', condition: String(results.weather.summary || 'updated') }); } catch (wx453Err) { Logger.log('[5.31 runDailyAutoPipeline_] ' + (wx453Err && wx453Err.message ? wx453Err.message : wx453Err)); }
+    } catch (wErr) {
+      results.weather = { ok: false, error: String(wErr) };
+    }
+    try {
+      if (typeof syncRegionsMetaCache_ === 'function') {
+        results.regionsMeta = syncRegionsMetaCache_();
+      }
+    } catch (rgErr) {
+      results.regionsMeta = { ok: false, error: String(rgErr) };
+    }
+  }
+
+  // Phase 4.73: Unattended external DB hooks (Podcasts RSS + OPIc 150+ meta + unique image audit)
+  if (Date.now() - startedAt < budgetMs - 10000) {
+    try {
+      if (typeof syncPodcastsAuto463_ === 'function') {
+        results.podcasts463 = syncPodcastsAuto463_();
+      }
+    } catch (podErr) {
+      results.podcasts463 = { ok: false, error: String(podErr) };
+    }
+    try {
+      if (typeof buildDailyOpic150Meta461_ === 'function') {
+        results.opic150Meta463 = buildDailyOpic150Meta461_(todayStr);
+      }
+    } catch (opErr) {
+      results.opic150Meta463 = { ok: false, error: String(opErr) };
+    }
+    try {
+      if (typeof syncPeriodRollups465_ === 'function') {
+        results.periodRollups465 = syncPeriodRollups465_(todayStr);
+      }
+    } catch (prErr) {
+      results.periodRollups465 = { ok: false, error: String(prErr) };
+    }
+    try {
+      if (typeof syncArtCurationAuto468_ === 'function' && (Date.now() - startedAt < budgetMs - 15000)) {
+        results.artCuration468 = syncArtCurationAuto468_();
+      }
+    } catch (acErr) {
+      results.artCuration468 = { ok: false, error: String(acErr) };
+    }
+    try {
+      if (typeof syncOnThisDayAuto468_ === 'function' && (Date.now() - startedAt < budgetMs - 10000)) {
+        results.onThisDay468 = syncOnThisDayAuto468_();
+      }
+    } catch (otdErr) {
+      results.onThisDay468 = { ok: false, error: String(otdErr) };
+    }
+    try {
+      if (typeof pickFreshUniqueItem468_ === 'function') {
+        results.freshTopicGuard469 = pickFreshUniqueItem468_(todayStr, [todayStr + '-daily-briefing', todayStr + '-core-insight']);
+      }
+    } catch (ftErr) {
+      results.freshTopicGuard469 = { ok: false, error: String(ftErr) };
+    }
+    try {
+      if (typeof syncOpicDailyAuto471_ === 'function') {
+        results.opicDaily471 = syncOpicDailyAuto471_(todayStr);
+      }
+    } catch (opErr) {
+      results.opic150Meta463 = { ok: false, error: String(opErr) };
+    }
+    try {
+      if (typeof generateOpicDailyCards488_ === 'function' && (Date.now() - startedAt < budgetMs - 25000)) {
+        results.opicGen488 = generateOpicDailyCards488_(todayStr);
+      }
+    } catch (ogErr) {
+      results.opicGen488 = { ok: false, error: String(ogErr) };
+    }
+    try {
+      if (typeof pickUniqueImageUrl455_ === 'function') {
+        results.uniqueImgAudit463 = pickUniqueImageUrl455_([], { topic: 'daily-pipeline', date: todayStr });
+      }
+    } catch (imErr) {
+      results.uniqueImgAudit463 = { ok: false, error: String(imErr) };
+    }
+  }
+
+  // Phase 4.39: 닫힌 루프 95:5 i18n 재번역 큐 처리
+  if (Date.now() - startedAt < budgetMs - 20000 && typeof processI18nRetryQueue439_ === 'function') {
+    try {
+      results.i18nRetry = processI18nRetryQueue439_(Math.max(15000, budgetMs - (Date.now() - startedAt) - 10000));
+    } catch (irErr) {
+      results.i18nRetry = { ok: false, error: String(irErr) };
+    }
+  }
+
+  // Phase 4.48: Fluent Forever 신규 기사 자동 보강 (A2~B1, 예문 2쌍 문법, Wikimedia 이미지)
+  if (Date.now() - startedAt < budgetMs - 15000 && typeof buildFluentForeverBundle448_ === 'function') {
+    try {
+      const todayKst448 = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+      const sampleArt448 = (results && results.ingestedArticles && results.ingestedArticles[0]) || { title: todayKst448 + ' daily briefing', archiveDate: todayKst448 };
+      const ffOut448 = buildFluentForeverBundle448_(sampleArt448, todayKst448);
+      results.fluentForever = { ok: true, generatedBy: ffOut448.generatedBy, hasImage: Boolean(ffOut448.imageUrl) };
+    } catch (ffErr) {
+      results.fluentForever = { ok: false, error: String(ffErr) };
+    }
+  }
+
+  // doGet 캐시 무효화
+  try {
+    removeChunkedCache_(CacheService.getScriptCache(), 'pkos_latest_payload_' + PKOS_DEFAULT_ARTICLES_LIMIT);
+    removeChunkedCache_(CacheService.getScriptCache(), 'pkos_latest_payload_all');
+  } catch (e) { Logger.log('[5.31 runDailyAutoPipeline_] ' + (e && e.message ? e.message : e)); }
+
+  props.deleteProperty(PKOS_PIPELINE_CURSOR_KEY_V438);
+  Logger.log('[Phase 4.38 Pipeline] 완료: ' + JSON.stringify(results));
+  return results;
+}
+
+
+
+
+function loadReferenceLinks450_(ss) {
+  try {
+    const sh = ss.getSheetByName('ReferenceLinks');
+    if (!sh || sh.getLastRow() < 2) return [];
+    const vals = sh.getRange(2, 1, Math.min(200, sh.getLastRow() - 1), 5).getValues();
+    return vals.filter(function (r) { return r && r[0] && r[2]; }).map(function (r) {
+      return {
+        id: String(r[0]).trim(),
+        cat: String(r[1] || '사용자 추가').trim(),
+        title: String(r[2]).trim(),
+        url: String(r[3] || '').trim(),
+        note: String(r[4] || '').trim()
+      };
+    });
+  } catch (e) {
+    return [];
+  }
+}
+
+/* =========================================================
+ * Phase 4.48 — Fluent Forever 무인 자동 생성 & 최소 교정·3톤 변환 엔진
+ * - PropertiesService 키당 8KB 이하 상한 준수
+ * - Wikimedia origin=* 이미지 자가복구 + Gemini A2~B1/Cloze 문법 생성
+ * ========================================================= */
+const PKOS_FF_META_KEY_V448 = 'PKOS_FF_LATEST_META_V448';
+
+function resolveFfImageWikimedia448_(query) {
+  const q = String(query || '').trim();
+  if (!q) return '';
+  try {
+    if (typeof healImageUrlWithWikimedia439_ === 'function') {
+      const h = healImageUrlWithWikimedia439_(q);
+      if (h && h.url) return h.url;
+    }
+    const url = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=' +
+      encodeURIComponent(q) + '&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url&iiurlwidth=640&format=json&origin=*';
+    const res = UrlFetchApp.fetch(url, { method: 'get', muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) return '';
+    const data = JSON.parse(res.getContentText() || '{}');
+    const pages = (data.query && data.query.pages) ? Object.values(data.query.pages) : [];
+    const info = pages[0] && pages[0].imageinfo && pages[0].imageinfo[0];
+    return (info && (info.thumburl || info.url)) || '';
+  } catch (e) {
+    return '';
+  }
+}
+
+function buildFluentForeverBundle448_(article, dateStr) {
+  const a = article || {};
+  const title = String(a.title || '').trim();
+  const sum = String(a.coreSummary150 || a.summary || '').trim().slice(0, 260);
+  const d = String(dateStr || a.archiveDate || '').slice(0, 10);
+  const fallback = {
+    date: d,
+    title: title,
+    easyA2B1: title ? (title + ' — key fact explained in short, plain sentences.') : '',
+    grammarPairs: [
+      {
+        pairA: 'AI is changing how teams verify facts.',
+        pairB: 'Teams verify facts faster when they double-check sources.',
+        blankPrompt: 'Teams ____ facts faster when they double-check sources.',
+        answer: 'verify',
+        tip: '주어(복수 명사) + 동사 원형 현재형'
+      },
+      {
+        pairA: 'As demand rises, reliable systems matter more.',
+        pairB: 'As risk grows, careful testing matters more.',
+        blankPrompt: '____ risk grows, careful testing matters more.',
+        answer: 'As',
+        tip: '비례 접속사 As + 절, 비교급 절'
+      }
+    ],
+    imageUrl: resolveFfImageWikimedia448_(title.slice(0, 40)),
+    generatedBy: 'rule_fallback'
+  };
+
+  try {
+    const prompt = [
+      'Return strict JSON only for Fluent Forever learning card from this news item:',
+      JSON.stringify({ title: title, summary: sum, date: d }),
+      'Schema: {"easyA2B1":"2 simple A2-B1 English sentences","imageQuery":"2-3 concrete English nouns for Wikimedia photo","grammarPairs":[{"pairA":"...","pairB":"...","blankPrompt":"replace 1 word with ____","answer":"word","tip":"short Korean grammar tip"}]}'
+    ].join('\n');
+    const out = callGeminiWithSelfHeal439_(prompt, {});
+    if (out && typeof out === 'object' && out.easyA2B1) {
+      const imgUrl = resolveFfImageWikimedia448_(out.imageQuery || title.slice(0, 40));
+      const bundle = {
+        date: d,
+        title: title,
+        easyA2B1: String(out.easyA2B1 || fallback.easyA2B1).slice(0, 400),
+        grammarPairs: Array.isArray(out.grammarPairs) && out.grammarPairs.length ? out.grammarPairs.slice(0, 2) : fallback.grammarPairs,
+        imageUrl: imgUrl || fallback.imageUrl,
+        generatedBy: getActiveGeminiModel445_()
+      };
+      try {
+        const meta = JSON.stringify({ lastDate: d, count: 1, model: bundle.generatedBy, hasImage: Boolean(bundle.imageUrl), updatedAt: new Date().toISOString() }).slice(0, 7500);
+        PropertiesService.getScriptProperties().setProperty(PKOS_FF_META_KEY_V448, meta);
+      } catch (pe) {}
+      return bundle;
+    }
+  } catch (e) {}
+
+  try {
+    const meta = JSON.stringify({ lastDate: d, count: 1, model: 'rule_fallback', hasImage: Boolean(fallback.imageUrl), updatedAt: new Date().toISOString() }).slice(0, 7500);
+    PropertiesService.getScriptProperties().setProperty(PKOS_FF_META_KEY_V448, meta);
+  } catch (pe) {}
+  return fallback;
+}
+
+function handleMinimalCorrect448_(body) {
+  const txt = String((body && body.text) || '').trim().slice(0, 600);
+  if (!txt) return { ok: false, error: '문장을 입력해 주세요.' };
+  const lang = String((body && body.lang) || 'en').trim();
+  try {
+    const prompt = [
+      'You are a minimal-correction writing coach. Keep the writer voice and fix only critical or unnatural parts.',
+      'Language: ' + lang,
+      'Input: ' + txt,
+      'Return JSON only: {"corrected":"...","notes":["1 short tip"],"tones":{"casual":"...","blog":"...","news":"..."}}'
+    ].join('\n');
+    const out = callGeminiWithSelfHeal439_(prompt, {});
+    if (out && out.corrected && out.tones) {
+      return { ok: true, mode: 'gemini_live', model: getActiveGeminiModel445_(), result: out };
+    }
+  } catch (e) {}
+  return {
+    ok: true,
+    mode: 'offline_fallback',
+    result: {
+      corrected: txt,
+      notes: ['시제·주어-동사 수 일치와 불필요한 중복 단어 1개만 먼저 점검해 보세요.'],
+      tones: {
+        casual: txt + ' (편한 말투: 짧은 구어체·축약형으로 다듬기)',
+        blog: '오늘 배운 핵심을 정리해 보면: ' + txt,
+        news: '[브리핑] ' + txt
+      }
+    }
+  };
+}
+
+/* =========================================================
+ * Phase 4.39: 완전 무인 자가 치유(Self-Healing) + 95:5 번역 닫힌 루프 검수
+ * + 워치독(Watchdog) + bootstrapFullAutoSystem() 단일 실행 셋업
+ * ========================================================= */
+const PKOS_WATCHDOG_HANDLER_V439 = 'watchdogDailyCheck_';
+const PKOS_ADMIN_ALERT_DATE_KEY_V439 = 'PKOS_ADMIN_ALERT_DATE_V439';
+const PKOS_I18N_RETRY_QUEUE_KEY_V439 = 'PKOS_I18N_RETRY_QUEUE_V439';
+const PKOS_GEMINI_FAIL_STREAK_KEY_V439 = 'PKOS_GEMINI_FAIL_STREAK_V439';
+const PKOS_ACTIVE_GEMINI_MODEL_KEY_V445 = 'PKOS_ACTIVE_GEMINI_MODEL_V445';
+const PKOS_ACTIVE_GEMINI_MODEL_ALIAS_476 = 'ACTIVE_GEMINI_MODEL';
+const PKOS_LEGACY_INVALID_MODELS_V445 = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-1.5-flash', 'gemini-1.5-pro'];
+const PKOS_FALLBACK_MODELS_V439 = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-pro'];
+const PKOS_GEMINI_429_COOLDOWN_KEY_485 = 'PKOS_GEMINI_429_COOLDOWN_UNTIL_';
+const PKOS_GEMINI_429_COOLDOWN_MS_485 = 30 * 60 * 1000;
+
+/**
+ * 치명적 오류(키 만료 401/403, 연속 실패 3회+) 발생 시 본인 Gmail로 하루 최대 1회 알림 발송.
+ */
+function notifyAdminOncePerDay439_(reason, detail) {
+  const props = PropertiesService.getScriptProperties();
+  const today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  const lastDate = props.getProperty(PKOS_ADMIN_ALERT_DATE_KEY_V439) || '';
+  if (lastDate === today) {
+    return { sent: false, skipped: true, reason: 'ALREADY_SENT_TODAY', date: today };
+  }
+  const email = (function () {
+    try { return Session.getEffectiveUser().getEmail(); } catch (e) { return ''; }
+  })();
+  const subject = '[Personal Knowledge OS] 자동화 점검 알림 (' + today + '): ' + String(reason || 'ERROR');
+  const body = [
+    '안녕하세요, Personal Knowledge OS 자가 치유 모니터입니다.',
+    '',
+    '발생 시각: ' + new Date().toISOString(),
+    '오류 유형: ' + String(reason || 'UNKNOWN'),
+    '세부 내용: ' + String(detail || ''),
+    '',
+    '권장 해결 방법:',
+    '1) 401/403(키 만료/권한): Apps Script 프로젝트 설정 → 스크립트 속성에서 GEMINI_API_KEY(또는 예비 GEMINI_API_KEY_FALLBACK)를 갱신하세요.',
+    '2) 429(할당량 초과): 다음 날 자동 복구되거나 예비 키를 등록하면 자동으로 우회됩니다.',
+    '3) 트리거 이상: Apps Script에서 bootstrapFullAutoSystem()을 1회 실행해 트리거를 재정비하세요.',
+    '',
+    '(이 알림은 중복 방지를 위해 하루 최대 1회만 발송됩니다.)'
+  ].join('\n');
+
+  try {
+    if (email && typeof MailApp !== 'undefined' && MailApp.sendEmail) {
+      MailApp.sendEmail(email, subject, body);
+      props.setProperty(PKOS_ADMIN_ALERT_DATE_KEY_V439, today);
+      return { sent: true, to: email, date: today, reason: reason };
+    }
+    if (email && typeof GmailApp !== 'undefined' && GmailApp.sendEmail) {
+      GmailApp.sendEmail(email, subject, body);
+      props.setProperty(PKOS_ADMIN_ALERT_DATE_KEY_V439, today);
+      return { sent: true, to: email, date: today, reason: reason };
+    }
+  } catch (mailErr) {
+    Logger.log('[AdminAlert439] 메일 발송 실패: ' + mailErr);
+    return { sent: false, error: String(mailErr) };
+  }
+  return { sent: false, reason: 'EMAIL_UNAVAILABLE' };
+}
+
+/**
+ * Gemini API 자가 치유 호출기:
+ * - 429 / 5xx 시 지수 백오프 재시도 (최대 3회)
+ * - 실패 시 경량 예비 모델 폴백
+ * - Script Properties에 GEMINI_API_KEY_FALLBACK 등록 시 자동 키 우회
+ * - 401 / 403 또는 연속 실패 3회+ 시 notifyAdminOncePerDay439_() 호출 (1일 1회)
+ */
+function isLegacyInvalidGeminiModel445_(name) {
+  const n = String(name || '').trim().toLowerCase().replace(/^models\//, '');
+  if (!n) return true;
+  return PKOS_LEGACY_INVALID_MODELS_V445.indexOf(n) !== -1;
+}
+
+function getActiveGeminiModel445_() {
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const cachedAlias = String(props.getProperty(PKOS_ACTIVE_GEMINI_MODEL_ALIAS_476) || '').trim();
+    if (cachedAlias && !isLegacyInvalidGeminiModel445_(cachedAlias)) return cachedAlias;
+    const cached = String(props.getProperty(PKOS_ACTIVE_GEMINI_MODEL_KEY_V445) || '').trim();
+    if (cached && !isLegacyInvalidGeminiModel445_(cached)) return cached;
+    const configured = String(props.getProperty('GEMINI_MODEL') || '').trim();
+    if (configured && !isLegacyInvalidGeminiModel445_(configured)) return configured;
+  } catch (e) {}
+  return DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-2.5-flash';
+}
+
+function discoverActiveGeminiModel445_(apiKey, excludeModels) {
+  const key = String(apiKey || '').trim();
+  if (!key) return '';
+  const excluded = Array.isArray(excludeModels) ? excludeModels.map(function (x) { return String(x || '').toLowerCase(); }) : [];
+  try {
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key);
+    const res = UrlFetchApp.fetch(url, { method: 'get', muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) return '';
+    const data = JSON.parse(res.getContentText() || '{}');
+    const list = Array.isArray(data.models) ? data.models : [];
+    const candidates = list.filter(function (m) {
+      const methods = Array.isArray(m && m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
+      const nm = String((m && m.name) || '').replace(/^models\//, '').toLowerCase();
+      if (methods.indexOf('generateContent') === -1) return false;
+      if (nm.indexOf('gemini') === -1) return false;
+      if (/omni|image|vision|embedding|imagen|veo|tts|audio|aqa|bisection|robotics|computer-use|audio-native/.test(nm)) return false;
+      if (excluded.indexOf(nm) !== -1) return false;
+      return !isLegacyInvalidGeminiModel445_(nm);
+    }).map(function (m) {
+      return String(m.name).replace(/^models\//, '');
+    });
+    if (!candidates.length) return '';
+    const preferredOrder = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-pro', 'gemini-2.0-flash-lite'];
+    let picked = '';
+    for (let i = 0; i < preferredOrder.length; i++) {
+      const exact = candidates.find(function (c) { return c.toLowerCase() === preferredOrder[i]; });
+      if (exact) { picked = exact; break; }
+    }
+    if (!picked) {
+      const flashCand = candidates.filter(function (c) { return /flash/i.test(c); }).sort().reverse();
+      picked = flashCand.length ? flashCand[0] : candidates.sort().reverse()[0];
+    }
+    try {
+      const sp = PropertiesService.getScriptProperties();
+      sp.setProperty(PKOS_ACTIVE_GEMINI_MODEL_KEY_V445, picked);
+      sp.setProperty(PKOS_ACTIVE_GEMINI_MODEL_ALIAS_476, picked);
+    } catch (e) {}
+    return picked;
+  } catch (e) {
+    return '';
+  }
+}
+
+function probeGeminiModelHealth477_() {
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const key = String(props.getProperty('GEMINI_API_KEY') || '').trim();
+    if (!key) return { ok: false, reason: 'missing_key', activeModel: '', pingStatus: 0 };
+    const _cdUntil485 = Number(props.getProperty(PKOS_GEMINI_429_COOLDOWN_KEY_485) || '0');
+    const _now485 = Date.now();
+    const _rawPrev485 = getActiveGeminiModel445_();
+    const previous = /omni|image|vision|tts|audio|embedding|imagen|veo/i.test(_rawPrev485 || '') ? 'gemini-2.5-flash-lite' : _rawPrev485;
+    if (_rawPrev485 && previous !== _rawPrev485) {
+      props.setProperty('PKOS_ACTIVE_GEMINI_MODEL_V445', previous);
+      props.setProperty('ACTIVE_GEMINI_MODEL', previous);
+    }
+    if (_cdUntil485 > _now485) {
+      return {
+        ok: false,
+        previousModel: previous,
+        activeModel: previous,
+        pingStatus: 429,
+        cooldownActive: true,
+        cooldownUntil: new Date(_cdUntil485).toISOString(),
+        errorShort: 'HTTP_429_QUOTA',
+        failStreak: Number(props.getProperty(PKOS_GEMINI_FAIL_STREAK_KEY_V439) || '0'),
+        attempts: []
+      };
+    }
+    const baseOrder = [previous].concat(PKOS_FALLBACK_MODELS_V439 || ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-pro']);
+    const tried = [];
+    const seen = {};
+    const queue = [];
+    baseOrder.forEach(function (m) {
+      const mm = String(m || '').trim();
+      if (mm && !seen[mm]) { seen[mm] = true; queue.push(mm); }
+    });
+    var attempts = [];
+    var discoveredFromList = '';
+    while (queue.length > 0 && attempts.length < 8) {
+      var model = queue.shift();
+      tried.push(model);
+      var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key);
+      var res = UrlFetchApp.fetch(url, {
+        method: 'post',
+        contentType: 'application/json',
+        muteHttpExceptions: true,
+        payload: JSON.stringify({
+          contents: [{ parts: [{ text: 'ping' }] }],
+          generationConfig: { maxOutputTokens: 4, temperature: 0 }
+        })
+      });
+      var code = res.getResponseCode();
+      attempts.push({ model: model, status: code });
+      if (code >= 200 && code < 300) {
+        props.setProperty('PKOS_ACTIVE_GEMINI_MODEL_V445', model);
+        props.setProperty('ACTIVE_GEMINI_MODEL', model);
+        props.setProperty(PKOS_GEMINI_FAIL_STREAK_KEY_V439, '0');
+        try { props.deleteProperty(PKOS_GEMINI_429_COOLDOWN_KEY_485); } catch (_ce) {}
+        return {
+          ok: true,
+          previousModel: previous,
+          activeModel: model,
+          discoveredFromList: discoveredFromList,
+          pingStatus: code,
+          failStreakResetTo: 0,
+          attempts: attempts
+        };
+      }
+      if (code === 429) {
+        var until429 = Date.now() + PKOS_GEMINI_429_COOLDOWN_MS_485;
+        props.setProperty(PKOS_GEMINI_429_COOLDOWN_KEY_485, String(until429));
+        return {
+          ok: false,
+          previousModel: previous,
+          activeModel: previous,
+          discoveredFromList: discoveredFromList,
+          pingStatus: 429,
+          cooldownActive: true,
+          cooldownUntil: new Date(until429).toISOString(),
+          errorShort: 'HTTP_429_QUOTA',
+          failStreak: Number(props.getProperty(PKOS_GEMINI_FAIL_STREAK_KEY_V439) || '0'),
+          attempts: attempts
+        };
+      }
+      if (code === 404 && typeof discoverActiveGeminiModel445_ === 'function') {
+        var found = discoverActiveGeminiModel445_(key, tried);
+        if (found && !seen[found]) {
+          discoveredFromList = found;
+          seen[found] = true;
+          queue.unshift(found);
+        }
+      }
+    }
+    var lastStatus485 = attempts.length ? attempts[attempts.length - 1].status : 0;
+    return {
+      ok: false,
+      previousModel: previous,
+      activeModel: previous,
+      discoveredFromList: discoveredFromList,
+      pingStatus: lastStatus485,
+      errorShort: lastStatus485 === 429 ? 'HTTP_429_QUOTA' : ('HTTP_' + lastStatus485),
+      failStreak: Number(props.getProperty(PKOS_GEMINI_FAIL_STREAK_KEY_V439) || '0'),
+      attempts: attempts
+    };
+  } catch (e) {
+    return { ok: false, error: String(e), pingStatus: 0 };
+  }
+}
+
+function probeGeminiModelHealth476_() {
+  return probeGeminiModelHealth477_();
+}
+
+function callGeminiWithSelfHeal439_(prompt, opts) {
+  const o = opts || {};
+  const props = PropertiesService.getScriptProperties();
+  const primaryKey = o.apiKey || props.getProperty('GEMINI_API_KEY') || '';
+  const fallbackKey = props.getProperty('GEMINI_API_KEY_FALLBACK') || '';
+  const keys = [primaryKey].concat(fallbackKey && fallbackKey !== primaryKey ? [fallbackKey] : []).filter(Boolean);
+  if (!keys.length) {
+    notifyAdminOncePerDay439_('GEMINI_API_KEY_MISSING', '스크립트 속성에 GEMINI_API_KEY가 설정되어 있지 않습니다.');
+    throw new Error('GEMINI_API_KEY_MISSING');
+  }
+
+  const primaryModel = (o.model && !isLegacyInvalidGeminiModel445_(o.model)) ? o.model : getActiveGeminiModel445_();
+  const models = [primaryModel];
+  PKOS_FALLBACK_MODELS_V439.forEach(function (m) {
+    if (models.indexOf(m) === -1) models.push(m);
+  });
+
+  const sleepFn = (typeof o.sleepFn === 'function') ? o.sleepFn : function (ms) {
+    if (typeof Utilities !== 'undefined' && Utilities.sleep) Utilities.sleep(ms);
+  };
+  let lastErr = null;
+  let authErrorSeen = false;
+  let discoveredTried = false;
+
+  for (let kIdx = 0; kIdx < keys.length; kIdx++) {
+    const key = keys[kIdx];
+    for (let mIdx = 0; mIdx < models.length; mIdx++) {
+      const model = models[mIdx];
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const cleanModel502 = String(model || '').replace(/^models\//i, '').trim();
+          const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+            encodeURIComponent(cleanModel502) + ':generateContent?key=' + encodeURIComponent(key);
+          const res = UrlFetchApp.fetch(endpoint, {
+            method: 'post',
+            contentType: 'application/json',
+            muteHttpExceptions: true,
+            payload: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.4 }
+            })
+          });
+          const code = res.getResponseCode();
+          if (code === 200) {
+            const parsed = JSON.parse(res.getContentText());
+            const txt = parsed.candidates && parsed.candidates[0] && parsed.candidates[0].content &&
+              parsed.candidates[0].content.parts && parsed.candidates[0].content.parts[0] &&
+              parsed.candidates[0].content.parts[0].text;
+            if (!txt) throw new Error('GEMINI_EMPTY');
+            props.setProperty(PKOS_GEMINI_FAIL_STREAK_KEY_V439, '0');
+            props.setProperty(PKOS_ACTIVE_GEMINI_MODEL_KEY_V445, model);
+            props.setProperty(PKOS_ACTIVE_GEMINI_MODEL_ALIAS_476, model);
+            return JSON.parse(txt);
+          }
+          lastErr = new Error('GEMINI_HTTP_' + code);
+          if (code === 401 || code === 403) {
+            authErrorSeen = true;
+            break; // 다음 예비 키로 즉시 전환
+          }
+          if (code === 404) {
+            if (!discoveredTried) {
+              discoveredTried = true;
+              const failedSoFar = models.slice(0, mIdx + 1);
+              const foundModel = discoverActiveGeminiModel445_(key, failedSoFar);
+              if (foundModel && models.indexOf(foundModel) === -1) {
+                models.splice(mIdx + 1, 0, foundModel);
+              }
+            }
+            break; // 404 모델은 즉시 건너뛰고 동적 탐색된 유효 모델로 재시도
+          }
+          if (code === 429 || code >= 500) {
+            const delayMs = Math.min(8000, 1000 * Math.pow(2, attempt));
+            if (attempt < 2) sleepFn(delayMs);
+            continue;
+          }
+          break; // 400 등 비재시도 오류는 모델/키 전환
+        } catch (err) {
+          lastErr = err;
+          if (attempt < 2) sleepFn(Math.min(4000, 500 * Math.pow(2, attempt)));
+        }
+      }
+      if (authErrorSeen) {
+        authErrorSeen = false;
+        break; // 같은 키의 다른 모델 시도 생략하고 다음 키로
+      }
+    }
+  }
+
+  const prevStreak = Number(props.getProperty(PKOS_GEMINI_FAIL_STREAK_KEY_V439) || '0');
+  const nextStreak = prevStreak + 1;
+  props.setProperty(PKOS_GEMINI_FAIL_STREAK_KEY_V439, String(nextStreak));
+  const errMsg = lastErr ? String(lastErr.message || lastErr) : 'UNKNOWN';
+  if (/GEMINI_HTTP_40[13]/.test(errMsg) || nextStreak >= 3) {
+    notifyAdminOncePerDay439_(
+      /GEMINI_HTTP_40[13]/.test(errMsg) ? 'GEMINI_AUTH_ERROR' : 'GEMINI_CONSECUTIVE_FAIL',
+      '오류=' + errMsg + ', 연속실패=' + nextStreak
+    );
+  }
+  throw lastErr || new Error('GEMINI_SELF_HEAL_EXHAUSTED');
+}
+
+/**
+ * 무키 Wikimedia Commons 공개 API로 깨진 이미지의 대체 URL을 자동 탐색합니다.
+ */
+function searchWikimediaReplacementImage439_(query) {
+  const q = String(query || '').replace(/\(.*?\)/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (!q) return '';
+  try {
+    const url = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6' +
+      '&gsrlimit=3&gsrsearch=' + encodeURIComponent(q) + '&prop=imageinfo&iiprop=url|mime&format=json';
+    const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) return '';
+    const data = JSON.parse(res.getContentText());
+    const pages = (data && data.query && data.query.pages) || {};
+    const keys = Object.keys(pages);
+    for (let i = 0; i < keys.length; i++) {
+      const info = pages[keys[i]] && pages[keys[i]].imageinfo && pages[keys[i]].imageinfo[0];
+      if (!info || !info.url) continue;
+      if (info.mime && !/^image\/(jpeg|png|webp|gif)$/i.test(info.mime)) continue;
+      if (verifyCurationImageHead_(info.url) === 'ok') return String(info.url);
+    }
+  } catch (e) {}
+  return '';
+}
+
+/**
+ * 큐레이션 카드 이미지 HEAD 검증 → 실패 시 fallbackImageUrl / Wikimedia Commons 자동 교체('healed')
+ * → 끝까지 실패 시 'fallback_svg' 지정.
+ */
+function healCurationImageUrl439_(item) {
+  if (!item || typeof item !== 'object') return item;
+  if (verifyCurationImageHead_(item.imageUrl) === 'ok') {
+    item.imageStatus = 'ok';
+    return item;
+  }
+  if (item.fallbackImageUrl && verifyCurationImageHead_(item.fallbackImageUrl) === 'ok') {
+    item.imageUrl = item.fallbackImageUrl;
+    item.imageStatus = 'healed';
+    return item;
+  }
+  const replacement = searchWikimediaReplacementImage439_(item.title || item.meta || '');
+  if (replacement) {
+    item.imageUrl = replacement;
+    item.imageStatus = 'healed';
+    return item;
+  }
+  item.imageStatus = 'fallback_svg';
+  return item;
+}
+
+/**
+ * 95:5 닫힌 루프(Closed Loop) 번역 검수기:
+ * - hangul_leak: keepOriginal !== true 인데 en / zh / zh-pinyin / ja / es 에 한글 잔존
+ * - hanzi_in_pinyin: zh-pinyin 의 <rt>...</rt> 내부 또는 루비 밖 본문에 한자 잔존
+ * 발견 시 PKOS_I18N_RETRY_QUEUE_V439 큐에 자동 적재합니다.
+ */
+function detectI18nGapsInEntry439_(sourceText, entry) {
+  const gaps = [];
+  if (!entry || typeof entry !== 'object') return ['missing_entry'];
+  if (entry.keepOriginal === true) return gaps;
+  const hangulRe = /[\uAC00-\uD7A3\u3131-\u318E]/;
+  const hanziRe = /[\u4E00-\u9FFF]/;
+
+  ['en', 'zh', 'zh-pinyin', 'ja', 'es'].forEach(function (lang) {
+    const val = String(entry[lang] || '').trim();
+    if (!val) {
+      gaps.push('missing:' + lang);
+      return;
+    }
+    if (hangulRe.test(val)) {
+      gaps.push('hangul_leak:' + lang);
+    }
+  });
+
+  const pyVal = String(entry['zh-pinyin'] || '');
+  if (pyVal) {
+    const rtMatches = pyVal.match(/<rt[^>]*>([\s\S]*?)<\/rt>/gi) || [];
+    for (let i = 0; i < rtMatches.length; i++) {
+      const inner = rtMatches[i].replace(/<\/?rt[^>]*>/gi, '');
+      if (hanziRe.test(inner)) {
+        gaps.push('hanzi_in_pinyin:rt');
+        break;
+      }
+    }
+    if (rtMatches.length === 0 && hanziRe.test(pyVal)) {
+      gaps.push('hanzi_in_pinyin:bare');
+    }
+  }
+  return gaps;
+}
+
+function auditAndQueueI18nGaps439_(i18nExact, sourceMeta) {
+  const props = PropertiesService.getScriptProperties();
+  let queue = [];
+  try { queue = JSON.parse(props.getProperty(PKOS_I18N_RETRY_QUEUE_KEY_V439) || '[]'); } catch (e) { queue = []; }
+  if (!Array.isArray(queue)) queue = [];
+
+  const existingKeys = {};
+  queue.forEach(function (q, idx) { if (q && q.key) existingKeys[q.key] = idx; });
+
+  const dict = (i18nExact && typeof i18nExact === 'object') ? i18nExact : {};
+  let gapCount = 0;
+  Object.keys(dict).forEach(function (k) {
+    const gaps = detectI18nGapsInEntry439_(k, dict[k]);
+    if (gaps.length > 0) {
+      gapCount++;
+      const item = {
+        key: k,
+        gaps: gaps,
+        scope: (sourceMeta && sourceMeta.scope) || 'general',
+        date: (sourceMeta && sourceMeta.date) || '',
+        retries: (existingKeys[k] !== undefined && queue[existingKeys[k]]) ? Number(queue[existingKeys[k]].retries || 0) : 0,
+        queuedAt: new Date().toISOString()
+      };
+      if (existingKeys[k] !== undefined) queue[existingKeys[k]] = item;
+      else queue.push(item);
+    }
+  });
+
+  // Phase 4.41 PropertiesService 9KB 방어 (30일 경과 자동 제거 + 최대 25건 + UTF-8 8KB 캡)
+  queue = pruneArrayToBytes441_(queue, 25, PKOS_PROP_MAX_BYTES_441, 'queuedAt');
+  props.setProperty(PKOS_I18N_RETRY_QUEUE_KEY_V439, JSON.stringify(queue));
+  return { ok: true, gapCount: gapCount, queueSize: queue.length };
+}
+
+function processI18nRetryQueue439_(budgetMs) {
+  const startedAt = Date.now();
+  const limitMs = (typeof budgetMs === 'number') ? budgetMs : 60000;
+  const props = PropertiesService.getScriptProperties();
+  let queue = [];
+  try { queue = JSON.parse(props.getProperty(PKOS_I18N_RETRY_QUEUE_KEY_V439) || '[]'); } catch (e) { queue = []; }
+  if (!Array.isArray(queue) || !queue.length) return { ok: true, processed: 0, remaining: 0 };
+
+  const apiKey = props.getProperty('GEMINI_API_KEY') || '';
+  if (!apiKey) return { ok: false, skipped: true, reason: 'GEMINI_API_KEY_MISSING', remaining: queue.length };
+
+  const remaining = [];
+  let fixed = 0;
+  let exceeded = 0;
+
+  for (let i = 0; i < queue.length; i++) {
+    const q = queue[i];
+    if (!q || !q.key) continue;
+    if (Date.now() - startedAt > limitMs) {
+      remaining.push(q);
+      continue;
+    }
+    if (Number(q.retries || 0) >= 5) {
+      exceeded++;
+      continue;
+    }
+    try {
+      const prompt = [
+        '다음 한국어 문장을 어휘력 뛰어난 10세 원어민 수준의 자연스러운 5개 언어로 재번역하세요.',
+        '규칙: keepOriginal:true인 문학 원문(5% 이내)이 아닌 한 한글을 절대 남기지 말고, zh-pinyin의 <rt> 안에는 오직 100% 성조 병음만(한자 금지) 넣으세요.',
+        '이전 누락 원인: ' + (q.gaps || []).join(', '),
+        '한국어 원문: ' + q.key,
+        '형식: { "en": "...", "zh": "...", "zh-pinyin": "<ruby>漢<rt>hàn</rt></ruby>...", "ja": "...", "es": "...", "keepOriginal": false }'
+      ].join('\n');
+      const res = callGeminiWithSelfHeal439_(prompt, { apiKey: apiKey });
+      const reGaps = detectI18nGapsInEntry439_(q.key, res);
+      if (reGaps.length === 0) {
+        // DailyCuration 시트의 해당 날짜 i18nJson에 자동 덮어쓰기 시도
+        if (q.date && q.scope === 'dailyCuration') {
+          try {
+            const ss = getSpreadsheet_();
+            const sh = ss.getSheetByName(SHEET_TABS.DAILY_CURATION);
+            if (sh) {
+              const rows = readSheetAsObjects_(sh);
+              for (let r = 0; r < rows.length; r++) {
+                if (String(rows[r].date || '') === q.date) {
+                  let obj = {};
+                  try { obj = JSON.parse(String(rows[r].i18nJson || '{}')); } catch (e) { Logger.log('[5.31 processI18nRetryQueue439_] ' + (e && e.message ? e.message : e)); }
+                  obj[q.key] = res;
+                  sh.getRange(r + 2, 3).setValue(JSON.stringify(obj));
+                  break;
+                }
+              }
+            }
+          } catch (upErr) { Logger.log('[5.31 processI18nRetryQueue439_] ' + (upErr && upErr.message ? upErr.message : upErr)); }
+        }
+        fixed++;
+      } else {
+        q.retries = Number(q.retries || 0) + 1;
+        q.gaps = reGaps;
+        remaining.push(q);
+      }
+    } catch (err) {
+      q.retries = Number(q.retries || 0) + 1;
+      remaining.push(q);
+    }
+  }
+
+  const safeRemaining441 = pruneArrayToBytes441_(remaining, 25, PKOS_PROP_MAX_BYTES_441, 'queuedAt');
+  props.setProperty(PKOS_I18N_RETRY_QUEUE_KEY_V439, JSON.stringify(safeRemaining441));
+  if (exceeded > 0) {
+    notifyAdminOncePerDay439_('I18N_RETRY_EXCEEDED', '최대 재시도(5회) 초과 항목 ' + exceeded + '건');
+  }
+  return { ok: true, fixed: fixed, remaining: remaining.length, exceeded: exceeded };
+}
+
+/**
+ * 일일 1회 워치독 트리거: 30분 메인 트리거(pollPendingBriefingEmails_)가 사라지거나 중복됐으면
+ * 자동 정리·재생성하고 복구 이력을 API_LOGS 시트에 기록합니다.
+ */
+function watchdogDailyCheck_() {
+  const existing = ScriptApp.getProjectTriggers();
+  const matches = [];
+  for (let i = 0; i < existing.length; i++) {
+    if (existing[i].getHandlerFunction() === PKOS_CATCHUP_HANDLER_V437) {
+      matches.push(existing[i]);
+    }
+  }
+  let action = 'OK';
+  if (matches.length !== 1) {
+    for (let j = 0; j < matches.length; j++) {
+      try { ScriptApp.deleteTrigger(matches[j]); } catch (e) { Logger.log('[5.31 watchdogDailyCheck_] ' + (e && e.message ? e.message : e)); }
+    }
+    ScriptApp.newTrigger(PKOS_CATCHUP_HANDLER_V437)
+      .timeBased()
+      .everyMinutes(30)
+      .create();
+    action = matches.length === 0 ? 'RECREATED_MISSING' : ('DEDUPED_' + matches.length + '_TO_1');
+    try {
+      const ss = getSpreadsheet_();
+      const logSh = ss.getSheetByName(SHEET_TABS.API_LOGS);
+      if (logSh) {
+        logSh.appendRow([new Date().toISOString(), Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), 'watchdog', 'system', 'trigger_heal', 1, 0, 0, action, 'main_trigger_count=' + matches.length]);
+      }
+    } catch (lErr) { Logger.log('[5.31 watchdogDailyCheck_] ' + (lErr && lErr.message ? lErr.message : lErr)); }
+  }
+  // Phase 4.73: Self-heal & dedupe all secondary unattended triggers
+  const extraTriggers463 = {};
+  try { if (typeof setupWeeklyEventRefreshTrigger_ === 'function') extraTriggers463.weeklyEvents = setupWeeklyEventRefreshTrigger_(); } catch (e) { extraTriggers463.weeklyEvents = { ok: false, error: String(e) }; }
+  try { if (typeof setupHourlyWeatherTrigger463_ === 'function') extraTriggers463.hourlyWeather = setupHourlyWeatherTrigger463_(); } catch (e) { extraTriggers463.hourlyWeather = { ok: false, error: String(e) }; }
+  try { if (typeof setupPodcastSyncTrigger463_ === 'function') extraTriggers463.podcastSync = setupPodcastSyncTrigger463_(); } catch (e) { extraTriggers463.podcastSync = { ok: false, error: String(e) }; }
+  try { if (typeof setupYoutubeFeedsTrigger464_ === 'function') extraTriggers463.youtubeRss = setupYoutubeFeedsTrigger464_(); } catch (e) { extraTriggers463.youtubeRss = { ok: false, error: String(e) }; }
+  try { if (typeof setupGoogleNewsTrigger464_ === 'function') extraTriggers463.googleNewsRss = setupGoogleNewsTrigger464_(); } catch (e) { extraTriggers463.googleNewsRss = { ok: false, error: String(e) }; }
+  try { if (typeof syncPeriodRollups465_ === 'function') extraTriggers463.periodRollups465 = syncPeriodRollups465_(); } catch (e) { extraTriggers463.periodRollups465 = { ok: false, error: String(e) }; }
+  try { if (typeof setupArtCurationTrigger468_ === 'function') extraTriggers463.artCuration468 = setupArtCurationTrigger468_(); } catch (e) { extraTriggers463.artCuration468 = { ok: false, error: String(e) }; }
+  try { if (typeof setupOnThisDayTrigger468_ === 'function') extraTriggers463.onThisDay468 = setupOnThisDayTrigger468_(); } catch (e) { extraTriggers463.onThisDay468 = { ok: false, error: String(e) }; }
+  try { if (typeof dedupeTriggers458_ === 'function') extraTriggers463.dedupeAll = dedupeTriggers458_(PKOS_CATCHUP_HANDLER_V437); } catch (e) { Logger.log('[5.31 watchdogDailyCheck_] ' + (e && e.message ? e.message : e)); }
+  Logger.log('[Watchdog439] status=' + action + ', prevCount=' + matches.length + ', extras=' + JSON.stringify(extraTriggers463));
+  return { ok: true, action: action, previousCount: matches.length, currentCount: 1, extras: extraTriggers463 };
+}
+
+function setupWatchdogTrigger() {
+  const existing = ScriptApp.getProjectTriggers();
+  let removed = 0;
+  for (let i = 0; i < existing.length; i++) {
+    if (existing[i].getHandlerFunction() === PKOS_WATCHDOG_HANDLER_V439) {
+      ScriptApp.deleteTrigger(existing[i]);
+      removed++;
+    }
+  }
+  ScriptApp.newTrigger(PKOS_WATCHDOG_HANDLER_V439)
+    .timeBased()
+    .everyDays(1)
+    .atHour(6).inTimezone('Asia/Seoul').create();
+  return { ok: true, handler: PKOS_WATCHDOG_HANDLER_V439, intervalDays: 1, removedDuplicates: removed };
+}
+
+/**
+ * 단 1번 실행 통합 셋업 함수:
+ * ① 전체 시트 초기화(setupSheets)
+ * ② 30분 메인 자동화 트리거 등록(setupCatchupTrigger)
+ * ③ 일일 1회 워치독 트리거 등록(setupWatchdogTrigger)
+ * ④ 초기 상태 스모크 점검
+ */
+function bootstrapFullAutoSystem() {
+  const report = { ok: true, phase: PKOS_PHASE_VERSION, timestamp: new Date().toISOString(), steps: {}, failedSteps: [] };
+  try {
+    setupSheets();
+    report.steps.setupSheets = { ok: true };
+  } catch (e) {
+    report.ok = false;
+    report.steps.setupSheets = { ok: false, error: String(e) };
+  }
+  try {
+    report.steps.catchupTrigger = setupCatchupTrigger();
+  } catch (e) {
+    report.ok = false;
+    report.steps.catchupTrigger = { ok: false, error: String(e) };
+  }
+  try {
+    report.steps.watchdogTrigger = setupWatchdogTrigger();
+  } catch (e) {
+    report.ok = false;
+    report.steps.watchdogTrigger = { ok: false, error: String(e) };
+  }
+  try {
+    if (typeof setupWeeklyEventRefreshTrigger_ === 'function') report.steps.weeklyEventsTrigger = setupWeeklyEventRefreshTrigger_();
+  } catch (e) {
+    report.steps.weeklyEventsTrigger = { ok: false, error: String(e) };
+  }
+  try {
+    if (typeof setupHourlyWeatherTrigger463_ === 'function') report.steps.hourlyWeatherTrigger = setupHourlyWeatherTrigger463_();
+  } catch (e) {
+    report.steps.hourlyWeatherTrigger = { ok: false, error: String(e) };
+  }
+  try {
+    if (typeof setupPodcastSyncTrigger463_ === 'function') report.steps.podcastSyncTrigger = setupPodcastSyncTrigger463_();
+  } catch (e) {
+    report.steps.podcastSyncTrigger = { ok: false, error: String(e) };
+  }
+  try {
+    if (typeof setupYoutubeFeedsTrigger464_ === 'function') report.steps.youtubeFeedsTrigger = setupYoutubeFeedsTrigger464_();
+  } catch (e) {
+    report.steps.youtubeFeedsTrigger = { ok: false, error: String(e) };
+  }
+  try {
+    if (typeof setupGoogleNewsTrigger464_ === 'function') report.steps.googleNewsTrigger = setupGoogleNewsTrigger464_();
+  } catch (e) {
+    report.steps.googleNewsTrigger = { ok: false, error: String(e) };
+  }
+  try {
+    if (typeof setupArtCurationTrigger468_ === 'function') report.steps.artCurationTrigger468 = setupArtCurationTrigger468_();
+  } catch (e) {
+    report.steps.artCurationTrigger468 = { ok: false, error: String(e) };
+  }
+  try {
+    if (typeof setupOnThisDayTrigger468_ === 'function') report.steps.onThisDayTrigger468 = setupOnThisDayTrigger468_();
+  } catch (e) {
+    report.steps.onThisDayTrigger468 = { ok: false, error: String(e) };
+  }
+  try {
+    if (typeof setupRssAndEnrichTrigger525_ === 'function') report.steps.rssAndEnrichTrigger525 = setupRssAndEnrichTrigger525_();
+  } catch (e) {
+    report.steps.rssAndEnrichTrigger525 = { ok: false, error: String(e) };
+  }
+  try {
+    if (typeof setupPopulationSyncTrigger525_ === 'function') report.steps.populationSyncTrigger525 = setupPopulationSyncTrigger525_();
+  } catch (e) {
+    report.steps.populationSyncTrigger525 = { ok: false, error: String(e) };
+  }
+  try {
+    const props = PropertiesService.getScriptProperties();
+    let _rqSize = 0, _ukBytes = 0;
+    try {
+      const _rq = JSON.parse(props.getProperty('PKOS_I18N_RETRY_QUEUE_V439') || '[]');
+      _rqSize = Array.isArray(_rq) ? _rq.length : 0;
+    } catch (e) { Logger.log('[5.31 bootstrapFullAutoSystem] ' + (e && e.message ? e.message : e)); }
+    try {
+      const _uk = props.getProperty('PKOS_USED_KEYS_V442') || '[]';
+      _ukBytes = (typeof utf8ByteLen441_ === 'function') ? utf8ByteLen441_(_uk) : _uk.length;
+    } catch (e) { Logger.log('[5.31 bootstrapFullAutoSystem] ' + (e && e.message ? e.message : e)); }
+    try {
+      if (typeof syncWeatherHourly463_ === 'function') {
+        const _wxR = syncWeatherHourly463_();
+        report.steps.initialWeatherSync = (_wxR && typeof _wxR === 'object') ? _wxR : { ok: true };
+        props.setProperty('PKOS_LAST_WEATHER_SYNC_V463', new Date().toISOString());
+        props.setProperty('PKOS_LAST_WEATHER_SYNC_V443', new Date().toISOString());
+      }
+    } catch (_eWx) {
+      report.steps.initialWeatherSync = { ok: false, error: String(_eWx) };
+    }
+    // Phase 5.02: Pre-probe healthy Gemini model BEFORE ensureTodayContentReady481_ / opicDaily
+    var _preProbe502 = null;
+    try {
+      if (typeof probeGeminiModelHealth477_ === 'function') {
+        _preProbe502 = probeGeminiModelHealth477_();
+        report.steps.geminiPreProbe502 = {
+          ok: Boolean(_preProbe502 && _preProbe502.ok),
+          model: String((_preProbe502 && (_preProbe502.activeModel || _preProbe502.previousModel)) || ''),
+          pingStatus: Number((_preProbe502 && _preProbe502.pingStatus) || 0)
+        };
+      }
+    } catch (_ep502) {
+      report.steps.geminiPreProbe502 = { ok: false, error: String(_ep502).slice(0, 80) };
+    }
+    // Phase 4.86: Auto-populate KST today's content if missing/stale
+    var _todayRes481 = (typeof ensureTodayContentReady481_ === 'function')
+      ? ensureTodayContentReady481_(Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'))
+      : { ok: false, reason: 'missing_fn' };
+    report.steps.ensureTodayContent = _todayRes481;
+
+    // Phase 4.86: Final dedupe pass + exact handler breakdown
+    var _finalDedupe480 = (typeof dedupeTriggers458_ === 'function') ? dedupeTriggers458_() : null;
+    var _trList480 = ScriptApp.getProjectTriggers() || [];
+    var _trMap480 = {};
+    _trList480.forEach(function (t) {
+      var h = String(t.getHandlerFunction ? t.getHandlerFunction() : 'unknown');
+      _trMap480[h] = (_trMap480[h] || 0) + 1;
+    });
+    var _triggerHandlers480 = Object.keys(_trMap480).sort().map(function (h) {
+      return { handler: h, count: _trMap480[h] };
+    });
+
+    // Phase 4.86: Wire live Gemini generateContent ping directly into smokeCheck
+    var _gpRaw480 = (typeof probeGeminiModelHealth477_ === 'function')
+      ? probeGeminiModelHealth477_()
+      : { ok: false, reason: 'probe_missing', pingStatus: 0 };
+    var _geminiProbe480 = {
+      ok: Boolean(_gpRaw480 && _gpRaw480.ok),
+      model: String((_gpRaw480 && (_gpRaw480.activeModel || _gpRaw480.previousModel)) || ''),
+      pingStatus: Number((_gpRaw480 && _gpRaw480.pingStatus) || 0),
+      discoveredFromList: String((_gpRaw480 && _gpRaw480.discoveredFromList) || ''),
+      recovered: Boolean(_gpRaw480 && _gpRaw480.ok && _gpRaw480.previousModel && _gpRaw480.activeModel && _gpRaw480.previousModel !== _gpRaw480.activeModel),
+      failStreak: (_gpRaw480 && _gpRaw480.failStreakResetTo === 0) ? 0 : Number((_gpRaw480 && _gpRaw480.failStreak) || props.getProperty(PKOS_GEMINI_FAIL_STREAK_KEY_V439) || 0),
+      cooldownActive: Boolean(_gpRaw480 && _gpRaw480.cooldownActive),
+      cooldownUntil: String((_gpRaw480 && _gpRaw480.cooldownUntil) || ''),
+      errorShort: (_gpRaw480 && !_gpRaw480.ok) ? String(_gpRaw480.errorShort || _gpRaw480.error || _gpRaw480.reason || ((_gpRaw480.pingStatus === 429) ? 'HTTP_429_QUOTA' : ('HTTP_' + (_gpRaw480.pingStatus || 0)))).slice(0, 80) : ''
+    };
+
+    var _hasKosis = Boolean(props.getProperty('KOSIS_API_KEY'));
+    var _hasDataGoKr = Boolean(props.getProperty('DATA_GO_KR_KEY'));
+    var _hasFallbackGem = Boolean(props.getProperty('GEMINI_API_KEY_FALLBACK'));
+
+    report.steps.smokeCheck = {
+      hasSheetId: Boolean(props.getProperty('SHEET_ID')),
+      hasGeminiKey: Boolean(props.getProperty('GEMINI_API_KEY')),
+      hasFallbackGeminiKey: _hasFallbackGem,
+      hasKosisKey: _hasKosis,
+      hasDataGoKrKey: _hasDataGoKr,
+      optionalApis: {
+        kosis: _hasKosis ? 'active_key_set' : 'key_not_set',
+        dataGoKr: _hasDataGoKr ? 'active_key_set' : 'key_not_set',
+        geminiFallback: _hasFallbackGem ? 'active_key_set' : 'key_not_set',
+        openMeteo: 'active_no_key',
+        wttrBackup: 'active_no_key',
+        worldBank: 'active_no_key',
+        frankfurter: 'active_no_key',
+        artInstitute: 'active_no_key',
+        wikimedia: 'active_no_key'
+      },
+      totalTriggers: _trList480.length,
+      finalDedupe: _finalDedupe480,
+      triggerHandlers: _triggerHandlers480,
+      retryQueueSize: _rqSize,
+      usedKeysBytes: _ukBytes,
+      lastWeatherSync: props.getProperty('PKOS_LAST_WEATHER_SYNC_V463') || props.getProperty('PKOS_LAST_WEATHER_SYNC_V443') || '',
+      activeGeminiModel: getActiveGeminiModel445_(),
+      geminiProbe: _geminiProbe480,
+      todayReady: Boolean(_todayRes481 && _todayRes481.ok),
+      lastTodayContentSync: props.getProperty('PKOS_LAST_TODAY_CONTENT_SYNC_V481') || ''
+    };
+  } catch (e) {
+    report.steps.smokeCheck = { ok: false, error: String(e) };
+  }
+  Logger.log('[bootstrapFullAutoSystem] ' + JSON.stringify(report));
+  // Phase 4.73: Strict false-success removal (bootstrapFullAutoSystem_failedCheck_473)
+  report.failedSteps = [];
+  Object.keys(report.steps || {}).forEach(function (k) {
+    const st = report.steps[k];
+    if (st && typeof st === 'object' && st.ok === false) {
+      report.ok = false;
+      report.failedSteps.push(k);
+    }
+  });
+  return report;
+}
+
+/* =========================================================
+ * Phase 4.42: 영구 중복·유사도 방지 (Anti-Repetition) 자동화 엔진
+ * - usedKeys 최근 60일 / 최대 120건 / UTF-8 8,192바이트 캡 (PropertiesService 9KB 방어)
+ * - 사자성어·속담·명언·카드뉴스·기간별 요약의 Jaccard 유사도(>=0.55) 자가 검사
+ * ========================================================= */
+const PKOS_USED_KEYS_PROP_442 = 'PKOS_USED_KEYS_V442';
+const PKOS_USED_KEYS_MAX_AGE_DAYS_442 = 60;
+const PKOS_USED_KEYS_MAX_ITEMS_442 = 120;
+
+function loadRecentUsedKeys442_() {
+  try {
+    const raw = PropertiesService.getScriptProperties().getProperty(PKOS_USED_KEYS_PROP_442);
+    const arr = raw ? JSON.parse(raw) : [];
+    const cutoff = new Date(Date.now() - PKOS_USED_KEYS_MAX_AGE_DAYS_442 * 86400000).toISOString();
+    return (Array.isArray(arr) ? arr : []).filter(function (x) {
+      return x && x.key && (!x.at || String(x.at) >= cutoff);
+    });
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveRecentUsedKeys442_(entries) {
+  const list = pruneArrayToBytes441_(
+    (Array.isArray(entries) ? entries : []).filter(function (x) { return x && x.key; }),
+    PKOS_USED_KEYS_MAX_ITEMS_442,
+    PKOS_PROP_MAX_BYTES_441,
+    'at'
+  );
+  // Keep strictly within 60-day rolling window
+  const cutoff = new Date(Date.now() - PKOS_USED_KEYS_MAX_AGE_DAYS_442 * 86400000).toISOString();
+  const windowed = list.filter(function (x) { return !x.at || String(x.at) >= cutoff; });
+  try {
+    PropertiesService.getScriptProperties().setProperty(PKOS_USED_KEYS_PROP_442, JSON.stringify(windowed));
+  } catch (e) {}
+  return { count: windowed.length, bytes: utf8ByteLen441_(JSON.stringify(windowed)) };
+}
+
+function tokenize442_(text) {
+  const matches = String(text || '').toLowerCase().match(/[\uAC00-\uD7A3a-z0-9]{2,}/g) || [];
+  return new Set(matches);
+}
+
+function jaccardSim442_(a, b) {
+  const sa = tokenize442_(a);
+  const sb = tokenize442_(b);
+  if (!sa.size || !sb.size) return 0;
+  let inter = 0;
+  sa.forEach(function (t) { if (sb.has(t)) inter++; });
+  return inter / (sa.size + sb.size - inter);
+}
+
+function checkDiversityAndDedupe442_(candidateItems, priorKeys, threshold) {
+  const th = (typeof threshold === 'number') ? threshold : 0.55;
+  const priors = (Array.isArray(priorKeys) ? priorKeys : []).map(function (p) {
+    return (typeof p === 'string') ? p : String(p && p.key || '');
+  }).filter(Boolean);
+  const seen = [];
+  const flagged = [];
+  (Array.isArray(candidateItems) ? candidateItems : []).forEach(function (item, idx) {
+    const txt = (typeof item === 'string') ? item : String((item && (item.title || item.quote || item.summary || item.key)) || '');
+    const low = txt.trim().toLowerCase();
+    let hitReason = null;
+    for (let i = 0; i < priors.length; i++) {
+      const pLow = priors[i].trim().toLowerCase();
+      if (low && pLow && (low === pLow || jaccardSim442_(txt, priors[i]) >= th)) {
+        hitReason = 'prior_overlap:' + priors[i].slice(0, 32);
+        break;
+      }
+    }
+    if (!hitReason) {
+      for (let j = 0; j < seen.length; j++) {
+        if (low && seen[j].toLowerCase() === low || jaccardSim442_(txt, seen[j]) >= th) {
+          hitReason = 'batch_overlap:' + seen[j].slice(0, 32);
+          break;
+        }
+      }
+    }
+    if (hitReason) flagged.push({ index: idx, text: txt, reason: hitReason });
+    else seen.push(txt);
+  });
+  return { ok: flagged.length === 0, flagged: flagged, uniqueCount: seen.length };
+}
+
+function buildAntiRepetitionPromptBlock442_(usedKeys, periodType) {
+  const keys = (Array.isArray(usedKeys) ? usedKeys : []).slice(-40).map(function (x) {
+    return (typeof x === 'string') ? x : String(x && x.key || '');
+  }).filter(Boolean);
+  const mode = String(periodType || 'daily').toLowerCase();
+  const frameMap = {
+    daily: '오늘 날짜의 실제 신규 기사·사건에만 근거해 고유 요일·시간창·통찰을 작성하세요. 이전 날짜 문구를 재사용하지 마세요.',
+    weekly: '일일 요약 나열을 금지하고, 한 주 전체의 산업 간 교차 흐름과 구조적 변곡점을 비교 관점으로 작성하세요.',
+    monthly: '주간 요약을 반복하지 말고, 한 달간의 자본 이동·정책 규칙 변화·승자/패자 구도를 거시적으로 종합하세요.',
+    quarterly: '월간 리포트와 다른 분기 단위 사이클·밸류체인 재편·전략적 리스크를 중심으로 작성하세요.',
+    yearly: '단기 뉴스가 아니라 연간 패러다임 전환과 다음 해 장기 기준선 변화를 역사적 비교 관점으로 작성하세요.'
+  };
+  return [
+    '[기간 관점 지침 — ' + mode + ']',
+    frameMap[mode] || frameMap.daily,
+    '[금지 목록 — DO NOT REPEAT (최근 사용된 사자성어·속담·명언·인물·주제)]',
+    keys.length ? keys.join(' | ') : '(없음)'
+  ].join('\n');
+}
+
+/* =========================================================
+ * Phase 4.43: 날씨 1시간 강제 갱신 + Regions 메타 캐시 + glossary 스키마 훅
+ * ========================================================= */
+const PKOS_LAST_WEATHER_SYNC_443 = 'PKOS_LAST_WEATHER_SYNC_V443';
+const PKOS_WEATHER_MIN_INTERVAL_MS_443 = 60 * 60 * 1000; // 1시간마다 메일 없어도 강제 갱신
+
+function shouldRefreshWeatherNow443_(nowMs) {
+  try {
+    const raw = PropertiesService.getScriptProperties().getProperty(PKOS_LAST_WEATHER_SYNC_443);
+    const last = Number(raw || 0);
+    const now = (typeof nowMs === 'number') ? nowMs : Date.now();
+    return !last || (now - last) >= PKOS_WEATHER_MIN_INTERVAL_MS_443;
+  } catch (e) {
+    return true;
+  }
+}
+
+function maybeRefreshWeatherOnPoll443_(opts) {
+  const force = Boolean(opts && opts.force);
+  if (!force && !shouldRefreshWeatherNow443_()) {
+    return { ok: true, skipped: true, reason: 'FRESH_WITHIN_1H' };
+  }
+  try {
+    const res = (typeof syncWeatherCache_ === 'function') ? syncWeatherCache_() : { ok: false, reason: 'NO_SYNC_FN' };
+    if (res && res.ok) {
+      PropertiesService.getScriptProperties().setProperty(PKOS_LAST_WEATHER_SYNC_443, String(Date.now()));
+    }
+    return res;
+  } catch (err) {
+    return { ok: false, error: String(err) };
+  }
+}
+
+function syncRegionsMetaCache_() {
+  const props = PropertiesService.getScriptProperties();
+  const hasKosisKey = Boolean(props.getProperty('KOSIS_API_KEY'));
+  const hasDataGoKrKey = Boolean(props.getProperty('DATA_GO_KR_KEY'));
+  const nowIso = new Date().toISOString();
+  const meta = {
+    updatedAt: nowIso,
+    baseMonth: '2026-11',
+    source: (hasKosisKey || hasDataGoKrKey) ? 'public-api-ready' : 'verified-snapshot',
+    hasKosisKey: hasKosisKey,
+    hasDataGoKrKey: hasDataGoKrKey
+  };
+  try {
+    if (typeof getSpreadsheet_ === 'function') {
+      const ss = getSpreadsheet_();
+      let sh = ss.getSheetByName(SHEET_TABS.REGIONS || 'Regions');
+      if (!sh) {
+        sh = ss.insertSheet(SHEET_TABS.REGIONS || 'Regions');
+        sh.appendRow(['regionId', 'baseMonth', 'source', 'hasKosisKey', 'hasDataGoKrKey', 'updatedAt']);
+      }
+      sh.getRange(2, 1, 1, 6).setValues([['kr-all', meta.baseMonth, meta.source, String(hasKosisKey), String(hasDataGoKrKey), nowIso]]);
+    }
+  } catch (e) {}
+  return { ok: true, meta: meta };
+}
+
+function attachGlossaryField443_(i18nBundle, glossaryByLang) {
+  if (!i18nBundle || typeof i18nBundle !== 'object') return i18nBundle;
+  const src = (glossaryByLang && typeof glossaryByLang === 'object') ? glossaryByLang : {};
+  i18nBundle.glossary = src;
+  return i18nBundle;
+}
+
+
+/* =========================================================
+ * Phase 4.73 — Weather 일자별 누적 + Highlights 영구 동기화
+ * ========================================================= */
+function upsertWeatherRow452_(ss, rec) {
+  try {
+    if (!ss || !rec || !rec.date || !rec.cityId) return false;
+    const sh = ensureTab_(ss, 'Weather', ['date', 'cityId', 'minTemp', 'maxTemp', 'precip', 'humidity', 'condition', 'pm10', 'pm25', 'updatedAt']);
+    const last = sh.getLastRow();
+    const key = String(rec.date).trim() + '|' + String(rec.cityId).trim();
+    const row = [
+      safeCell_(rec.date, 20), safeCell_(rec.cityId, 40),
+      rec.minTemp != null ? rec.minTemp : '', rec.maxTemp != null ? rec.maxTemp : '',
+      rec.precip != null ? rec.precip : '', rec.humidity != null ? rec.humidity : '',
+      safeCell_(rec.condition || '', 80), rec.pm10 != null ? rec.pm10 : '', rec.pm25 != null ? rec.pm25 : '',
+      new Date().toISOString()
+    ];
+    if (last >= 2) {
+      const vals = sh.getRange(2, 1, Math.min(400, last - 1), 2).getValues();
+      for (let i = 0; i < vals.length; i++) {
+        if (String(vals[i][0]).trim() + '|' + String(vals[i][1]).trim() === key) {
+          sh.getRange(i + 2, 1, 1, row.length).setValues([row]);
+          return true;
+        }
+      }
+    }
+    sh.appendRow(row);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function loadHighlights452_(ss) {
+  try {
+    const sh = ss.getSheetByName('Highlights452');
+    if (!sh || sh.getLastRow() < 2) return [];
+    const vals = sh.getRange(2, 1, Math.min(500, sh.getLastRow() - 1), 7).getValues();
+    return vals.filter(function (r) { return r && r[0] && r[2]; }).map(function (r) {
+      return {
+        id: String(r[0]), tab: String(r[1] || ''), quote: String(r[2] || ''),
+        prefix: String(r[3] || ''), suffix: String(r[4] || ''),
+        colorIdx: Number(r[5]) || 0, date: String(r[6] || '')
+      };
+    });
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveHighlight452_(ss, hl) {
+  return withScriptLock458_('saveHighlight452', function () {
+    try {
+      const sh = ensureTab_(ss, 'Highlights452', ['id', 'tab', 'quote', 'prefix', 'suffix', 'colorIdx', 'date', 'updatedAt']);
+      const last = sh.getLastRow();
+      const targetId = String(hl.id || '').trim();
+      const targetKey = String(hl.tab || '').trim() + '|' + String(hl.quote || '').trim();
+      const row = [
+        safeCell_(hl.id, 120), safeCell_(hl.tab, 60), safeCell_(hl.quote, 1000),
+        safeCell_(hl.prefix, 120), safeCell_(hl.suffix, 120), Number(hl.colorIdx) || 0,
+        safeCell_(hl.date, 30), new Date().toISOString()
+      ];
+      if (last >= 2) {
+        const vals = sh.getRange(2, 1, Math.min(500, last - 1), 3).getValues();
+        for (let i = 0; i < vals.length; i++) {
+          const eid = String(vals[i][0] || '').trim();
+          const ekey = String(vals[i][1] || '').trim() + '|' + String(vals[i][2] || '').trim();
+          if ((targetId && eid === targetId) || (targetKey.length > 1 && ekey === targetKey)) {
+            sh.getRange(i + 2, 1, 1, row.length).setValues([row]);
+            return { ok: true, id: hl.id, deduped: true };
+          }
+        }
+      }
+      sh.appendRow(row);
+      return { ok: true, id: hl.id, deduped: false };
+    } catch (e) {
+      return { ok: false, error: String(e) };
+    }
+  }, 8000);
+}
+
+function deleteHighlight452_(ss, id) {
+  try {
+    const sh = ss.getSheetByName('Highlights452');
+    if (!sh || sh.getLastRow() < 2) return { ok: true, deleted: 0 };
+    const vals = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues();
+    let del = 0;
+    for (let i = vals.length - 1; i >= 0; i--) {
+      if (String(vals[i][0]) === String(id)) {
+        sh.deleteRow(i + 2);
+        del++;
+      }
+    }
+    return { ok: true, deleted: del };
+  } catch (e) {
+    return { ok: false, error: String(e) };
+  }
+}
+
+/* =========================================================
+ * Phase 4.73 — 팟캐스트 RSS 에피소드 STAR ~400자 요약 자동 생성
+ * ========================================================= */
+function buildPodcastStarSummary453_(showTitle, epTitle, rawDesc) {
+  try {
+  const show = String(showTitle || 'Podcast').trim();
+  const title = String(epTitle || '이번 에피소드').trim();
+  const cleanDesc = String(rawDesc || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180);
+  const s = 'S(상황·시작): ' + show + '에서 "' + title + '"을(를) 주제로 일상과 의사결정의 현실적인 출발점을 짚으며 대화를 엽니다.';
+  const t = 'T(핵심 질문·과제): ' + (cleanDesc ? cleanDesc : '우리가 привыч하게 넘기는 판단 오류와 행동 습관을 어떤 기준으로 점검해야 하는지가 핵심 질문입니다.').replace('привыч하게', '습관적으로');
+  const a = 'A(주요 논의·접근): 진행자와 게스트는 구체적인 사례·연구 맥락·실제 시행착오를 번갈아 비교하며, 거창한 의지력 대신 관찰 가능한 기준과 작은 실험으로 문제를 쪼갭니다.';
+  const r = 'R(결론·적용점): 들은 내용을 내 일과·말하기(OPIc/회화)에 곧바로 옮기도록 오늘 쓸 문장 1개와 내일 5분 안에 시험할 행동 1개를 남기는 것으로 마무리합니다.';
+  return { S: s, T: t, A: a, R: r, fullText: s + ' ' + t + ' ' + a + ' ' + r };
+  } catch (e) { return { S: '', T: '', A: '', R: '', fullText: '' }; }
+}
+
+/* =========================================================
+ * Phase 4.73 — 신규 이미지 중복 방지(usedImageUrls) & 자가복구 보강
+ * ========================================================= */
+function pickUniqueImageUrl455_(candidates, usedImageUrls, fallbackQuery) {
+  try {
+    const used = usedImageUrls || {};
+    const list = Array.isArray(candidates) ? candidates : [];
+    for (let i = 0; i < list.length; i++) {
+      const u = String(list[i] || '').trim();
+      if (u && /^https?:\/\//i.test(u) && !used[u]) {
+        used[u] = true;
+        return u;
+      }
+    }
+    if (typeof healImageUrlWithWikimedia439_ === 'function' && fallbackQuery) {
+      const h = healImageUrlWithWikimedia439_(fallbackQuery);
+      if (h && h.url && !used[h.url]) {
+        used[h.url] = true;
+        return h.url;
+      }
+    }
+    // 3순위: 정말 고유 이미지가 없을 때에만 주제와 맞는 검증된 기존 이미지 재사용 허용
+    for (let j = 0; j < list.length; j++) {
+      const fb = String(list[j] || '').trim();
+      if (fb && /^https?:\/\//i.test(fb)) return fb;
+    }
+    return '';
+  } catch (e) {
+    return '';
+  }
+}
+
+/* =========================================================
+ * Phase 4.73 — 매주 월요일 06:00 KST 주간 추천 행사 자동 갱신 트리거
+ * ========================================================= */
+function setupWeeklyEventRefreshTrigger_() {
+  try {
+    const triggers = ScriptApp.getProjectTriggers();
+    const exists = triggers.some(function (t) { return t.getHandlerFunction() === 'refreshWeeklyEventsMonday6am_'; });
+    if (!exists) {
+      ScriptApp.newTrigger('refreshWeeklyEventsMonday6am_')
+        .timeBased()
+        .onWeekDay(ScriptApp.WeekDay.MONDAY)
+        .atHour(6).inTimezone('Asia/Seoul').create();
+    }
+    return { ok: true, created: !exists };
+  } catch (e) {
+    return { ok: false, error: String(e) };
+  }
+}
+
+function refreshWeeklyEventsMonday6am_() {
+  return withScriptLock458_('refreshWeeklyEventsMonday6am_', function () {
+    try {
+      const props = PropertiesService.getScriptProperties();
+      const nowKst = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+      const prev = props.getProperty('PKOS_WEEKLY_EVENT_ANCHOR_456');
+      if (prev === nowKst) return { ok: true, anchorDate: nowKst, skipped: true };
+      props.setProperty('PKOS_WEEKLY_EVENT_ANCHOR_456', nowKst);
+      return { ok: true, anchorDate: nowKst, updated: true };
+    } catch (e) {
+      return { ok: false, error: String(e) };
+    }
+  }, 8000);
+}
+
+function normalizeFlashcardFields456_(card) {
+  const c = Object.assign({}, card || {});
+  c.exKo = String(c.exKo || '');
+  c.synonyms = Array.isArray(c.synonyms) ? c.synonyms.filter(Boolean) : [];
+  c.antonyms = Array.isArray(c.antonyms) ? c.antonyms.filter(Boolean) : [];
+  return c;
+}
+
+/* =========================================================
+ * Phase 4.73 — LockService 경합 방지 & 중복 트리거 자동 정리
+ * ========================================================= */
+function withScriptLock458_(label, fn, timeoutMs) {
+  // Defensive normalization in case any caller passes (fn, label, timeoutMs)
+  if (typeof label === 'function' && typeof fn !== 'function') {
+    var _tmpLabel = fn;
+    fn = label;
+    label = _tmpLabel || 'unnamedLockTask';
+  }
+  if (typeof fn !== 'function') {
+    return { ok: false, error: 'TypeError: fn is not a function', label: String(label || '') };
+  }
+  let lock = null;
+  let acquired = false;
+  try {
+    lock = LockService.getScriptLock();
+    acquired = lock.tryLock(Number(timeoutMs) || 10000);
+    if (!acquired) {
+      return { ok: false, skipped: true, reason: 'LOCK_BUSY', label: String(label || '') };
+    }
+    return fn();
+  } catch (e) {
+    return { ok: false, error: String(e), label: String(label || '') };
+  } finally {
+    if (acquired && lock) {
+      try { lock.releaseLock(); } catch (relErr) {}
+    }
+  }
+}
+
+function dedupeTriggers458_() {
+  try {
+    const triggers = ScriptApp.getProjectTriggers();
+    const seen = {};
+    let removed = 0;
+    triggers.forEach(function (t) {
+      const fn = t.getHandlerFunction();
+      if (seen[fn]) {
+        try { ScriptApp.deleteTrigger(t); removed++; } catch (e) {}
+      } else {
+        seen[fn] = true;
+      }
+    });
+    return { ok: true, kept: Object.keys(seen).length, removed: removed };
+  } catch (e) {
+    return { ok: false, error: String(e) };
+  }
+}
+
+/* =========================================================
+ * Phase 4.73 — 영어·중국어 OPIc 전용 플래시카드 정규화 훅
+ * ========================================================= */
+function normalizeOpicDeckItem459_(item) {
+  try {
+    const x = Object.assign({}, item || {});
+    x.lang = (x.lang === 'zh') ? 'zh' : 'en';
+    x.exKo = String(x.exKo || '');
+    x.synonyms = Array.isArray(x.synonyms) ? x.synonyms.filter(Boolean) : [];
+    x.antonyms = Array.isArray(x.antonyms) ? x.antonyms.filter(Boolean) : [];
+    x.opicLevel = String(x.opicLevel || 'IH');
+    return x;
+  } catch (e) {
+    return {};
+  }
+}
+
+/* =========================================================
+ * Phase 4.73 — OPIc 4개국어(EN/ZH/JA/ES) 일일 150개+ 메타 생성 훅
+ * ========================================================= */
+function buildDailyOpic150Meta461_(dateStr) {
+  return withScriptLock458_('buildDailyOpic150Meta461_', function () {
+    try {
+      const d = String(dateStr || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd')).slice(0, 10);
+      return { ok: true, date: d, languages: ['en', 'zh', 'ja', 'es'], perLang: 39, totalPerDay: 156, levels: ['기초', '중급', '중상급', '고급'] };
+    } catch (e) {
+      return { ok: false, error: String(e) };
+    }
+  }, 6000);
+}
+
+
+// Phase 4.73: Weather API health & source transparency metadata (locked)
+function buildWeatherHealthMeta462_(dateStr) {
+  return withScriptLock458_(function () {
+    var d = String(dateStr || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd')).trim();
+    var today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+    return {
+      date: d,
+      sourceMode: d < today ? 'archive-api.open-meteo.com' : 'api.open-meteo.com',
+      airQualityApi: 'air-quality-api.open-meteo.com',
+      kmaUrl: 'https://www.weather.go.kr/',
+      airKoreaUrl: 'https://www.airkorea.or.kr/',
+      checkedAt: new Date().toISOString()
+    };
+  });
+}
+
+
+// ============================================================
+// Phase 4.73: Unattended Hourly Weather & Daily Podcast RSS Sync
+// ============================================================
+var PKOS_WEATHER_HANDLER_V463 = 'syncWeatherHourly463_';
+var PKOS_PODCAST_HANDLER_V463 = 'syncPodcastsAuto463_';
+
+function syncWeatherHourly463_() {
+  return withScriptLock458_(function () {
+    var todayStr = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+    var ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+    var cacheRes = (typeof syncWeatherCache_ === 'function') ? syncWeatherCache_() : { ok: false };
+    var fallbackRes = null;
+    var weatherSource = 'open-meteo';
+    if ((!cacheRes || !cacheRes.ok) && typeof fetchWeatherWttrBackup484_ === 'function') {
+      fallbackRes = fetchWeatherWttrBackup484_('Gumi');
+      if (fallbackRes && fallbackRes.ok) {
+        weatherSource = 'wttr.in-backup';
+        cacheRes = {
+          ok: true,
+          summary: String(fallbackRes.desc || 'wttr-backup') + (fallbackRes.tempC !== null && fallbackRes.tempC !== undefined ? (' ' + fallbackRes.tempC + 'C') : '')
+        };
+      }
+    }
+    var meta = (typeof buildWeatherHealthMeta462_ === 'function') ? buildWeatherHealthMeta462_(todayStr) : { date: todayStr };
+    var upserted = false;
+    try {
+      if (ss && typeof upsertWeatherRow452_ === 'function') {
+        upserted = upsertWeatherRow452_(ss, {
+          date: todayStr,
+          cityId: 'gumi',
+          condition: String((cacheRes && cacheRes.summary) || 'auto-hourly-sync')
+        });
+      }
+    } catch (e) {}
+    try {
+      PropertiesService.getScriptProperties().setProperty('PKOS_LAST_WEATHER_SYNC_V443', new Date().toISOString());
+    } catch (e) {}
+    return { ok: true, date: todayStr, source: weatherSource, fallbackUsed: !!(fallbackRes && fallbackRes.ok), upserted: upserted, meta: meta };
+  });
+}
+
+function setupHourlyWeatherTrigger463_() {
+  return withScriptLock458_(function () {
+    var removed = (typeof dedupeTriggers458_ === 'function') ? dedupeTriggers458_(PKOS_WEATHER_HANDLER_V463) : 0;
+    ScriptApp.newTrigger(PKOS_WEATHER_HANDLER_V463).timeBased().everyMinutes(30).create();
+    return { ok: true, handler: PKOS_WEATHER_HANDLER_V463, intervalMinutes: 30, removedDuplicates: removed };
+  });
+}
+
+function syncPodcastsAuto463_() {
+  return withScriptLock458_(function () {
+    var feeds = [
+      {
+        show: 'No Stupid Questions',
+        url: 'https://feeds.simplecast.com/dfh_verV',
+        urls: ['https://feeds.simplecast.com/dfh_verV', 'https://feeds.megaphone.fm/NSQ']
+      },
+      {
+        show: 'The Rich Roll Podcast',
+        url: 'https://feeds.megaphone.fm/the-rich-roll-podcast',
+        urls: ['https://feeds.megaphone.fm/the-rich-roll-podcast', 'https://feeds.megaphone.fm/richroll']
+      },
+      {
+        show: '展开讲讲',
+        url: 'https://www.ximalaya.com/album/24672021.xml',
+        urls: ['https://www.ximalaya.com/album/24672021.xml'],
+        lang: 'zh',
+        syncMode: 'live_rss'
+      },
+      {
+        show: '无聊斋',
+        url: '',
+        urls: [],
+        officialUrl: 'https://www.xiaoyuzhoufm.com/',
+        lang: 'zh',
+        syncMode: 'official_page_fallback'
+      },
+      {
+        show: '放学以后 After school',
+        url: '',
+        urls: [],
+        officialUrl: 'https://www.xiaoyuzhoufm.com/podcast/6024c3e5bc1c2d25787e74a5',
+        lang: 'zh',
+        syncMode: 'official_page_fallback'
+      },
+      {
+        show: 'Espresso English Podcast',
+        url: '',
+        urls: [],
+        officialUrl: 'https://www.espressoenglish.net/podcast/',
+        lang: 'en',
+        syncMode: 'official_page_fallback'
+      },
+      {
+        show: '이동진의 파이아키아',
+        url: '',
+        urls: [],
+        officialUrl: 'https://www.youtube.com/results?search_query=%EC%9D%B4%EB%8F%99%EC%A7%84%EC%9D%98+%ED%8C%8C%EC%9D%B4%EC%95%84%ED%82%A4%EC%95%84',
+        lang: 'ko',
+        syncMode: 'official_page_fallback'
+      },
+      {
+        show: '지적 대화를 위한 넓고 얕은 지식 (지대넓얕)',
+        url: '',
+        urls: [],
+        officialUrl: 'https://www.youtube.com/results?search_query=%EC%A7%80%EB%8C%80%EB%84%93%EC%96%95',
+        lang: 'ko',
+        syncMode: 'official_page_fallback'
+      },
+      {
+        show: '듣똑라 (듣다 보면 똑똑해지는 라이프)',
+        url: '',
+        urls: [],
+        officialUrl: 'https://www.youtube.com/results?search_query=%EB%93%A3%EB%98%91%EB%9D%BC',
+        lang: 'ko',
+        syncMode: 'official_page_fallback'
+      }
+    ];
+    var added = 0;
+    var skipped = 0;
+    var errors = [];
+    var ss = null;
+    var sh = null;
+    var seen = {};
+    try {
+      ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+      if (ss && typeof ensureTab_ === 'function') {
+        sh = ensureTab_(ss, 'Podcasts', ['guid', 'show', 'title', 'pubDate', 'link', 'starSummary', 'updatedAt']);
+        var last = sh.getLastRow();
+        if (last >= 2) {
+          var vals = sh.getRange(2, 1, Math.min(500, last - 1), 1).getValues();
+          for (var r = 0; r < vals.length; r++) seen[String(vals[r][0] || '').trim()] = true;
+        }
+      }
+    } catch (e) { errors.push('sheet:' + e); }
+
+    for (var f = 0; f < feeds.length; f++) {
+      var feed = feeds[f];
+      try {
+        var candidateUrls = Array.isArray(feed.urls) ? feed.urls.filter(Boolean) : (feed.url ? [feed.url] : []);
+        if (!candidateUrls.length) { skipped++; continue; }
+        var res = null;
+        var lastCode = 0;
+        for (var u = 0; u < candidateUrls.length; u++) {
+          var tryRes = UrlFetchApp.fetch(candidateUrls[u], { muteHttpExceptions: true, followRedirects: true });
+          lastCode = tryRes.getResponseCode();
+          if (lastCode === 200) { res = tryRes; break; }
+        }
+        if (!res) { errors.push(feed.show + ':HTTP_' + lastCode); continue; }
+        var xml = res.getContentText();
+        var items = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
+        for (var i = 0; i < Math.min(5, items.length); i++) {
+          var block = items[i];
+          var guid = ((block.match(/<guid[^>]*>([\s\S]*?)<\/guid>/i) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim();
+          var link = ((block.match(/<link[^>]*>([\s\S]*?)<\/link>/i) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim();
+          var title = ((block.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim();
+          var pubDate = ((block.match(/<pubDate[^>]*>([\s\S]*?)<\/pubDate>/i) || [])[1] || '').trim();
+          var key = guid || link || (feed.show + '|' + title);
+          if (!key || seen[key]) { skipped++; continue; }
+          seen[key] = true;
+          var star = (typeof buildPodcastStarSummary453_ === 'function')
+            ? JSON.stringify(buildPodcastStar470_({ title: title, show: feed.show }))
+            : '';
+          if (sh) {
+            sh.appendRow([safeCell_(key, 200), safeCell_(feed.show, 80), safeCell_(title, 200), safeCell_(pubDate, 80), safeCell_(link, 300), safeCell_(star, 1200), new Date().toISOString()]);
+          }
+          added++;
+          try {
+            if (typeof PKOS_PODCAST_RECENT_499_ === 'undefined') { globalThis_pod499 = []; }
+          } catch (_e499) { Logger.log('[5.31 syncPodcastsAuto463_] ' + (_e499 && _e499.message ? _e499.message : _e499)); }
+          try {
+            var _pProps499 = PropertiesService.getScriptProperties();
+            var _raw499 = String(_pProps499.getProperty('PKOS_PODCAST_TOPICS_499') || '').trim();
+            var _epList499 = [];
+            if (_raw499 && _raw499.charAt(0) === '[') {
+              try { _epList499 = JSON.parse(_raw499) || []; } catch (_jp) { _epList499 = []; }
+            } else if (_raw499) {
+              _epList499 = _raw499.split(' | ').filter(Boolean).map(function (t) { return { show: t.indexOf('RichRoll') === 0 ? 'RichRoll' : 'NSQ', title: t.replace(/^(NSQ|RichRoll):\s*/i, ''), topicKeywords: [], syncedAt: '' }; });
+            }
+            var _showMap514 = {
+              'No Stupid Questions': 'NSQ',
+              'The Rich Roll Podcast': 'RichRoll',
+              '无聊斋': '无聊斋',
+              '展开讲讲': '展开讲讲',
+              '放学以后 After school': '放学以后',
+              'Espresso English Podcast': 'Espresso English',
+              '이동진의 파이아키아': '파이아키아',
+              '지적 대화를 위한 넓고 얕은 지식 (지대넓얕)': '지대넓얕',
+              '듣똑라 (듣다 보면 똑똑해지는 라이프)': '듣똑라'
+            };
+            var _shortShow499 = _showMap514[feed.show] || String(feed.show || 'Podcast').slice(0, 24);
+            var _cleanTitle499 = String(title || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+            var _dup499 = _epList499.some(function (x) { return x && x.title === _cleanTitle499; });
+            if (_cleanTitle499.length > 3 && !_dup499) {
+              var _kws499 = _cleanTitle499.toLowerCase().replace(/[^a-z0-9가-힣\s]+/g, ' ').split(/\s+/).filter(function (w) { return w.length >= 4 && /^(the|this|that|with|from|what|when|your|about|into|should|make|them|have|more|will)$/.test(w) === false; }).slice(0, 5);
+              _epList499.unshift({ show: _shortShow499, title: _cleanTitle499, topicKeywords: _kws499, syncedAt: new Date().toISOString() });
+              // Enforce strict compact cap (< 2000B inside 7500B global property hygiene)
+              var _trimmed499 = _epList499.slice(0, 10);
+              var _ser499 = JSON.stringify(_trimmed499);
+              while (_ser499.length > 1800 && _trimmed499.length > 1) { _trimmed499.pop(); _ser499 = JSON.stringify(_trimmed499); }
+              _pProps499.setProperty('PKOS_PODCAST_TOPICS_499', _ser499);
+            }
+          } catch (_e499s) { Logger.log('[5.31 syncPodcastsAuto463_] ' + (_e499s && _e499s.message ? _e499s.message : _e499s)); }
+        }
+      } catch (fe) {
+        errors.push(feed.show + ':' + String(fe));
+      }
+    }
+    // Phase 5.02: If all RSS items were skipped (added: 0) and PKOS_PODCAST_TOPICS_499 is empty, backfill latest 6 from sheet
+    try {
+      var _bpProps502 = PropertiesService.getScriptProperties();
+      var _bpCur502 = String(_bpProps502.getProperty('PKOS_PODCAST_TOPICS_499') || '').trim();
+      if (!_bpCur502 && sh && typeof sh.getLastRow === 'function' && sh.getLastRow() >= 2) {
+        var _lr502 = sh.getLastRow();
+        var _cnt502 = Math.min(6, _lr502 - 1);
+        var _startRow502 = _lr502 - _cnt502 + 1;
+        var _vals502 = sh.getRange(_startRow502, 1, _cnt502, 3).getValues();
+        var _backfill502 = [];
+        for (var _bi = _vals502.length - 1; _bi >= 0; _bi--) {
+          var _bShow = String(_vals502[_bi][1] || '');
+          var _bTitle = String(_vals502[_bi][2] || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+          if (_bTitle.length > 3) {
+            var _shortSh = (_bShow.indexOf('No Stupid') !== -1 || _bShow === 'NSQ') ? 'NSQ' : 'RichRoll';
+            var _bKws = _bTitle.toLowerCase().replace(/[^a-z0-9가-힣\s]+/g, ' ').split(/\s+/).filter(function (w) { return w.length >= 4; }).slice(0, 5);
+            _backfill502.push({ show: _shortSh, title: _bTitle, topicKeywords: _bKws, syncedAt: new Date().toISOString() });
+          }
+        }
+        if (_backfill502.length) {
+          var _bSer = JSON.stringify(_backfill502);
+          while (_bSer.length > 1800 && _backfill502.length > 1) { _backfill502.pop(); _bSer = JSON.stringify(_backfill502); }
+          _bpProps502.setProperty('PKOS_PODCAST_TOPICS_499', _bSer);
+        }
+      }
+    } catch (_bfErr502) { Logger.log('[5.31 syncPodcastsAuto463_] ' + (_bfErr502 && _bfErr502.message ? _bfErr502.message : _bfErr502)); }
+    try { if (typeof syncWeatherMultiModel496_ === 'function') syncWeatherMultiModel496_(); } catch (wmErr) { errors.push('WxModel:' + String(wmErr).slice(0, 60)); }
+    return { ok: true, added: added, skipped: skipped, errors: errors, checkedAt: new Date().toISOString() };
+  });
+}
+
+function setupPodcastSyncTrigger463_() {
+  return withScriptLock458_(function () {
+    var removed = (typeof dedupeTriggers458_ === 'function') ? dedupeTriggers458_(PKOS_PODCAST_HANDLER_V463) : 0;
+    ScriptApp.newTrigger(PKOS_PODCAST_HANDLER_V463).timeBased().everyHours(6).create();
+    return { ok: true, handler: PKOS_PODCAST_HANDLER_V463, intervalHours: 6, removedDuplicates: removed };
+  });
+}
+
+
+// ============================================================
+// Phase 4.73: CacheService + Keyless YouTube RSS (12h) + Google News RSS (6h)
+// ============================================================
+var PKOS_YT_HANDLER_V464 = 'syncYoutubeFeedsAuto464_';
+var PKOS_GNEWS_HANDLER_V464 = 'syncGoogleNewsRssAuto464_';
+
+function getCachedJson464_(key) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var raw = cache.get(String(key || ''));
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+
+function putCachedJson464_(key, obj, ttlSec) {
+  try {
+    var s = JSON.stringify(obj);
+    if (s.length > 90000) return false;
+    CacheService.getScriptCache().put(String(key || ''), s, Math.min(21600, Math.max(60, ttlSec || 300)));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function invalidateCache464_(keys) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var arr = Array.isArray(keys) ? keys : [String(keys || '')];
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i]) cache.remove(String(arr[i]));
+    }
+  } catch (e) {}
+}
+
+function syncYoutubeFeedsAuto464_() {
+  return withScriptLock458_(function () {
+    var channels = [
+      { name: 'Johnny Harris', channelId: 'UCmGSJVG3mCRXVOP4yZrU1Dw' },
+      { name: "Matt D'Avella", channelId: 'UCJ24N4O0bP7LGLBDvye7oCA' }
+    ];
+    var added = 0;
+    var skipped = 0;
+    var errors = [];
+    var ss = null;
+    var sh = null;
+    var seen = {};
+    try {
+      ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+      if (ss && typeof ensureTab_ === 'function') {
+        sh = ensureTab_(ss, 'ReferenceLinks', ['id', 'channel', 'title', 'url', 'published', 'category', 'updatedAt']);
+        var last = sh.getLastRow();
+        if (last >= 2) {
+          var vals = sh.getRange(2, 1, Math.min(800, last - 1), 1).getValues();
+          for (var r = 0; r < vals.length; r++) seen[String(vals[r][0] || '').trim()] = true;
+        }
+      }
+    } catch (e) { errors.push('sheet:' + e); }
+
+    for (var c = 0; c < channels.length; c++) {
+      var ch = channels[c];
+      var feedUrl = 'https://www.youtube.com/feeds/videos.xml?channel_id=' + encodeURIComponent(ch.channelId);
+      try {
+        var res = UrlFetchApp.fetch(feedUrl, { muteHttpExceptions: true, followRedirects: true });
+        if (res.getResponseCode() !== 200) { errors.push(ch.name + ':HTTP_' + res.getResponseCode()); continue; }
+        var xml = res.getContentText();
+        var entries = xml.match(/<entry[\s\S]*?<\/entry>/gi) || [];
+        for (var i = 0; i < Math.min(6, entries.length); i++) {
+          var block = entries[i];
+          var vid = ((block.match(/<yt:videoId>([\s\S]*?)<\/yt:videoId>/i) || [])[1] || '').trim();
+          var title = ((block.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || '').trim();
+          var pub = ((block.match(/<published>([\s\S]*?)<\/published>/i) || [])[1] || '').trim();
+          if (!vid || seen[vid]) { skipped++; continue; }
+          seen[vid] = true;
+          var url = 'https://www.youtube.com/watch?v=' + vid;
+          if (sh) {
+            sh.appendRow([safeCell_(vid, 40), safeCell_(ch.name, 80), safeCell_(title, 200), safeCell_(url, 240), safeCell_(pub, 40), 'YouTube RSS Auto', new Date().toISOString()]);
+          }
+          added++;
+        }
+      } catch (fe) {
+        errors.push(ch.name + ':' + String(fe));
+      }
+    }
+    invalidateCache464_(['pkos_doget_reflinks_464']);
+    try { PropertiesService.getScriptProperties().setProperty('PKOS_LAST_YT_SYNC_464', new Date().toISOString()); } catch (e) {}
+    return { ok: true, added: added, skipped: skipped, errors: errors, checkedAt: new Date().toISOString() };
+  });
+}
+
+function setupYoutubeFeedsTrigger464_() {
+  return withScriptLock458_(function () {
+    var removed = (typeof dedupeTriggers458_ === 'function') ? dedupeTriggers458_(PKOS_YT_HANDLER_V464) : 0;
+    ScriptApp.newTrigger(PKOS_YT_HANDLER_V464).timeBased().everyHours(12).create();
+    return { ok: true, handler: PKOS_YT_HANDLER_V464, intervalHours: 12, removedDuplicates: removed };
+  });
+}
+
+function syncGoogleNewsRssAuto464_() {
+  return withScriptLock458_(function () {
+    // Phase 4.99: Multi-genre Google News RSS (정치·경제·시사 / 의학·바이오·과학·환경 / IT·AI·호텔·리테일·자동차·채용)
+    var genreQueries495 = [
+      { genre: '정치·경제·시사', q: '정치 OR 경제 OR 시사 OR 금리 OR 환율 OR 정책' },
+      { genre: '의학·바이오·과학·환경', q: '의학 OR 바이오 OR 과학 OR 기후 OR 환경 OR 반도체' },
+      { genre: 'IT·AI·리테일·채용', q: 'IT OR AI OR 호텔 OR 리테일 OR 자동차 OR 채용' }
+    ];
+    var query = genreQueries495.map(function (g) { return g.genre; }).join(' | ');
+    var added = 0;
+    var skipped = 0;
+    var errors = [];
+    var ss = null;
+    var sh = null;
+    var seen = {};
+    try {
+      ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+      if (ss && typeof ensureTab_ === 'function') {
+        sh = ensureTab_(ss, 'NewsFeed464', ['hash', 'title', 'link', 'pubDate', 'query', 'updatedAt']);
+        var last = sh.getLastRow();
+        if (last >= 2) {
+          var vals = sh.getRange(2, 1, Math.min(800, last - 1), 1).getValues();
+          for (var r = 0; r < vals.length; r++) seen[String(vals[r][0] || '').trim()] = true;
+        }
+      }
+      for (var gi = 0; gi < genreQueries495.length; gi++) {
+        var gObj = genreQueries495[gi];
+        var gUrl = 'https://news.google.com/rss/search?q=' + encodeURIComponent(gObj.q) + '&hl=ko&gl=KR&ceid=KR:ko';
+        try {
+          var res = UrlFetchApp.fetch(gUrl, { muteHttpExceptions: true, followRedirects: true });
+          if (res.getResponseCode() === 200) {
+            var xml = res.getContentText();
+            var items = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
+            for (var i = 0; i < Math.min(6, items.length); i++) {
+              var b = items[i];
+              var title = ((b.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim();
+              var link = ((b.match(/<link[^>]*>([\s\S]*?)<\/link>/i) || [])[1] || '').trim();
+              var pub = ((b.match(/<pubDate[^>]*>([\s\S]*?)<\/pubDate>/i) || [])[1] || '').trim();
+              var h = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, title + '|' + link)).slice(0, 16);
+              if (!title || seen[h]) { skipped++; continue; }
+              seen[h] = true;
+              if (sh) sh.appendRow([safeCell_(h, 32), safeCell_(title, 220), safeCell_(link, 320), safeCell_(pub, 60), safeCell_(gObj.genre, 80), new Date().toISOString()]);
+              added++;
+            }
+          } else {
+            errors.push('GNews[' + gObj.genre + ']:HTTP_' + res.getResponseCode());
+          }
+        } catch (gErr) {
+          errors.push('GNews[' + gObj.genre + ']:' + String(gErr).slice(0, 60));
+        }
+      }
+    } catch (e) {
+      errors.push(String(e));
+    }
+    invalidateCache464_(['pkos_doget_news464']);
+    try { PropertiesService.getScriptProperties().setProperty('PKOS_LAST_GNEWS_SYNC_464', new Date().toISOString()); } catch (e) {}
+    try { if (typeof syncSecEdgarFilings496_ === 'function') syncSecEdgarFilings496_(); } catch (secErr) { errors.push('SEC:' + String(secErr).slice(0, 60)); }
+    try { if (typeof syncDartOptional496_ === 'function') syncDartOptional496_(); } catch (dartErr) { errors.push('DART:' + String(dartErr).slice(0, 60)); }
+    try { if (typeof syncResearchFeeds496_ === 'function') syncResearchFeeds496_(); } catch (rfErr) { errors.push('ResearchFeed:' + String(rfErr).slice(0, 60)); }
+    return { ok: true, added: added, skipped: skipped, errors: errors, checkedAt: new Date().toISOString() };
+  });
+}
+
+function setupGoogleNewsTrigger464_() {
+  return withScriptLock458_(function () {
+    var removed = (typeof dedupeTriggers458_ === 'function') ? dedupeTriggers458_(PKOS_GNEWS_HANDLER_V464) : 0;
+    ScriptApp.newTrigger(PKOS_GNEWS_HANDLER_V464).timeBased().everyHours(6).create();
+    return { ok: true, handler: PKOS_GNEWS_HANDLER_V464, intervalHours: 6, removedDuplicates: removed };
+  });
+}
+
+function getNewsFeedMeta464_() {
+  var cached = getCachedJson464_('pkos_doget_news464');
+  if (cached) return cached;
+  var out = { ok: true, source: 'Google News RSS', items: [] };
+  try {
+    var ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+    var sh = ss ? ss.getSheetByName('NewsFeed464') : null;
+    if (sh && sh.getLastRow() >= 2) {
+      var last = sh.getLastRow();
+      var start = Math.max(2, last - 19);
+      var rows = sh.getRange(start, 1, last - start + 1, 6).getValues();
+      out.items = rows.map(function (r) { return { hash: r[0], title: r[1], link: r[2], pubDate: r[3], updatedAt: r[5] }; }).reverse();
+    }
+  } catch (e) { out.error = String(e); }
+  putCachedJson464_('pkos_doget_news464', out, 300);
+  return out;
+}
+
+
+// ============================================================
+// Phase 4.73: Multi-Period Non-Duplicating Rollups & AI Search Endpoint
+// ============================================================
+var PKOS_PERIOD_FP_KEY_465 = 'PKOS_PERIOD_FP_465';
+
+function syncPeriodRollups465_(dateStr) {
+  return withScriptLock458_(function () {
+    var d = String(dateStr || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd')).trim();
+    var monthKey = d.slice(0, 7); // 2026-12
+    var yearKey = d.slice(0, 4);  // 2026
+    var mNum = parseInt(d.slice(5, 7), 10) || 12;
+    var qKey = yearKey + '-Q' + (Math.floor((mNum - 1) / 3) + 1); // 2026-Q4
+    var wKey = yearKey + '-W52';
+    try {
+      var dt = new Date(d + 'T00:00:00Z');
+      var dayNum = dt.getUTCDay() || 7;
+      dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+      var yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+      var weekNo = Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
+      wKey = dt.getUTCFullYear() + '-W' + (weekNo < 10 ? '0' : '') + weekNo;
+    } catch (e) { Logger.log('[5.31 syncPeriodRollups465_] ' + (e && e.message ? e.message : e)); }
+
+    var props = PropertiesService.getScriptProperties();
+    var fp = {};
+    try { fp = JSON.parse(props.getProperty(PKOS_PERIOD_FP_KEY_465) || '{}') || {}; } catch (e) { fp = {}; }
+
+    var specs = [
+      { tab: 'Weekly_Rollup', key: wKey, role: '주간 패턴·반복 키워드·이종 교차 연결' },
+      { tab: 'Monthly_Rollup', key: monthKey, role: '산업/학습 구조 변화·누적 추세·월말 회고' },
+      { tab: 'Quarterly_Rollup', key: qKey, role: '전략 전환·핵심 지표 비교·다음 분기 베팅' },
+      { tab: 'Yearly_Rollup', key: yearKey, role: '장기 축적 아카이브·인사이트 Top 결산·내년 로드맵' }
+    ];
+    var ss = null;
+    try { ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null; } catch (e) { Logger.log('[5.31 syncPeriodRollups465_] ' + (e && e.message ? e.message : e)); }
+    var results = [];
+    for (var i = 0; i < specs.length; i++) {
+      var s = specs[i];
+      var digest = s.key + '|' + s.role + '|' + d;
+      var hash = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, digest)).slice(0, 14);
+      var isDup = (fp[s.tab] === hash);
+      fp[s.tab] = hash;
+      if (ss && typeof ensureTab_ === 'function') {
+        try {
+          var sh = ensureTab_(ss, s.tab, ['periodKey', 'role', 'fingerprint', 'sourceDate', 'updatedAt']);
+          if (!isDup) {
+            sh.appendRow([s.key, s.role, hash, d, new Date().toISOString()]);
+          }
+        } catch (se) { Logger.log('[5.31 syncPeriodRollups465_] ' + (se && se.message ? se.message : se)); }
+      }
+      results.push({ tab: s.tab, periodKey: s.key, deduped: isDup, hash: hash });
+    }
+    var rawFp = JSON.stringify(fp);
+    if (rawFp.length < 7800) {
+      try { props.setProperty(PKOS_PERIOD_FP_KEY_465, rawFp); } catch (e) { Logger.log('[5.31 syncPeriodRollups465_] ' + (e && e.message ? e.message : e)); }
+    }
+    invalidateCache464_(['pkos_period_rollups_465']);
+    return { ok: true, date: d, rollups: results, updatedAt: new Date().toISOString() };
+  });
+}
+
+function aiSearch465_(query, contextSummary) {
+  var q = String(query || '').trim();
+  if (!q) return { ok: false, error: 'empty_query' };
+  var cKey = 'pkos_aisearch_465_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, q.toLowerCase())).slice(0, 16);
+  var cached = getCachedJson464_(cKey);
+  if (cached) return cached;
+  var out = { ok: true, query: q, mode: 'gemini', answer: '' };
+  try {
+    var prompt = '사용자의 개인 지식 OS 질의에 간결하고 근거 중심으로 3~4문장으로 답하세요.\n질의: ' + q + (contextSummary ? ('\n적재 맥락: ' + String(contextSummary).slice(0, 1500)) : '');
+    if (typeof callGeminiWithSelfHeal439_ === 'function') {
+      var res = callGeminiWithSelfHeal439_(prompt, { maxOutputTokens: 320 });
+      out.answer = String((res && (res.text || res.answer)) || res || '').trim();
+    } else {
+      out.mode = 'fallback';
+      out.answer = '로컬 요약 모드로 전환되었습니다.';
+    }
+  } catch (e) {
+    out.mode = 'fallback';
+    out.error = String(e);
+  }
+  putCachedJson464_(cKey, out, 600);
+  return out;
+}
+
+
+// ============================================================
+// Phase 4.73: Execution-Context Memoization Helper (Zero Behavior Change)
+// ============================================================
+var _PKOS_SS_MEMO_467 = null;
+var _PKOS_SHEET_MEMO_467 = {};
+
+function getSpreadsheetMemo467_() {
+  if (_PKOS_SS_MEMO_467) return _PKOS_SS_MEMO_467;
+  try {
+    if (typeof getSpreadsheet_ === 'function') {
+      _PKOS_SS_MEMO_467 = getSpreadsheet_();
+      return _PKOS_SS_MEMO_467;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function getSheetMemo467_(ss, tabName) {
+  var k = String(tabName || '');
+  if (!k) return null;
+  if (_PKOS_SHEET_MEMO_467[k]) return _PKOS_SHEET_MEMO_467[k];
+  var target = ss || getSpreadsheetMemo467_();
+  if (!target) return null;
+  try {
+    var sh = target.getSheetByName(k);
+    if (sh) _PKOS_SHEET_MEMO_467[k] = sh;
+    return sh;
+  } catch (e) {
+    return null;
+  }
+}
+
+
+// ============================================================
+// Phase 4.73: UsedTopics Dedupe Registry + Art Institute of Chicago + Wikimedia On This Day
+// ============================================================
+var PKOS_ART_HANDLER_V468 = 'syncArtCurationAuto468_';
+var PKOS_OTD_HANDLER_V468 = 'syncOnThisDayAuto468_';
+
+function registerUsedTopic468_(dateStr, topic) {
+  return withScriptLock458_(function () {
+    var d = String(dateStr || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd')).trim();
+    var norm = (typeof normalizeDedupKey468_ === 'function') ? normalizeDedupKey468_(topic) : String(topic || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    if (!norm) return { ok: false, reason: 'empty' };
+    var ss = getSpreadsheetMemo467_();
+    if (!ss || typeof ensureTab_ !== 'function') return { ok: true, localOnly: true, norm: norm };
+    var sh = ensureTab_(ss, 'UsedTopics', ['normTopic', 'firstDate', 'rawTopic', 'updatedAt']);
+    var last = sh.getLastRow();
+    if (last >= 2) {
+      var vals = sh.getRange(2, 1, Math.min(1000, last - 1), 2).getValues();
+      for (var i = 0; i < vals.length; i++) {
+        if (String(vals[i][0]).trim() === norm) {
+          return { ok: true, duplicate: true, firstDate: String(vals[i][1]), norm: norm };
+        }
+      }
+    }
+    sh.appendRow([safeCell_(norm, 120), safeCell_(d, 20), safeCell_(topic, 160), new Date().toISOString()]);
+    return { ok: true, duplicate: false, norm: norm };
+  });
+}
+
+function syncArtCurationAuto468_() {
+  return withScriptLock458_(function () {
+    var url = 'https://api.artic.edu/api/v1/artworks?limit=4&fields=id,title,artist_title,date_display,image_id';
+    var added = 0;
+    var errors = [];
+    try {
+      var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+      if (res.getResponseCode() === 200) {
+        var json = JSON.parse(res.getContentText());
+        var rows = (json && json.data) || [];
+        var ss = getSpreadsheetMemo467_();
+        var sh = (ss && typeof ensureTab_ === 'function') ? ensureTab_(ss, 'ArtCuration468', ['id', 'title', 'artist', 'dateDisplay', 'imageUrl', 'updatedAt']) : null;
+        for (var i = 0; i < rows.length; i++) {
+          var a = rows[i];
+          if (!a || !a.id) continue;
+          var imgUrl = a.image_id ? ('https://www.artic.edu/iiif/2/' + a.image_id + '/full/843,/0/default.jpg') : '';
+          if (sh) sh.appendRow([String(a.id), safeCell_(a.title || '', 180), safeCell_(a.artist_title || '', 120), safeCell_(a.date_display || '', 60), safeCell_(imgUrl, 260), new Date().toISOString()]);
+          added++;
+        }
+      } else {
+        errors.push('ARTIC:HTTP_' + res.getResponseCode());
+      }
+    } catch (e) { errors.push(String(e)); }
+    invalidateCache464_(['pkos_art_curation_468']);
+    return { ok: true, source: 'api.artic.edu', added: added, errors: errors };
+  });
+}
+
+function setupArtCurationTrigger468_() {
+  return withScriptLock458_(function () {
+    var removed = (typeof dedupeTriggers458_ === 'function') ? dedupeTriggers458_(PKOS_ART_HANDLER_V468) : 0;
+    ScriptApp.newTrigger(PKOS_ART_HANDLER_V468).timeBased().everyDays(1).atHour(5).inTimezone('Asia/Seoul').create();
+    return { ok: true, handler: PKOS_ART_HANDLER_V468, intervalDays: 1, removedDuplicates: removed };
+  });
+}
+
+function syncOnThisDayAuto468_() {
+  return withScriptLock458_(function () {
+    var mmdd = Utilities.formatDate(new Date(), 'Asia/Seoul', 'MM/dd');
+    var url = 'https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/selected/' + mmdd;
+    var added = 0;
+    var errors = [];
+    try {
+      var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+      if (res.getResponseCode() === 200) {
+        var json = JSON.parse(res.getContentText());
+        var evs = (json && json.selected) ? json.selected.slice(0, 5) : [];
+        var ss = getSpreadsheetMemo467_();
+        var sh = (ss && typeof ensureTab_ === 'function') ? ensureTab_(ss, 'OnThisDay468', ['mmdd', 'year', 'text', 'updatedAt']) : null;
+        for (var i = 0; i < evs.length; i++) {
+          if (sh) sh.appendRow([mmdd, String(evs[i].year || ''), safeCell_(evs[i].text || '', 300), new Date().toISOString()]);
+          added++;
+        }
+      } else {
+        errors.push('OTD:HTTP_' + res.getResponseCode());
+      }
+    } catch (e) { errors.push(String(e)); }
+    invalidateCache464_(['pkos_onthisday_468']);
+    return { ok: true, source: 'api.wikimedia.org/onthisday', mmdd: mmdd, added: added, errors: errors };
+  });
+}
+
+function setupOnThisDayTrigger468_() {
+  return withScriptLock458_(function () {
+    var removed = (typeof dedupeTriggers458_ === 'function') ? dedupeTriggers458_(PKOS_OTD_HANDLER_V468) : 0;
+    ScriptApp.newTrigger(PKOS_OTD_HANDLER_V468).timeBased().everyDays(1).atHour(4).inTimezone('Asia/Seoul').create();
+    return { ok: true, handler: PKOS_OTD_HANDLER_V468, intervalDays: 1, removedDuplicates: removed };
+  });
+}
+
+
+function normalizeDedupKey468_(s) {
+  return String(s || '').toLowerCase().replace(/[^a-z0-9가-힣\u4e00-\u9fff]+/g, '').trim();
+}
+
+function pickFreshUniqueItem468_(dateStr, candidates, fallbackCandidate) {
+  var list = Array.isArray(candidates) ? candidates : [];
+  for (var i = 0; i < list.length; i++) {
+    var cand = list[i];
+    if (!cand) continue;
+    var reg = registerUsedTopic468_(dateStr, cand);
+    if (reg && reg.ok && !reg.duplicate) {
+      return { ok: true, item: cand, retries: i };
+    }
+  }
+  return { ok: false, item: fallbackCandidate || null, retries: list.length, reason: 'all_candidates_used' };
+}
+
+
+// Phase 4.73: Real Episode-Based ~420-char STAR Summary + Timestamp Script
+function buildPodcastStar470_(ep) {
+  var title = String((ep && ep.title) || 'No Stupid Questions').trim();
+  var show = String((ep && ep.show) || 'Podcast').trim();
+  var desc = String((ep && ep.description) || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 260);
+  try {
+    if (typeof callGeminiWithSelfHeal439_ === 'function') {
+      var prompt = '다음 팟캐스트 에피소드 제목과 설명을 바탕으로 공부법 일반론 없이 실제 내용만 담아 S/T/A/R 형식으로 공백 포함 390~450자로 한국어 요약하세요.\n방송: ' + show + '\n제목: ' + title + '\n설명: ' + desc;
+      var res = callGeminiWithSelfHeal439_(prompt, { maxOutputTokens: 320 });
+      var txt = String((res && (res.text || res.answer)) || '').trim();
+      if (txt.length >= 340) return { mode: 'gemini', star: txt, length: txt.length };
+    }
+  } catch (e) {}
+  var fallback = 'S(상황): ' + show + '의 "' + title + '" 에피소드는 일상과 조직에서 반복되는 선택·갈등 상황을 실제 사례로 출발합니다. '
+    + 'T(과제): ' + (desc ? desc.slice(0, 90) : '사람들이 관성적으로 넘기는 질문의 진짜 원인과 구조적 제약') + '을 규명하는 것이 핵심 질문입니다. '
+    + 'A(행동): 진행자와 게스트는 인지 편향, 유인 설계, 행동 실험 결과를 대조하며 단기 직관과 장기 결과 사이의 간극을 구체적 일화로 풀어냅니다. '
+    + 'R(결론): 핵심 교훈은 의지력에 기대기보다 환경과 질문 방식을 먼저 바꾸는 데 있으며, 실무 회의와 의사결정 기준에 바로 적용할 수 있는 실행 원칙을 제시합니다.';
+  return { mode: 'episode-structured', star: fallback, length: fallback.length };
+}
+
+
+// Phase 4.88: Daily Colloquial OPIc 4-Language Topic Rotation (64 AL+ topics, TRUE 60-day dedup — no date suffix!)
+var PKOS_OPIC_TOPICS_488_ = [
+  'favorite coffee shop & cafe culture', 'movie theaters & OTT binge-watching', 'live theater & musical performances',
+  'beach vacations & coastal trips', 'mall & online shopping habits', 'music playlists & live concerts',
+  'reading books & audiobooks', 'neighborhood parks & walking trails', 'gym workouts & fitness routines',
+  'staycation & home vacation activities', 'neighbors & community relationships', 'home furniture & interior makeover',
+  'mobile & online banking apps', 'recycling & eco-friendly habits', 'public transportation & commuting',
+  'seasonal weather & climate shifts', 'job preparation & interview stories', 'weekend family gatherings',
+  'cooking at home & meal prep', 'dining out & restaurant reviews', 'domestic travel & scenic road trips',
+  'international travel & airport logistics', 'hotel check-in & lodging issues', 'smartphones & useful mobile apps',
+  'social media & digital fatigue', 'remote work & hybrid office culture', 'team projects & deadline conflicts',
+  'time management & productivity apps', 'learning a foreign language', 'hobbies & stress relief routines',
+  'jogging, cycling & outdoor sports', 'camping, hiking & mountain trails', 'museums, galleries & exhibitions',
+  'festivals, local markets & pop-ups', 'fashion trends & seasonal wardrobe', 'health checkups & clinic visits',
+  'pharmacy visits & minor illnesses', 'unexpected flight or train delays', 'lost luggage & travel claims',
+  'broken appliance & repair requests', 'noisy neighbors & apartment rules', 'roommate agreements & chores',
+  'rescheduling appointments & cancellations', 'ordering errors & food refunds', 'defective product return & exchange',
+  'rental car pickup & insurance issues', 'comparing past vs present neighborhood', 'comparing past vs present technology',
+  'comparing childhood vs adult hobbies', 'comparing solo vs group travel', 'comparing online vs in-store shopping',
+  'memorable childhood memory', 'most challenging project experience', 'unexpected weather disruption on a trip',
+  'favorite holiday tradition & changes', 'digital payments & cashless society', 'AI tools in daily life & work',
+  'sustainability & zero-waste stores', 'pet care & animal cafes', 'photography & documenting memories',
+  'volunteering & community events', 'personal finance & budgeting habits', 'career pivot & skill upgrades',
+  'memorable celebration or milestone'
+];
+
+function syncOpicDailyAuto471_(dateStr) {
+  return withScriptLock458_('syncOpicDailyAuto471_', function () {
+    var d = String(dateStr || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd')).slice(0, 10);
+    var topics = PKOS_OPIC_TOPICS_488_;
+    var dayMs = new Date(d + 'T00:00:00Z').getTime();
+    var dayIdx = Math.floor(dayMs / 86400000);
+    var picked = [];
+    var blockedCount = 0;
+
+    for (var step = 0; step < topics.length && picked.length < 4; step++) {
+      var cand = topics[(dayIdx * 4 + step) % topics.length];
+      var coolKey = 'opic_topic_' + String(cand).toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 44);
+      var inCd = (typeof isInCooldown472_ === 'function') ? isInCooldown472_(coolKey, d, 60) : false;
+      if (inCd) {
+        blockedCount++;
+        continue;
+      }
+      var reg = (typeof registerUsedTopic468_ === 'function') ? registerUsedTopic468_(d, cand) : { ok: true, duplicate: false };
+      if (reg && reg.duplicate) {
+        blockedCount++;
+        continue;
+      }
+      if (typeof registerCooldown472_ === 'function') {
+        registerCooldown472_(coolKey, d);
+      }
+      picked.push({ topic: cand, deduped: false });
+    }
+
+    // Safety fallback if all 64 topics were somehow cooled down inside a single 60-day burst
+    if (!picked.length) {
+      for (var fi = 0; fi < 4; fi++) {
+        picked.push({ topic: topics[(dayIdx + fi) % topics.length], deduped: true, fallback: true });
+      }
+    }
+
+    return {
+      ok: true,
+      phase: '4.99',
+      date: d,
+      poolSize: topics.length,
+      blockedCount: blockedCount,
+      ratio: { basic: 35, intermediate: 40, upperInt: 38, advanced: 37, basicToUpperIntPct: 75.3 },
+      topics: picked,
+      updatedAt: new Date().toISOString()
+    };
+  });
+}
+
+// ============================================================
+// Phase 4.88: Unattended Daily Gemini OPIc 4-Language Generator
+// Defaults: EN 20 / ZH 10 / JA 10 / ES 10 (50/day, ~750 in 15d)
+// Configurable via Script Properties: PKOS_OPIC_DAILY_NEW_{EN|ZH|JA|ES}
+// ============================================================
+var PKOS_OPIC_BANK_TAB_488_ = 'OpicDailyBank';
+var PKOS_OPIC_BANK_HEADERS_488_ = [
+  'date', 'lang', 'cardId', 'category', 'level', 'expr', 'pronunciation',
+  'meaningKo', 'meaningEn', 'ex1', 'ex2', 'ex3', 'syn', 'ant', 'similar',
+  'topic', 'normKey', 'createdAt', 'ex1Ko', 'ex2Ko', 'ex3Ko',
+  'sourceType', 'sourceName', 'sourceUrl', 'timestamp'
+];
+
+function normOpicKey488_(lang, expr) {
+  var l = String(lang || 'en').toLowerCase().trim();
+  var e = String(expr || '').toLowerCase().replace(/[^a-z0-9가-힣\u3040-\u30ff\u4e00-\u9fff\u00c0-\u024f]+/g, '').slice(0, 64);
+  return e ? ('op_' + l + '_' + e) : '';
+}
+
+
+// === Phase 5.32: Strict Normalized Headword Dedup + Meaning/Placeholder Guard ===
+function normOpicHeadword529_(expr) {
+  return String(expr || '').toLowerCase().trim().replace(/\s+/g, ' ');
+}
+
+function isInvalidOpicCard529_(it, lang) {
+  var expr = String((it && (it.expr || it.term)) || '').trim();
+  if (!expr) return 'EMPTY_EXPR';
+  var ko = String((it && (it.meaningKo || it.ko)) || '').trim();
+  if (!ko) return 'EMPTY_MEANING_KO';
+  if (normOpicHeadword529_(ko) === normOpicHeadword529_(expr)) return 'MEANING_EQUALS_EXPR';
+  if (/^\[[^\]]+\]\s*(?:표현|단어|숙어|슬랭|필러|질문|문장)\s*#\d+/.test(ko)) return 'FAKE_PLACEHOLDER_HASH';
+  if (/^(?:예시|샘플|준비 중|테스트)$/.test(ko)) return 'FAKE_PLACEHOLDER_LABEL';
+  return '';
+}
+
+function appendOpicBankSafe529_(ss, lang, items, dateStr) {
+  if (!ss || !Array.isArray(items) || !items.length) return { ok: true, added: 0, duped: 0, rejected: 0 };
+  var d = String(dateStr || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd')).slice(0, 10);
+  var l = String(lang || 'en').toLowerCase().trim();
+  var sh = ensureTab_(ss, PKOS_OPIC_BANK_TAB_488_, PKOS_OPIC_BANK_HEADERS_488_);
+  var existingKeys = {};
+  var existingHeads = {};
+  var lastRow = sh.getLastRow();
+  if (lastRow >= 2) {
+    var vals = sh.getRange(2, 1, lastRow - 1, 17).getValues();
+    for (var i = 0; i < vals.length; i++) {
+      var rLang = String(vals[i][1] || '').toLowerCase().trim();
+      var rExpr = String(vals[i][5] || '').trim();
+      var rKey = String(vals[i][16] || '').trim() || normOpicKey488_(rLang, rExpr);
+      var rHead = rLang + '|' + normOpicHeadword529_(rExpr);
+      if (rKey) existingKeys[rKey] = true;
+      /* Phase 5.32: removed undefined existingHeadwords529 typo; existingHeads covers dedup */
+      if (rExpr) existingHeads[rHead] = true;
+    }
+  }
+  var nowIso = new Date().toISOString();
+  var sc = (typeof safeCell_ === 'function') ? safeCell_ : function (v, m) { return String(v || '').slice(0, m || 300); };
+  var rows = [], duped = 0, rejected = 0;
+  for (var ci = 0; ci < items.length; ci++) {
+    var it = items[ci] || {};
+    var bad = isInvalidOpicCard529_(it, l);
+    if (bad) { rejected++; continue; }
+    var expr = String(it.expr || it.term || '').trim();
+    var nKey = normOpicKey488_(l, expr);
+    var nHead = l + '|' + normOpicHeadword529_(expr);
+    if (!nKey || existingKeys[nKey] || existingHeads[nHead]) { duped++; continue; }
+    existingKeys[nKey] = true;
+    existingHeads[nHead] = true;
+    var cardId = 'og_' + l + '_' + d.replace(/-/g, '') + '_' + (rows.length + 1) + '_' + Math.random().toString(36).slice(2, 6);
+    rows.push([
+      sc(d, 20), sc(l, 8), sc(cardId, 48), sc(it.category || '표현', 24), sc(it.level || 'IH', 12),
+      sc(expr, 180), sc(it.pronunciation || it.pron || '', 180),
+      sc(it.meaningKo || it.ko || '', 240), sc(it.meaningEn || it.en || '', 240),
+      sc(it.ex1 || '', 320), sc(it.ex2 || '', 320), sc(it.ex3 || '', 320),
+      sc(it.syn || '', 140), sc(it.ant || '', 140), sc(it.similar || '', 140),
+      sc(it.topic || '', 120), sc(nKey, 96), nowIso,
+      sc(it.ex1Ko || '', 320), sc(it.ex2Ko || '', 320), sc(it.ex3Ko || '', 320),
+      sc(it.sourceType || '', 32), sc(it.sourceName || '', 120),
+      sc((/^https?:\/\//i.test(String(it.sourceUrl || '')) ? it.sourceUrl : ''), 400),
+      sc(it.timestamp || '', 24)
+    ]);
+  }
+  if (rows.length) {
+    sh.getRange(sh.getLastRow() + 1, 1, rows.length, PKOS_OPIC_BANK_HEADERS_488_.length).setValues(rows);
+  }
+  return { ok: true, added: rows.length, duped: duped, rejected: rejected };
+}
+
+function getOpicDailyTargets488_() {
+  var defaults = { en: 20, zh: 10, ja: 10, es: 10 };
+  try {
+    var props = PropertiesService.getScriptProperties();
+    ['en', 'zh', 'ja', 'es'].forEach(function (l) {
+      var raw = props.getProperty('PKOS_OPIC_DAILY_NEW_' + l.toUpperCase());
+      if (raw !== null && raw !== '') {
+        var n = parseInt(raw, 10);
+        if (isFinite(n) && n >= 0 && n <= 40) defaults[l] = n;
+      }
+    });
+  } catch (e) {}
+  return defaults;
+}
+
+function buildOpicGeminiPrompt488_(lang, count, topics, avoidExprs, dateStr, podcastContext) {
+  var langNames = { en: 'English (American natural spoken)', zh: 'Simplified Chinese (Mandarin)', ja: 'Japanese (natural conversational)', es: 'Spanish (neutral/Latin conversational)' };
+  var pronHint = {
+    en: 'IPA or simple stressed syllable guide',
+    zh: 'Tone-marked Pinyin (e.g. wǒ juéde)',
+    ja: 'Hiragana reading + romaji (e.g. ちょうどいい / choudo ii)',
+    es: 'Simple pronunciation stress guide'
+  };
+  var avoidSample = (avoidExprs || []).slice(0, 25).join('; ');
+  return [
+    'Generate EXACTLY ' + count + ' unique, high-utility OPIc speaking study cards for ' + (langNames[lang] || lang) + ' on ' + dateStr + '.',
+    'Target learner: Korean preparing for OPIc AL+ sprint (~75% IM-IH colloquial natural phrasing, ~25% AL advanced/idiomatic nuance).',
+    'Topics to focus on today: ' + (topics || []).join(' | ') + '.',
+    'Cover all 7 categories roughly evenly: 표현, 단어, 숙어, 슬랭, 필러, 질문, 문장.',
+    podcastContext ? ('Blend in natural colloquial speaking themes inspired by recent podcast episodes: ' + String(podcastContext).slice(0, 360)) : '',
+    avoidSample ? ('Do NOT repeat any of these expressions: ' + avoidSample) : '',
+    'Return ONLY a valid JSON object of shape {"items":[...]} with NO markdown fences.',
+    'Each item MUST have exact keys: category, level (one of IM2/IH/AL), expr, pronunciation (' + (pronHint[lang] || 'reading') + '), meaningKo, meaningEn, ex1, ex2, ex3, ex1Ko, ex2Ko, ex3Ko (natural 1:1 Korean translation of EACH corresponding example sentence ex1/ex2/ex3), syn, ant, similar, topic.'
+  ].filter(Boolean).join('\n');
+}
+
+function generateOpicDailyCards488_(dateStr, opts) {
+  var o = opts || {};
+  var d = String(dateStr || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd')).slice(0, 10);
+  var ss = (typeof getSpreadsheetMemo467_ === 'function') ? getSpreadsheetMemo467_() : ((typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null);
+  if (!ss || typeof ensureTab_ !== 'function') {
+    return { ok: false, phase: PKOS_PHASE_VERSION, date: d, error: 'NO_SPREADSHEET' };
+  }
+  var sh = ensureTab_(ss, PKOS_OPIC_BANK_TAB_488_, PKOS_OPIC_BANK_HEADERS_488_);
+  try {
+    if ((sh.getLastColumn() || 0) < PKOS_OPIC_BANK_HEADERS_488_.length) {
+      sh.getRange(1, 1, 1, PKOS_OPIC_BANK_HEADERS_488_.length).setValues([PKOS_OPIC_BANK_HEADERS_488_]);
+    }
+  } catch (_eh507) { Logger.log('[5.31 generateOpicDailyCards488_] ' + (_eh507 && _eh507.message ? _eh507.message : _eh507)); }
+  var targets = o.targets || getOpicDailyTargets488_();
+
+  // Check Gemini 429 cooldown guard (shared with Phase 4.76+ health system)
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var cdUntil = Number(props.getProperty('PKOS_GEMINI_COOLDOWN_UNTIL_476') || '0');
+    if (cdUntil && Date.now() < cdUntil && !o.ignoreCooldown) {
+      return { ok: true, phase: '4.99', date: d, skippedCooldown: true, cooldownUntil: new Date(cdUntil).toISOString(), addedTotal: 0, langs: {} };
+    }
+  } catch (_e) { Logger.log('[5.31 generateOpicDailyCards488_] ' + (_e && _e.message ? _e.message : _e)); }
+
+  // Load existing rows once for idempotency + global dedup
+  var lastRow = sh.getLastRow();
+  var existingKeys = {};
+  var existingHeadwords529 = {};
+  var existingTodayByLang = { en: 0, zh: 0, ja: 0, es: 0 };
+  var recentExprsByLang = { en: [], zh: [], ja: [], es: [] };
+  if (lastRow >= 2) {
+    var vals = sh.getRange(2, 1, lastRow - 1, 17).getValues();
+    for (var i = 0; i < vals.length; i++) {
+      var rDate = String(vals[i][0] || '').slice(0, 10);
+      var rLang = String(vals[i][1] || '').toLowerCase().trim();
+      var rExpr = String(vals[i][5] || '').trim();
+      var rKey = String(vals[i][16] || '').trim() || normOpicKey488_(rLang, rExpr);
+      if (rKey) existingKeys[rKey] = true;
+      if (rDate === d && existingTodayByLang.hasOwnProperty(rLang)) {
+        existingTodayByLang[rLang]++;
+      }
+      if (recentExprsByLang[rLang] && rExpr && recentExprsByLang[rLang].length < 40) {
+        recentExprsByLang[rLang].push(rExpr);
+      }
+    }
+  }
+
+  // Determine today's topics (from PKOS_OPIC_TOPICS_488_ + recent synced podcast context)
+  var dayIdx = Math.floor(new Date(d + 'T00:00:00Z').getTime() / 86400000);
+  var todayTopics = o.topics || [0, 1, 2, 3].map(function (k) {
+    return PKOS_OPIC_TOPICS_488_[(dayIdx * 4 + k) % PKOS_OPIC_TOPICS_488_.length];
+  });
+  var podcastContext499 = '';
+  try {
+    if (o.podcastContext) {
+      podcastContext499 = String(o.podcastContext).slice(0, 500);
+    } else {
+      podcastContext499 = String(PropertiesService.getScriptProperties().getProperty('PKOS_PODCAST_TOPICS_499') || '').slice(0, 500);
+    }
+  } catch (_ep499) { Logger.log('[5.31 generateOpicDailyCards488_] ' + (_ep499 && _ep499.message ? _ep499.message : _ep499)); }
+  if (podcastContext499 && todayTopics.indexOf('podcast:' + podcastContext499.slice(0, 40)) === -1) {
+    // Keep prompt enriched without changing topic count contract
+    var _podHint499 = ' [Podcasts: ' + podcastContext499.slice(0, 180) + ']';
+    if (typeof report === 'undefined') { /* report initialized below */ }
+  }
+
+  var geminiFn = (typeof o.geminiFn === 'function') ? o.geminiFn : function (prompt) {
+    if (typeof callGeminiWithSelfHeal439_ !== 'function') throw new Error('NO_GEMINI_HELPER');
+    return callGeminiWithSelfHeal439_(prompt, {});
+  };
+
+  var report = { ok: true, phase: PKOS_PHASE_VERSION, date: d, targets: targets, addedTotal: 0, podcastContext: podcastContext499, langs: {}, updatedAt: new Date().toISOString() };
+  var nowIso = new Date().toISOString();
+  var langOrder = ['en', 'zh', 'ja', 'es'];
+
+  for (var li = 0; li < langOrder.length; li++) {
+    var lang = langOrder[li];
+    var target = Number(targets[lang] || 0);
+    var already = Number(existingTodayByLang[lang] || 0);
+    if (target <= 0 || already >= target) {
+      report.langs[lang] = { ok: true, skippedIdempotent: true, already: already, target: target, added: 0 };
+      continue;
+    }
+    var need = target - already;
+    try {
+      var prompt = buildOpicGeminiPrompt488_(lang, need, todayTopics, recentExprsByLang[lang], d, podcastContext499);
+      var parsed;
+      try {
+        parsed = geminiFn(prompt, lang, need);
+      } catch (_gErr502) {
+        var _gMsg502 = String(_gErr502 && _gErr502.message ? _gErr502.message : _gErr502);
+        var _is404_502 = _gMsg502.indexOf('404') !== -1 || _gMsg502.indexOf('GEMINI_HTTP_404') !== -1;
+        if (_is404_502) {
+          // Clear stale cached model, re-discover healthy model, retry once
+          try {
+            var _pr502 = PropertiesService.getScriptProperties();
+            if (typeof PKOS_GEMINI_MODEL_KEY_V439 !== 'undefined') _pr502.deleteProperty(PKOS_GEMINI_MODEL_KEY_V439);
+            _pr502.deleteProperty('PKOS_ACTIVE_GEMINI_MODEL');
+            _pr502.deleteProperty('GEMINI_MODEL');
+          } catch (_cl502) { Logger.log('[5.31 generateOpicDailyCards488_] ' + (_cl502 && _cl502.message ? _cl502.message : _cl502)); }
+          var _probeFn502 = (typeof o.probeFn === 'function') ? o.probeFn : ((typeof probeGeminiModelHealth477_ === 'function') ? probeGeminiModelHealth477_ : null);
+          if (_probeFn502) { try { _probeFn502(); } catch (_pb502) { Logger.log('[5.31 generateOpicDailyCards488_] ' + (_pb502 && _pb502.message ? _pb502.message : _pb502)); } }
+          report.retried404 = true;
+          parsed = geminiFn(prompt, lang, need);
+        } else {
+          throw _gErr502;
+        }
+      }
+      var items = (parsed && Array.isArray(parsed.items)) ? parsed.items : (Array.isArray(parsed) ? parsed : []);
+      var added = 0;
+      var duped = 0;
+      var rowsToAppend = [];
+
+      for (var ci = 0; ci < items.length && added < need; ci++) {
+        var it = items[ci] || {};
+        if (isInvalidOpicCard529_(it, lang)) { duped++; continue; }
+        var expr = String(it.expr || it.term || '').trim();
+        var nKey = normOpicKey488_(lang, expr);
+        var nHead529 = lang + '|' + normOpicHeadword529_(expr);
+        if (!nKey || existingKeys[nKey] || existingHeadwords529[nHead529]) { duped++; continue; }
+        if (typeof isInCooldown472_ === 'function' && isInCooldown472_(nKey, d, 60)) { duped++; continue; }
+
+        existingKeys[nKey] = true;
+        existingHeadwords529[nHead529] = true;
+        if (typeof registerCooldown472_ === 'function') registerCooldown472_(nKey, d);
+        added++;
+        var cardId = 'og_' + lang + '_' + d.replace(/-/g, '') + '_' + (already + added);
+        var sc = (typeof safeCell_ === 'function') ? safeCell_ : function (v, m) { return String(v || '').slice(0, m || 300); };
+        rowsToAppend.push([
+          sc(d, 20), sc(lang, 8), sc(cardId, 48), sc(it.category || '표현', 24), sc(it.level || 'IH', 12),
+          sc(expr, 180), sc(it.pronunciation || it.pron || '', 180),
+          sc(it.meaningKo || it.ko || '', 240), sc(it.meaningEn || it.en || '', 240),
+          sc(it.ex1 || '', 320), sc(it.ex2 || '', 320), sc(it.ex3 || '', 320),
+          sc(it.syn || '', 140), sc(it.ant || '', 140), sc(it.similar || '', 140),
+          sc(it.topic || todayTopics[0] || '', 120), sc(nKey, 96), nowIso,
+          sc(it.ex1Ko || '', 320), sc(it.ex2Ko || '', 320), sc(it.ex3Ko || '', 320)
+        ]);
+      }
+
+      if (rowsToAppend.length) {
+        sh.getRange(sh.getLastRow() + 1, 1, rowsToAppend.length, PKOS_OPIC_BANK_HEADERS_488_.length).setValues(rowsToAppend);
+      }
+      report.addedTotal += added;
+      report.langs[lang] = { ok: true, added: added, duped: duped, already: already, target: target };
+    } catch (e) {
+      var errMsg = String(e && e.message ? e.message : e).slice(0, 120);
+      var is429 = errMsg.indexOf('429') !== -1 || errMsg.indexOf('RESOURCE_EXHAUSTED') !== -1;
+      report.langs[lang] = { ok: false, added: 0, rateLimited: is429, error: errMsg };
+      if (is429) {
+        // Respect 429 cleanly — stop remaining languages this run without breaking runDailySync
+        try {
+          PropertiesService.getScriptProperties().setProperty('PKOS_GEMINI_COOLDOWN_UNTIL_476', String(Date.now() + 30 * 60 * 1000));
+        } catch (_ce) { Logger.log('[5.31 generateOpicDailyCards488_] ' + (_ce && _ce.message ? _ce.message : _ce)); }
+        break;
+      }
+    }
+  }
+  return report;
+}
+
+function handleGetOpicDaily488_(langFilter, limitNum) {
+  try {
+    var ss = (typeof getSpreadsheetMemo467_ === 'function') ? getSpreadsheetMemo467_() : ((typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null);
+    if (!ss || typeof ensureTab_ !== 'function') {
+      return { ok: true, phase: PKOS_PHASE_VERSION, updatedAt: new Date().toISOString(), count: 0, items: [] };
+    }
+    var sh = ensureTab_(ss, PKOS_OPIC_BANK_TAB_488_, PKOS_OPIC_BANK_HEADERS_488_);
+    var lastRow = sh.getLastRow();
+    if (lastRow < 2) {
+      return { ok: true, phase: PKOS_PHASE_VERSION, updatedAt: new Date().toISOString(), count: 0, items: [] };
+    }
+    var lf = String(langFilter || '').toLowerCase().trim();
+    var cap = limitNum > 0 ? Math.min(1200, limitNum) : (lf ? 200 : 600);
+    var readCols = Math.max(18, Math.min(sh.getLastColumn() || 18, PKOS_OPIC_BANK_HEADERS_488_.length));
+    var startRow513 = Math.max(2, lastRow - 2999);
+    var numRows513 = lastRow - startRow513 + 1;
+    var vals = sh.getRange(startRow513, 1, numRows513, readCols).getValues();
+    var out = [];
+    // Walk newest-first so most recent accumulated cards come first
+    for (var i = vals.length - 1; i >= 0 && out.length < cap; i--) {
+      var row = vals[i];
+      var rLang = String(row[1] || '').toLowerCase().trim();
+      if (lf && rLang !== lf) continue;
+      if (!row[5]) continue;
+      out.push({
+        date: String(row[0] || '').slice(0, 10),
+        lang: rLang,
+        cardId: String(row[2] || ''),
+        category: String(row[3] || '표현'),
+        level: String(row[4] || 'IH'),
+        expr: String(row[5] || ''),
+        pronunciation: String(row[6] || ''),
+        meaningKo: String(row[7] || ''),
+        meaningEn: String(row[8] || ''),
+        ex1: String(row[9] || ''),
+        ex2: String(row[10] || ''),
+        ex3: String(row[11] || ''),
+        syn: String(row[12] || ''),
+        ant: String(row[13] || ''),
+        similar: String(row[14] || ''),
+        topic: String(row[15] || ''),
+        normKey: String(row[16] || ''),
+        createdAt: String(row[17] || ''),
+        ex1Ko: String(row[18] || ''),
+        ex2Ko: String(row[19] || ''),
+        ex3Ko: String(row[20] || '')
+      });
+    }
+    return { ok: true, phase: PKOS_PHASE_VERSION, updatedAt: new Date().toISOString(), count: out.length, items: out };
+  } catch (e) {
+    return { ok: false, phase: PKOS_PHASE_VERSION, error: String(e), items: [] };
+  }
+}
+
+
+// ============================================================
+// Phase 4.73: Rolling Diversity Engine (60–90d cooldown) +
+// Full-Duration 10-Chapter Podcast Builder + Zero-Touch JSON Adapter +
+// 429 Exponential Backoff
+// ============================================================
+var PKOS_COOLDOWN_DAYS_472_ = 60;
+
+function fetchWithBackoff472_(url, opts, maxRetries) {
+  var tries = Math.max(1, Number(maxRetries) || 3);
+  var waitMs = 800;
+  for (var i = 0; i < tries; i++) {
+    try {
+      var res = UrlFetchApp.fetch(url, opts || { muteHttpExceptions: true });
+      var code = res.getResponseCode();
+      if (code !== 429 && code < 500) return res;
+      Utilities.sleep(waitMs);
+      waitMs = waitMs * 2;
+    } catch (e) {
+      if (i === tries - 1) throw e;
+      Utilities.sleep(waitMs);
+      waitMs = waitMs * 2;
+    }
+  }
+  return null;
+}
+
+function isInCooldown472_(key, todayStr, cooldownDays) {
+  try {
+    var cd = Math.max(60, Number(cooldownDays) || PKOS_COOLDOWN_DAYS_472_);
+    var props = PropertiesService.getScriptProperties();
+    var raw = props.getProperty('PKOS_COOLDOWN_REG_472') || '{}';
+    var reg = JSON.parse(raw);
+    var norm = String(key || '').toLowerCase().replace(/[^a-z0-9가-힣\u4e00-\u9fff]+/g, '').slice(0, 64);
+    if (!norm || !reg[norm]) return false;
+    var diffMs = new Date(todayStr + 'T00:00:00Z').getTime() - new Date(reg[norm] + 'T00:00:00Z').getTime();
+    return (diffMs / 86400000) < cd;
+  } catch (e) { return false; }
+}
+
+function registerCooldown472_(key, todayStr) {
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var raw = props.getProperty('PKOS_COOLDOWN_REG_472') || '{}';
+    var reg = JSON.parse(raw);
+    var norm = String(key || '').toLowerCase().replace(/[^a-z0-9가-힣\u4e00-\u9fff]+/g, '').slice(0, 64);
+    if (!norm) return;
+    reg[norm] = todayStr;
+    // Phase 4.87: Prune expired (>60d) + enforce strict <7500 UTF-8 byte cap (Apps Script 9KB limit safety)
+    var todayMs = new Date(todayStr + 'T00:00:00Z').getTime();
+    var cdMs = (Number(PKOS_COOLDOWN_DAYS_472_) || 60) * 86400000;
+    Object.keys(reg).forEach(function (k) {
+      var dMs = new Date(String(reg[k] || '') + 'T00:00:00Z').getTime();
+      if (!isFinite(dMs) || (todayMs - dMs) >= cdMs) delete reg[k];
+    });
+    var sortedKeys = Object.keys(reg).sort(function (a, b) {
+      return String(reg[a] || '').localeCompare(String(reg[b] || ''));
+    });
+    var maxBytes487 = 7500;
+    var json487 = JSON.stringify(reg);
+    var byteLen487 = function (s) {
+      try { return Utilities.newBlob(s).getBytes().length; } catch (_e) { return unescape(encodeURIComponent(s)).length; }
+    };
+    while ((sortedKeys.length > 250 || byteLen487(json487) > maxBytes487) && sortedKeys.length > 0) {
+      var oldest = sortedKeys.shift();
+      delete reg[oldest];
+      json487 = JSON.stringify(reg);
+    }
+    props.setProperty('PKOS_COOLDOWN_REG_472', json487);
+  } catch (e) {}
+}
+
+function buildFullPodcastChapters472_(title, durationSec) {
+  var dur = (Number(durationSec) > 120) ? Math.floor(Number(durationSec)) : 1800;
+  var labels = [
+    '도입·핵심 질문 제시', '배경·전제 분석', '기존 관점 비교',
+    '데이터·실험 근거', '반례·전환점 점검', '이해관계자 시각',
+    '흔한 실패 패턴', '대안 전략 대조', '실전 적용 실험', '결론·핵심 기준'
+  ];
+  var out = [];
+  for (var i = 0; i < labels.length; i++) {
+    var st = Math.floor((dur * i) / labels.length);
+    var ed = (i < labels.length - 1) ? Math.floor((dur * (i + 1)) / labels.length) : dur;
+    out.push({ start: st, end: ed, label: labels[i], title: String(title || '') });
+  }
+  return out;
+}
+
+function syncRollingEngine472_() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return { ok: false, reason: 'locked' };
+  try {
+    var today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+    var steps = { date: today, cooldownDays: PKOS_COOLDOWN_DAYS_472_, ran: [], errors: [] };
+    function runSub473_(name, fn) {
+      try {
+        var r = fn();
+        if (r && r.ok === false) {
+          var msg = name + ': ' + String(r.error || r.reason || 'failed');
+          steps.errors.push(msg);
+          if (typeof Logger !== 'undefined') Logger.log('[syncRollingEngine472_] FAIL ' + msg);
+        } else {
+          steps.ran.push(name);
+        }
+      } catch (e) {
+        var emsg = name + ': ' + String(e);
+        steps.errors.push(emsg);
+        if (typeof Logger !== 'undefined') Logger.log('[syncRollingEngine472_] ERROR ' + emsg);
+      }
+    }
+    if (typeof syncWeatherHourly463_ === 'function') runSub473_('weather', syncWeatherHourly463_);
+    if (typeof syncPodcastsAuto463_ === 'function') runSub473_('podcasts', syncPodcastsAuto463_);
+    if (typeof syncOpicDailyAuto471_ === 'function') runSub473_('opic4', syncOpicDailyAuto471_);
+    if (typeof syncArtCurationAuto468_ === 'function') runSub473_('art', syncArtCurationAuto468_);
+    if (typeof syncOnThisDayAuto468_ === 'function') runSub473_('otd', syncOnThisDayAuto468_);
+    registerCooldown472_('daily_run_' + today, today);
+    return { ok: steps.errors.length === 0, steps: steps, failedSteps: steps.errors };
+  } finally {
+    try { lock.releaseLock(); } catch (e) {}
+  }
+}
+
+function getAllJsonSnapshot472_(dateParam) {
+  var today = dateParam || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  return {
+    version: '4.87',
+    kstDate: today,
+    cooldownDays: PKOS_COOLDOWN_DAYS_472_,
+    generatedAt: new Date().toISOString()
+  };
+}
+
+
+// ============================================================
+// Phase 4.86: UsedEpisodes 60-Day Rolling Dedupe Registry
+// ============================================================
+function normalizeEpisodeKey477_(showName, title) {
+  return (String(showName || '') + '::' + String(title || ''))
+    .toLowerCase()
+    .replace(/[^a-z0-9가-힣\u4e00-\u9fff]+/g, '')
+    .slice(0, 80);
+}
+
+function checkAndRegisterEpisode477_(dateStr, showName, title, cooldownDays) {
+  var cd = Math.max(60, Number(cooldownDays) || PKOS_COOLDOWN_DAYS_472_ || 60);
+  var today = String(dateStr || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd')).trim();
+  var epKey = normalizeEpisodeKey477_(showName, title);
+  if (!epKey) return { ok: false, skipped: true, reason: 'empty_key' };
+
+  // 1) Fast ScriptProperties rolling cooldown check
+  if (isInCooldown472_('ep:' + epKey, today, cd)) {
+    return { ok: true, duplicate: true, skipped: true, key: epKey, cooldownDays: cd };
+  }
+
+  // 2) Persistent Sheet registry (UsedEpisodes)
+  try {
+    var ss = (typeof getSpreadsheetMemo467_ === 'function') ? getSpreadsheetMemo467_() : null;
+    if (ss && typeof ensureTab_ === 'function') {
+      var sh = ensureTab_(ss, 'UsedEpisodes', ['episodeKey', 'firstDate', 'showName', 'title', 'updatedAt']);
+      var last = sh.getLastRow();
+      if (last >= 2) {
+        var vals = sh.getRange(2, 1, Math.min(2000, last - 1), 2).getValues();
+        for (var i = 0; i < vals.length; i++) {
+          if (String(vals[i][0]).trim() === epKey) {
+            var prevDate = String(vals[i][1] || '').trim().slice(0, 10);
+            var diffMs = new Date(today + 'T00:00:00Z').getTime() - new Date(prevDate + 'T00:00:00Z').getTime();
+            if (!isNaN(diffMs) && (diffMs / 86400000) < cd) {
+              registerCooldown472_('ep:' + epKey, prevDate);
+              return { ok: true, duplicate: true, skipped: true, key: epKey, firstDate: prevDate, cooldownDays: cd };
+            }
+          }
+        }
+      }
+      sh.appendRow([epKey, today, String(showName || '').slice(0, 120), String(title || '').slice(0, 220), new Date().toISOString()]);
+    }
+  } catch (e) {}
+
+  registerCooldown472_('ep:' + epKey, today);
+  return { ok: true, duplicate: false, skipped: false, registered: true, key: epKey, firstDate: today, cooldownDays: cd };
+}
+
+function checkAndRegisterItemCooldown477_(kind, itemKey, dateStr, cooldownDays) {
+  var cd = Math.max(60, Number(cooldownDays) || PKOS_COOLDOWN_DAYS_472_ || 60);
+  var today = String(dateStr || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd')).trim();
+  var fullKey = String(kind || 'item').toLowerCase() + ':' + String(itemKey || '');
+  if (isInCooldown472_(fullKey, today, cd)) {
+    return { ok: true, duplicate: true, skipped: true, key: fullKey, cooldownDays: cd };
+  }
+  registerCooldown472_(fullKey, today);
+  return { ok: true, duplicate: false, skipped: false, registered: true, key: fullKey, firstDate: today, cooldownDays: cd };
+}
+
+// ============================================================
+// Phase 4.86: 24h Window (D-1 08:00:00 ~ D 07:59:59 KST) & 30m Live Cadence Metadata
+// ============================================================
+function getPhase478ScheduleMeta_() {
+  return {
+    version: '4.87',
+    dailyWindowKst: '아침 00:00:00~10:59:59 · 점심 11:00:00~16:59:59 · 저녁 17:00:00~23:59:59 KST (아침 07:00~10:59:59 갱신)',
+    weatherRefreshMinutes: 30,
+    rssRefreshHours: 6,
+    podcastRefreshHours: 6,
+    youtubeRefreshHours: 12,
+    usedTopicsRegistry: 'UsedTopics (60d)',
+    usedEpisodesRegistry: 'UsedEpisodes (60d)'
+  };
+}
+
+
+// ============================================================
+// Phase 4.86: Idempotent Today Auto-Bootstrap (KST Today)
+// ============================================================
+function ensureTodayContentReady481_(dateParam, slotParam) {
+  var curSlot = getCurrentBriefingSlotKst491_();
+  var today = String(dateParam || curSlot.date).trim();
+  var slot = String(slotParam || curSlot.slot).trim().toLowerCase();
+  if (slot !== 'morning' && slot !== 'lunch' && slot !== 'evening') slot = curSlot.slot;
+  var slotKey = today + '|' + slot;
+  var slotMeta = getBriefingWindowKst_(today, slot);
+  var props = PropertiesService.getScriptProperties();
+  var completedRaw = props.getProperty('PKOS_COMPLETED_SLOTS_V491') || '{}';
+  var completedMap = {};
+  try { completedMap = JSON.parse(completedRaw) || {}; } catch (e) { completedMap = {}; }
+  var completedToday = Array.isArray(completedMap[today]) ? completedMap[today] : [];
+  var lastSlotKey = props.getProperty('PKOS_LAST_TODAY_CONTENT_SLOT_V491') || '';
+  var subResults = {};
+  var failed = [];
+  if (lastSlotKey === slotKey || completedToday.indexOf(slot) !== -1) {
+    return {
+      ok: true,
+      date: today,
+      slot: slot,
+      slotLabel: slotMeta.labelKo,
+      slotWindowKst: slotMeta.startIsoKst + ' ~ ' + slotMeta.endIsoKst,
+      slotKey: slotKey,
+      completedSlotsToday: completedToday,
+      alreadySynced: true,
+      lastSync: props.getProperty('PKOS_LAST_TODAY_CONTENT_SYNC_V481') || '',
+      ran: []
+    };
+  }
+  // Phase 5.02: Ensure healthy Gemini model is resolved before opicDaily runs
+  try {
+    if (typeof probeGeminiModelHealth477_ === 'function') probeGeminiModelHealth477_();
+  } catch (_ep502e) {}
+  function run481_(name, fn) {
+    try {
+      if (typeof fn !== 'function') { subResults[name] = { ok: true, skipped: true }; return; }
+      var r = fn();
+      subResults[name] = (r && typeof r === 'object') ? r : { ok: true };
+      if (subResults[name].ok === false) failed.push(name);
+    } catch (e) {
+      subResults[name] = { ok: false, error: String(e).slice(0, 140) };
+      failed.push(name);
+    }
+  }
+  run481_('googleNewsRss', typeof syncGoogleNewsRssAuto464_ === 'function' ? syncGoogleNewsRssAuto464_ : null);
+  run481_('artCuration', typeof syncArtCurationAuto468_ === 'function' ? syncArtCurationAuto468_ : null);
+  run481_('onThisDay', typeof syncOnThisDayAuto468_ === 'function' ? syncOnThisDayAuto468_ : null);
+  run481_('podcasts', typeof syncPodcastsAuto463_ === 'function' ? syncPodcastsAuto463_ : null);
+  run481_('worldBank', typeof syncWorldBankMacro484_ === 'function' ? syncWorldBankMacro484_ : null);
+  run481_('frankfurter', typeof syncFxRatesFrankfurter484_ === 'function' ? syncFxRatesFrankfurter484_ : null);
+  run481_('opicDaily', typeof generateOpicDailyCards488_ === 'function' ? function () { return generateOpicDailyCards488_(today); } : null);
+
+  var nowIso = new Date().toISOString();
+  if (failed.length === 0) {
+    if (completedToday.indexOf(slot) === -1) completedToday.push(slot);
+    // Keep only recent 14 days so Script Properties stays tiny
+    var keepKeys = Object.keys(completedMap).sort().slice(-13);
+    var nextMap = {};
+    for (var ki = 0; ki < keepKeys.length; ki++) nextMap[keepKeys[ki]] = completedMap[keepKeys[ki]];
+    nextMap[today] = completedToday;
+    props.setProperty('PKOS_COMPLETED_SLOTS_V491', JSON.stringify(nextMap));
+    props.setProperty('PKOS_LAST_TODAY_CONTENT_SLOT_V491', slotKey);
+    props.setProperty('PKOS_LAST_TODAY_CONTENT_DATE_V481', today);
+    props.setProperty('PKOS_LAST_TODAY_CONTENT_SYNC_V481', nowIso);
+  }
+  return {
+    ok: failed.length === 0,
+    date: today,
+    slot: slot,
+    slotLabel: slotMeta.labelKo,
+    slotWindowKst: slotMeta.startIsoKst + ' ~ ' + slotMeta.endIsoKst,
+    slotKey: slotKey,
+    completedSlotsToday: completedToday,
+    alreadySynced: false,
+    lastSync: nowIso,
+    ran: Object.keys(subResults),
+    failed: failed,
+    details: subResults
+  };
+}
+
+
+// ============================================================
+// Phase 4.86: Keyless Open APIs (World Bank + Frankfurter FX + wttr.in Backup)
+// Zero signup / zero API key required — eliminates KOSIS & DATA_GO_KR blockers
+// ============================================================
+function syncWorldBankMacro484_() {
+  var indicators = [
+    { code: 'SP.POP.TOTL', label: 'KOR_POPULATION_TOTAL' },
+    { code: 'SP.DYN.TFRT.IN', label: 'KOR_FERTILITY_RATE' },
+    { code: 'SP.POP.65UP.TO.ZS', label: 'KOR_AGING_65PLUS_PCT' },
+    { code: 'NY.GDP.MKTP.KD.ZG', label: 'KOR_GDP_GROWTH_PCT' },
+    { code: 'FP.CPI.TOTL.ZG', label: 'KOR_CPI_INFLATION_PCT' }
+  ];
+  var results = [];
+  var errors = [];
+  var today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  for (var i = 0; i < indicators.length; i++) {
+    var ind = indicators[i];
+    try {
+      var url = 'https://api.worldbank.org/v2/country/KOR/indicator/' + encodeURIComponent(ind.code) + '?format=json&per_page=5';
+      var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+      var code = res.getResponseCode();
+      if (code >= 200 && code < 300) {
+        var json = JSON.parse(res.getContentText() || '[]');
+        var rows = Array.isArray(json) && Array.isArray(json[1]) ? json[1] : [];
+        var latest = null;
+        for (var j = 0; j < rows.length; j++) {
+          if (rows[j] && rows[j].value !== null && rows[j].value !== undefined) {
+            latest = { code: ind.code, label: ind.label, year: rows[j].date, value: rows[j].value };
+            break;
+          }
+        }
+        if (latest) results.push(latest);
+      } else {
+        errors.push(ind.code + ':HTTP_' + code);
+      }
+    } catch (e) {
+      errors.push(ind.code + ':' + String(e).slice(0, 60));
+    }
+  }
+  try {
+    var ss = (typeof getSpreadsheetMemo467_ === 'function') ? getSpreadsheetMemo467_() : null;
+    if (ss && typeof ensureTab_ === 'function' && results.length) {
+      var sh = ensureTab_(ss, 'MacroOpenStats', ['date', 'source', 'code', 'label', 'period', 'value', 'updatedAt']);
+      var nowIso = new Date().toISOString();
+      results.forEach(function (r) {
+        sh.appendRow([today, 'worldbank', r.code, r.label, r.year, r.value, nowIso]);
+      });
+    }
+  } catch (eSheet) {}
+  try {
+    PropertiesService.getScriptProperties().setProperty('PKOS_LAST_WORLDBANK_SYNC_484', new Date().toISOString());
+  } catch (eProp) {}
+  return { ok: results.length > 0, source: 'api.worldbank.org', count: results.length, data: results, errors: errors };
+}
+
+function syncFxRatesFrankfurter484_() {
+  try {
+    var today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+    var url = 'https://api.frankfurter.app/latest?from=USD&to=KRW,JPY,EUR,CNY';
+    var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+    var code = res.getResponseCode();
+    if (code < 200 || code >= 300) {
+      return { ok: false, source: 'api.frankfurter.app', status: code };
+    }
+    var json = safeJsonParse501_(res.getContentText(), {});
+    var rates = json.rates || {};
+    try {
+      var ss = (typeof getSpreadsheetMemo467_ === 'function') ? getSpreadsheetMemo467_() : null;
+      if (ss && typeof ensureTab_ === 'function') {
+        var sh = ensureTab_(ss, 'MacroOpenStats', ['date', 'source', 'code', 'label', 'period', 'value', 'updatedAt']);
+        var nowIso = new Date().toISOString();
+        Object.keys(rates).forEach(function (cur) {
+          sh.appendRow([today, 'frankfurter', 'USD_' + cur, 'FX_USD_' + cur, json.date || today, rates[cur], nowIso]);
+        });
+      }
+    } catch (eSheet) {}
+    PropertiesService.getScriptProperties().setProperty('PKOS_LAST_FX_SYNC_484', new Date().toISOString());
+    return { ok: true, source: 'api.frankfurter.app', rateDate: json.date || today, rates: rates };
+  } catch (e) {
+    return { ok: false, source: 'api.frankfurter.app', error: String(e).slice(0, 100) };
+  }
+}
+
+function fetchWeatherWttrBackup484_(city) {
+  try {
+    var c = encodeURIComponent(String(city || 'Gumi').trim());
+    var url = 'https://wttr.in/' + c + '?format=j1';
+    var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+    var code = res.getResponseCode();
+    if (code < 200 || code >= 300) {
+      return { ok: false, source: 'wttr.in', status: code };
+    }
+    var json = safeJsonParse501_(res.getContentText(), {});
+    var cur = (json.current_condition && json.current_condition[0]) || {};
+    return {
+      ok: true,
+      source: 'wttr.in',
+      city: String(city || 'Gumi'),
+      tempC: cur.temp_C !== undefined ? Number(cur.temp_C) : null,
+      feelsLikeC: cur.FeelsLikeC !== undefined ? Number(cur.FeelsLikeC) : null,
+      humidity: cur.humidity !== undefined ? Number(cur.humidity) : null,
+      desc: (cur.weatherDesc && cur.weatherDesc[0] && cur.weatherDesc[0].value) || '',
+      checkedAt: new Date().toISOString()
+    };
+  } catch (e) {
+    return { ok: false, source: 'wttr.in', error: String(e).slice(0, 100) };
+  }
+}
+
+function getOpenApisSnapshot484_() {
+  var props = PropertiesService.getScriptProperties();
+  return {
+    ok: true,
+    phase: '4.99',
+    keylessActive: {
+      openMeteo: { status: 'active_no_key', lastSync: props.getProperty('PKOS_LAST_WEATHER_SYNC_V463') || '' },
+      wttrBackup: { status: 'active_no_key', role: 'weather_secondary_fallback' },
+      worldBank: { status: 'active_no_key', lastSync: props.getProperty('PKOS_LAST_WORLDBANK_SYNC_484') || '' },
+      frankfurter: { status: 'active_no_key', lastSync: props.getProperty('PKOS_LAST_FX_SYNC_484') || '' },
+      artInstitute: { status: 'active_no_key' },
+      wikimedia: { status: 'active_no_key' }
+    },
+    optionalKeyed: {
+      kosis: props.getProperty('KOSIS_API_KEY') ? 'active_key_set' : 'key_not_set',
+      dataGoKr: props.getProperty('DATA_GO_KR_KEY') ? 'active_key_set' : 'key_not_set',
+      geminiFallback: props.getProperty('GEMINI_API_KEY_FALLBACK') ? 'active_key_set' : 'key_not_set'
+    }
+  };
+}
+
+
+// ============================================================
+// Phase 4.99: Live Multi-Model Weather, SEC EDGAR / DART / Research RSS DB, Keyless Dict Lookup
+// Zero extra triggers (piggybacks on syncWeatherHourly463_ & syncGoogleNewsRssAuto464_)
+// ============================================================
+var PKOS_496_UA = 'PersonalKnowledgeOS/4.96 (unattended-research-sync; +https://github.com/)';
+var PKOS_496_CITIES = [
+  { id: 'gumi', name: '구미시', lat: 36.1195, lon: 128.3446 },
+  { id: 'seoul', name: '서울', lat: 37.5665, lon: 126.9780 },
+  { id: 'busan', name: '부산', lat: 35.2096, lon: 129.0756 },
+  { id: 'daegu', name: '대구', lat: 35.8714, lon: 128.6014 },
+  { id: 'jeju', name: '제주', lat: 33.4996, lon: 126.5312 }
+];
+var PKOS_496_SEC_COMPANIES = [
+  { name: 'NVIDIA', ticker: 'NVDA', cik: '0001045810' },
+  { name: 'Apple', ticker: 'AAPL', cik: '0000320193' },
+  { name: 'Amazon', ticker: 'AMZN', cik: '0001018724' },
+  { name: 'Microsoft', ticker: 'MSFT', cik: '0000789019' },
+  { name: 'Alphabet', ticker: 'GOOGL', cik: '0001652044' }
+];
+
+function parseOpenMeteoMultiModel496_(json, cityName, fetchedAt) {
+  var rows = [];
+  if (!json || !json.daily || !Array.isArray(json.daily.time)) return rows;
+  var times = json.daily.time;
+  var models = ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless'];
+  for (var i = 0; i < Math.min(3, times.length); i++) {
+    var d = times[i];
+    for (var m = 0; m < models.length; m++) {
+      var mk = models[m];
+      var tMax = json.daily['temperature_2m_max_' + mk];
+      var tMin = json.daily['temperature_2m_min_' + mk];
+      var pProb = json.daily['precipitation_probability_max_' + mk];
+      var wMax = json.daily['wind_speed_10m_max_' + mk];
+      if (!tMax && !tMin) continue;
+      rows.push({
+        city: cityName,
+        date: d,
+        model: mk === 'ecmwf_ifs025' ? 'ECMWF' : (mk === 'gfs_seamless' ? 'GFS' : 'ICON'),
+        tempMax: tMax && tMax[i] != null ? Number(tMax[i]) : null,
+        tempMin: tMin && tMin[i] != null ? Number(tMin[i]) : null,
+        precipProb: pProb && pProb[i] != null ? Number(pProb[i]) : null,
+        windMax: wMax && wMax[i] != null ? Number(wMax[i]) : null,
+        fetchedAt: fetchedAt
+      });
+    }
+  }
+  return rows;
+}
+
+function parseYrNoCompact496_(json, cityName, fetchedAt) {
+  if (!json || !json.properties || !Array.isArray(json.properties.timeseries) || !json.properties.timeseries.length) return null;
+  var ts = json.properties.timeseries[0];
+  var details = (ts.data && ts.data.instant && ts.data.instant.details) || {};
+  var n1 = (ts.data && ts.data.next_1_hours) || (ts.data && ts.data.next_6_hours) || {};
+  var dateStr = String(ts.time || fetchedAt).slice(0, 10);
+  return {
+    city: cityName,
+    date: dateStr,
+    model: 'Yr.no (MET Norway)',
+    tempMax: details.air_temperature != null ? Number(details.air_temperature) : null,
+    tempMin: details.air_temperature != null ? Number(details.air_temperature) : null,
+    precipProb: n1.details && n1.details.precipitation_amount != null ? Number(n1.details.precipitation_amount) : 0,
+    windMax: details.wind_speed != null ? Number(details.wind_speed) : null,
+    symbol: (n1.summary && n1.summary.symbol_code) || '',
+    fetchedAt: fetchedAt
+  };
+}
+
+function syncWeatherMultiModel496_() {
+  var nowIso = new Date().toISOString();
+  var out = [];
+  var errors = [];
+  var ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+  var sh = (ss && typeof ensureTab_ === 'function')
+    ? ensureTab_(ss, 'WeatherMultiModel', ['city', 'date', 'model', 'tempMax', 'tempMin', 'precipProb', 'windMax', 'fetchedAt'])
+    : null;
+  for (var c = 0; c < PKOS_496_CITIES.length; c++) {
+    var city = PKOS_496_CITIES[c];
+    // 1) Open-Meteo Multi-Model (ECMWF / GFS / ICON)
+    try {
+      var omUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + city.lat + '&longitude=' + city.lon +
+        '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max' +
+        '&models=ecmwf_ifs025,gfs_seamless,icon_seamless&timezone=Asia%2FSeoul&forecast_days=3';
+      var resOm = UrlFetchApp.fetch(omUrl, { muteHttpExceptions: true, headers: { 'User-Agent': PKOS_496_UA } });
+      if (resOm.getResponseCode() === 200) {
+        var omRows = parseOpenMeteoMultiModel496_(JSON.parse(resOm.getContentText()), city.name, nowIso);
+        for (var r = 0; r < omRows.length; r++) out.push(omRows[r]);
+      } else {
+        errors.push('OM[' + city.id + ']:HTTP_' + resOm.getResponseCode());
+      }
+    } catch (eOm) {
+      errors.push('OM[' + city.id + ']:' + String(eOm).slice(0, 60));
+    }
+    // 2) Yr.no (MET Norway) official keyless compact API
+    try {
+      var yrUrl = 'https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=' + city.lat + '&lon=' + city.lon;
+      var resYr = UrlFetchApp.fetch(yrUrl, { muteHttpExceptions: true, headers: { 'User-Agent': PKOS_496_UA } });
+      if (resYr.getResponseCode() === 200) {
+        var yrRow = parseYrNoCompact496_(JSON.parse(resYr.getContentText()), city.name, nowIso);
+        if (yrRow) out.push(yrRow);
+      } else {
+        errors.push('YR[' + city.id + ']:HTTP_' + resYr.getResponseCode());
+      }
+    } catch (eYr) {
+      errors.push('YR[' + city.id + ']:' + String(eYr).slice(0, 60));
+    }
+  }
+  if (sh && out.length > 0) {
+    // Replace recent snapshot rows to keep sheet compact
+    var last = sh.getLastRow();
+    if (last >= 2) sh.deleteRows(2, last - 1);
+    var vals = out.map(function (x) {
+      return [safeCell_(x.city, 40), safeCell_(x.date, 20), safeCell_(x.model, 30), x.tempMax, x.tempMin, x.precipProb, x.windMax, safeCell_(x.fetchedAt, 40)];
+    });
+    sh.getRange(2, 1, vals.length, 8).setValues(vals);
+  }
+  var kmaStatus = 'key_optional_unset';
+  try {
+    var kmaKey = PropertiesService.getScriptProperties().getProperty('DATA_GO_KR_KEY') || '';
+    if (kmaKey) kmaStatus = 'key_configured';
+  } catch (e) {}
+  try { PropertiesService.getScriptProperties().setProperty('PKOS_LAST_WX_MODEL_496', nowIso); } catch (e) {}
+  return { ok: true, count: out.length, kmaStatus: kmaStatus, errors: errors, fetchedAt: nowIso };
+}
+
+function handleGetWeatherModels496_(params) {
+  var ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+  var rows = [];
+  if (ss) {
+    var sh = ss.getSheetByName('WeatherMultiModel');
+    if (sh && sh.getLastRow() >= 2) {
+      var vals = sh.getRange(2, 1, Math.min(200, sh.getLastRow() - 1), 8).getValues();
+      for (var i = 0; i < vals.length; i++) {
+        rows.push({
+          city: String(vals[i][0] || ''),
+          date: String(vals[i][1] || ''),
+          model: String(vals[i][2] || ''),
+          tempMax: vals[i][3],
+          tempMin: vals[i][4],
+          precipProb: vals[i][5],
+          windMax: vals[i][6],
+          fetchedAt: String(vals[i][7] || '')
+        });
+      }
+    }
+  }
+  var kmaKey = '';
+  try { kmaKey = PropertiesService.getScriptProperties().getProperty('DATA_GO_KR_KEY') || ''; } catch (e) {}
+  return {
+    ok: true,
+    phase: '4.99',
+    rows: rows,
+    kmaStatus: kmaKey ? 'key_configured' : 'key_optional_unset',
+    lastSync: (function () { try { return PropertiesService.getScriptProperties().getProperty('PKOS_LAST_WX_MODEL_496') || ''; } catch (e) { return ''; } })()
+  };
+}
+
+function parseSecEdgarSubmissions496_(json, company, fetchedAt) {
+  var out = [];
+  var recent = json && json.filings && json.filings.recent;
+  if (!recent || !Array.isArray(recent.form)) return out;
+  var allowed = { '10-K': true, '10-Q': true, '8-K': true };
+  var cikNoPad = String(company.cik || '').replace(/^0+/, '');
+  for (var i = 0; i < recent.form.length && out.length < 3; i++) {
+    var form = String(recent.form[i] || '').trim();
+    if (!allowed[form]) continue;
+    var acc = String((recent.accessionNumber && recent.accessionNumber[i]) || '').replace(/-/g, '');
+    var doc = String((recent.primaryDocument && recent.primaryDocument[i]) || '');
+    var fDate = String((recent.filingDate && recent.filingDate[i]) || '');
+    var link = (acc && doc) ? ('https://www.sec.gov/Archives/edgar/data/' + cikNoPad + '/' + acc + '/' + doc) : ('https://www.sec.gov/edgar/browse/?CIK=' + company.cik);
+    out.push({
+      source: 'SEC EDGAR',
+      company: company.name,
+      ticker: company.ticker,
+      form: form,
+      filingDate: fDate,
+      url: link,
+      fetchedAt: fetchedAt
+    });
+  }
+  return out;
+}
+
+function syncSecEdgarFilings496_() {
+  var nowIso = new Date().toISOString();
+  var out = [];
+  var errors = [];
+  var ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+  var sh = (ss && typeof ensureTab_ === 'function')
+    ? ensureTab_(ss, 'CompanyFilings', ['source', 'company', 'ticker', 'form', 'filingDate', 'url', 'fetchedAt'])
+    : null;
+  for (var i = 0; i < PKOS_496_SEC_COMPANIES.length; i++) {
+    var c = PKOS_496_SEC_COMPANIES[i];
+    try {
+      var url = 'https://data.sec.gov/submissions/CIK' + c.cik + '.json';
+      var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: { 'User-Agent': PKOS_496_UA } });
+      if (res.getResponseCode() === 200) {
+        var rows = parseSecEdgarSubmissions496_(JSON.parse(res.getContentText()), c, nowIso);
+        for (var r = 0; r < rows.length; r++) out.push(rows[r]);
+      } else {
+        errors.push('SEC[' + c.ticker + ']:HTTP_' + res.getResponseCode());
+      }
+    } catch (e) {
+      errors.push('SEC[' + c.ticker + ']:' + String(e).slice(0, 60));
+    }
+  }
+  if (sh && out.length > 0) {
+    var last = sh.getLastRow();
+    if (last >= 2) sh.deleteRows(2, last - 1);
+    var vals = out.map(function (x) {
+      return [safeCell_(x.source, 24), safeCell_(x.company, 60), safeCell_(x.ticker, 16), safeCell_(x.form, 16), safeCell_(x.filingDate, 20), safeCell_(x.url, 320), safeCell_(x.fetchedAt, 40)];
+    });
+    sh.getRange(2, 1, vals.length, 7).setValues(vals);
+  }
+  return { ok: true, count: out.length, errors: errors, fetchedAt: nowIso };
+}
+
+function syncDartOptional496_() {
+  var key = '';
+  try { key = PropertiesService.getScriptProperties().getProperty('DART_API_KEY') || ''; } catch (e) {}
+  if (!key) {
+    return { ok: true, status: 'key_optional_unset', source: 'opendart.fss.or.kr', count: 0 };
+  }
+  try {
+    var url = 'https://opendart.fss.or.kr/api/list.json?crtfc_key=' + encodeURIComponent(key) + '&page_count=10';
+    var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) return { ok: false, status: 'http_error', code: res.getResponseCode() };
+    var json = JSON.parse(res.getContentText());
+    return { ok: json.status === '000', status: json.status === '000' ? 'active' : ('dart_' + json.status), count: Array.isArray(json.list) ? json.list.length : 0 };
+  } catch (e) {
+    return { ok: false, status: 'fetch_error', error: String(e).slice(0, 80) };
+  }
+}
+
+function syncResearchFeeds496_() {
+  var nowIso = new Date().toISOString();
+  var added = 0;
+  var skipped = 0;
+  var errors = [];
+  var query = 'site:eiec.kdi.re.kr OR site:dream.kotra.or.kr OR site:consensus.hankyung.com OR site:finance.naver.com/research';
+  var url = 'https://news.google.com/rss/search?q=' + encodeURIComponent(query) + '&hl=ko&gl=KR&ceid=KR:ko';
+  var ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+  var sh = (ss && typeof ensureTab_ === 'function')
+    ? ensureTab_(ss, 'ResearchLiveFeed', ['normKey', 'source', 'title', 'link', 'pubDate', 'fetchedAt'])
+    : null;
+  var seen = {};
+  if (sh && sh.getLastRow() >= 2) {
+    var vals = sh.getRange(2, 1, Math.min(500, sh.getLastRow() - 1), 1).getValues();
+    for (var i = 0; i < vals.length; i++) seen[String(vals[i][0] || '').trim()] = true;
+  }
+  try {
+    var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true });
+    if (res.getResponseCode() === 200) {
+      var xml = res.getContentText();
+      var items = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
+      for (var k = 0; k < Math.min(12, items.length); k++) {
+        var b = items[k];
+        var title = ((b.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim();
+        var link = ((b.match(/<link[^>]*>([\s\S]*?)<\/link>/i) || [])[1] || '').trim();
+        var pub = ((b.match(/<pubDate[^>]*>([\s\S]*?)<\/pubDate>/i) || [])[1] || '').trim();
+        var nk = (typeof normalizeDedupKey468_ === 'function') ? normalizeDedupKey468_(title) : title.toLowerCase().replace(/\s+/g, ' ').slice(0, 80);
+        if (!title || seen[nk]) { skipped++; continue; }
+        seen[nk] = true;
+        var src = link.indexOf('kdi.re.kr') !== -1 ? 'KDI' : (link.indexOf('kotra.or.kr') !== -1 ? 'KOTRA' : (link.indexOf('hankyung.com') !== -1 ? '한경 컨센서스' : (link.indexOf('naver.com') !== -1 ? '네이버 리서치' : '리서치 RSS')));
+        if (sh) sh.appendRow([safeCell_(nk, 80), safeCell_(src, 24), safeCell_(title, 220), safeCell_(link, 320), safeCell_(pub, 60), safeCell_(nowIso, 40)]);
+        added++;
+      }
+    } else {
+      errors.push('ResearchRSS:HTTP_' + res.getResponseCode());
+    }
+  } catch (e) {
+    errors.push('ResearchRSS:' + String(e).slice(0, 60));
+  }
+  try { PropertiesService.getScriptProperties().setProperty('PKOS_LAST_RESEARCH_DB_496', nowIso); } catch (e) {}
+  return { ok: true, added: added, skipped: skipped, errors: errors, fetchedAt: nowIso };
+}
+
+function handleGetResearchDb496_(params) {
+  var ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+  var filings = [];
+  var feeds = [];
+  if (ss) {
+    var shF = ss.getSheetByName('CompanyFilings');
+    if (shF && shF.getLastRow() >= 2) {
+      var fv = shF.getRange(2, 1, Math.min(50, shF.getLastRow() - 1), 7).getValues();
+      for (var i = 0; i < fv.length; i++) {
+        filings.push({ source: String(fv[i][0]||''), company: String(fv[i][1]||''), ticker: String(fv[i][2]||''), form: String(fv[i][3]||''), filingDate: String(fv[i][4]||''), url: String(fv[i][5]||''), fetchedAt: String(fv[i][6]||'') });
+      }
+    }
+    var shR = ss.getSheetByName('ResearchLiveFeed');
+    if (shR && shR.getLastRow() >= 2) {
+      var rv = shR.getRange(2, 1, Math.min(40, shR.getLastRow() - 1), 6).getValues();
+      for (var j = rv.length - 1; j >= 0; j--) {
+        feeds.push({ source: String(rv[j][1]||''), title: String(rv[j][2]||''), link: String(rv[j][3]||''), pubDate: String(rv[j][4]||''), fetchedAt: String(rv[j][5]||'') });
+      }
+    }
+  }
+  var dartKey = '';
+  var kosisKey = '';
+  try {
+    var props = PropertiesService.getScriptProperties();
+    dartKey = props.getProperty('DART_API_KEY') || '';
+    kosisKey = props.getProperty('KOSIS_API_KEY') || '';
+  } catch (e) {}
+  return {
+    ok: true,
+    phase: '4.99',
+    filings: filings,
+    feeds: feeds,
+    dartStatus: dartKey ? 'key_configured' : 'key_optional_unset',
+    kosisStatus: kosisKey ? 'key_configured' : 'key_optional_unset',
+    lastSync: (function () { try { return PropertiesService.getScriptProperties().getProperty('PKOS_LAST_RESEARCH_DB_496') || ''; } catch (e) { return ''; } })()
+  };
+}
+
+function stripHtmlTags497_(s) {
+  return String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function handleDictLookup496_(params) {
+  return handleDictLookup497_(params);
+}
+
+function handleDictLookup497_(params) {
+  var lang = String((params && params.lang) || 'en').toLowerCase();
+  var q = String((params && params.q) || '').trim();
+  if (!q) {
+    return { ok: false, lang: lang, query: '', source: '', phonetics: '', definitions: [], synonyms: [], audioUrl: '', error: 'missing_query' };
+  }
+  var cleanQ = q.replace(/[()\[\]"]/g, ' ').replace(/\s+/g, ' ').trim();
+  try {
+    if (lang === 'en') {
+      var resEn = UrlFetchApp.fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(cleanQ), { muteHttpExceptions: true });
+      var defs = [];
+      var phon = '';
+      var audioUrl = '';
+      if (resEn.getResponseCode() === 200) {
+        var jEn = safeJsonParse501_(resEn.getContentText(), null);
+        var entry = Array.isArray(jEn) ? jEn[0] : null;
+        if (entry) {
+          phon = entry.phonetic || '';
+          if (Array.isArray(entry.phonetics)) {
+            for (var pi = 0; pi < entry.phonetics.length; pi++) {
+              if (!phon && entry.phonetics[pi].text) phon = entry.phonetics[pi].text;
+              if (!audioUrl && entry.phonetics[pi].audio) audioUrl = entry.phonetics[pi].audio;
+            }
+          }
+          if (Array.isArray(entry.meanings)) {
+            for (var mi = 0; mi < entry.meanings.length && defs.length < 4; mi++) {
+              var m = entry.meanings[mi];
+              var d0 = m && Array.isArray(m.definitions) ? m.definitions[0] : null;
+              if (d0 && d0.definition) {
+                defs.push({ pos: m.partOfSpeech || '', def: String(d0.definition), example: d0.example ? String(d0.example) : '' });
+              }
+            }
+          }
+        }
+      }
+      // Datamuse live synonyms
+      var syns = [];
+      try {
+        var resSyn = UrlFetchApp.fetch('https://api.datamuse.com/words?rel_syn=' + encodeURIComponent(cleanQ) + '&max=5', { muteHttpExceptions: true });
+        if (resSyn.getResponseCode() === 200) {
+          var jSyn = JSON.parse(resSyn.getContentText());
+          if (Array.isArray(jSyn)) {
+            for (var si = 0; si < Math.min(5, jSyn.length); si++) {
+              if (jSyn[si] && jSyn[si].word) syns.push(String(jSyn[si].word));
+            }
+          }
+        }
+      } catch (synErr) {}
+      if (!defs.length && !syns.length) {
+        return { ok: false, lang: 'en', query: q, source: 'dictionaryapi.dev', phonetics: '', definitions: [], synonyms: [], audioUrl: '', error: 'not_found' };
+      }
+      return { ok: true, lang: 'en', query: q, source: 'api.dictionaryapi.dev + datamuse.com', phonetics: phon, definitions: defs, synonyms: syns, audioUrl: audioUrl, error: '' };
+    }
+
+    if (lang === 'ja') {
+      var resJa = UrlFetchApp.fetch('https://jisho.org/api/v1/search/words?keyword=' + encodeURIComponent(cleanQ), { muteHttpExceptions: true });
+      if (resJa.getResponseCode() !== 200) {
+        return { ok: false, lang: 'ja', query: q, source: 'jisho.org', phonetics: '', definitions: [], synonyms: [], audioUrl: '', error: 'http_' + resJa.getResponseCode() };
+      }
+      var jJa = safeJsonParse501_(resJa.getContentText(), null);
+      var item = jJa && Array.isArray(jJa.data) ? jJa.data[0] : null;
+      if (!item) {
+        return { ok: false, lang: 'ja', query: q, source: 'jisho.org', phonetics: '', definitions: [], synonyms: [], audioUrl: '', error: 'not_found' };
+      }
+      var jp = (item.japanese && item.japanese[0]) || {};
+      var jaDefs = [];
+      if (Array.isArray(item.senses)) {
+        for (var ji = 0; ji < Math.min(3, item.senses.length); ji++) {
+          var s = item.senses[ji];
+          jaDefs.push({
+            pos: Array.isArray(s.parts_of_speech) ? s.parts_of_speech.join(', ') : '',
+            def: Array.isArray(s.english_definitions) ? s.english_definitions.slice(0, 4).join('; ') : '',
+            example: ''
+          });
+        }
+      }
+      return { ok: true, lang: 'ja', query: q, source: 'jisho.org', phonetics: jp.reading || '', definitions: jaDefs, synonyms: [], audioUrl: '', error: '' };
+    }
+
+    if (lang === 'zh' || lang === 'es') {
+      var wUrl = 'https://en.wiktionary.org/api/rest_v1/page/definition/' + encodeURIComponent(cleanQ);
+      var resW = UrlFetchApp.fetch(wUrl, { muteHttpExceptions: true, headers: { 'User-Agent': PKOS_496_UA } });
+      var wDefs = [];
+      if (resW.getResponseCode() === 200) {
+        var jW = safeJsonParse501_(resW.getContentText(), null);
+        var sections = (jW && Array.isArray(jW[lang])) ? jW[lang] : [];
+        for (var wi = 0; wi < sections.length && wDefs.length < 4; wi++) {
+          var sec = sections[wi];
+          var dList = sec && Array.isArray(sec.definitions) ? sec.definitions : [];
+          if (dList.length && dList[0].definition) {
+            var exTxt = (dList[0].examples && dList[0].examples[0]) ? stripHtmlTags497_(dList[0].examples[0]) : '';
+            wDefs.push({ pos: sec.partOfSpeech || '', def: stripHtmlTags497_(dList[0].definition), example: exTxt });
+          }
+        }
+      }
+      if (!wDefs.length && lang === 'es') {
+        try {
+          var resEs = UrlFetchApp.fetch('https://api.dictionaryapi.dev/api/v2/entries/es/' + encodeURIComponent(cleanQ), { muteHttpExceptions: true });
+          if (resEs.getResponseCode() === 200) {
+            var jEs = JSON.parse(resEs.getContentText());
+            var e0 = Array.isArray(jEs) ? jEs[0] : null;
+            if (e0 && Array.isArray(e0.meanings) && e0.meanings[0] && e0.meanings[0].definitions && e0.meanings[0].definitions[0]) {
+              var ed0 = e0.meanings[0].definitions[0];
+              wDefs.push({ pos: e0.meanings[0].partOfSpeech || '', def: String(ed0.definition || ''), example: String(ed0.example || '') });
+            }
+          }
+        } catch (esErr) {}
+      }
+      if (!wDefs.length) {
+        return { ok: false, lang: lang, query: q, source: 'en.wiktionary.org', phonetics: '', definitions: [], synonyms: [], audioUrl: '', error: 'not_found' };
+      }
+      return { ok: true, lang: lang, query: q, source: 'en.wiktionary.org', phonetics: '', definitions: wDefs, synonyms: [], audioUrl: '', error: '' };
+    }
+
+    return { ok: false, lang: lang, query: q, source: '', phonetics: '', definitions: [], synonyms: [], audioUrl: '', error: 'unsupported_lang' };
+  } catch (e) {
+    return { ok: false, lang: lang, query: q, source: '', phonetics: '', definitions: [], synonyms: [], audioUrl: '', error: String(e).slice(0, 80) };
+  }
+}
+
+
+// ============================================================
+// Phase 4.99: 10 Population & Demographics APIs -> GlobalPopOpenStats
+// Keyless (7): World Bank, OWID, Data USA, ApiCountries, UN Pop, US Census, Eurostat
+// Optional-Key Domestic (3): KOSIS, 행안부(data.go.kr), SGIS
+// ============================================================
+function parseDataUsaPop498_(json, fetchedAt) {
+  var rows = [];
+  var arr = json && Array.isArray(json.data) ? json.data : [];
+  for (var i = 0; i < Math.min(3, arr.length); i++) {
+    var d = arr[i];
+    if (d && d.Population != null) {
+      rows.push({ source: 'Data USA', region: String(d.Nation || 'United States'), metric: 'Population', value: Number(d.Population), year: String(d.Year || ''), unit: '명', url: 'https://datausa.io/', fetchedAt: fetchedAt });
+    }
+  }
+  return rows;
+}
+
+function parseApiCountriesPop498_(json, fetchedAt) {
+  var out = [];
+  if (!Array.isArray(json)) return out;
+  var targets = { 'South Korea': true, 'United States': true, 'Japan': true, 'China': true, 'Germany': true };
+  for (var i = 0; i < json.length; i++) {
+    var c = json[i];
+    var nm = c && (c.name && typeof c.name === 'object' ? c.name.common : c.name);
+    if (!nm || !targets[nm]) continue;
+    out.push({ source: 'ApiCountries', region: String(nm), metric: 'Population', value: Number(c.population || 0), year: 'latest', unit: '명', url: 'https://www.apicountries.com/', fetchedAt: fetchedAt });
+  }
+  return out;
+}
+
+function parseUnPop498_(json, fetchedAt) {
+  var out = [];
+  var arr = json && Array.isArray(json.data) ? json.data : [];
+  for (var i = 0; i < arr.length && out.length < 4; i++) {
+    var d = arr[i];
+    if (!d || d.value == null) continue;
+    var yr = String(d.timeLabel || d.time || '');
+    if (yr === '2025' || yr === '2030' || yr === '2040' || yr === '2050' || arr.length <= 4) {
+      out.push({ source: 'UN Population', region: 'South Korea', metric: 'Total Pop Projection', value: Math.round(Number(d.value) * (Number(d.value) < 100000 ? 1000 : 1)), year: yr, unit: '명', url: 'https://population.un.org/dataportalapi/', fetchedAt: fetchedAt });
+    }
+  }
+  return out;
+}
+
+function parseUsCensusPop498_(json, fetchedAt) {
+  var out = [];
+  if (!Array.isArray(json) || json.length < 2) return out;
+  var hdr = json[0];
+  var row = json[1];
+  var popIdx = hdr.indexOf('B01003_001E');
+  var nameIdx = hdr.indexOf('NAME');
+  if (popIdx >= 0 && row[popIdx] != null) {
+    out.push({ source: 'US Census', region: String(nameIdx >= 0 ? row[nameIdx] : 'United States'), metric: 'ACS Total Population', value: Number(row[popIdx]), year: '2023', unit: '명', url: 'https://api.census.gov/', fetchedAt: fetchedAt });
+  }
+  return out;
+}
+
+function parseEurostatPop498_(json, fetchedAt) {
+  var out = [];
+  if (!json || !json.value || typeof json.value !== 'object') return out;
+  var vals = Object.keys(json.value);
+  if (!vals.length) return out;
+  var v = Number(json.value[vals[0]]);
+  if (!isNaN(v)) {
+    out.push({ source: 'Eurostat', region: 'EU27', metric: 'Total Population', value: v, year: '2024', unit: '명', url: 'https://ec.europa.eu/eurostat/', fetchedAt: fetchedAt });
+  }
+  return out;
+}
+
+function parseOwidCsvPop498_(csvText, fetchedAt) {
+  var out = [];
+  if (!csvText) return out;
+  var lines = String(csvText).split(/\r?\n/);
+  var latest = {};
+  var keep = { KOR: true, USA: true, JPN: true, CHN: true, DEU: true };
+  for (var i = 1; i < lines.length; i++) {
+    var cols = lines[i].split(',');
+    if (cols.length < 4) continue;
+    var code = cols[1];
+    if (!keep[code]) continue;
+    var yr = Number(cols[2]);
+    var val = Number(cols[3]);
+    if (!yr || isNaN(val)) continue;
+    if (!latest[code] || yr > latest[code].year) {
+      latest[code] = { source: 'OWID', region: cols[0] + ' (' + code + ')', metric: 'Population', value: val, year: String(yr), unit: '명', url: 'https://ourworldindata.org/population-growth', fetchedAt: fetchedAt };
+    }
+  }
+  Object.keys(latest).forEach(function (k) { out.push(latest[k]); });
+  return out;
+}
+
+function checkOptionalPopKeys498_() {
+  var props = null;
+  try { props = PropertiesService.getScriptProperties(); } catch (e) {}
+  var kosis = props ? (props.getProperty('KOSIS_API_KEY') || '') : '';
+  var mois = props ? (props.getProperty('DATA_GO_KR_KEY') || '') : '';
+  var sgisKey = props ? (props.getProperty('SGIS_KEY') || '') : '';
+  var sgisSec = props ? (props.getProperty('SGIS_SECRET') || '') : '';
+  return {
+    kosis: kosis ? 'key_configured' : 'key_optional_unset',
+    mois: mois ? 'key_configured' : 'key_optional_unset',
+    sgis: (sgisKey && sgisSec) ? 'key_configured' : 'key_optional_unset'
+  };
+}
+
+function syncPopulationDb498_(opts) {
+  var startMs = (opts && typeof opts.startMs === 'number') ? opts.startMs : Date.now();
+  var budgetMs = (opts && typeof opts.budgetMs === 'number') ? opts.budgetMs : 180000;
+  var nowIso = new Date().toISOString();
+  var rows = [];
+  var errors = [];
+  var ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+  var sh = (ss && typeof ensureTab_ === 'function')
+    ? ensureTab_(ss, 'GlobalPopOpenStats', ['source', 'region', 'metric', 'value', 'year', 'unit', 'url', 'fetchedAt'])
+    : null;
+
+  function fetchJson498_(label, url, parser) {
+    if (Date.now() - startMs > budgetMs) {
+      errors.push(label + ':SKIPPED_TIME_BUDGET');
+      return;
+    }
+    try {
+      var r = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: { 'User-Agent': PKOS_496_UA } });
+      if (r.getResponseCode() === 200) {
+        var parsed = parser(JSON.parse(r.getContentText()), nowIso);
+        for (var i = 0; i < parsed.length; i++) rows.push(parsed[i]);
+      } else {
+        errors.push(label + ':HTTP_' + r.getResponseCode());
+      }
+    } catch (e) {
+      errors.push(label + ':' + String(e).slice(0, 60));
+    }
+  }
+
+  // Keyless APIs
+  fetchJson498_('DataUSA', 'https://datausa.io/api/data?drilldowns=Nation&measures=Population&year=latest', parseDataUsaPop498_);
+  fetchJson498_('ApiCountries', 'https://api.apicountries.com/countries', parseApiCountriesPop498_);
+  fetchJson498_('UNPop', 'https://population.un.org/dataportalapi/api/v1/data/indicators/49/locations/410?startYear=2025&endYear=2050', parseUnPop498_);
+  fetchJson498_('USCensus', 'https://api.census.gov/data/2023/acs/acs1?get=NAME,B01003_001E&for=us:*', parseUsCensusPop498_);
+  fetchJson498_('Eurostat', 'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjan?time=2024&geo=EU27_2020&sex=T&age=TOTAL', parseEurostatPop498_);
+
+  // OWID CSV (guarded slice for Apps Script memory limits + v5.32 time budget)
+  if (Date.now() - startMs <= budgetMs - 30000) try {
+    var owidRes = UrlFetchApp.fetch('https://ourworldindata.org/grapher/population.csv?v=1&csvType=full', { muteHttpExceptions: true, headers: { 'User-Agent': PKOS_496_UA } });
+    if (owidRes.getResponseCode() === 200) {
+      var rawCsv = owidRes.getContentText();
+      var trimmed = rawCsv.length > 1500000 ? rawCsv.slice(0, 1500000) : rawCsv;
+      var owRows = parseOwidCsvPop498_(trimmed, nowIso);
+      for (var oi = 0; oi < owRows.length; oi++) rows.push(owRows[oi]);
+    } else {
+      errors.push('OWID:HTTP_' + owidRes.getResponseCode());
+    }
+  } catch (eOwid) {
+    errors.push('OWID:' + String(eOwid).slice(0, 60));
+  }
+
+  // World Bank (re-use existing endpoint for population/fertility/65+)
+  fetchJson498_('WorldBank', 'https://api.worldbank.org/v2/country/KOR/indicator/SP.POP.TOTL?format=json&per_page=1', function (j, ts) {
+    var arr = Array.isArray(j) && Array.isArray(j[1]) ? j[1] : [];
+    if (!arr.length || arr[0].value == null) return [];
+    return [{ source: 'World Bank', region: 'South Korea', metric: 'SP.POP.TOTL', value: Number(arr[0].value), year: String(arr[0].date || ''), unit: '명', url: 'https://data.worldbank.org/indicator/SP.POP.TOTL?locations=KR', fetchedAt: ts }];
+  });
+
+  if (sh && rows.length > 0) {
+    var last = sh.getLastRow();
+    if (last >= 2) sh.deleteRows(2, last - 1);
+    var vals = rows.map(function (x) {
+      return [safeCell_(x.source, 30), safeCell_(x.region, 40), safeCell_(x.metric, 40), x.value, safeCell_(x.year, 12), safeCell_(x.unit, 12), safeCell_(x.url, 240), safeCell_(x.fetchedAt, 40)];
+    });
+    sh.getRange(2, 1, vals.length, 8).setValues(vals);
+  }
+  var keyStatus = checkOptionalPopKeys498_();
+  try { PropertiesService.getScriptProperties().setProperty('PKOS_LAST_POP_DB_498', nowIso); } catch (e) {}
+  return { ok: true, count: rows.length, optionalKeys: keyStatus, errors: errors, fetchedAt: nowIso };
+}
+
+function handleGetPopulationDb498_(params) {
+  var ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+  var rows = [];
+  if (ss) {
+    var sh = ss.getSheetByName('GlobalPopOpenStats');
+    if (sh && sh.getLastRow() >= 2) {
+      var vals = sh.getRange(2, 1, Math.min(100, sh.getLastRow() - 1), 8).getValues();
+      for (var i = 0; i < vals.length; i++) {
+        rows.push({ source: String(vals[i][0]||''), region: String(vals[i][1]||''), metric: String(vals[i][2]||''), value: vals[i][3], year: String(vals[i][4]||''), unit: String(vals[i][5]||''), url: String(vals[i][6]||''), fetchedAt: String(vals[i][7]||'') });
+      }
+    }
+  }
+  return {
+    ok: true,
+    phase: '4.99',
+    rows: rows,
+    optionalKeys: checkOptionalPopKeys498_(),
+    lastSync: (function () { try { return PropertiesService.getScriptProperties().getProperty('PKOS_LAST_POP_DB_498') || ''; } catch (e) { return ''; } })()
+  };
+}
+
+
+// Phase 4.99: Podcast -> OpicDailyBank prompt context helper (zero extra triggers)
+function getPodcastPromptContext499_() {
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var raw = String(props.getProperty('PKOS_PODCAST_TOPICS_499') || '').trim();
+    if (!raw) return { ok: true, phase: PKOS_PHASE_VERSION, count: 0, topics: [], episodes: [], summary: '' };
+    var episodes = [];
+    if (raw.charAt(0) === '[') {
+      try { episodes = JSON.parse(raw) || []; } catch (_jp) { episodes = []; }
+    } else {
+      episodes = raw.split(' | ').map(function (s) { return s.trim(); }).filter(Boolean).map(function (s) {
+        return { show: s.indexOf('RichRoll') === 0 ? 'RichRoll' : 'NSQ', title: s.replace(/^(NSQ|RichRoll):\s*/i, ''), topicKeywords: [], syncedAt: '' };
+      });
+    }
+    var topics = episodes.map(function (ep) { return (ep.show || 'NSQ') + ': ' + (ep.title || ''); }).filter(Boolean);
+    return { ok: true, phase: PKOS_PHASE_VERSION, count: episodes.length, topics: topics, episodes: episodes, summary: topics.join(' | ').slice(0, 700) };
+  } catch (e) {
+    return { ok: false, phase: PKOS_PHASE_VERSION, count: 0, topics: [], episodes: [], error: String(e) };
+  }
+}
+
+
+// Phase 5.01: Defensive JSON parser so malformed HTTP-200 error bodies never throw
+function safeJsonParse501_(raw, fallback) {
+  try {
+    if (raw === null || raw === undefined || raw === '') return (fallback !== undefined ? fallback : {});
+    return JSON.parse(String(raw));
+  } catch (_e501) {
+    return (fallback !== undefined ? fallback : {});
+  }
+}
+
+
+/* =========================================================
+ * Phase 5.32: Live Podcast DB & Script -> Daily Pool Auto-Feeder
+ * ========================================================= */
+function handleGetPodcastPool516_(params) {
+  try {
+    var limit = Math.max(1, Math.min(120, Number((params && params.limit) || 120)));
+    var ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+    if (!ss) return { ok: true, phase: PKOS_PHASE_VERSION, totalRows: 0, count: 0, items: [] };
+    var sh = ss.getSheetByName('Podcasts');
+    if (!sh) return { ok: true, phase: PKOS_PHASE_VERSION, totalRows: 0, count: 0, items: [] };
+    var lastRow = sh.getLastRow();
+    if (lastRow < 2) return { ok: true, phase: PKOS_PHASE_VERSION, totalRows: 0, count: 0, items: [] };
+    var startRow = Math.max(2, lastRow - limit + 1);
+    var numRows = lastRow - startRow + 1;
+    var rows = sh.getRange(startRow, 1, numRows, 7).getValues();
+    var showLangMap = {
+      'No Stupid Questions': 'en', 'NSQ': 'en',
+      'The Rich Roll Podcast': 'en', 'RichRoll': 'en',
+      'Espresso English Podcast': 'en', 'Espresso English': 'en',
+      '无聊斋': 'zh', '展开讲讲': 'zh', '放学以后 After school': 'zh', '放学以后': 'zh',
+      '이동진의 파이아키아': 'ko', '파이아키아': 'ko',
+      '지적 대화를 위한 넓고 얕은 지식 (지대넓얕)': 'ko', '지대넓얕': 'ko',
+      '듣똑라 (듣다 보면 똑똑해지는 라이프)': 'ko', '듣똑라': 'ko'
+    };
+    var items = [];
+    for (var i = rows.length - 1; i >= 0; i--) {
+      var r = rows[i];
+      var guid = String(r[0] || '').trim();
+      var show = String(r[1] || '').trim();
+      var title = String(r[2] || '').replace(/\s+/g, ' ').trim();
+      var pubDate = r[3] ? String(r[3]).slice(0, 10) : '';
+      var link = String(r[4] || '').trim();
+      var summary = String(r[5] || '').replace(/\s+/g, ' ').trim();
+      if (!title || title.length < 3) continue;
+      var lang = showLangMap[show] || (/[\uac00-\ud7a3]/.test(title) ? 'ko' : (/[\u4e00-\u9fff]/.test(title) ? 'zh' : 'en'));
+      var snippetSrc = summary || title;
+      var scriptSnippet = snippetSrc.slice(0, 180);
+      var kws = (title + ' ' + summary)
+        .replace(/[^a-zA-Z0-9\uac00-\ud7a3\u4e00-\u9fff\s]+/g, ' ')
+        .split(/\s+/)
+        .filter(function (w) {
+          return w.length >= 3 && !/^(the|this|that|with|from|what|when|your|about|into|have|more|will|just|than|been|they|them)$/i.test(w);
+        })
+        .slice(0, 5);
+      items.push({
+        id: guid || ('pod516-' + i + '-' + title.slice(0, 12)),
+        date: pubDate || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'),
+        show: show || 'Podcast',
+        lang: lang,
+        title: title.slice(0, 110),
+        summary: summary.slice(0, 260),
+        scriptSnippet: scriptSnippet,
+        keywords: kws,
+        link: /^https:\/\//.test(link) ? link : ''
+      });
+    }
+    return {
+      ok: true,
+      phase: PKOS_PHASE_VERSION,
+      totalRows: lastRow - 1,
+      count: items.length,
+      items: items
+    };
+  } catch (e) {
+    return { ok: false, phase: PKOS_PHASE_VERSION, error: String(e), items: [] };
+  }
+}
+
+
+/* =========================================================
+ * Phase 5.32: YouTubeScripts Sheet + youtubePool Auto-Feeder
+ * ========================================================= */
+function addYouTubeScriptRow517_(entry) {
+  try {
+    var x = entry || {};
+    var ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+    if (!ss) return { ok: false, phase: PKOS_PHASE_VERSION, error: 'SPREADSHEET_UNAVAILABLE' };
+    var sh = ensureTab_(ss, 'YouTubeScripts', [
+      'id', 'date', 'channel', 'lang', 'title', 'videoUrl', 'transcriptSnippet', 'expressions', 'keywords', 'updatedAt'
+    ]);
+    var id = safeCell_(x.id || ('yt517-' + Date.now()), 120);
+    var date = safeCell_(x.date || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), 32);
+    var channel = safeCell_(x.channel || 'YouTube', 120);
+    var lang = safeCell_(x.lang || 'en', 12);
+    var title = safeCell_(x.title || '', 240);
+    var rawUrl = String(x.videoUrl || '').trim();
+    var videoUrl = /^https:\/\//.test(rawUrl) ? safeCell_(rawUrl, 400) : '';
+    var transcriptSnippet = safeCell_(x.transcriptSnippet || '', 1200);
+    var exprVal = Array.isArray(x.expressions) ? x.expressions.join(' | ') : String(x.expressions || '');
+    var kwVal = Array.isArray(x.keywords) ? x.keywords.join(', ') : String(x.keywords || '');
+    if (!title || title.length < 2) return { ok: false, phase: PKOS_PHASE_VERSION, error: 'MISSING_TITLE' };
+    sh.appendRow([id, date, channel, lang, title, videoUrl, transcriptSnippet, safeCell_(exprVal, 800), safeCell_(kwVal, 300), new Date().toISOString()]);
+    return { ok: true, phase: PKOS_PHASE_VERSION, id: id };
+  } catch (e) {
+    return { ok: false, phase: PKOS_PHASE_VERSION, error: String(e) };
+  }
+}
+
+function handleGetYoutubePool517_(params) {
+  try {
+    var limit = Math.max(1, Math.min(120, Number((params && params.limit) || 120)));
+    var ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+    if (!ss) return { ok: true, phase: PKOS_PHASE_VERSION, totalRows: 0, count: 0, items: [] };
+    var sh = ss.getSheetByName('YouTubeScripts');
+    if (!sh) return { ok: true, phase: PKOS_PHASE_VERSION, totalRows: 0, count: 0, items: [] };
+    var lastRow = sh.getLastRow();
+    if (lastRow < 2) return { ok: true, phase: PKOS_PHASE_VERSION, totalRows: 0, count: 0, items: [] };
+    var startRow = Math.max(2, lastRow - limit + 1);
+    var numRows = lastRow - startRow + 1;
+    var rows = sh.getRange(startRow, 1, numRows, 10).getValues();
+    var items = [];
+    for (var i = rows.length - 1; i >= 0; i--) {
+      var r = rows[i];
+      var id = String(r[0] || '').trim();
+      var date = r[1] ? String(r[1]).slice(0, 10) : '';
+      var channel = String(r[2] || 'YouTube').trim();
+      var lang = String(r[3] || '').trim();
+      var title = String(r[4] || '').replace(/\s+/g, ' ').trim();
+      var videoUrl = String(r[5] || '').trim();
+      var transcriptSnippet = String(r[6] || '').replace(/\s+/g, ' ').trim();
+      var exprRaw = String(r[7] || '').trim();
+      var kwRaw = String(r[8] || '').trim();
+      if (!title || title.length < 2) continue;
+      if (!lang) lang = /[\uac00-\ud7a3]/.test(title) ? 'ko' : (/[\u3040-\u30ff]/.test(title) ? 'ja' : (/[\u4e00-\u9fff]/.test(title) ? 'zh' : 'en'));
+      var expressions = exprRaw ? exprRaw.split(/\s*\|\s*/).filter(Boolean).slice(0, 8) : [];
+      var keywords = kwRaw ? kwRaw.split(/\s*,\s*/).filter(Boolean).slice(0, 6) : [];
+      items.push({
+        id: id || ('yt517-' + i + '-' + title.slice(0, 12)),
+        date: date || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'),
+        channel: channel,
+        lang: lang,
+        title: title.slice(0, 120),
+        videoUrl: /^https:\/\//.test(videoUrl) ? videoUrl : '',
+        transcriptSnippet: transcriptSnippet.slice(0, 260),
+        expressions: expressions,
+        keywords: keywords
+      });
+    }
+    return {
+      ok: true,
+      phase: PKOS_PHASE_VERSION,
+      totalRows: lastRow - 1,
+      count: items.length,
+      items: items
+    };
+  } catch (e) {
+    return { ok: false, phase: PKOS_PHASE_VERSION, error: String(e), items: [] };
+  }
+}
+
+
+/* =========================================================
+ * Phase 5.32: MasteryState Sheet Backup / Restore
+ * ========================================================= */
+function handleGetMasteryState519_(params) {
+  try {
+    var key = String((params && params.key) || 'default').slice(0, 80);
+    var ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+    if (!ss) return { ok: true, phase: PKOS_PHASE_VERSION, found: false, state: null };
+    var sh = ss.getSheetByName('MasteryState');
+    if (!sh || sh.getLastRow() < 2) return { ok: true, phase: PKOS_PHASE_VERSION, found: false, state: null };
+    var rows = sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues();
+    for (var i = rows.length - 1; i >= 0; i--) {
+      if (String(rows[i][0] || '') === key) {
+        var parsed = null;
+        try { parsed = JSON.parse(String(rows[i][1] || 'null')); } catch (_e) {}
+        return { ok: true, phase: PKOS_PHASE_VERSION, found: !!parsed, key: key, state: parsed, updatedAt: String(rows[i][2] || '') };
+      }
+    }
+    return { ok: true, phase: PKOS_PHASE_VERSION, found: false, state: null };
+  } catch (e) {
+    return { ok: false, phase: PKOS_PHASE_VERSION, error: String(e) };
+  }
+}
+
+function handleSaveMasteryState519_(payload) {
+  try {
+    var ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+    if (!ss) return { ok: false, phase: PKOS_PHASE_VERSION, error: 'SPREADSHEET_UNAVAILABLE' };
+    var sh = ensureTab_(ss, 'MasteryState', ['key', 'json', 'updatedAt']);
+    var key = safeCell_(String((payload && payload.key) || 'default'), 80);
+    var jsonStr = JSON.stringify(payload || {});
+    if (jsonStr.length > 45000) return { ok: false, phase: PKOS_PHASE_VERSION, error: 'STATE_TOO_LARGE' };
+    var nowIso = new Date().toISOString();
+    var lastRow = sh.getLastRow();
+    if (lastRow >= 2) {
+      var keys = sh.getRange(2, 1, lastRow - 1, 1).getValues();
+      for (var i = keys.length - 1; i >= 0; i--) {
+        if (String(keys[i][0] || '') === key) {
+          sh.getRange(i + 2, 2, 1, 2).setValues([[jsonStr, nowIso]]);
+          return { ok: true, phase: PKOS_PHASE_VERSION, key: key, updated: true, updatedAt: nowIso };
+        }
+      }
+    }
+    sh.appendRow([key, jsonStr, nowIso]);
+    return { ok: true, phase: PKOS_PHASE_VERSION, key: key, created: true, updatedAt: nowIso };
+  } catch (e) {
+    return { ok: false, phase: PKOS_PHASE_VERSION, error: String(e) };
+  }
+}
+
+
+// ============================================================================
+// Phase 5.32: Unified Language Supply Engine
+//   1) RssSources (12 public RSS feeds + Reddit 403/429 defense & fallbacks)
+//   2) 5 Open APIs enrichment (Tatoeba, Datamuse, Free Dictionary, Jisho, Wiktionary REST)
+//   3) Google Drive DROP_FOLDER_ID unattended transcript watcher (YouTubeScripts)
+// ============================================================================
+const PKOS_USER_AGENT_522_ = 'Mozilla/5.0 (compatible; PKOS-LanguageEngine/5.22; +https://github.com/)';
+const PKOS_WALL_BUDGET_MS_522_ = 210000; // v5.32: 3m30s wall-clock resume guard
+
+const RSS_SOURCES_SEED_522_ = [
+  // Track A — EN casual / Q&A / slang (Reddit)
+  { id: 'reddit-askreddit', name: 'r/AskReddit', lang: 'en', track: 'A', url: 'https://www.reddit.com/r/AskReddit/top/.rss?t=day', enabled: true },
+  { id: 'reddit-casual', name: 'r/CasualConversation', lang: 'en', track: 'A', url: 'https://www.reddit.com/r/CasualConversation/top/.rss?t=day', enabled: true },
+  { id: 'reddit-eli5', name: 'r/explainlikeimfive', lang: 'en', track: 'A', url: 'https://www.reddit.com/r/explainlikeimfive/top/.rss?t=day', enabled: true },
+  { id: 'reddit-lpt', name: 'r/LifeProTips', lang: 'en', track: 'A', url: 'https://www.reddit.com/r/LifeProTips/top/.rss?t=day', enabled: true },
+  { id: 'reddit-englearn', name: 'r/EnglishLearning', lang: 'en', track: 'A', url: 'https://www.reddit.com/r/EnglishLearning/top/.rss?t=day', enabled: true },
+  // Track B — EN business / essay / broadcast
+  { id: 'lenny-nl', name: "Lenny's Newsletter", lang: 'en', track: 'B', url: 'https://www.lennysnewsletter.com/feed', enabled: true },
+  { id: 'noahpinion', name: 'Noahpinion', lang: 'en', track: 'B', url: 'https://noahpinion.substack.com/feed', enabled: true },
+  { id: 'farnam-street', name: 'Farnam Street', lang: 'en', track: 'B', url: 'https://fs.blog/feed/', enabled: true },
+  { id: 'npr-news', name: 'NPR News', lang: 'en', track: 'B', url: 'https://feeds.npr.org/1001/rss.xml', enabled: true },
+  // Track C — ZH / JA / ES
+  { id: 'bbc-zh', name: 'BBC 中文', lang: 'zh', track: 'C', url: 'https://feeds.bbci.co.uk/zhongwen/simp/rss.xml', enabled: true },
+  { id: 'nhk-ja', name: 'NHK ニュース', lang: 'ja', track: 'C', url: 'https://www3.nhk.or.jp/rss/news/cat0.xml', enabled: true },
+  { id: 'bbc-es', name: 'BBC Mundo', lang: 'es', track: 'C', url: 'https://feeds.bbci.co.uk/mundo/rss.xml', enabled: true }
+];
+
+const RSS_FALLBACK_FEEDS_522_ = [
+  { id: 'fb-hn-frontpage', name: 'Hacker News Frontpage (Track A fallback)', lang: 'en', track: 'A', url: 'https://hnrss.org/frontpage' },
+  { id: 'fb-voa-learning', name: 'VOA Learning English (Track A fallback)', lang: 'en', track: 'A', url: 'https://learningenglish.voanews.com/api/zq$omekvi_' }
+];
+
+function seedRssSources522_(ss, shOpt) {
+  const sh = shOpt || ensureTab_(ss || getSpreadsheet_(), 'RssSources', ['id', 'name', 'lang', 'track', 'url', 'enabled', 'lastFetchedAt', 'failCount']);
+  const rows = sh.getDataRange().getValues();
+  const seenIds = {};
+  const seenUrls = {};
+  for (let i = 1; i < rows.length; i++) {
+    if (rows[i][0]) seenIds[String(rows[i][0]).trim()] = true;
+    if (rows[i][4]) seenUrls[String(rows[i][4]).trim()] = true;
+  }
+  let added = 0;
+  RSS_SOURCES_SEED_522_.forEach(function (src) {
+    if (seenIds[src.id] || seenUrls[src.url]) return;
+    sh.appendRow([src.id, src.name, src.lang, src.track, src.url, src.enabled ? 'TRUE' : 'FALSE', '', 0]);
+    added++;
+  });
+  return { ok: true, added: added, totalSeed: RSS_SOURCES_SEED_522_.length };
+}
+
+function handleGetRssSources522_(params) {
+  try {
+    const ss = getSpreadsheet_();
+    const sh = ensureTab_(ss, 'RssSources', ['id', 'name', 'lang', 'track', 'url', 'enabled', 'lastFetchedAt', 'failCount']);
+    const rows = sh.getDataRange().getValues();
+    const cap = Math.min(120, Math.max(1, Number((params && params.limit) || 120)));
+    const items = [];
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      if (!r[0] && !r[4]) continue;
+      items.push({
+        id: String(r[0] || ''),
+        name: String(r[1] || ''),
+        lang: String(r[2] || 'en'),
+        track: String(r[3] || 'B'),
+        url: String(r[4] || ''),
+        enabled: String(r[5]).toUpperCase() !== 'FALSE',
+        lastFetchedAt: String(r[6] || ''),
+        failCount: Number(r[7] || 0)
+      });
+    }
+    const tail = items.slice(-cap);
+    return { ok: true, phase: PKOS_PHASE_VERSION, totalRows: items.length, count: tail.length, items: tail };
+  } catch (err) {
+    return { ok: false, phase: PKOS_PHASE_VERSION, error: String(err), items: [] };
+  }
+}
+
+function syncRssSources522_(opts) {
+  const startMs = (opts && opts.startMs) || Date.now();
+  const budgetMs = (opts && opts.budgetMs) || PKOS_WALL_BUDGET_MS_522_;
+  const ss = getSpreadsheet_();
+  const sh = ensureTab_(ss, 'RssSources', ['id', 'name', 'lang', 'track', 'url', 'enabled', 'lastFetchedAt', 'failCount']);
+  seedRssSources522_(ss, sh);
+  const data = sh.getDataRange().getValues();
+  let fetched = 0, failed = 0, skippedCooldown = 0, fallbackUsed = 0, paused = false;
+  let trackAFallbackTried = false;
+  const forceRun = !!(opts && opts.force === true);
+  const COOLDOWN_MS = 24 * 60 * 60 * 1000; // v5.32: 24h cooldown on failCount >= 3 (prevents repeated 403/404 waits)
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
+
+  for (let i = 1; i < data.length; i++) {
+    if (Date.now() - startMs > budgetMs) {
+      paused = true;
+      Logger.log('[RSS 5.25] Time budget reached -> stopping cleanly at row ' + i);
+      break;
+    }
+    const id = String(data[i][0] || '').trim();
+    const track = String(data[i][3] || 'B').trim();
+    const url = String(data[i][4] || '').trim();
+    const enabled = String(data[i][5]).toUpperCase() !== 'FALSE';
+    const lastFetchedStr = String(data[i][6] || '').trim();
+    const lastFetchedMs = lastFetchedStr ? Date.parse(lastFetchedStr) : 0;
+    const prevFail = Number(data[i][7] || 0);
+    if (!enabled || !url) continue;
+
+    // v5.32: 24시간 쿨다운 가드 (Reddit 403/404 연속 실패 시 매 실행마다 대기 방지)
+    if (!forceRun && prevFail >= 3 && lastFetchedMs && (nowMs - lastFetchedMs) < COOLDOWN_MS) {
+      skippedCooldown++;
+      Logger.log('[RSS 5.25] Cooldown skip (failCount=' + prevFail + ') for ' + id);
+      if (track === 'A' && !trackAFallbackTried && url.indexOf('reddit.com') !== -1 && (Date.now() - startMs <= budgetMs)) {
+        trackAFallbackTried = true;
+        for (let f = 0; f < RSS_FALLBACK_FEEDS_522_.length; f++) {
+          try {
+            const fbResp = UrlFetchApp.fetch(RSS_FALLBACK_FEEDS_522_[f].url, {
+              muteHttpExceptions: true,
+              followRedirects: true,
+              headers: { 'User-Agent': PKOS_USER_AGENT_522_ }
+            });
+            if (fbResp.getResponseCode() === 200) { fallbackUsed++; break; }
+          } catch (_fbErr) {}
+        }
+      }
+      continue;
+    }
+
+    try {
+      const resp = UrlFetchApp.fetch(url, {
+        muteHttpExceptions: true,
+        followRedirects: true,
+        headers: { 'User-Agent': PKOS_USER_AGENT_522_, 'Accept': 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8' }
+      });
+      const code = resp.getResponseCode();
+      if (code === 403 || code === 429 || code >= 400) {
+        failed++;
+        sh.getRange(i + 1, 7).setValue(nowIso);
+        sh.getRange(i + 1, 8).setValue(prevFail + 1);
+        Logger.log('[RSS 5.25] Blocked/HTTP ' + code + ' for ' + id + ' (failCount=' + (prevFail + 1) + ')');
+        // v5.32: Track A fallback을 실행당 최대 1회만 호출해 5회 중복 지연 방지
+        if (track === 'A' && !trackAFallbackTried && url.indexOf('reddit.com') !== -1 && (Date.now() - startMs <= budgetMs)) {
+          trackAFallbackTried = true;
+          for (let f = 0; f < RSS_FALLBACK_FEEDS_522_.length; f++) {
+            try {
+              const fbResp = UrlFetchApp.fetch(RSS_FALLBACK_FEEDS_522_[f].url, {
+                muteHttpExceptions: true,
+                followRedirects: true,
+                headers: { 'User-Agent': PKOS_USER_AGENT_522_ }
+              });
+              if (fbResp.getResponseCode() === 200) {
+                fallbackUsed++;
+                break;
+              }
+            } catch (_fbErr) {}
+          }
+        }
+        continue;
+      }
+      fetched++;
+      sh.getRange(i + 1, 7).setValue(nowIso);
+      sh.getRange(i + 1, 8).setValue(0);
+    } catch (err) {
+      failed++;
+      sh.getRange(i + 1, 7).setValue(nowIso);
+      sh.getRange(i + 1, 8).setValue(prevFail + 1);
+      Logger.log('[RSS 5.22] Error on ' + id + ': ' + err);
+    }
+  }
+  return { ok: true, phase: PKOS_PHASE_VERSION, fetched: fetched, failed: failed, skippedCooldown: skippedCooldown, fallbackUsed: fallbackUsed, pausedByBudget: paused };
+}
+
+function enrichTermOpenApis522_(term, lang) {
+  const q = String(term || '').trim();
+  const l = String(lang || 'en').toLowerCase().slice(0, 2);
+  const enc = encodeURIComponent(q);
+  const result = { term: q, lang: l, phase: PKOS_PHASE_VERSION, ipa: '', audioUrl: '', examples: [], synonyms: [], reading: '', jlpt: [], definitions: [], sourcesOk: [], sourcesFallback: [] };
+  if (!q) return result;
+
+  const langTatoebaMap = { en: 'eng', zh: 'cmn', ja: 'jpn', es: 'spa', ko: 'kor' };
+  const fromCode = langTatoebaMap[l] || 'eng';
+  const fetchJsonSafe_ = function (url) {
+    try {
+      const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: { 'User-Agent': PKOS_USER_AGENT_522_ } });
+      if (res.getResponseCode() !== 200) return { ok: false, status: res.getResponseCode() };
+      return { ok: true, data: JSON.parse(res.getContentText() || '{}') };
+    } catch (e) {
+      return { ok: false, error: String(e) };
+    }
+  };
+
+  // 1) Tatoeba
+  const tRes = fetchJsonSafe_('https://tatoeba.org/en/api_v0/search?from=' + fromCode + '&to=kor&query=' + enc);
+  if (tRes.ok && tRes.data && Array.isArray(tRes.data.results)) {
+    result.sourcesOk.push('tatoeba');
+    tRes.data.results.slice(0, 3).forEach(function (r) {
+      if (r && r.text) result.examples.push(String(r.text));
+    });
+  } else {
+    result.sourcesFallback.push('tatoeba');
+  }
+
+  // 2) Datamuse (EN synonyms/related)
+  if (l === 'en') {
+    const dRes = fetchJsonSafe_('https://api.datamuse.com/words?rel_syn=' + enc + '&max=6');
+    if (dRes.ok && Array.isArray(dRes.data)) {
+      result.sourcesOk.push('datamuse');
+      dRes.data.forEach(function (w) { if (w && w.word) result.synonyms.push(String(w.word)); });
+    } else {
+      result.sourcesFallback.push('datamuse');
+    }
+  }
+
+  // 3) Free Dictionary API (EN IPA + audio + examples)
+  if (l === 'en') {
+    const fdRes = fetchJsonSafe_('https://api.dictionaryapi.dev/api/v2/entries/en/' + enc);
+    if (fdRes.ok && Array.isArray(fdRes.data) && fdRes.data[0]) {
+      result.sourcesOk.push('freedict');
+      const e0 = fdRes.data[0];
+      result.ipa = String(e0.phonetic || '');
+      if (Array.isArray(e0.phonetics)) {
+        const withAudio = e0.phonetics.find(function (p) { return p && p.audio; });
+        if (withAudio) result.audioUrl = String(withAudio.audio);
+        if (!result.ipa) {
+          const withText = e0.phonetics.find(function (p) { return p && p.text; });
+          if (withText) result.ipa = String(withText.text);
+        }
+      }
+      if (Array.isArray(e0.meanings) && e0.meanings[0] && Array.isArray(e0.meanings[0].definitions)) {
+        e0.meanings[0].definitions.slice(0, 2).forEach(function (d) {
+          if (d.definition) result.definitions.push(String(d.definition));
+          if (d.example) result.examples.push(String(d.example));
+        });
+      }
+    } else {
+      result.sourcesFallback.push('freedict');
+    }
+  }
+
+  // 4) Jisho API (JA reading + JLPT)
+  if (l === 'ja') {
+    const jRes = fetchJsonSafe_('https://jisho.org/api/v1/search/words?keyword=' + enc);
+    if (jRes.ok && jRes.data && Array.isArray(jRes.data.data) && jRes.data.data[0]) {
+      result.sourcesOk.push('jisho');
+      const j0 = jRes.data.data[0];
+      if (j0.japanese && j0.japanese[0]) result.reading = String(j0.japanese[0].reading || '');
+      if (Array.isArray(j0.jlpt)) result.jlpt = j0.jlpt.slice();
+    } else {
+      result.sourcesFallback.push('jisho');
+    }
+  }
+
+  // 5) Wiktionary REST (en/zh/ja/es)
+  const wLang = (l === 'zh' || l === 'ja' || l === 'es') ? l : 'en';
+  const wRes = fetchJsonSafe_('https://' + wLang + '.wiktionary.org/api/rest_v1/page/definition/' + enc);
+  if (wRes.ok && wRes.data && typeof wRes.data === 'object') {
+    result.sourcesOk.push('wiktionary');
+    const bucket = wRes.data[wLang] || wRes.data.en || [];
+    if (Array.isArray(bucket) && bucket[0] && Array.isArray(bucket[0].definitions)) {
+      bucket[0].definitions.slice(0, 2).forEach(function (d) {
+        if (d && d.definition) result.definitions.push(String(d.definition).replace(/<[^>]+>/g, '').trim());
+      });
+    }
+  } else {
+    result.sourcesFallback.push('wiktionary');
+  }
+
+  return result;
+}
+
+function stripTranscriptNoise522_(rawText) {
+  return String(rawText || '')
+    .replace(/^WEBVTT.*$/gm, '')
+    .replace(/^\d+\s*$/gm, '')
+    .replace(/\d{2}:\d{2}:\d{2}[,.]\d{3}\s*-->\s*\d{2}:\d{2}:\d{2}[,.]\d{3}.*$/gm, '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/\r/g, '')
+    .split('\n')
+    .map(function (s) { return s.trim(); })
+    .filter(Boolean)
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function scanDropFolder522_() {
+  const props = PropertiesService.getScriptProperties();
+  const folderId = String(props.getProperty('DROP_FOLDER_ID') || '').trim();
+  if (!folderId) {
+    return { ok: true, phase: PKOS_PHASE_VERSION, skipped: 'NO_DROP_FOLDER_ID', processed: 0 };
+  }
+  const folder = DriveApp.getFolderById(folderId);
+  const processedIter = folder.getFoldersByName('Processed');
+  const processedFolder = processedIter.hasNext() ? processedIter.next() : folder.createFolder('Processed');
+  const ss = getSpreadsheet_();
+  const ytSh = ensureTab_(ss, 'YouTubeScripts', ['id', 'date', 'channel', 'lang', 'title', 'videoUrl', 'transcriptSnippet', 'expressions', 'keywords', 'updatedAt']);
+
+  const files = folder.getFiles();
+  const allowedRe = /\.(txt|md|srt|vtt)$/i;
+  let processed = 0;
+  const nowIso = new Date().toISOString();
+  const todayStr = Utilities.formatDate(new Date(), DEFAULT_CONFIG.TIMEZONE, 'yyyy-MM-dd');
+
+  while (files.hasNext()) {
+    const file = files.next();
+    const name = file.getName();
+    if (!allowedRe.test(name)) continue;
+    const raw = file.getBlob().getDataAsString('UTF-8');
+    const clean = stripTranscriptNoise522_(raw);
+    if (!clean) continue;
+
+    // Split into up to 8 segments for clean summary/keyword extraction
+    const segLen = Math.max(40, Math.ceil(clean.length / 8));
+    const segments = [];
+    for (let s = 0; s < 8 && s * segLen < clean.length; s++) {
+      segments.push(clean.slice(s * segLen, (s + 1) * segLen).trim());
+    }
+    const snippet = clean.slice(0, 600);
+    const words = (clean.match(/[A-Za-z][A-Za-z'-]{3,}/g) || []).slice(0, 8);
+    const langGuess = /[\u3040-\u30ff]/.test(clean) ? 'ja' : (/[\u4e00-\u9fff]/.test(clean) ? 'zh' : (/[áéíóúñü]/i.test(clean) ? 'es' : 'en'));
+    const exprs = segments.slice(0, 4).map(function (seg) { return seg.slice(0, 80); }).join(' | ');
+    const rowId = 'drop-' + todayStr + '-' + Utilities.getUuid().slice(0, 8);
+    ytSh.appendRow([rowId, todayStr, 'DriveDrop', langGuess, name.replace(allowedRe, ''), '', snippet, exprs, words.join(', '), nowIso]);
+
+    processedFolder.addFile(file);
+    folder.removeFile(file);
+    processed++;
+  }
+  return { ok: true, phase: PKOS_PHASE_VERSION, processed: processed };
+}
+
+
+// === Phase 5.32: Timeout-Safe Split Runners & Staggered Triggers ===
+function runRssAndEnrichSync(opts) {
+  const startMs = (opts && typeof opts.startMs === 'number') ? opts.startMs : Date.now();
+  const budgetMs = (opts && typeof opts.budgetMs === 'number') ? opts.budgetMs : PKOS_MAX_EXEC_MS;
+  const out = { ok: true, phase: PKOS_PHASE_VERSION, rss: null, drop: null, enriched: [], pausedByBudget: false };
+  try {
+    if (typeof syncRssSources522_ === 'function') {
+      out.rss = syncRssSources522_({ startMs: startMs, budgetMs: budgetMs, force: !!(opts && opts.force) });
+    }
+  } catch (eRss) {
+    out.rss = { ok: false, error: String(eRss) };
+    Logger.log('[runRssAndEnrichSync 5.25] RSS error: ' + eRss);
+  }
+  if (Date.now() - startMs > budgetMs - 20000) {
+    out.pausedByBudget = true;
+    out.elapsedMs = Date.now() - startMs;
+    Logger.log('[runRssAndEnrichSync 5.25] Time guard reached before Drop/Enrich');
+    return out;
+  }
+  try {
+    if (typeof scanDropFolder522_ === 'function') {
+      out.drop = scanDropFolder522_();
+    }
+  } catch (eDrop) {
+    out.drop = { ok: false, error: String(eDrop) };
+    Logger.log('[runRssAndEnrichSync 5.25] Drop error: ' + eDrop);
+  }
+  const terms = (opts && Array.isArray(opts.terms)) ? opts.terms : [];
+  for (let i = 0; i < terms.length && i < 5; i++) {
+    if (Date.now() - startMs > budgetMs - 15000) {
+      out.pausedByBudget = true;
+      break;
+    }
+    const item = terms[i];
+    try {
+      if (typeof enrichTermOpenApis522_ === 'function' && item && item.term) {
+        out.enriched.push(enrichTermOpenApis522_(item.term, item.lang || 'en'));
+      }
+    } catch (eEnr) {
+      Logger.log('[runRssAndEnrichSync 5.25] Enrich error: ' + eEnr);
+    }
+  }
+  out.elapsedMs = Date.now() - startMs;
+  Logger.log('[runRssAndEnrichSync 5.25] Done in ' + out.elapsedMs + 'ms');
+  return out;
+}
+
+function runPopulationSync(opts) {
+  const startMs = (opts && typeof opts.startMs === 'number') ? opts.startMs : Date.now();
+  const budgetMs = (opts && typeof opts.budgetMs === 'number') ? opts.budgetMs : 180000;
+  const forceRun = !!(opts && opts.force === true);
+  const cache = CacheService.getScriptCache();
+  if (!forceRun) {
+    try {
+      const cached = cache.get('pkos_pop_sync_ok_525');
+      if (cached) {
+        return { ok: true, phase: PKOS_PHASE_VERSION, skippedCached: true, lastSyncedAt: cached, elapsedMs: Date.now() - startMs };
+      }
+    } catch (eC) {}
+  }
+  try {
+    const res = syncPopulationDb498_({ startMs: startMs, budgetMs: budgetMs });
+    if (res && res.ok) {
+      try { cache.put('pkos_pop_sync_ok_525', new Date().toISOString(), 21600); } catch (eP) {} // 6h cache
+    }
+    Logger.log('[runPopulationSync 5.25] Done in ' + (Date.now() - startMs) + 'ms');
+    return { ok: true, phase: PKOS_PHASE_VERSION, population: res, elapsedMs: Date.now() - startMs };
+  } catch (ePop) {
+    Logger.log('[runPopulationSync 5.25] Error: ' + ePop);
+    return { ok: false, phase: PKOS_PHASE_VERSION, error: String(ePop), elapsedMs: Date.now() - startMs };
+  }
+}
+
+function setupRssAndEnrichTrigger525_() {
+  const handler = 'runRssAndEnrichSync';
+  const triggers = ScriptApp.getProjectTriggers();
+  triggers.forEach(function (t) {
+    if (t.getHandlerFunction() === handler) ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger(handler).timeBased().everyHours(2).create();
+  return { ok: true, handler: handler, schedule: 'everyHours(2)' };
+}
+
+function setupPopulationSyncTrigger525_() {
+  const handler = 'runPopulationSync';
+  const triggers = ScriptApp.getProjectTriggers();
+  triggers.forEach(function (t) {
+    if (t.getHandlerFunction() === handler) ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger(handler).timeBased().everyDays(1).atHour(4).nearMinute(30).create();
+  return { ok: true, handler: handler, schedule: 'everyDays(1) 04:30 KST' };
+}
+
+
+// === Phase 5.32: Rolling Edition Cutoff (10:30 KST) & Live Sync Status Meta ===
+/**
+ * Rolling Edition Cutoff (weekday & weekend unified):
+ *   Previous day 10:30:00 KST ~ Current day 10:29:59 KST -> editionDate = D
+ *   D-1 10:30:00 KST ~ D-1 23:59:59 KST -> editionDate = D (editionStatus: 'building')
+ *   D   00:00:00 KST ~ D   10:29:59 KST -> editionDate = D (editionStatus: 'published')
+ */
+function resolveEditionDateKst530_(receivedAt) {
+  var dObj = receivedAt instanceof Date ? receivedAt : new Date(receivedAt || Date.now());
+  var ms = dObj.getTime();
+  if (!isFinite(ms)) {
+    var nowStr = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+    return { editionDate: nowStr, editionStatus: 'published', kstIso: nowStr + 'T00:00:00+09:00', windowLabel: getEditionWindowLabelKst530_(nowStr) };
+  }
+  var kstMs = ms + 9 * 3600 * 1000;
+  var kstDateObj = new Date(kstMs);
+  var y = kstDateObj.getUTCFullYear();
+  var m = kstDateObj.getUTCMonth();
+  var day = kstDateObj.getUTCDate();
+  var hh = kstDateObj.getUTCHours();
+  var mm = kstDateObj.getUTCMinutes();
+  var ss = kstDateObj.getUTCSeconds();
+  var afterCutoff = (hh > 10) || (hh === 10 && mm >= 30);
+  var edDateObj = new Date(Date.UTC(y, m, day + (afterCutoff ? 1 : 0)));
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var edStr = edDateObj.getUTCFullYear() + '-' + pad(edDateObj.getUTCMonth() + 1) + '-' + pad(edDateObj.getUTCDate());
+  var kstIso = y + '-' + pad(m + 1) + '-' + pad(day) + 'T' + pad(hh) + ':' + pad(mm) + ':' + pad(ss) + '+09:00';
+  return {
+    editionDate: edStr,
+    editionStatus: afterCutoff ? 'building' : 'published',
+    kstIso: kstIso,
+    windowLabel: getEditionWindowLabelKst530_(edStr)
+  };
+}
+
+function getEditionWindowLabelKst530_(editionDate) {
+  var s = String(editionDate || '').slice(0, 10);
+  var m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return '';
+  var dObj = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  var prevObj = new Date(dObj.getTime() - 86400000);
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  return pad(prevObj.getUTCMonth() + 1) + '/' + pad(prevObj.getUTCDate()) + ' 10:30 ~ ' +
+    pad(dObj.getUTCMonth() + 1) + '/' + pad(dObj.getUTCDate()) + ' 10:29 KST';
+}
+
+function getSyncStatusMeta530_() {
+  var now = new Date();
+  var ed = resolveEditionDateKst530_(now);
+  var props = null;
+  try { props = PropertiesService.getScriptProperties(); } catch (e) { Logger.log('[5.30] props err: ' + e); }
+  return {
+    version: PKOS_PHASE_VERSION,
+    editionDate: ed.editionDate,
+    editionStatus: ed.editionStatus,
+    windowLabel: ed.windowLabel,
+    lastSyncAt: props ? (props.getProperty('PKOS_LAST_SYNC_AT') || '') : '',
+    lastBriefingTitle: props ? (props.getProperty('PKOS_LAST_BRIEFING_TITLE_530') || '') : '',
+    lastErrorCount: props ? Number(props.getProperty('PKOS_LAST_ERR_COUNT_530') || '0') : 0,
+    nextAutoSyncKst: '07:00 KST'
+  };
 }

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko" data-theme="warm-brown">
 <head>
-  <!-- Phase 5.20: Early FOUC-prevention boot script -->
+  <!-- Phase 5.23: Early FOUC-prevention boot script -->
   <script>
     (function () {
       try {
@@ -44,11 +44,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="개인 지식 OS (Personal Knowledge OS) Phase 3 — 통합 검색, 토론·융합·사고법·언어·성장 기록·장기 지식 그래프·My_Growth_OS v3.2 호환" />
-  <title>개인 지식 OS · Phase 5.20</title>
+  <title>개인 지식 OS · Phase 5.23</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=5.20" />
-  <!-- Phase 5.20: preconnect / dns-prefetch for keyless public APIs -->
+  <link rel="stylesheet" href="./styles.css?v=5.23" />
+  <!-- Phase 5.23: preconnect / dns-prefetch for keyless public APIs -->
   <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
   <link rel="dns-prefetch" href="//api.open-meteo.com" />
   <link rel="preconnect" href="https://air-quality-api.open-meteo.com" crossorigin />
@@ -69,6 +69,13 @@
         <select id="podShowSelect391" class="pod-top-select-391" aria-label="팟캐스트 쇼 선택">
           <option value="nsq">No Stupid Questions</option>
           <option value="richroll">The Rich Roll Podcast</option>
+          <option value="wuliao">无聊斋 (무료재)</option>
+          <option value="zhankai">展开讲讲 (전개강강)</option>
+          <option value="afterschool">放学以后 After school (방학이후)</option>
+          <option value="espresso">Espresso English Podcast</option>
+          <option value="piachia">이동진의 파이아키아</option>
+          <option value="jidae">지적 대화를 위한 넓고 얕은 지식 (지대넓얕)</option>
+          <option value="dttok">듣똑라 (듣다 보면 똑똑해지는 라이프)</option>
         </select>
         <button type="button" id="podMiniPlayBtn390" class="pod-top-play-391" aria-label="재생 또는 일시정지" title="재생/일시정지">▶</button>
         <button type="button" id="podTopBack15Btn391" class="pod-top-step-391" title="15초 뒤로" aria-label="15초 뒤로">-15</button>
@@ -98,8 +105,15 @@
       <div class="pod-drawer-inner-391">
         <div class="pod-drawer-row-391">
           <div class="pod-show-tabs-390" role="group" aria-label="팟캐스트 쇼 빠른 선택">
-            <button type="button" class="pod-show-btn-390 is-active" data-pod-show="nsq">No Stupid Questions</button>
+            <button type="button" class="pod-show-btn-390 is-active" data-pod-show="nsq">NSQ</button>
             <button type="button" class="pod-show-btn-390" data-pod-show="richroll">Rich Roll</button>
+            <button type="button" class="pod-show-btn-390" data-pod-show="wuliao">无聊斋</button>
+            <button type="button" class="pod-show-btn-390" data-pod-show="zhankai">展开讲讲</button>
+            <button type="button" class="pod-show-btn-390" data-pod-show="afterschool">放学以后</button>
+            <button type="button" class="pod-show-btn-390" data-pod-show="espresso">Espresso English</button>
+            <button type="button" class="pod-show-btn-390" data-pod-show="piachia">파이아키아</button>
+            <button type="button" class="pod-show-btn-390" data-pod-show="jidae">지대넓얕</button>
+            <button type="button" class="pod-show-btn-390" data-pod-show="dttok">듣똑라</button>
           </div>
           <select id="podEpisodeSelect390" class="pod-select-390" aria-label="에피소드 선택"></select>
           <button type="button" id="podRefreshRssBtn390" class="pod-icon-btn-390" title="RSS 최신 목록 새로고침" aria-label="RSS 새로고침">↻</button>
@@ -125,7 +139,7 @@
         <span class="brand-mark">OS</span>
         <span>
           <span class="brand-title" style="display:block;">개인 지식 OS</span>
-          <span class="brand-sub" style="display:block;">Phase 5.20 · 월→일 계층 내비 · Upsert 자동 갱신 · 6분 타임아웃 방어 완료</span>
+          <span class="brand-sub" style="display:block;">Phase 5.23 · 월→일 계층 내비 · Upsert 자동 갱신 · 6분 타임아웃 방어 완료</span>
         </span>
       </button>
 
@@ -223,7 +237,7 @@
     <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="roadmapTitle">
       <div class="drawer-head">
         <div>
-          <h2 class="h2" id="roadmapTitle">Phase 5.20 완료 & 배포 안내</h2>
+          <h2 class="h2" id="roadmapTitle">Phase 5.23 완료 & 배포 안내</h2>
           <p class="meta">GitHub Pages 단일 진실 원천 및 안전한 연동 유지 가이드</p>
         </div>
         <button type="button" class="btn btn-sm" id="closeRoadmapBtn">닫기</button>
@@ -278,10 +292,10 @@
 <script src="opic-exko-511-zh.js"></script>
 <script src="opic-exko-512-ja.js"></script>
 <script src="opic-exko-512-es.js"></script>
-<script>window.PKOS_VERSION = "5.20";</script>
-  <script src="mastery-513.js?v=5.20"></script>
-  <script src="diversify-514.js?v=5.20"></script>
-<script src="app.js?v=5.20"></script>
+<script>window.PKOS_VERSION = "5.23";</script>
+  <script src="mastery-513.js?v=5.23"></script>
+  <script src="diversify-514.js?v=5.23"></script>
+<script src="app.js?v=5.23"></script>
 
   <!-- Phase 3.52: Click-to-Zoom Lightbox Modal -->
   <div id="pkosLightboxModal" class="pkos-lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="pkosLightboxTitle">

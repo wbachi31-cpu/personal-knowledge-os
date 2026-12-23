@@ -1,4 +1,4 @@
-/* Phase 5.20: 2주 마스터리 & 아웃풋 OS (14-Day Sprint) + 14대 핵심 아웃풋 역량 + 나의 18원칙 + YouTube 학습 슬롯 */
+/* Phase 5.23: 2주 마스터리 & 아웃풋 OS (14-Day Sprint) + 14대 핵심 아웃풋 역량 + 나의 18원칙 + YouTube 학습 슬롯 */
 (function initMastery513_() {
   'use strict';
   if (window.__pkosMastery513Ready) return;
@@ -208,7 +208,7 @@
       box.className = 'm513-coach-box';
       rail.appendChild(box);
     }
-    box.innerHTML = `<strong>⚡ v${esc(window.PKOS_VERSION || "5.20")} · 2주 마스터리 (${domTxt})</strong><br>Day ${st.currentDay}/14 · 아웃풋 역량 <strong>${skillDone}/14</strong> · 18원칙 <strong>${pDone}/18</strong>`;
+    box.innerHTML = `<strong>⚡ v${esc(window.PKOS_VERSION || "5.21")} · 2주 마스터리 (${domTxt})</strong><br>Day ${st.currentDay}/14 · 아웃풋 역량 <strong>${skillDone}/14</strong> · 18원칙 <strong>${pDone}/18</strong>`;
   }
 
   function esc(s) {
@@ -262,7 +262,7 @@
     panel.innerHTML = `
       <div class="m513-head">
         <div>
-          <span class="m513-kicker">v${esc(window.PKOS_VERSION || "5.20")} · 2주 마스터리 &amp; 아웃풋 OS</span>
+          <span class="m513-kicker">v${esc(window.PKOS_VERSION || "5.21")} · 2주 마스터리 &amp; 아웃풋 OS</span>
           <h2 class="m513-title">14일 스프린트 · 14대 역량 · 나의 18원칙</h2>
         </div>
         <div class="m513-row">

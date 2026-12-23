@@ -16021,3 +16021,226 @@ html[data-theme="espresso-dark"] .o475-card { background: #2b231d; border-color:
 .pkos485-yt-box{border:1px solid #cbd5e1;background:#f8fafc;border-radius:12px;padding:12px;margin-bottom:14px}
 .pkos485-yt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
 .pkos485-yt-link{display:block;font-size:12px;color:#0f766e;text-decoration:none;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px}
+
+
+/* === Phase 4.86: Dropdown Opaque Stacking + Header Guard + STAR Visual Cards === */
+header.site-header,
+.site-header {
+  position: relative !important;
+  z-index: 9000 !important;
+}
+#navGroupsBar418,
+#navGroupPills418 {
+  position: relative !important;
+  z-index: 9100 !important;
+}
+#navGroupPills418 .nav-group-item {
+  position: relative !important;
+  z-index: 9110 !important;
+}
+#navGroupPills418 .nav-dropdown-panel,
+.nav-dropdown-panel {
+  z-index: 99999 !important;
+  background: var(--bg-card, #ffffff) !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22), 0 2px 8px rgba(15, 23, 42, 0.12) !important;
+  border: 1px solid rgba(15, 23, 42, 0.18) !important;
+}
+html[data-theme="espresso-dark"] .nav-dropdown-panel,
+[data-theme="dark"] .nav-dropdown-panel,
+html[data-theme="espresso-dark"] #navGroupPills418 .nav-dropdown-panel {
+  background: #231f1c !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55) !important;
+}
+html[data-theme="classic-green"] #navGroupPills418 .nav-dropdown-panel {
+  background: #fbfdfb !important;
+  border-color: rgba(20, 83, 45, 0.24) !important;
+}
+html[data-theme="warm-brown"] #navGroupPills418 .nav-dropdown-panel {
+  background: #fffdf8 !important;
+  border-color: rgba(120, 53, 15, 0.24) !important;
+}
+#appMain {
+  position: relative;
+  z-index: 1;
+}
+/* Never allow flashcard deck inside header/nav */
+header #pkos485LangDeckWrap,
+header #pkos482DeckWrap,
+nav #pkos485LangDeckWrap,
+nav #pkos482DeckWrap,
+#langSwitcher424 #pkos485LangDeckWrap {
+  display: none !important;
+}
+/* Ensure #podDrawer472 floats above header and cards cleanly */
+#podDrawerBackdrop472 { z-index: 10010 !important; }
+#podDrawer472 { z-index: 10020 !important; }
+.pd486-star-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+.pd486-star-card {
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-left-width: 4px;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--bg-card, #ffffff);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+.pd486-star-card[data-star="S"] { border-left-color: #1d4ed8; background: #eff6ff; }
+.pd486-star-card[data-star="T"] { border-left-color: #b45309; background: #fffbeb; }
+.pd486-star-card[data-star="A"] { border-left-color: #047857; background: #ecfdf5; }
+.pd486-star-card[data-star="R"] { border-left-color: #6d28d9; background: #f5f3ff; }
+html[data-theme="espresso-dark"] .pd486-star-card,
+[data-theme="dark"] .pd486-star-card {
+  background: #2b2622;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f5f5f4;
+}
+.pd486-star-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.pd486-star-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+}
+.pd486-star-card[data-star="S"] .pd486-star-badge { background: #1d4ed8; }
+.pd486-star-card[data-star="T"] .pd486-star-badge { background: #b45309; }
+.pd486-star-card[data-star="A"] .pd486-star-badge { background: #047857; }
+.pd486-star-card[data-star="R"] .pd486-star-badge { background: #6d28d9; }
+.pd486-star-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+}
+html[data-theme="espresso-dark"] .pd486-star-label,
+[data-theme="dark"] .pd486-star-label { color: #f8fafc; }
+.pd486-star-bullets {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #1e293b;
+}
+html[data-theme="espresso-dark"] .pd486-star-bullets,
+[data-theme="dark"] .pd486-star-bullets { color: #e2e8f0; }
+.pd486-star-bullets li { margin-bottom: 4px; }
+.pd486-star-bullets li:last-child { margin-bottom: 0; }
+.pd486-meta-bar {
+  font-size: 12px;
+  color: #475569;
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+html[data-theme="espresso-dark"] .pd486-meta-bar,
+[data-theme="dark"] .pd486-meta-bar { color: #cbd5e1; }
+
+html body header.site-header #navGroupsBar418 #navGroupPills418 .nav-group-item > .nav-dropdown-panel { z-index: 99999 !important; opacity: 1 !important; }
+
+/* Phase 4.88: Fluent Forever New/Review/Preview split badges */
+.pkos488-split-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(15, 118, 110, 0.12);
+  color: #0f766e;
+  font-weight: 700;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.pkos488-stage-tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 10px;
+}
+.pkos488-st-new { background: #dcfce7; color: #166534; }
+.pkos488-st-rev { background: #dbeafe; color: #1d4ed8; }
+.pkos488-st-pre { background: #fef3c7; color: #92400e; }
+.pkos488-stage-group .pkos488-stage-pill.active {
+  background: #0f766e;
+  color: #fff;
+  border-color: #0f766e;
+}
+
+/* Phase 4.89: Dogfood QA polish — right-rail clearance & mobile bottom-bar hygiene */
+@media (min-width: 1200px) {
+  #pkos482DeckWrap,
+  #pkos485LangDeckWrap {
+    margin-right: 296px;
+    box-sizing: border-box;
+  }
+  #pkos482DeckWrap .pkos485-focus-card,
+  #pkos485LangDeckWrap .pkos485-focus-card {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  #pkos482DeckWrap .pkos485-card-meta,
+  #pkos485LangDeckWrap .pkos485-card-meta {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #pkos482DeckWrap .pkos485-nav-row,
+  #pkos485LangDeckWrap .pkos485-nav-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 768px) {
+  #leftThemeRail456,
+  #pkosTodayBadge481 {
+    display: none !important;
+  }
+}
+
+/* Phase 4.90: Dogfood QA — global desktop rail clearance & mobile button/dropdown polish */
+@media (min-width: 1280px) {
+  .app-main,
+  #appMain {
+    max-width: min(1040px, calc(100% - 416px)) !important;
+    margin-left: 76px !important;
+    margin-right: 340px !important;
+    box-sizing: border-box !important;
+  }
+  #pkos482DeckWrap,
+  #pkos485LangDeckWrap {
+    margin-right: 0 !important;
+  }
+}
+
+@media (max-width: 768px) {
+  #autoHealthOpenBtn464 {
+    bottom: 178px !important;
+    right: 12px !important;
+    z-index: 950 !important;
+  }
+  html body header.site-header #navGroupsBar418 #navGroupPills418 .nav-group-item > .nav-dropdown-panel {
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    top: auto !important;
+    bottom: 72px !important;
+    width: auto !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: 55vh !important;
+    overflow-y: auto !important;
+    z-index: 99999 !important;
+  }
+}

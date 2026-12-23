@@ -16906,3 +16906,9 @@ html[data-theme="espresso-dark"] .pkos492-ex-ko-text {
   color: #86efac;
   border-color: rgba(134, 239, 172, 0.55);
 }
+
+/* Phase 5.06: 1:1 sentence-by-sentence Korean translation styling */
+.pkos506-exko-list{display:flex;flex-direction:column;gap:5px;}
+.pkos506-exko-row{display:flex;align-items:flex-start;gap:6px;line-height:1.45;font-size:13px;}
+.pkos506-core-gloss{margin-top:6px;padding-top:5px;border-top:1px dashed rgba(100,116,139,.35);font-size:12px;opacity:.85;}
+.pkos506-exko-pending{font-size:12px;opacity:.75;font-style:italic;}

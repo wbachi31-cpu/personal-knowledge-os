@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko" data-theme="warm-brown">
 <head>
-  <!-- Phase 5.43: Early FOUC-prevention boot script -->
+  <!-- Phase 5.48: Early FOUC-prevention boot script -->
   <script>
     (function () {
       try {
@@ -44,11 +44,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="개인 지식 OS (Personal Knowledge OS) Phase 3 — 통합 검색, 토론·융합·사고법·언어·성장 기록·장기 지식 그래프·My_Growth_OS v3.2 호환" />
-  <title>개인 지식 OS · Phase 5.43</title>
+  <title>개인 지식 OS · Phase 5.48</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=5.43" />
-  <!-- Phase 5.43: preconnect / dns-prefetch for keyless public APIs -->
+  <link rel="stylesheet" href="./styles.css?v=5.48" />
+  <!-- Phase 5.48: preconnect / dns-prefetch for keyless public APIs & Apps Script -->
+  <link rel="preconnect" href="https://script.google.com" crossorigin />
+  <link rel="dns-prefetch" href="//script.google.com" />
   <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
   <link rel="dns-prefetch" href="//api.open-meteo.com" />
   <link rel="preconnect" href="https://air-quality-api.open-meteo.com" crossorigin />
@@ -75,7 +77,10 @@
           <option value="espresso">Espresso English Podcast</option>
           <option value="piachia">이동진의 파이아키아</option>
           <option value="jidae">지적 대화를 위한 넓고 얕은 지식 (지대넓얕)</option>
-          <option value="dttok">듣똑라 (듣다 보면 똑똑해지는 라이프)</option>
+          <option value="zapzisa">이강민의 잡지사</option>
+          <option value="economy">손에 잡히는 경제</option>
+          <option value="sciencepeople">과학하고 앉아있네</option>
+          <option value="idwk">그것은 알기 싫다</option>
         </select>
         <button type="button" id="podMiniPlayBtn390" class="pod-top-play-391" aria-label="재생 또는 일시정지" title="재생/일시정지">▶</button>
         <button type="button" id="podTopBack15Btn391" class="pod-top-step-391" title="15초 뒤로" aria-label="15초 뒤로">-15</button>
@@ -123,7 +128,10 @@
             <button type="button" class="pod-show-btn-390" data-pod-show="espresso">Espresso English</button>
             <button type="button" class="pod-show-btn-390" data-pod-show="piachia">파이아키아</button>
             <button type="button" class="pod-show-btn-390" data-pod-show="jidae">지대넓얕</button>
-            <button type="button" class="pod-show-btn-390" data-pod-show="dttok">듣똑라</button>
+            <button type="button" class="pod-show-btn-390" data-pod-show="zapzisa">잡지사</button>
+            <button type="button" class="pod-show-btn-390" data-pod-show="economy">손경제</button>
+            <button type="button" class="pod-show-btn-390" data-pod-show="sciencepeople">과학하고</button>
+            <button type="button" class="pod-show-btn-390" data-pod-show="idwk">그알싫</button>
           </div>
           <select id="podEpisodeSelect390" class="pod-select-390" aria-label="에피소드 선택"></select>
           <button type="button" id="podRefreshRssBtn390" class="pod-icon-btn-390" title="RSS 최신 목록 새로고침" aria-label="RSS 새로고침">↻</button>
@@ -296,16 +304,21 @@
   </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.example.js?v=5.43"></script>
+  <script src="config.js?v=5.48" onerror="var s=document.createElement('script');s.src='config.example.js?v=5.48';document.head.appendChild(s);"></script>
   <script src="opic-exko-509.js"></script>
 <script src="opic-exko-510.js"></script>
 <script src="opic-exko-511-zh.js"></script>
 <script src="opic-exko-512-ja.js"></script>
 <script src="opic-exko-512-es.js"></script>
-<script>window.PKOS_VERSION = "5.43";</script>
-  <script src="mastery-513.js?v=5.43"></script>
-  <script src="diversify-514.js?v=5.43"></script>
-<script src="app.js?v=5.43"></script>
+<script>window.PKOS_VERSION = "5.48";</script>
+  <script src="mastery-513.js?v=5.48"></script>
+  <script src="diversify-514.js?v=5.48"></script>
+  <script src="data/dec20-lunch.js?v=5.48"></script>
+  <script src="data/dec20-night.js?v=5.48"></script>
+  <script src="data/perspective-lens-386.js?v=5.48"></script>
+  <script src="data/book-covers-399.js?v=5.48"></script>
+  <script src="data/i18n-pack-428.js?v=5.48"></script>
+  <script src="app.js?v=5.48"></script>
 
   <!-- Phase 3.52: Click-to-Zoom Lightbox Modal -->
   <div id="pkosLightboxModal" class="pkos-lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="pkosLightboxTitle">

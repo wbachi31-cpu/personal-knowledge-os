@@ -40,7 +40,7 @@ const DEFAULT_CONFIG = {
  * 3) 원문(제목+요약+본문) 변경 시 computeSourceHash_()가 달라지면 무조건 skip하지 않고 덮어쓰기(Upsert)
  * 4) 대량 작업은 PKOS_MAX_EXEC_MS(270초) 가드 + PropertiesService 커서 + 중복 제거된 이어받기 트리거 사용
  * ========================================================= */
-const PKOS_PHASE_VERSION = '5.41';
+const PKOS_PHASE_VERSION = '5.48';
 const PKOS_MAX_EXEC_MS = 180000; // 3분 하드 컷 (v5.34: Apps Script 6분=360초 제한 안전 마진 180초)
 const PKOS_I18N_CURSOR_KEY = 'PKOS_I18N_CURSOR_V435';
 const PKOS_RESUME_HANDLER = 'resumeI18nSync_';
@@ -363,6 +363,12 @@ function setupSheets() {
   ensureColumnHeaders_(opicSh539, ['sourceType', 'sourceName', 'sourceUrl', 'timestamp']);
   if (typeof ensurePodcastExprBank539_ === 'function') {
     ensurePodcastExprBank539_(ss);
+  }
+  if (typeof ensurePodcast4SectionBank545_ === 'function') {
+    ensurePodcast4SectionBank545_(ss);
+  }
+  if (typeof ensureUnifiedLangBank546_ === 'function') {
+    ensureUnifiedLangBank546_(ss);
   } else {
     ensureTab_(ss, 'PodcastExprBank', [
       'date', 'showKey', 'lang', 'cardId', 'category', 'term', 'contextSentence',
@@ -512,8 +518,8 @@ function runDailySync(opts) {
 
   try {
     var autoCur541 = syncDailyCurationAuto541_(ss, todayStr, { articles: deduped.unique });
-    Logger.log('[5.41] syncDailyCurationAuto541_ -> ' + JSON.stringify({ ok: autoCur541.ok, count: autoCur541.count, status: autoCur541.status }));
-  } catch (eCur541) { Logger.log('[5.41] syncDailyCurationAuto541_ WARN: ' + eCur541); }
+    Logger.log('[5.48] syncDailyCurationAuto541_ -> ' + JSON.stringify({ ok: autoCur541.ok, count: autoCur541.count, status: autoCur541.status }));
+  } catch (eCur541) { Logger.log('[5.48] syncDailyCurationAuto541_ WARN: ' + eCur541); }
   Logger.log('[5.30] runDailySync COMPLETE (analyzed=' + analyzedCount + ', elapsed=' + el() + ')');
   return { ok: true, partial: false, status: quotaExhausted ? 'partial_quota_fallback' : 'ok', phase: PKOS_PHASE_VERSION, count: deduped.unique.length, analyzed: analyzedCount, elapsedMs: Date.now() - startMs };
 }
@@ -1159,6 +1165,12 @@ function doGet(e) {
   }
   if (params.action === 'rssSources') {
     return jsonResponse_(handleGetRssSources522_(params));
+  }
+  if (params.action === 'unifiedLangBank') {
+    return jsonResponse_(handleGetUnifiedLangBank546_(params));
+  }
+  if (params.action === 'podcast4Section') {
+    return jsonResponse_(handleGetPodcast4Section545_(params));
   }
   if (params.action === 'dictLookup') {
     const _base522 = handleDictLookup496_(params) || {};
@@ -2136,7 +2148,7 @@ const PODCAST_FEEDS_390 = {
     key: 'wuliao',
     title: '无聊斋',
     rssUrl: 'https://feed.xyzfm.space/njwyhpcjqn9t',
-    officialUrl: 'https://www.xiaoyuzhoufm.com/podcast/5e280faa418a84a0461f9bfb'
+    officialUrl: 'https://www.xiaoyuzhoufm.com/episode/5e280fae418a84a0461fb6d5'
   },
   zhankai: {
     key: 'zhankai',
@@ -2149,6 +2161,36 @@ const PODCAST_FEEDS_390 = {
     title: '지적 대화를 위한 넓고 얕은 지식 (지대넓얕)',
     rssUrl: 'https://feeds.feedburner.com/JDNYY',
     officialUrl: 'https://www.youtube.com/results?search_query=%EC%A7%80%EB%8C%80%EB%84%93%EC%96%95'
+  },
+  piachia: {
+    key: 'piachia',
+    title: '이동진의 파이아키아',
+    rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCuKKkBSGK4e9fuaquWXorJg',
+    officialUrl: 'https://www.youtube.com/channel/UCuKKkBSGK4e9fuaquWXorJg'
+  },
+  zapzisa: {
+    key: 'zapzisa',
+    title: '이강민의 잡지사',
+    rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC1PqFAlePcXy419VNXVOqCA',
+    officialUrl: 'https://www.youtube.com/channel/UC1PqFAlePcXy419VNXVOqCA'
+  },
+  economy: {
+    key: 'economy',
+    title: '손에 잡히는 경제',
+    rssUrl: 'https://minicast.imbc.com/PodCast/pod.aspx?code=1000671100000100000',
+    officialUrl: 'https://program.imbc.com/radio/economy'
+  },
+  sciencepeople: {
+    key: 'sciencepeople',
+    title: '과학하고 앉아있네',
+    rssUrl: 'https://anchor.fm/s/de2f3e54/podcast/rss',
+    officialUrl: 'https://www.sciencepeople.co.kr/'
+  },
+  idwk: {
+    key: 'idwk',
+    title: '그것은 알기 싫다',
+    rssUrl: 'http://www.xsfm.co.kr/xml/idwk.xml',
+    officialUrl: 'http://www.xsfm.co.kr/xml/idwk.xml'
   }
 };
 
@@ -4827,51 +4869,75 @@ function syncPodcastsAuto463_() {
       },
       {
         show: '无聊斋',
-        url: '',
-        urls: [],
-        officialUrl: 'https://www.xiaoyuzhoufm.com/',
+        url: 'https://feed.xyzfm.space/njwyhpcjqn9t',
+        urls: ['https://feed.xyzfm.space/njwyhpcjqn9t'],
+        officialUrl: 'https://www.xiaoyuzhoufm.com/podcast/5e280faa418a84a0461f9bfb',
         lang: 'zh',
-        syncMode: 'official_page_fallback'
+        syncMode: 'live_rss'
       },
       {
         show: '放学以后 After school',
-        url: '',
-        urls: [],
-        officialUrl: 'https://www.xiaoyuzhoufm.com/podcast/6024c3e5bc1c2d25787e74a5',
+        url: 'https://anchor.fm/s/81d05f80/podcast/rss',
+        urls: ['https://anchor.fm/s/81d05f80/podcast/rss'],
+        officialUrl: 'https://www.xiaoyuzhoufm.com/podcast/60de7c003dd577b40d5a40f3',
         lang: 'zh',
-        syncMode: 'official_page_fallback'
+        syncMode: 'live_rss'
       },
       {
         show: 'Espresso English Podcast',
-        url: '',
-        urls: [],
-        officialUrl: 'https://www.espressoenglish.net/podcast/',
+        url: 'https://rss.libsyn.com/shows/56803/destinations/212704.xml',
+        urls: ['https://rss.libsyn.com/shows/56803/destinations/212704.xml'],
+        officialUrl: 'https://www.espressoenglish.net/espresso-english-podcast/',
         lang: 'en',
-        syncMode: 'official_page_fallback'
+        syncMode: 'live_rss'
       },
       {
         show: '이동진의 파이아키아',
-        url: '',
-        urls: [],
-        officialUrl: 'https://www.youtube.com/results?search_query=%EC%9D%B4%EB%8F%99%EC%A7%84%EC%9D%98+%ED%8C%8C%EC%9D%B4%EC%95%84%ED%82%A4%EC%95%84',
+        url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCuKKkBSGK4e9fuaquWXorJg',
+        urls: ['https://www.youtube.com/feeds/videos.xml?channel_id=UCuKKkBSGK4e9fuaquWXorJg'],
+        officialUrl: 'https://www.youtube.com/channel/UCuKKkBSGK4e9fuaquWXorJg',
         lang: 'ko',
-        syncMode: 'official_page_fallback'
+        syncMode: 'yt_rss'
       },
       {
         show: '지적 대화를 위한 넓고 얕은 지식 (지대넓얕)',
-        url: '',
-        urls: [],
+        url: 'https://feeds.feedburner.com/JDNYY',
+        urls: ['https://feeds.feedburner.com/JDNYY'],
         officialUrl: 'https://www.youtube.com/results?search_query=%EC%A7%80%EB%8C%80%EB%84%93%EC%96%95',
         lang: 'ko',
-        syncMode: 'official_page_fallback'
+        syncMode: 'live_rss'
       },
       {
-        show: '듣똑라 (듣다 보면 똑똑해지는 라이프)',
-        url: '',
-        urls: [],
-        officialUrl: 'https://www.youtube.com/results?search_query=%EB%93%A3%EB%98%91%EB%9D%BC',
+        show: '이강민의 잡지사',
+        url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC1PqFAlePcXy419VNXVOqCA',
+        urls: ['https://www.youtube.com/feeds/videos.xml?channel_id=UC1PqFAlePcXy419VNXVOqCA'],
+        officialUrl: 'https://www.youtube.com/channel/UC1PqFAlePcXy419VNXVOqCA',
         lang: 'ko',
-        syncMode: 'official_page_fallback'
+        syncMode: 'yt_rss'
+      },
+      {
+        show: '손에 잡히는 경제',
+        url: 'https://minicast.imbc.com/PodCast/pod.aspx?code=1000671100000100000',
+        urls: ['https://minicast.imbc.com/PodCast/pod.aspx?code=1000671100000100000', 'https://www.youtube.com/feeds/videos.xml?channel_id=UCiYbaVEODktcsh09454Grow'],
+        officialUrl: 'https://program.imbc.com/radio/economy',
+        lang: 'ko',
+        syncMode: 'live_rss'
+      },
+      {
+        show: '과학하고 앉아있네',
+        url: 'https://anchor.fm/s/de2f3e54/podcast/rss',
+        urls: ['https://anchor.fm/s/de2f3e54/podcast/rss'],
+        officialUrl: 'https://www.sciencepeople.co.kr/',
+        lang: 'ko',
+        syncMode: 'live_rss'
+      },
+      {
+        show: '그것은 알기 싫다',
+        url: 'http://www.xsfm.co.kr/xml/idwk.xml',
+        urls: ['http://www.xsfm.co.kr/xml/idwk.xml'],
+        officialUrl: 'http://www.xsfm.co.kr/xml/idwk.xml',
+        lang: 'ko',
+        syncMode: 'live_rss'
       }
     ];
     var added = 0;
@@ -4906,13 +4972,20 @@ function syncPodcastsAuto463_() {
         }
         if (!res) { errors.push(feed.show + ':HTTP_' + lastCode); continue; }
         var xml = res.getContentText();
-        var items = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
-        for (var i = 0; i < Math.min(5, items.length); i++) {
+        var isAtom = (feed.syncMode === 'yt_rss') || (/<entry[\s>]/i.test(xml) && !/<item[\s>]/i.test(xml));
+        var items = isAtom ? (xml.match(/<entry[\s\S]*?<\/entry>/gi) || []) : (xml.match(/<item[\s\S]*?<\/item>/gi) || []);
+        for (var i = 0; i < Math.min(25, items.length); i++) {
           var block = items[i];
-          var guid = ((block.match(/<guid[^>]*>([\s\S]*?)<\/guid>/i) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim();
-          var link = ((block.match(/<link[^>]*>([\s\S]*?)<\/link>/i) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim();
+          var guid = isAtom
+            ? ((block.match(/<id[^>]*>([\s\S]*?)<\/id>/i) || [])[1] || '').trim()
+            : ((block.match(/<guid[^>]*>([\s\S]*?)<\/guid>/i) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim();
+          var link = isAtom
+            ? ((block.match(/<link[^>]*href=["']([^"']+)["']/i) || [])[1] || '').trim()
+            : ((block.match(/<link[^>]*>([\s\S]*?)<\/link>/i) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim();
           var title = ((block.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim();
-          var pubDate = ((block.match(/<pubDate[^>]*>([\s\S]*?)<\/pubDate>/i) || [])[1] || '').trim();
+          var pubDate = isAtom
+            ? (((block.match(/<published[^>]*>([\s\S]*?)<\/published>/i) || [])[1] || (block.match(/<updated[^>]*>([\s\S]*?)<\/updated>/i) || [])[1] || '').trim())
+            : ((block.match(/<pubDate[^>]*>([\s\S]*?)<\/pubDate>/i) || [])[1] || '').trim();
           var key = guid || link || (feed.show + '|' + title);
           if (!key || seen[key]) { skipped++; continue; }
           seen[key] = true;
@@ -4924,7 +4997,7 @@ function syncPodcastsAuto463_() {
           }
           added++;
           try {
-            if (typeof PKOS_PODCAST_RECENT_499_ === 'undefined') { globalThis_pod499 = []; }
+            if (typeof PKOS_PODCAST_RECENT_499_ === 'undefined') { var globalThis_pod499 = []; }
           } catch (_e499) { Logger.log('[5.31 syncPodcastsAuto463_] ' + (_e499 && _e499.message ? _e499.message : _e499)); }
           try {
             var _pProps499 = PropertiesService.getScriptProperties();
@@ -4944,13 +5017,16 @@ function syncPodcastsAuto463_() {
               'Espresso English Podcast': 'Espresso English',
               '이동진의 파이아키아': '파이아키아',
               '지적 대화를 위한 넓고 얕은 지식 (지대넓얕)': '지대넓얕',
-              '듣똑라 (듣다 보면 똑똑해지는 라이프)': '듣똑라'
+              '이강민의 잡지사': '잡지사',
+              '손에 잡히는 경제': '손경제',
+              '과학하고 앉아있네': '과학하고',
+              '그것은 알기 싫다': '그알싫'
             };
             var _shortShow499 = _showMap514[feed.show] || String(feed.show || 'Podcast').slice(0, 24);
             var _cleanTitle499 = String(title || '').replace(/\s+/g, ' ').trim().slice(0, 90);
             var _dup499 = _epList499.some(function (x) { return x && x.title === _cleanTitle499; });
             if (_cleanTitle499.length > 3 && !_dup499) {
-              var _kws499 = _cleanTitle499.toLowerCase().replace(/[^a-z0-9가-힣\s]+/g, ' ').split(/\s+/).filter(function (w) { return w.length >= 4 && /^(the|this|that|with|from|what|when|your|about|into|should|make|them|have|more|will)$/.test(w) === false; }).slice(0, 5);
+              var _kws499 = _cleanTitle499.toLowerCase().replace(/[^a-z0-9가-힣\u4e00-\u9fff\s]+/g, ' ').split(/\s+/).filter(function (w) { return w.length >= 4 && /^(the|this|that|with|from|what|when|your|about|into|should|make|them|have|more|will)$/.test(w) === false; }).slice(0, 5);
               _epList499.unshift({ show: _shortShow499, title: _cleanTitle499, topicKeywords: _kws499, syncedAt: new Date().toISOString() });
               // Enforce strict compact cap (< 2000B inside 7500B global property hygiene)
               var _trimmed499 = _epList499.slice(0, 10);
@@ -7013,7 +7089,10 @@ function handleGetPodcastPool516_(params) {
       '无聊斋': 'zh', '展开讲讲': 'zh', '放学以后 After school': 'zh', '放学以后': 'zh',
       '이동진의 파이아키아': 'ko', '파이아키아': 'ko',
       '지적 대화를 위한 넓고 얕은 지식 (지대넓얕)': 'ko', '지대넓얕': 'ko',
-      '듣똑라 (듣다 보면 똑똑해지는 라이프)': 'ko', '듣똑라': 'ko'
+      '이강민의 잡지사': 'ko', '잡지사': 'ko',
+      '손에 잡히는 경제': 'ko', '손경제': 'ko',
+      '과학하고 앉아있네': 'ko', '과학하고': 'ko',
+      '그것은 알기 싫다': 'ko', '그알싫': 'ko'
     };
     var items = [];
     for (var i = rows.length - 1; i >= 0; i--) {
@@ -7578,8 +7657,41 @@ function runRssAndEnrichSync(opts) {
     out.podcasts535 = { ok: false, error: String(ePod535) };
     Logger.log('[runRssAndEnrichSync 5.37] Podcast sync error: ' + ePod535);
   }
+  // Phase 5.47: Wire Drive transcript 4-section ingestion & daily article unified 8-element extraction
+  try {
+    if (Date.now() - startMs < budgetMs - 20000 && typeof ingestDrivePodcastTranscripts545_ === 'function') {
+      out.driveTranscripts545 = ingestDrivePodcastTranscripts545_({ maxBatch: 2 });
+    }
+  } catch (eDrive547) {
+    out.driveTranscripts545 = { ok: false, error: String(eDrive547) };
+    if (typeof logPipelineError547_ === 'function') logPipelineError547_('runRssAndEnrichSync:driveTranscripts545', eDrive547);
+  }
+  try {
+    if (Date.now() - startMs < budgetMs - 18000 && typeof extractArticleLangItems546_ === 'function' && typeof appendUnifiedLangBankSafe546_ === 'function') {
+      var ss547 = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+      var artSh547 = ss547 ? (ss547.getSheetByName('Articles') || ss547.getSheetByName('ARTICLES')) : null;
+      if (artSh547 && artSh547.getLastRow() >= 2) {
+        var lr547 = artSh547.getLastRow();
+        var take547 = Math.min(3, lr547 - 1);
+        var rows547 = artSh547.getRange(lr547 - take547 + 1, 1, take547, Math.min(8, artSh547.getLastColumn())).getValues();
+        var batchItems547 = [];
+        rows547.forEach(function (r) {
+          var artObj = { editionDate: String(r[0] || ''), category: String(r[2] || '일반'), title: String(r[3] || r[1] || ''), summary: String(r[4] || '') };
+          if (artObj.title) {
+            batchItems547 = batchItems547.concat(extractArticleLangItems546_(artObj, 'en'));
+          }
+        });
+        out.unifiedLang546 = appendUnifiedLangBankSafe546_(ss547, batchItems547);
+      } else {
+        out.unifiedLang546 = { ok: true, skipped: true, reason: 'no_articles_sheet_rows' };
+      }
+    }
+  } catch (eArt547) {
+    out.unifiedLang546 = { ok: false, error: String(eArt547) };
+    if (typeof logPipelineError547_ === 'function') logPipelineError547_('runRssAndEnrichSync:unifiedLang546', eArt547);
+  }
   out.elapsedMs = Date.now() - startMs;
-  Logger.log('[runRssAndEnrichSync 5.37] Done in ' + out.elapsedMs + 'ms');
+  Logger.log('[runRssAndEnrichSync 5.47] Done in ' + out.elapsedMs + 'ms');
   return out;
 }
 
@@ -7812,11 +7924,16 @@ function handleForceRefreshAll533_(opts) {
 const PKOS_PODCAST_FEEDS_535_ = [
   { key: 'nsq', type: 'rss', url: 'https://feeds.simplecast.com/dfh_verV' },
   { key: 'richroll', type: 'rss', url: 'https://feeds.megaphone.fm/the-rich-roll-podcast' },
-  { key: 'espresso', type: 'rss', url: 'https://espressoenglish.libsyn.com/rss' },
+  { key: 'espresso', type: 'rss', url: 'https://rss.libsyn.com/shows/56803/destinations/212704.xml' },
   { key: 'afterschool', type: 'rss', url: 'https://anchor.fm/s/81d05f80/podcast/rss' },
+  { key: 'wuliao', type: 'rss', url: 'https://feed.xyzfm.space/njwyhpcjqn9t' },
   { key: 'zhankai', type: 'rss', url: 'https://www.ximalaya.com/album/24672021.xml' },
-  { key: 'piachia', type: 'yt_atom', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCwR9k7QggFEfeHkvTR31JcA' },
-  { key: 'dttok', type: 'yt_atom', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCSsFsvOePFVWgQ8vTf0NjbQ' }
+  { key: 'jidae', type: 'rss', url: 'https://feeds.feedburner.com/JDNYY' },
+  { key: 'piachia', type: 'yt_atom', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCuKKkBSGK4e9fuaquWXorJg' },
+  { key: 'zapzisa', type: 'yt_atom', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC1PqFAlePcXy419VNXVOqCA' },
+  { key: 'economy', type: 'rss', url: 'https://minicast.imbc.com/PodCast/pod.aspx?code=1000671100000100000' },
+  { key: 'sciencepeople', type: 'rss', url: 'https://anchor.fm/s/de2f3e54/podcast/rss' },
+  { key: 'idwk', type: 'rss', url: 'http://www.xsfm.co.kr/xml/idwk.xml' }
 ];
 
 function dedupAndCapEpisodes535_(existing, incoming, cap) {
@@ -8878,4 +8995,528 @@ function syncDailyCurationAuto541_(ss, dateStr, opts) {
     liveOtdUsed: liveOtdUsed,
     usedKeys: usedKeys
   };
+}
+
+
+/* =========================================================
+ * Phase 5.45: 4-Section Structured Podcast-to-OPIc/Language DB Pipeline
+ * Strict Honesty Rule:
+ *   sourceMode in ['drive_transcript', 'yt_caption', 'rss_shownotes', 'rss_metadata']
+ *   NEVER synthesizes or claims metadata is a full transcript.
+ * ========================================================= */
+const PKOS_PODCAST_4SEC_TAB_545_ = 'Podcast4SectionBank';
+const PKOS_DRIVE_PROCESSED_KEY_545_ = 'PKOS_DRIVE_POD_DONE_545';
+
+function stripSrtVttTimestamps545_(rawText) {
+  var s = String(rawText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  // Remove WEBVTT header, NOTE blocks, cue indices, and SRT/VTT timestamps
+  s = s.replace(/^\uFEFF?WEBVTT[^\n]*\n?/i, '');
+  s = s.replace(/^NOTE[ \t][^\n]*(\n[^\n]+)*\n?/gim, '');
+  s = s.replace(/^\s*\d+\s*$/gm, '');
+  s = s.replace(/\d{1,2}:\d{2}:\d{2}[.,]\d{1,3}\s*-->\s*\d{1,2}:\d{2}:\d{2}[.,]\d{1,3}[^\n]*/g, '');
+  s = s.replace(/\d{1,2}:\d{2}[.,]\d{1,3}\s*-->\s*\d{1,2}:\d{2}[.,]\d{1,3}[^\n]*/g, '');
+  s = s.replace(/<[^>]+>/g, ' ');
+  s = s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ');
+  return s.split('\n').map(function (ln) { return ln.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\n');
+}
+
+function cleanRssShowNotes545_(rawHtml) {
+  var s = String(rawHtml || '');
+  s = s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
+  s = s.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ');
+  s = s.replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n');
+  s = s.replace(/<[^>]+>/g, ' ');
+  s = s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ');
+  return s.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 6000);
+}
+
+function make4SectionFallback545_(meta, reason) {
+  var m = meta || {};
+  var title = String(m.title || '').trim();
+  var show = String(m.show || 'Podcast').trim();
+  var mode = ['drive_transcript', 'yt_caption', 'rss_shownotes', 'rss_metadata'].indexOf(m.sourceMode) >= 0 ? m.sourceMode : 'rss_metadata';
+  return {
+    ok: false,
+    fallback: true,
+    reason: String(reason || 'no_gemini_or_parse_fallback'),
+    dedupKey: String(m.dedupKey || (show + '|' + title).toLowerCase().replace(/\s+/g, ' ').slice(0, 180)),
+    show: show,
+    title: title,
+    sourceLang: String(m.sourceLang || 'en'),
+    targetLang: String(m.targetLang || m.sourceLang || 'en'),
+    adaptedFrom: m.adaptedFrom ? String(m.adaptedFrom) : '',
+    sourceMode: mode,
+    sourceUrl: String(m.sourceUrl || ''),
+    pubDate: String(m.pubDate || ''),
+    contextSummary: { topic: title.slice(0, 120), situation: show, coreMessage: String(m.snippet || '').slice(0, 280) },
+    spokenElements: [],
+    vocabByPos: [],
+    opicQuestions: [],
+    extractedAt: new Date().toISOString()
+  };
+}
+
+function parse4SectionJson545_(rawText, meta) {
+  var cleaned = String(rawText || '').trim();
+  if (!cleaned) return make4SectionFallback545_(meta, 'empty_response');
+  // Strip markdown code fences if present
+  var fence = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fence && fence[1]) cleaned = fence[1].trim();
+  var firstBrace = cleaned.indexOf('{');
+  var lastBrace = cleaned.lastIndexOf('}');
+  if (firstBrace >= 0 && lastBrace > firstBrace) {
+    cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+  }
+  var parsed;
+  try {
+    parsed = JSON.parse(cleaned);
+  } catch (e) {
+    return make4SectionFallback545_(meta, 'json_parse_error:' + String(e && e.message || e).slice(0, 80));
+  }
+  if (!parsed || typeof parsed !== 'object') {
+    return make4SectionFallback545_(meta, 'non_object_json');
+  }
+  var m = meta || {};
+  var mode = ['drive_transcript', 'yt_caption', 'rss_shownotes', 'rss_metadata'].indexOf(m.sourceMode) >= 0 ? m.sourceMode : 'rss_metadata';
+  var cs = parsed.contextSummary && typeof parsed.contextSummary === 'object' ? parsed.contextSummary : {};
+  var allowedSpoken = ['idiom', 'filler', 'slang', 'expression'];
+  var allowedPos = ['noun', 'verb', 'adj', 'adv', 'prep'];
+  var allowedLv = ['IM', 'IH', 'AL'];
+
+  var spoken = (Array.isArray(parsed.spokenElements) ? parsed.spokenElements : []).slice(0, 16).map(function (it) {
+    if (!it || typeof it !== 'object') return null;
+    var expr = String(it.expression || '').trim();
+    if (!expr) return null;
+    var tp = String(it.type || 'expression').toLowerCase().trim();
+    return {
+      expression: expr.slice(0, 160),
+      type: allowedSpoken.indexOf(tp) >= 0 ? tp : 'expression',
+      meaningKo: String(it.meaningKo || '').trim().slice(0, 200),
+      usageNote: String(it.usageNote || '').trim().slice(0, 220),
+      example: String(it.example || '').trim().slice(0, 280),
+      exampleKo: String(it.exampleKo || '').trim().slice(0, 280)
+    };
+  }).filter(Boolean);
+
+  var vocab = (Array.isArray(parsed.vocabByPos) ? parsed.vocabByPos : []).slice(0, 20).map(function (it) {
+    if (!it || typeof it !== 'object') return null;
+    var w = String(it.word || '').trim();
+    if (!w) return null;
+    var pos = String(it.pos || 'noun').toLowerCase().trim();
+    return {
+      word: w.slice(0, 80),
+      pos: allowedPos.indexOf(pos) >= 0 ? pos : 'noun',
+      meaningKo: String(it.meaningKo || '').trim().slice(0, 160),
+      usageNote: String(it.usageNote || '').trim().slice(0, 220),
+      example: String(it.example || '').trim().slice(0, 280),
+      exampleKo: String(it.exampleKo || '').trim().slice(0, 280)
+    };
+  }).filter(Boolean);
+
+  var opicQ = (Array.isArray(parsed.opicQuestions) ? parsed.opicQuestions : []).slice(0, 8).map(function (it) {
+    if (!it || typeof it !== 'object') return null;
+    var q = String(it.question || '').trim();
+    if (!q) return null;
+    var lv = String(it.level || 'IH').toUpperCase().trim();
+    return {
+      question: q.slice(0, 280),
+      questionKo: String(it.questionKo || '').trim().slice(0, 280),
+      targetLang: String(it.targetLang || m.targetLang || m.sourceLang || 'en').toLowerCase().slice(0, 8),
+      answerPoints: (Array.isArray(it.answerPoints) ? it.answerPoints : []).map(function (p) { return String(p || '').trim().slice(0, 160); }).filter(Boolean).slice(0, 5),
+      level: allowedLv.indexOf(lv) >= 0 ? lv : 'IH'
+    };
+  }).filter(Boolean);
+
+  return {
+    ok: true,
+    fallback: false,
+    dedupKey: String(m.dedupKey || ((m.show || '') + '|' + (m.title || '')).toLowerCase().replace(/\s+/g, ' ').slice(0, 180)),
+    show: String(m.show || 'Podcast'),
+    title: String(m.title || '').slice(0, 180),
+    sourceLang: String(m.sourceLang || 'en'),
+    targetLang: String(m.targetLang || m.sourceLang || 'en'),
+    adaptedFrom: m.adaptedFrom ? String(m.adaptedFrom) : '',
+    sourceMode: mode,
+    sourceUrl: String(m.sourceUrl || ''),
+    pubDate: String(m.pubDate || ''),
+    contextSummary: {
+      topic: String(cs.topic || m.title || '').trim().slice(0, 160),
+      situation: String(cs.situation || m.show || '').trim().slice(0, 240),
+      coreMessage: String(cs.coreMessage || '').trim().slice(0, 420)
+    },
+    spokenElements: spoken,
+    vocabByPos: vocab,
+    opicQuestions: opicQ,
+    extractedAt: new Date().toISOString()
+  };
+}
+
+function ensurePodcast4SectionBank545_(ss) {
+  if (!ss) return null;
+  var headers = [
+    'dedupKey', 'show', 'title', 'sourceLang', 'targetLang', 'adaptedFrom',
+    'sourceMode', 'sourceUrl', 'pubDate', 'contextSummaryJson',
+    'spokenElementsJson', 'vocabByPosJson', 'opicQuestionsJson', 'extractedAt'
+  ];
+  return ensureTab_(ss, PKOS_PODCAST_4SEC_TAB_545_, headers);
+}
+
+function appendPodcast4SectionSafe545_(ss, rec) {
+  if (!ss || !rec || !rec.dedupKey) return { ok: false, skipped: true };
+  var sh = ensurePodcast4SectionBank545_(ss);
+  if (!sh) return { ok: false, skipped: true };
+  var lastRow = sh.getLastRow();
+  if (lastRow >= 2) {
+    var existing = sh.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (var i = 0; i < existing.length; i++) {
+      if (String(existing[i][0] || '').trim() === rec.dedupKey) {
+        return { ok: true, duplicate: true, dedupKey: rec.dedupKey };
+      }
+    }
+  }
+  sh.appendRow([
+    safeCell_(rec.dedupKey, 200),
+    safeCell_(rec.show, 100),
+    safeCell_(rec.title, 200),
+    safeCell_(rec.sourceLang, 16),
+    safeCell_(rec.targetLang, 16),
+    safeCell_(rec.adaptedFrom || '', 40),
+    safeCell_(rec.sourceMode, 32),
+    safeCell_(rec.sourceUrl || '', 300),
+    safeCell_(rec.pubDate || '', 40),
+    safeCell_(JSON.stringify(rec.contextSummary || {}), 1800),
+    safeCell_(JSON.stringify(rec.spokenElements || []), 6000),
+    safeCell_(JSON.stringify(rec.vocabByPos || []), 6000),
+    safeCell_(JSON.stringify(rec.opicQuestions || []), 4000),
+    safeCell_(rec.extractedAt || new Date().toISOString(), 40)
+  ]);
+  return { ok: true, appended: true, dedupKey: rec.dedupKey };
+}
+
+function extract4SectionPodcast545_(inputObj) {
+  var inp = inputObj || {};
+  var rawText = String(inp.text || '').trim();
+  var meta = {
+    dedupKey: inp.dedupKey || ((inp.show || '') + '|' + (inp.title || '')).toLowerCase().replace(/\s+/g, ' ').slice(0, 180),
+    show: inp.show || 'Podcast',
+    title: inp.title || 'Untitled',
+    sourceLang: inp.sourceLang || 'en',
+    targetLang: inp.targetLang || inp.sourceLang || 'en',
+    adaptedFrom: inp.adaptedFrom || '',
+    sourceMode: inp.sourceMode || 'rss_metadata',
+    sourceUrl: inp.sourceUrl || '',
+    pubDate: inp.pubDate || '',
+    snippet: rawText.slice(0, 260)
+  };
+  if (rawText.length < 20) return make4SectionFallback545_(meta, 'text_too_short');
+  try {
+    var apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY') || '';
+    if (!apiKey) return make4SectionFallback545_(meta, 'missing_gemini_api_key');
+    var model = (typeof getActiveGeminiModel445_ === 'function') ? getActiveGeminiModel445_() : (DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-3.5-flash-lite');
+    var prompt = [
+      'Extract ONLY verified content from the input text below into strict JSON. Do NOT fabricate quotes or timestamps.',
+      'Return JSON with exact keys: contextSummary {topic, situation, coreMessage}, spokenElements [{expression, type (idiom|filler|slang|expression), meaningKo, usageNote, example, exampleKo}], vocabByPos [{word, pos (noun|verb|adj|adv|prep), meaningKo, usageNote, example, exampleKo}], opicQuestions [{question, questionKo, targetLang, answerPoints:[], level (IM|IH|AL)}].',
+      'Show: ' + meta.show + ' | Title: ' + meta.title + ' | sourceMode: ' + meta.sourceMode + ' | sourceLang: ' + meta.sourceLang + ' | targetLang: ' + meta.targetLang,
+      'TEXT:\n' + rawText.slice(0, 7500)
+    ].join('\n');
+    var resp = callGeminiGenerateContent_(apiKey, model, prompt, 'podcast_4sec_545', meta.pubDate || '');
+    if (resp && resp.httpStatus === 429) return make4SectionFallback545_(meta, 'quota_429_skip');
+    return parse4SectionJson545_(resp && resp.text ? resp.text : '', meta);
+  } catch (e) {
+    return make4SectionFallback545_(meta, 'extract_error:' + String(e && e.message || e).slice(0, 100));
+  }
+}
+
+function ingestDrivePodcastTranscripts545_(opts) {
+  var maxBatch = Math.max(1, Math.min(5, Number((opts && opts.maxBatch) || 3)));
+  var folderId = '';
+  try { folderId = String(PropertiesService.getScriptProperties().getProperty('DROP_FOLDER_ID') || '').trim(); } catch (_e) {}
+  if (!folderId) return { ok: true, skipped: true, reason: 'no_drop_folder_id', processed: 0 };
+  var props = PropertiesService.getScriptProperties();
+  var doneMap = {};
+  try { doneMap = JSON.parse(props.getProperty(PKOS_DRIVE_PROCESSED_KEY_545_) || '{}') || {}; } catch (_jp) { doneMap = {}; }
+  var processed = 0, skipped = 0, errors = [];
+  var ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+  try {
+    var folder = DriveApp.getFolderById(folderId);
+    var files = folder.getFiles();
+    while (files.hasNext() && processed < maxBatch) {
+      var file = files.next();
+      var fid = file.getId();
+      var fname = String(file.getName() || '');
+      if (doneMap[fid]) { skipped++; continue; }
+      if (!/\.(txt|srt|vtt)$/i.test(fname)) { continue; }
+      var raw = '';
+      try { raw = file.getBlob().getDataAsString('UTF-8'); } catch (rfErr) { errors.push(fname + ':' + rfErr); continue; }
+      var cleaned = /\.(srt|vtt)$/i.test(fname) ? stripSrtVttTimestamps545_(raw) : String(raw || '').trim();
+      var res = extract4SectionPodcast545_({
+        dedupKey: 'drive|' + fid,
+        show: 'Drive Transcript',
+        title: fname.replace(/\.(txt|srt|vtt)$/i, ''),
+        sourceLang: /[\u4e00-\u9fff]/.test(cleaned) ? 'zh' : (/[\uac00-\ud7a3]/.test(cleaned) ? 'ko' : 'en'),
+        sourceMode: 'drive_transcript',
+        sourceUrl: file.getUrl ? file.getUrl() : '',
+        pubDate: Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'),
+        text: cleaned
+      });
+      if (ss) appendPodcast4SectionSafe545_(ss, res);
+      doneMap[fid] = new Date().toISOString().slice(0, 10);
+      processed++;
+    }
+    // Keep ScriptProperties compact (<= 1800 bytes)
+    var keys = Object.keys(doneMap).sort();
+    while (JSON.stringify(doneMap).length > 1800 && keys.length > 1) { delete doneMap[keys.shift()]; }
+    props.setProperty(PKOS_DRIVE_PROCESSED_KEY_545_, JSON.stringify(doneMap));
+  } catch (e) {
+    errors.push(String(e));
+  }
+  return { ok: errors.length === 0, phase: '5.45', processed: processed, skipped: skipped, errors: errors };
+}
+
+function handleGetPodcast4Section545_(params) {
+  try {
+    var limit = Math.max(1, Math.min(60, Number((params && params.limit) || 24)));
+    var ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+    if (!ss) return { ok: true, phase: '5.45', items: [] };
+    var sh = ss.getSheetByName(PKOS_PODCAST_4SEC_TAB_545_);
+    if (!sh || sh.getLastRow() < 2) return { ok: true, phase: '5.45', items: [] };
+    var lastRow = sh.getLastRow();
+    var startRow = Math.max(2, lastRow - limit + 1);
+    var rows = sh.getRange(startRow, 1, lastRow - startRow + 1, 14).getValues();
+    var items = [];
+    for (var i = rows.length - 1; i >= 0; i--) {
+      var r = rows[i];
+      var parseSafe = function (v, def) { try { return JSON.parse(String(v || '')) || def; } catch (_e) { return def; } };
+      items.push({
+        dedupKey: String(r[0] || ''), show: String(r[1] || ''), title: String(r[2] || ''),
+        sourceLang: String(r[3] || ''), targetLang: String(r[4] || ''), adaptedFrom: String(r[5] || ''),
+        sourceMode: String(r[6] || 'rss_metadata'), sourceUrl: String(r[7] || ''), pubDate: String(r[8] || ''),
+        contextSummary: parseSafe(r[9], {}), spokenElements: parseSafe(r[10], []),
+        vocabByPos: parseSafe(r[11], []), opicQuestions: parseSafe(r[12], []), extractedAt: String(r[13] || '')
+      });
+    }
+    return { ok: true, phase: '5.45', count: items.length, items: items };
+  } catch (e) {
+    return { ok: false, phase: '5.45', error: String(e), items: [] };
+  }
+}
+
+
+/* =========================================================
+ * Phase 5.46: Dual-Source Unified Language Pipeline (9 Podcasts + Daily Articles)
+ * 8 granular types: summary, sentence, idiom, filler, slang, grammar, vocab, question
+ * Mandatory honest provenance: sourceKind, sourceLabel, sourceDate (YYYY.MM.DD)
+ * ========================================================= */
+const PKOS_UNIFIED_LANG_TAB_546_ = 'UnifiedLangBank546';
+const PKOS_ELEMENT_TYPES_546_ = ['summary', 'sentence', 'idiom', 'filler', 'slang', 'grammar', 'vocab', 'question'];
+
+function normDotDate546_(d) {
+  var s = String(d || '').trim().slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s.replace(/-/g, '.');
+  if (/^\d{4}\.\d{2}\.\d{2}$/.test(s)) return s;
+  return Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy.MM.dd');
+}
+
+function formatSourceBadge546_(item) {
+  var it = item || {};
+  var kind = String(it.sourceKind || 'builtin_db');
+  var label = String(it.sourceLabel || '').trim();
+  var dt = normDotDate546_(it.sourceDate || it.date);
+  var prefix;
+  if (kind === 'podcast_transcript') {
+    prefix = label ? ('스크립트 - ' + label) : '스크립트';
+  } else if (kind === 'podcast_shownotes') {
+    prefix = label ? ('팟캐스트 쇼노트 - ' + label) : '팟캐스트 쇼노트';
+  } else if (kind === 'podcast_meta') {
+    prefix = label ? ('팟캐스트 메타 - ' + label) : '팟캐스트 메타';
+  } else if (kind === 'daily_article') {
+    prefix = label ? ('일일 기사 - ' + label) : '일일 기사';
+  } else {
+    prefix = label || 'OPIc 내장 DB';
+  }
+  return '[출처: ' + prefix + ' | ' + dt + ']';
+}
+
+function ensureUnifiedLangBank546_(ss) {
+  if (!ss) return null;
+  var headers = [
+    'dedupKey', 'elementType', 'sourceKind', 'sourceLabel', 'sourceDate',
+    'targetLang', 'level', 'term', 'meaningKo', 'usageNote', 'example', 'exampleKo', 'extractedAt'
+  ];
+  return ensureTab_(ss, PKOS_UNIFIED_LANG_TAB_546_, headers);
+}
+
+function extractArticleLangItems546_(article, targetLang) {
+  var a = article || {};
+  var lang = String(targetLang || 'en').toLowerCase().trim();
+  var title = String(a.title || '').trim();
+  if (!title) return [];
+  var category = String(a.category || a.industry || '일반').trim();
+  var dt = normDotDate546_(a.editionDate || a.date);
+  var rawSummary = String(a.coreSummary150 || a.essenceSummary || a.summary || title).trim().slice(0, 400);
+  var baseKey = ('art|' + dt + '|' + lang + '|' + title.toLowerCase().replace(/\s+/g, ' ')).slice(0, 120);
+  var nowIso = new Date().toISOString();
+
+  // Base honest summary record (never fabricates unverified transcripts/quotes)
+  var items = [
+    {
+      dedupKey: baseKey + '|summary',
+      elementType: 'summary',
+      sourceKind: 'daily_article',
+      sourceLabel: category,
+      sourceDate: dt,
+      targetLang: lang,
+      level: 'IH',
+      term: title.slice(0, 140),
+      meaningKo: rawSummary,
+      usageNote: formatSourceBadge546_({ sourceKind: 'daily_article', sourceLabel: category, sourceDate: dt }),
+      example: rawSummary,
+      exampleKo: rawSummary,
+      extractedAt: nowIso
+    },
+    {
+      dedupKey: baseKey + '|question',
+      elementType: 'question',
+      sourceKind: 'daily_article',
+      sourceLabel: category,
+      sourceDate: dt,
+      targetLang: lang,
+      level: 'IH',
+      term: 'Discuss how "' + title.slice(0, 80) + '" affects daily life or industry.',
+      meaningKo: '해당 이슈("' + title.slice(0, 60) + '")가 일상이나 산업에 미치는 영향을 설명해 보세요.',
+      usageNote: formatSourceBadge546_({ sourceKind: 'daily_article', sourceLabel: category, sourceDate: dt }),
+      example: rawSummary.slice(0, 220),
+      exampleKo: rawSummary.slice(0, 220),
+      extractedAt: nowIso
+    }
+  ];
+
+  // Optional Gemini 8-element enrichment when GEMINI_API_KEY is available (graceful 429 skip)
+  try {
+    var apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY') || '';
+    if (apiKey && rawSummary.length >= 25 && typeof callGeminiGenerateContent_ === 'function') {
+      var model = (typeof getActiveGeminiModel445_ === 'function') ? getActiveGeminiModel445_() : (DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-3.5-flash-lite');
+      var prompt = [
+        'From the news article title & summary below, extract strict JSON array of up to 8 study items in targetLang=' + lang + '.',
+        'Allowed elementType: summary, sentence, idiom, filler, slang, grammar, vocab, question.',
+        'Each item: { elementType, level (IM|IH|AL), term, meaningKo, usageNote, example, exampleKo }. Never fabricate quotes or timestamps.',
+        'Category: ' + category + ' | Date: ' + dt + ' | Title: ' + title + ' | Summary: ' + rawSummary
+      ].join('\n');
+      var resp = callGeminiGenerateContent_(apiKey, model, prompt, 'unified_lang_546', dt);
+      if (resp && resp.httpStatus !== 429 && resp.text) {
+        var txt = String(resp.text).trim();
+        var fence = txt.match(/```(?:json)?\s*([\s\S]*?)```/i);
+        if (fence && fence[1]) txt = fence[1].trim();
+        var lbr = txt.indexOf('['), rbr = txt.lastIndexOf(']');
+        if (lbr >= 0 && rbr > lbr) {
+          var arr = JSON.parse(txt.slice(lbr, rbr + 1));
+          if (Array.isArray(arr)) {
+            arr.slice(0, 8).forEach(function (it, idx) {
+              if (!it || !it.term) return;
+              var et = String(it.elementType || 'vocab').toLowerCase();
+              if (PKOS_ELEMENT_TYPES_546_.indexOf(et) < 0) et = 'vocab';
+              items.push({
+                dedupKey: (baseKey + '|' + et + '|' + idx).slice(0, 180),
+                elementType: et,
+                sourceKind: 'daily_article',
+                sourceLabel: category,
+                sourceDate: dt,
+                targetLang: lang,
+                level: ['IM', 'IH', 'AL'].indexOf(String(it.level || '').toUpperCase()) >= 0 ? String(it.level).toUpperCase() : 'IH',
+                term: String(it.term).trim().slice(0, 180),
+                meaningKo: String(it.meaningKo || '').trim().slice(0, 220),
+                usageNote: String(it.usageNote || '').trim().slice(0, 220),
+                example: String(it.example || '').trim().slice(0, 280),
+                exampleKo: String(it.exampleKo || '').trim().slice(0, 280),
+                extractedAt: nowIso
+              });
+            });
+          }
+        }
+      }
+    }
+  } catch (_e546) { if (typeof logPipelineError547_ === 'function') logPipelineError547_('extractArticleLangItems546_', _e546); }
+  return items;
+}
+
+function appendUnifiedLangBankSafe546_(ss, items) {
+  if (!ss || !Array.isArray(items) || !items.length) return { ok: true, appended: 0, skipped: 0 };
+  var sh = ensureUnifiedLangBank546_(ss);
+  if (!sh) return { ok: false, appended: 0, skipped: 0 };
+  var seen = {};
+  var lastRow = sh.getLastRow();
+  if (lastRow >= 2) {
+    var existing = sh.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (var i = 0; i < existing.length; i++) {
+      var k = String(existing[i][0] || '').trim();
+      if (k) seen[k] = true;
+    }
+  }
+  var appended = 0, skipped = 0;
+  items.forEach(function (it) {
+    if (!it || !it.dedupKey || seen[it.dedupKey]) { skipped++; return; }
+    seen[it.dedupKey] = true;
+    sh.appendRow([
+      safeCell_(it.dedupKey, 200),
+      safeCell_(it.elementType || 'vocab', 24),
+      safeCell_(it.sourceKind || 'daily_article', 32),
+      safeCell_(it.sourceLabel || '', 80),
+      safeCell_(normDotDate546_(it.sourceDate), 16),
+      safeCell_(it.targetLang || 'en', 12),
+      safeCell_(it.level || 'IH', 8),
+      safeCell_(it.term || '', 200),
+      safeCell_(it.meaningKo || '', 280),
+      safeCell_(it.usageNote || '', 280),
+      safeCell_(it.example || '', 300),
+      safeCell_(it.exampleKo || '', 300),
+      safeCell_(it.extractedAt || new Date().toISOString(), 32)
+    ]);
+    appended++;
+  });
+  return { ok: true, appended: appended, skipped: skipped };
+}
+
+function handleGetUnifiedLangBank546_(params) {
+  try {
+    var limit = Math.max(1, Math.min(120, Number((params && params.limit) || 60)));
+    var filterLang = String((params && params.lang) || '').toLowerCase().trim();
+    var ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+    if (!ss) return { ok: true, phase: '5.46', items: [] };
+    var sh = ss.getSheetByName(PKOS_UNIFIED_LANG_TAB_546_);
+    if (!sh || sh.getLastRow() < 2) return { ok: true, phase: '5.46', items: [] };
+    var lastRow = sh.getLastRow();
+    var startRow = Math.max(2, lastRow - limit + 1);
+    var rows = sh.getRange(startRow, 1, lastRow - startRow + 1, 13).getValues();
+    var items = [];
+    for (var i = rows.length - 1; i >= 0; i--) {
+      var r = rows[i];
+      var tl = String(r[5] || 'en').toLowerCase();
+      if (filterLang && filterLang !== 'all' && tl !== filterLang) continue;
+      items.push({
+        dedupKey: String(r[0] || ''), elementType: String(r[1] || 'vocab'),
+        sourceKind: String(r[2] || 'builtin_db'), sourceLabel: String(r[3] || ''),
+        sourceDate: String(r[4] || ''), targetLang: tl, level: String(r[6] || 'IH'),
+        term: String(r[7] || ''), meaningKo: String(r[8] || ''), usageNote: String(r[9] || ''),
+        example: String(r[10] || ''), exampleKo: String(r[11] || ''), extractedAt: String(r[12] || ''),
+        sourceBadge: formatSourceBadge546_({ sourceKind: r[2], sourceLabel: r[3], sourceDate: r[4] })
+      });
+    }
+    return { ok: true, phase: '5.46', count: items.length, items: items };
+  } catch (e) {
+    return { ok: false, phase: '5.46', error: String(e), items: [] };
+  }
+}
+
+
+/* === Phase 5.47: Structured Pipeline Error Logger === */
+function logPipelineError547_(fnName, err) {
+  var msg = String(err && err.message ? err.message : err).slice(0, 300);
+  var ts = new Date().toISOString();
+  try { Logger.log('[5.48 ERROR] ' + fnName + ' @ ' + ts + ' -> ' + msg); } catch (_l) {}
+  try {
+    var ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+    if (!ss) return;
+    var sh = ss.getSheetByName('API_LOGS') || ss.getSheetByName('SOURCE_LOGS');
+    if (sh) sh.appendRow([ts, String(fnName || 'pipeline547'), 'ERROR', msg]);
+  } catch (_s) {}
 }

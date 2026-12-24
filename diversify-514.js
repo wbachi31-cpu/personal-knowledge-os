@@ -236,11 +236,16 @@
         }
       }
     }
-    const _pick523 = _combos523[_dayIdx523 % _combos523.length];
+    // Phase 5.44: Stride-rotated 3-card selection guarantees #1 card changes EVERY day (0 consecutive-day dupes)
+    const _i0 = _dayIdx523 % n;
+    const _step = 2 + (Math.floor(_dayIdx523 / n) % (n - 2));
+    const _i1 = (_i0 + _step) % n;
+    const _i2 = (_i0 + _step * 2) % n;
+    const _uniq = _i2 !== _i1 && _i2 !== _i0 ? [_i0, _i1, _i2] : [_i0, (_i0 + 1) % n, (_i0 + 4) % n];
     return [
-      LANG_CARDS_POOL_514[_pick523[0]],
-      LANG_CARDS_POOL_514[_pick523[1]],
-      LANG_CARDS_POOL_514[_pick523[2]]
+      LANG_CARDS_POOL_514[_uniq[0]],
+      LANG_CARDS_POOL_514[_uniq[1]],
+      LANG_CARDS_POOL_514[_uniq[2]]
     ];
   };
 
@@ -694,9 +699,9 @@
         ex: [['Los conceptos claros dan serenidad.', '명확한 개념이 평온을 준다.'], ['Conoce primero el panorama general.', '먼저 전체 전망을 파악하라.'], ['Aprender la base siempre rinde.', '기초 학습은 늘 보답한다.']] }
     },
 
-    // --- 듣똑라 (듣다 보면 똑똑해지는 라이프) (7) ---
+    // --- 손에 잡히는 경제 (7) ---
     {
-      id: 'dt-1', showKey: 'dttok', showBadge: '🎙 듣똑라', category: '표현',
+      id: 'dt-1', showKey: 'economy', showBadge: '🎙 손에 잡히는 경제', category: '표현',
       ep: '정제된 저널리즘 언어로 시대 트렌드·일·문화를 읽다',
       photo: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=70',
       ko: { term: '건설적인 문제의식', pinyin: '[건설적인 문제의식]', keyPhrase: '문제의식', ko: '비난이나 냉소에 그치지 않고 현실적 대안으로 이어지는 건강한 시선',
@@ -715,7 +720,7 @@
         ex: [['Un enfoque constructivo abre soluciones.', '건설적 관점이 해법을 연다.'], ['Evita el cinismo y busca mejorar.', '냉소를 피하고 개선점을 찾으라.'], ['El periodismo sereno educa más.', '차분한 저널리즘이 더 많이 가르친다.']] }
     },
     {
-      id: 'dt-2', showKey: 'dttok', showBadge: '🎙 듣똑라', category: '단어',
+      id: 'dt-2', showKey: 'economy', showBadge: '🎙 손에 잡히는 경제', category: '단어',
       ep: '정제된 저널리즘 언어로 시대 트렌드·일·문화를 읽다',
       photo: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=70',
       ko: { term: '지속 가능한 밀도', pinyin: '[지속 가능한 밀도]', keyPhrase: '밀도', ko: '번아웃 없이 오랫동안 집중력과 삶의 질을 함께 지켜 내는 리듬',
@@ -734,7 +739,7 @@
         ex: [['Busca una intensidad sostenible.', '지속 가능한 밀도를 추구하라.'], ['Descansar protege tu creatividad.', '휴식은 창의력을 지킨다.'], ['Constancia vale más que prisa.', '꾸준함이 조급함보다 값지다.']] }
     },
     {
-      id: 'dt-3', showKey: 'dttok', showBadge: '🎙 듣똑라', category: '숙어',
+      id: 'dt-3', showKey: 'economy', showBadge: '🎙 손에 잡히는 경제', category: '숙어',
       ep: '트렌드 너머의 맥락을 짚는 기자들의 관점',
       photo: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=70',
       ko: { term: '행간을 읽다', pinyin: '[행간을 일따]', keyPhrase: '행간', ko: '드러난 문장이나 수치 뒤에 숨어 있는 진짜 의도와 맥락을 짚어 내다',
@@ -753,7 +758,7 @@
         ex: [['Hay que saber leer entre líneas.', '행간을 읽을 줄 알아야 한다.'], ['Los datos cuentan más con contexto.', '데이터는 맥락과 함께 더 많이 말한다.'], ['Mira más allá del titular.', '제목 너머를 보라.']] }
     },
     {
-      id: 'dt-4', showKey: 'dttok', showBadge: '🎙 듣똑라', category: '슬랭',
+      id: 'dt-4', showKey: 'economy', showBadge: '🎙 손에 잡히는 경제', category: '슬랭',
       ep: '일하는 방식과 시대 트렌드의 정제된 표현',
       photo: 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=800&q=70',
       ko: { term: '갓생보다 루틴력', pinyin: '[루틴녁]', keyPhrase: '루틴력', ko: '화려한 목표 달성 인증보다 흔들린 뒤에도 다시 돌아오는 일상 복원력',
@@ -772,7 +777,7 @@
         ex: [['Una rutina resiliente vence al estrés.', '탄탄한 루틴은 스트레스를 이긴다.'], ['Retoma el ritmo sin culparte.', '자책 없이 리듬을 다시 잡으라.'], ['La constancia tranquila triunfa.', '차분한 꾸준함이 승리한다.']] }
     },
     {
-      id: 'dt-5', showKey: 'dttok', showBadge: '🎙 듣똑라', category: '필러',
+      id: 'dt-5', showKey: 'economy', showBadge: '🎙 손에 잡히는 경제', category: '필러',
       ep: '균형 잡힌 시각을 여는 저널리즘 연결 표현',
       photo: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=70',
       ko: { term: '한 걸음 떨어져서 짚어 보면', pinyin: '[한 거름 떨어져서]', keyPhrase: '한 걸음 떨어져서', ko: '감정적 반응에서 벗어나 객관적·장기적 흐름으로 시선을 옮기는 연결어',
@@ -791,7 +796,7 @@
         ex: [['Dando un paso atrás todo cobra sentido.', '한 걸음 물러서면 모든 게 이해된다.'], ['La perspectiva calma las prisas.', '시야가 조급함을 진정시킨다.'], ['Analiza la tendencia real.', '진짜 추세를 분석하라.']] }
     },
     {
-      id: 'dt-6', showKey: 'dttok', showBadge: '🎙 듣똑라', category: '질문',
+      id: 'dt-6', showKey: 'economy', showBadge: '🎙 손에 잡히는 경제', category: '질문',
       ep: '일과 삶, 트렌드를 건강하게 점검하는 질문',
       photo: 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=800&q=70',
       ko: { term: '이 트렌드에서 5년 뒤에도 남을 본질은 무엇일까요?', pinyin: '[5년 뒤에도 남을 본질]', keyPhrase: '본질', ko: '반짝 유행과 구조적 변화를 구분해 내는 저널리즘 핵심 질문',
@@ -810,7 +815,7 @@
         ex: [['¿Qué seguirá importando en cinco años?', '5년 뒤에도 무엇이 중요할까요?'], ['Apuesta por lo duradero.', '오래가는 것에 투자하라.'], ['El ruido pasa, el valor queda.', '소음은 지나가고 가치는 남는다.']] }
     },
     {
-      id: 'dt-7', showKey: 'dttok', showBadge: '🎙 듣똑라', category: '문장',
+      id: 'dt-7', showKey: 'economy', showBadge: '🎙 손에 잡히는 경제', category: '문장',
       ep: '정제된 저널리즘 언어로 시대 트렌드·일·문화를 읽다',
       photo: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=70',
       ko: { term: '정제된 언어와 건강한 문제의식이 하루의 밀도를 바꾼다.', pinyin: '[정제된 언어]', keyPhrase: '정제된 언어', ko: '자극 대신 차분하고 정확한 언어가 사고와 일상을 단단하게 만든다는 결론',
@@ -942,7 +947,10 @@
     if (s.includes('放学以后')) return 'afterschool';
     if (s.includes('파이아키아')) return 'piachia';
     if (s.includes('지대넓얕')) return 'jidae';
-    if (s.includes('듣똑라')) return 'dttok';
+    if (s.includes('잡지사')) return 'zapzisa';
+    if (s.includes('손에 잡히는') || s.includes('손경제')) return 'economy';
+    if (s.includes('과학하고')) return 'sciencepeople';
+    if (s.includes('그것은 알기') || s.includes('그알싫')) return 'idwk';
     return 'live';
   }
 
@@ -1271,3 +1279,34 @@
   setTimeout(() => { try { window.fetchLiveYouTubePool517_(); } catch (_e) {} }, 2100);
 
 })();
+
+
+  /* Phase 5.48: 12-Podcast Active Lineup Metadata (EN 3 · ZH 3 · KO 6; dttok removed) */
+  if (Array.isArray(window.PKOS_KO_PODCASTS_514_)) {
+    window.PKOS_KO_PODCASTS_514_.push(
+      {
+        id: 'zp-548-1', showKey: 'zapzisa', showBadge: '🎙 이강민의 잡지사', category: '표현',
+        front: '맥락을 짚다', meaning: '역사·과학·인문 사건의 앞뒤 인과를 깔끔하게 파악하다',
+        domain: '역사·과학·인문 교양', tone: '깔끔하고 정제된 대담', bestFor: '출퇴근길 교양 지식',
+        sourceKind: 'builtin_db', adaptedFrom: 'ko', sourceDate: '2026.12.24'
+      },
+      {
+        id: 'ec-548-1', showKey: 'economy', showBadge: '🎙 손에 잡히는 경제', category: '단어',
+        front: '기저효과 (base effect)', meaning: '비교 대상 시점의 수치가 지나치게 높거나 낮아 증감률이 왜곡되는 현상',
+        domain: '경제·산업·최신 트렌드', tone: '명쾌하고 논리적인 해설', bestFor: '세상 흐름·시사 어휘',
+        sourceKind: 'builtin_db', adaptedFrom: 'ko', sourceDate: '2026.12.24'
+      },
+      {
+        id: 'sp-548-1', showKey: 'sciencepeople', showBadge: '🎙 과학하고 앉아있네', category: '표현',
+        front: '가설을 검증하다', meaning: '과학적 관찰과 데이터를 토대로 이론의 타당성을 확인하다',
+        domain: '과학·우주·기술·인물', tone: '유머러스하면서도 깊이 있음', bestFor: '1시간+ 지적 호기심',
+        sourceKind: 'builtin_db', adaptedFrom: 'ko', sourceDate: '2026.12.24'
+      },
+      {
+        id: 'iw-548-1', showKey: 'idwk', showBadge: '🎙 그것은 알기 싫다', category: '숙어',
+        front: '행간을 읽다', meaning: '드러난 문장 너머의 숨은 의도와 사회 구조를 통찰하다',
+        domain: '심층 시사·사회 비평', tone: '날카롭고 문학적인 비유', bestFor: '뉴스 이면·심도 분석',
+        sourceKind: 'builtin_db', adaptedFrom: 'ko', sourceDate: '2026.12.24'
+      }
+    );
+  }

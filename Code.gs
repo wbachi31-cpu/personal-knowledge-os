@@ -7,7 +7,7 @@
  *
  * [필수 스크립트 속성 (프로젝트 설정 > 스크립트 속성) — 코드 내 하드코딩 절대 금지!]
  * - GEMINI_API_KEY       : Google AI Studio 무료 티어 API 키
- * - GEMINI_MODEL         : (선택) 기본값 'gemini-3.5-flash-lite' (폴백 체인: gemini-3.8-flash → gemini-3.6-flash → gemini-2.5-flash-lite)
+ * - GEMINI_MODEL         : (선택) 기본값 'gemini-2.5-flash-lite' (폴백 체인: gemini-2.5-flash → gemini-2.0-flash → gemini-3.1-flash-lite)
  * - SHEET_ID             : 저장용 Google Sheets 파일 ID
  * - DEEP_ANALYSIS_LIMIT  : (선택) 일일 심층 분석 건수 (기본 12)
  * - NOTION_TOKEN         : (선택) Notion 연동 시 Internal Integration Secret
@@ -23,8 +23,8 @@ const DEFAULT_CONFIG = {
   MAX_RETRIES: 3,
   INITIAL_BACKOFF_MS: 2000,
   CACHE_TTL_SECONDS: 1800,
-  DEFAULT_MODEL: 'gemini-3.5-flash-lite',
-  FALLBACK_MODEL: 'gemini-3.8-flash',
+  DEFAULT_MODEL: 'gemini-2.5-flash-lite',
+  FALLBACK_MODEL: 'gemini-2.5-flash',
   TIMEZONE: 'Asia/Seoul',
   SRS_INTERVALS: [1, 3, 7, 14, 30, 60, 90]
 };
@@ -308,6 +308,10 @@ function setupSheets() {
   ensureTab_(ss, 'LiveFreshPool552', [
     'id', 'createdDate', 'kind', 'lang', 'term', 'def', 'ko',
     'ex', 'exKo', 'similarEx', 'similarExKo', 'ant', 'source', 'updatedAt'
+  ]);
+  // Phase 5.53: Real article-body >=200-char Korean summaries & honest ACCESS_LIMITED status
+  ensureTab_(ss, 'EnrichedSummaries553', [
+    'codeId', 'articleUrl', 'resolvedUrl', 'summaryKo', 'bodySnippet', 'summaryStatus', 'charCount', 'sourceDomain', 'updatedAt'
   ]);
   ensureTab_(ss, 'MasteryState', [
     'key', 'json', 'updatedAt'
@@ -1158,6 +1162,10 @@ function doGet(e) {
   // Phase 5.52: Read-only live accumulated pool endpoint
   if (params.action === 'liveFreshPool552') {
     return jsonResponse_(handleGetLiveFreshPool552_(params));
+  }
+  // Phase 5.53: Real article-body >=200-char Korean summaries & honest ACCESS_LIMITED status
+  if (params.action === 'enrichedSummaries553') {
+    return jsonResponse_(handleGetEnrichedSummaries553_(params));
   }
   if (params.action === 'masteryState') {
     return jsonResponse_(handleGetMasteryState519_(params));
@@ -2965,7 +2973,7 @@ function callGeminiJson438_(prompt, apiKey, model) {
     return callGeminiWithSelfHeal439_(prompt, { apiKey: apiKey, model: model });
   }
   const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
-    encodeURIComponent(model || DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-3.5-flash-lite') + ':generateContent?key=' + encodeURIComponent(apiKey);
+    encodeURIComponent(model || DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-2.5-flash-lite') + ':generateContent?key=' + encodeURIComponent(apiKey);
   const res = UrlFetchApp.fetch(endpoint, {
     method: 'post',
     contentType: 'application/json',
@@ -3020,7 +3028,7 @@ function generateDailyCurationForDate_(dateStr, articlesForDate, opts) {
   }
 
   const usedKeys = collectUsedCurationKeys_(ss, dateStr);
-  const model = (typeof getActiveGeminiModel445_ === 'function') ? getActiveGeminiModel445_() : (PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL') || 'gemini-3.5-flash-lite');
+  const model = (typeof getActiveGeminiModel445_ === 'function') ? getActiveGeminiModel445_() : (PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL') || 'gemini-2.5-flash-lite');
   const batchA = PKOS_CURATION_KINDS_438.slice(0, 6);
   const batchB = PKOS_CURATION_KINDS_438.slice(6, 12);
 
@@ -3528,8 +3536,8 @@ const PKOS_I18N_RETRY_QUEUE_KEY_V439 = 'PKOS_I18N_RETRY_QUEUE_V439';
 const PKOS_GEMINI_FAIL_STREAK_KEY_V439 = 'PKOS_GEMINI_FAIL_STREAK_V439';
 const PKOS_ACTIVE_GEMINI_MODEL_KEY_V445 = 'PKOS_ACTIVE_GEMINI_MODEL_V445';
 const PKOS_ACTIVE_GEMINI_MODEL_ALIAS_476 = 'ACTIVE_GEMINI_MODEL';
-const PKOS_LEGACY_INVALID_MODELS_V445 = ['gemini-1.0-pro', 'gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-3.1-flash-lite-preview'];
-const PKOS_FALLBACK_MODELS_V439 = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite'];
+const PKOS_LEGACY_INVALID_MODELS_V445 = ['gemini-1.0-pro', 'gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-3.1-flash-lite-preview', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
+const PKOS_FALLBACK_MODELS_V439 = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-3.1-flash-lite'];
 const PKOS_GEMINI_429_COOLDOWN_KEY_485 = 'PKOS_GEMINI_429_COOLDOWN_UNTIL_';
 const PKOS_GEMINI_429_COOLDOWN_MS_485 = 30 * 60 * 1000;
 
@@ -3566,7 +3574,7 @@ function notifyAdminOncePerDay439_(reason, detail) {
     guidanceLines = [
       '권장 해결 방법 (Gemini 모델명/엔드포인트 404 — 폐기·오타·접근 제한):',
       '1) 위 세부 내용에 기록된 실패 모델명/URL을 확인하세요.',
-      '2) 스크립트 속성의 GEMINI_MODEL / PKOS_ACTIVE_GEMINI_MODEL_V445 / ACTIVE_GEMINI_MODEL 값이 폐기된 모델(예: gemini-2.0-flash, gemini-2.5-flash)이면 삭제하거나 gemini-3.5-flash-lite로 변경하세요.',
+      '2) 스크립트 속성의 GEMINI_MODEL / PKOS_ACTIVE_GEMINI_MODEL_V445 / ACTIVE_GEMINI_MODEL 값이 폐기된 모델(예: gemini-1.5-flash, gemini-1.0-pro)이면 삭제하거나 gemini-2.5-flash-lite로 변경하세요.',
       '3) 최신 Code.gs로 새 버전 배포 후 bootstrapFullAutoSystem()을 1회 실행하면 유효 모델 자동 탐색·폴백 체인이 적용됩니다.'
     ];
   } else {
@@ -3630,7 +3638,7 @@ function getActiveGeminiModel445_() {
     const configured = String(props.getProperty('GEMINI_MODEL') || '').trim();
     if (configured && !isLegacyInvalidGeminiModel445_(configured)) return configured;
   } catch (e) {}
-  return DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-3.5-flash-lite';
+  return DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-2.5-flash-lite';
 }
 
 function discoverActiveGeminiModel445_(apiKey, excludeModels) {
@@ -3655,7 +3663,7 @@ function discoverActiveGeminiModel445_(apiKey, excludeModels) {
       return String(m.name).replace(/^models\//, '');
     });
     if (!candidates.length) return '';
-    const preferredOrder = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite'];
+    const preferredOrder = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-3.1-flash-lite'];
     let picked = '';
     for (let i = 0; i < preferredOrder.length; i++) {
       const exact = candidates.find(function (c) { return c.toLowerCase() === preferredOrder[i]; });
@@ -3684,7 +3692,7 @@ function probeGeminiModelHealth477_() {
     const _cdUntil485 = Number(props.getProperty(PKOS_GEMINI_429_COOLDOWN_KEY_485) || '0');
     const _now485 = Date.now();
     const _rawPrev485 = getActiveGeminiModel445_();
-    const previous = /omni|image|vision|tts|audio|embedding|imagen|veo/i.test(_rawPrev485 || '') ? 'gemini-3.5-flash-lite' : _rawPrev485;
+    const previous = /omni|image|vision|tts|audio|embedding|imagen|veo/i.test(_rawPrev485 || '') ? 'gemini-2.5-flash-lite' : _rawPrev485;
     if (_rawPrev485 && previous !== _rawPrev485) {
       props.setProperty('PKOS_ACTIVE_GEMINI_MODEL_V445', previous);
       props.setProperty('ACTIVE_GEMINI_MODEL', previous);
@@ -3702,7 +3710,7 @@ function probeGeminiModelHealth477_() {
         attempts: []
       };
     }
-    const baseOrder = [previous].concat(PKOS_FALLBACK_MODELS_V439 || ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite']);
+    const baseOrder = [previous].concat(PKOS_FALLBACK_MODELS_V439 || ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite']);
     const tried = [];
     const seen = {};
     const queue = [];
@@ -4163,181 +4171,82 @@ function setupWatchdogTrigger() {
  * ④ 초기 상태 스모크 점검
  */
 function bootstrapFullAutoSystem() {
-  const report = { ok: true, phase: PKOS_PHASE_VERSION, timestamp: new Date().toISOString(), steps: {}, failedSteps: [] };
+  const _bootStart561 = Date.now();
+  const report = {
+    ok: true,
+    phase: PKOS_PHASE_VERSION,
+    timestamp: new Date().toISOString(),
+    steps: {},
+    failedSteps: [],
+    nextStep: 'runRssAndEnrichSync()'
+  };
+
+  // Step 1: Idempotent sheet creation (zero data deletion)
   try {
     setupSheets();
     report.steps.setupSheets = { ok: true };
+    Logger.log('[Phase 5.61 bootstrap] Step 1/3 setupSheets OK (' + (Date.now() - _bootStart561) + 'ms)');
   } catch (e) {
     report.ok = false;
     report.steps.setupSheets = { ok: false, error: String(e) };
+    Logger.log('[Phase 5.61 bootstrap] Step 1/3 setupSheets ERR: ' + e);
   }
-  try {
-    report.steps.catchupTrigger = setupCatchupTrigger();
-  } catch (e) {
-    report.ok = false;
-    report.steps.catchupTrigger = { ok: false, error: String(e) };
+
+  // Step 2: Register ALL recurring triggers safely BEFORE any heavy work (fast <15s)
+  const _triggerInstallers = [
+    ['catchupTrigger', function () { return setupCatchupTrigger(); }],
+    ['watchdogTrigger', function () { return setupWatchdogTrigger(); }],
+    ['weeklyEventsTrigger', function () { return (typeof setupWeeklyEventRefreshTrigger_ === 'function') ? setupWeeklyEventRefreshTrigger_() : { ok: true, skipped: true }; }],
+    ['hourlyWeatherTrigger', function () { return (typeof setupHourlyWeatherTrigger463_ === 'function') ? setupHourlyWeatherTrigger463_() : { ok: true, skipped: true }; }],
+    ['podcastSyncTrigger', function () {
+      const removedLegacyPod = (typeof removeHandlerTriggers539_ === 'function' && typeof PKOS_PODCAST_HANDLER_V463 !== 'undefined')
+        ? removeHandlerTriggers539_(PKOS_PODCAST_HANDLER_V463) : 0;
+      return { ok: true, unifiedInto: 'runRssAndEnrichSync', removedLegacyDuplicates: removedLegacyPod };
+    }],
+    ['youtubeFeedsTrigger', function () { return (typeof setupYoutubeFeedsTrigger464_ === 'function') ? setupYoutubeFeedsTrigger464_() : { ok: true, skipped: true }; }],
+    ['googleNewsTrigger', function () { return (typeof setupGoogleNewsTrigger464_ === 'function') ? setupGoogleNewsTrigger464_() : { ok: true, skipped: true }; }],
+    ['artCurationTrigger468', function () { return (typeof setupArtCurationTrigger468_ === 'function') ? setupArtCurationTrigger468_() : { ok: true, skipped: true }; }],
+    ['onThisDayTrigger468', function () { return (typeof setupOnThisDayTrigger468_ === 'function') ? setupOnThisDayTrigger468_() : { ok: true, skipped: true }; }],
+    ['rssAndEnrichTrigger525', function () { return (typeof setupRssAndEnrichTrigger525_ === 'function') ? setupRssAndEnrichTrigger525_() : { ok: true, skipped: true }; }],
+    ['populationSyncTrigger525', function () { return (typeof setupPopulationSyncTrigger525_ === 'function') ? setupPopulationSyncTrigger525_() : { ok: true, skipped: true }; }]
+  ];
+
+  for (let i = 0; i < _triggerInstallers.length; i++) {
+    const _name = _triggerInstallers[i][0];
+    const _fn = _triggerInstallers[i][1];
+    try {
+      report.steps[_name] = _fn();
+    } catch (e) {
+      report.steps[_name] = { ok: false, error: String(e) };
+      Logger.log('[Phase 5.61 bootstrap] Trigger step ERR (' + _name + '): ' + e);
+    }
   }
-  try {
-    report.steps.watchdogTrigger = setupWatchdogTrigger();
-  } catch (e) {
-    report.ok = false;
-    report.steps.watchdogTrigger = { ok: false, error: String(e) };
-  }
-  try {
-    if (typeof setupWeeklyEventRefreshTrigger_ === 'function') report.steps.weeklyEventsTrigger = setupWeeklyEventRefreshTrigger_();
-  } catch (e) {
-    report.steps.weeklyEventsTrigger = { ok: false, error: String(e) };
-  }
-  try {
-    if (typeof setupHourlyWeatherTrigger463_ === 'function') report.steps.hourlyWeatherTrigger = setupHourlyWeatherTrigger463_();
-  } catch (e) {
-    report.steps.hourlyWeatherTrigger = { ok: false, error: String(e) };
-  }
-  try {
-    // Phase 5.41: Dedupe legacy syncPodcastsAuto463_ trigger; unified runRssAndEnrichSync (everyHours(2)) runs syncPodcastsAuto535_
-    const removedLegacyPod = (typeof removeHandlerTriggers539_ === 'function' && typeof PKOS_PODCAST_HANDLER_V463 !== 'undefined')
-      ? removeHandlerTriggers539_(PKOS_PODCAST_HANDLER_V463) : 0;
-    report.steps.podcastSyncTrigger = { ok: true, unifiedInto: 'runRssAndEnrichSync', removedLegacyDuplicates: removedLegacyPod };
-  } catch (e) {
-    Logger.log('[5.40 bootstrapFullAutoSystem] legacy podcast dedupe error: ' + e);
-    report.steps.podcastSyncTrigger = { ok: false, error: String(e) };
-  }
-  try {
-    if (typeof setupYoutubeFeedsTrigger464_ === 'function') report.steps.youtubeFeedsTrigger = setupYoutubeFeedsTrigger464_();
-  } catch (e) {
-    report.steps.youtubeFeedsTrigger = { ok: false, error: String(e) };
-  }
-  try {
-    if (typeof setupGoogleNewsTrigger464_ === 'function') report.steps.googleNewsTrigger = setupGoogleNewsTrigger464_();
-  } catch (e) {
-    report.steps.googleNewsTrigger = { ok: false, error: String(e) };
-  }
-  try {
-    if (typeof setupArtCurationTrigger468_ === 'function') report.steps.artCurationTrigger468 = setupArtCurationTrigger468_();
-  } catch (e) {
-    report.steps.artCurationTrigger468 = { ok: false, error: String(e) };
-  }
-  try {
-    if (typeof setupOnThisDayTrigger468_ === 'function') report.steps.onThisDayTrigger468 = setupOnThisDayTrigger468_();
-  } catch (e) {
-    report.steps.onThisDayTrigger468 = { ok: false, error: String(e) };
-  }
-  try {
-    if (typeof setupRssAndEnrichTrigger525_ === 'function') report.steps.rssAndEnrichTrigger525 = setupRssAndEnrichTrigger525_();
-  } catch (e) {
-    report.steps.rssAndEnrichTrigger525 = { ok: false, error: String(e) };
-  }
-  try {
-    if (typeof setupPopulationSyncTrigger525_ === 'function') report.steps.populationSyncTrigger525 = setupPopulationSyncTrigger525_();
-  } catch (e) {
-    report.steps.populationSyncTrigger525 = { ok: false, error: String(e) };
-  }
+
+  // Step 3: Lightweight dedupe + trigger inventory (NO inline weather/Gemini/content backfill — avoids 6m timeout)
   try {
     const props = PropertiesService.getScriptProperties();
-    let _rqSize = 0, _ukBytes = 0;
-    try {
-      const _rq = JSON.parse(props.getProperty('PKOS_I18N_RETRY_QUEUE_V439') || '[]');
-      _rqSize = Array.isArray(_rq) ? _rq.length : 0;
-    } catch (e) { Logger.log('[5.31 bootstrapFullAutoSystem] ' + (e && e.message ? e.message : e)); }
-    try {
-      const _uk = props.getProperty('PKOS_USED_KEYS_V442') || '[]';
-      _ukBytes = (typeof utf8ByteLen441_ === 'function') ? utf8ByteLen441_(_uk) : _uk.length;
-    } catch (e) { Logger.log('[5.31 bootstrapFullAutoSystem] ' + (e && e.message ? e.message : e)); }
-    try {
-      if (typeof syncWeatherHourly463_ === 'function') {
-        const _wxR = syncWeatherHourly463_();
-        report.steps.initialWeatherSync = (_wxR && typeof _wxR === 'object') ? _wxR : { ok: true };
-        props.setProperty('PKOS_LAST_WEATHER_SYNC_V463', new Date().toISOString());
-        props.setProperty('PKOS_LAST_WEATHER_SYNC_V443', new Date().toISOString());
-      }
-    } catch (_eWx) {
-      report.steps.initialWeatherSync = { ok: false, error: String(_eWx) };
-    }
-    // Phase 5.02: Pre-probe healthy Gemini model BEFORE ensureTodayContentReady481_ / opicDaily
-    var _preProbe502 = null;
-    try {
-      if (typeof probeGeminiModelHealth477_ === 'function') {
-        _preProbe502 = probeGeminiModelHealth477_();
-        report.steps.geminiPreProbe502 = {
-          ok: Boolean(_preProbe502 && _preProbe502.ok),
-          model: String((_preProbe502 && (_preProbe502.activeModel || _preProbe502.previousModel)) || ''),
-          pingStatus: Number((_preProbe502 && _preProbe502.pingStatus) || 0)
-        };
-      }
-    } catch (_ep502) {
-      report.steps.geminiPreProbe502 = { ok: false, error: String(_ep502).slice(0, 80) };
-    }
-    // Phase 4.86: Auto-populate KST today's content if missing/stale
-    var _todayRes481 = (typeof ensureTodayContentReady481_ === 'function')
-      ? ensureTodayContentReady481_(Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'))
-      : { ok: false, reason: 'missing_fn' };
-    report.steps.ensureTodayContent = _todayRes481;
-
-    // Phase 4.86: Final dedupe pass + exact handler breakdown
-    var _finalDedupe480 = (typeof dedupeTriggers458_ === 'function') ? dedupeTriggers458_() : null;
-    var _trList480 = ScriptApp.getProjectTriggers() || [];
-    var _trMap480 = {};
-    _trList480.forEach(function (t) {
-      var h = String(t.getHandlerFunction ? t.getHandlerFunction() : 'unknown');
-      _trMap480[h] = (_trMap480[h] || 0) + 1;
-    });
-    var _triggerHandlers480 = Object.keys(_trMap480).sort().map(function (h) {
-      return { handler: h, count: _trMap480[h] };
-    });
-
-    // Phase 4.86: Wire live Gemini generateContent ping directly into smokeCheck
-    var _gpRaw480 = (typeof probeGeminiModelHealth477_ === 'function')
-      ? probeGeminiModelHealth477_()
-      : { ok: false, reason: 'probe_missing', pingStatus: 0 };
-    var _geminiProbe480 = {
-      ok: Boolean(_gpRaw480 && _gpRaw480.ok),
-      model: String((_gpRaw480 && (_gpRaw480.activeModel || _gpRaw480.previousModel)) || ''),
-      pingStatus: Number((_gpRaw480 && _gpRaw480.pingStatus) || 0),
-      discoveredFromList: String((_gpRaw480 && _gpRaw480.discoveredFromList) || ''),
-      recovered: Boolean(_gpRaw480 && _gpRaw480.ok && _gpRaw480.previousModel && _gpRaw480.activeModel && _gpRaw480.previousModel !== _gpRaw480.activeModel),
-      failStreak: (_gpRaw480 && _gpRaw480.failStreakResetTo === 0) ? 0 : Number((_gpRaw480 && _gpRaw480.failStreak) || props.getProperty(PKOS_GEMINI_FAIL_STREAK_KEY_V439) || 0),
-      cooldownActive: Boolean(_gpRaw480 && _gpRaw480.cooldownActive),
-      cooldownUntil: String((_gpRaw480 && _gpRaw480.cooldownUntil) || ''),
-      errorShort: (_gpRaw480 && !_gpRaw480.ok) ? String(_gpRaw480.errorShort || _gpRaw480.error || _gpRaw480.reason || ((_gpRaw480.pingStatus === 429) ? 'HTTP_429_QUOTA' : ('HTTP_' + (_gpRaw480.pingStatus || 0)))).slice(0, 80) : ''
+    const _finalDedupe = (typeof dedupeTriggers458_ === 'function') ? dedupeTriggers458_() : null;
+    const _trList = (typeof listInstalledTriggers === 'function') ? listInstalledTriggers() : { total: 0, handlers: [] };
+    report.steps.deferredHeavyWork = {
+      ok: true,
+      note: 'Phase 5.61: Heavy weather/Gemini/content backfills removed from bootstrap so trigger install completes in <15s. Run runRssAndEnrichSync() manually once or wait for the 2h automatic trigger.'
     };
-
-    var _hasKosis = Boolean(props.getProperty('KOSIS_API_KEY'));
-    var _hasDataGoKr = Boolean(props.getProperty('DATA_GO_KR_KEY'));
-    var _hasFallbackGem = Boolean(props.getProperty('GEMINI_API_KEY_FALLBACK'));
-
     report.steps.smokeCheck = {
+      ok: true,
       hasSheetId: Boolean(props.getProperty('SHEET_ID')),
       hasGeminiKey: Boolean(props.getProperty('GEMINI_API_KEY')),
-      hasFallbackGeminiKey: _hasFallbackGem,
-      hasKosisKey: _hasKosis,
-      hasDataGoKrKey: _hasDataGoKr,
-      optionalApis: {
-        kosis: _hasKosis ? 'active_key_set' : 'key_not_set',
-        dataGoKr: _hasDataGoKr ? 'active_key_set' : 'key_not_set',
-        geminiFallback: _hasFallbackGem ? 'active_key_set' : 'key_not_set',
-        openMeteo: 'active_no_key',
-        wttrBackup: 'active_no_key',
-        worldBank: 'active_no_key',
-        frankfurter: 'active_no_key',
-        artInstitute: 'active_no_key',
-        wikimedia: 'active_no_key'
-      },
-      totalTriggers: _trList480.length,
-      finalDedupe: _finalDedupe480,
-      triggerHandlers: _triggerHandlers480,
-      retryQueueSize: _rqSize,
-      usedKeysBytes: _ukBytes,
-      lastWeatherSync: props.getProperty('PKOS_LAST_WEATHER_SYNC_V463') || props.getProperty('PKOS_LAST_WEATHER_SYNC_V443') || '',
-      activeGeminiModel: getActiveGeminiModel445_(),
-      geminiProbe: _geminiProbe480,
-      todayReady: Boolean(_todayRes481 && _todayRes481.ok),
-      lastTodayContentSync: props.getProperty('PKOS_LAST_TODAY_CONTENT_SYNC_V481') || ''
+      activeGeminiModel: (typeof getActiveGeminiModel445_ === 'function') ? getActiveGeminiModel445_() : (DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-2.5-flash-lite'),
+      totalTriggers: _trList.total,
+      triggerHandlers: _trList.handlers,
+      finalDedupe: _finalDedupe,
+      elapsedMs: Date.now() - _bootStart561
     };
+    Logger.log('[Phase 5.61 bootstrap] DONE in ' + (Date.now() - _bootStart561) + 'ms | Triggers=' + _trList.total + ' | ' + _trList.handlers.map(function (h) { return h.handler; }).join(', '));
+    Logger.log('[Phase 5.61 bootstrap] 다음 단계: 필요 시 runRssAndEnrichSync()를 1회 실행하세요 (자동 주기도 2시간마다 실행됩니다).');
   } catch (e) {
     report.steps.smokeCheck = { ok: false, error: String(e) };
   }
-  Logger.log('[bootstrapFullAutoSystem] ' + JSON.stringify(report));
-  // Phase 4.73: Strict false-success removal (bootstrapFullAutoSystem_failedCheck_473)
+
   report.failedSteps = [];
   Object.keys(report.steps || {}).forEach(function (k) {
     const st = report.steps[k];
@@ -4347,6 +4256,23 @@ function bootstrapFullAutoSystem() {
     }
   });
   return report;
+}
+
+/**
+ * 1초 점검 헬퍼: 현재 프로젝트에 등록된 모든 트리거 이름과 개수를 즉시 확인
+ */
+function listInstalledTriggers() {
+  const list = ScriptApp.getProjectTriggers() || [];
+  const counts = {};
+  list.forEach(function (t) {
+    const h = String(t && t.getHandlerFunction ? t.getHandlerFunction() : 'unknown');
+    counts[h] = (counts[h] || 0) + 1;
+  });
+  const handlers = Object.keys(counts).sort().map(function (h) {
+    return { handler: h, count: counts[h] };
+  });
+  Logger.log('[listInstalledTriggers] total=' + list.length + ' | ' + handlers.map(function (h) { return h.handler + '(' + h.count + ')'; }).join(', '));
+  return { ok: true, total: list.length, handlers: handlers };
 }
 
 /* =========================================================
@@ -7708,6 +7634,14 @@ function runRssAndEnrichSync(opts) {
   } catch (eLF552) {
     out.liveFreshPool552 = { ok: false, error: String(eLF552) };
   }
+  // Phase 5.53: Progressive article-body fetch & >=200-char Korean summary enrichment (6/cycle cap)
+  try {
+    if (Date.now() - startMs < budgetMs - 30000 && typeof enrichArticleSummaries553_ === 'function') {
+      out.enrichedSummaries553 = enrichArticleSummaries553_({ startMs: startMs, budgetMs: budgetMs, maxBatch: 6 });
+    }
+  } catch (eES553) {
+    out.enrichedSummaries553 = { ok: false, error: String(eES553) };
+  }
   Logger.log('[runRssAndEnrichSync 5.47] Done in ' + out.elapsedMs + 'ms');
   return out;
 }
@@ -9229,7 +9163,7 @@ function extract4SectionPodcast545_(inputObj) {
   try {
     var apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY') || '';
     if (!apiKey) return make4SectionFallback545_(meta, 'missing_gemini_api_key');
-    var model = (typeof getActiveGeminiModel445_ === 'function') ? getActiveGeminiModel445_() : (DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-3.5-flash-lite');
+    var model = (typeof getActiveGeminiModel445_ === 'function') ? getActiveGeminiModel445_() : (DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-2.5-flash-lite');
     var prompt = [
       'Extract ONLY verified content from the input text below into strict JSON. Do NOT fabricate quotes or timestamps.',
       'Return JSON with exact keys: contextSummary {topic, situation, coreMessage}, spokenElements [{expression, type (idiom|filler|slang|expression), meaningKo, usageNote, example, exampleKo}], vocabByPos [{word, pos (noun|verb|adj|adv|prep), meaningKo, usageNote, example, exampleKo}], opicQuestions [{question, questionKo, targetLang, answerPoints:[], level (IM|IH|AL)}].',
@@ -9471,7 +9405,7 @@ function extractArticleLangItems546_(article, targetLang) {
   try {
     var apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY') || '';
     if (apiKey && rawSummary.length >= 25 && typeof callGeminiGenerateContent_ === 'function') {
-      var model = (typeof getActiveGeminiModel445_ === 'function') ? getActiveGeminiModel445_() : (DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-3.5-flash-lite');
+      var model = (typeof getActiveGeminiModel445_ === 'function') ? getActiveGeminiModel445_() : (DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-2.5-flash-lite');
       var prompt = [
         'From the news article title & summary below, extract strict JSON array of up to 8 study items in targetLang=' + lang + '.',
         'Allowed elementType: summary, sentence, idiom, filler, slang, grammar, vocab, question.',
@@ -9719,4 +9653,258 @@ function syncLiveFreshPool552_(opts) {
     return { ok: true, skipped: 'empty_parse', appended: 0 };
   }
   return appendLiveFreshPool552_(ss, parsed, today);
+}
+
+
+// =========================================================================
+// Phase 5.53: Real Article-Body Fetcher & >=200-Char Korean Summary Pipeline
+// =========================================================================
+var PKOS_ENRICHED_SUMMARIES_TAB_553_ = 'EnrichedSummaries553';
+var PKOS_SUMMARY_COOLDOWN_KEY_553_ = 'PKOS_SUM553_429_UNTIL';
+
+function ensureEnrichedSummariesSheet553_(ss) {
+  if (!ss) return null;
+  var sh = ss.getSheetByName(PKOS_ENRICHED_SUMMARIES_TAB_553_);
+  if (!sh) {
+    sh = ss.insertSheet(PKOS_ENRICHED_SUMMARIES_TAB_553_);
+    sh.appendRow(['codeId', 'articleUrl', 'resolvedUrl', 'summaryKo', 'bodySnippet', 'summaryStatus', 'charCount', 'sourceDomain', 'updatedAt', 'titleEn', 'titleZh', 'titleJa', 'titleEs']);
+  }
+  return sh;
+}
+
+function stripHtmlToReadableText553_(html) {
+  var s = String(html || '');
+  if (!s) return '';
+  // Remove non-content blocks first
+  s = s.replace(/<script\b[\s\S]*?<\/script>/gi, ' ');
+  s = s.replace(/<style\b[\s\S]*?<\/style>/gi, ' ');
+  s = s.replace(/<noscript\b[\s\S]*?<\/noscript>/gi, ' ');
+  s = s.replace(/<(nav|header|footer|aside|form|svg|iframe|button)\b[\s\S]*?<\/\1>/gi, ' ');
+  s = s.replace(/<!--[\s\S]*?-->/g, ' ');
+  // Prefer <article> or <main> body if substantial
+  var artMatch = s.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i) || s.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
+  var scope = (artMatch && artMatch[1] && artMatch[1].length > 300) ? artMatch[1] : s;
+  // Extract paragraph-like chunks
+  var paras = [];
+  var pRe = /<(p|li|h2|h3)\b[^>]*>([\s\S]*?)<\/\1>/gi;
+  var m;
+  while ((m = pRe.exec(scope)) !== null) {
+    var chunk = String(m[2] || '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&amp;/gi, '&')
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>')
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/gi, "'")
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (chunk.length >= 28 && !/^(copyright|all rights reserved|구독|로그인|저작권|무단 전재|기사 제보)/i.test(chunk)) {
+      paras.push(chunk);
+    }
+    if (paras.join('\n').length > 4500) break;
+  }
+  if (paras.length >= 2) return paras.join('\n').slice(0, 4500);
+  // Fallback strip all tags
+  return scope
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 4500);
+}
+
+function isGoogleNewsRssShell553_(url) {
+  return /news\.google\.com\/rss\/articles\//i.test(String(url || ''));
+}
+
+function extractDomain553_(url) {
+  var m = String(url || '').match(/^https?:\/\/([^\/?#]+)/i);
+  return m ? m[1].replace(/^www\./i, '').toLowerCase() : '';
+}
+
+function fetchReadableArticleBody553_(url) {
+  var target = String(url || '').trim();
+  if (!/^https?:\/\//i.test(target)) {
+    return { ok: false, status: 'ACCESS_LIMITED', reason: 'invalid_url', resolvedUrl: target, bodyText: '', bodySnippet: '' };
+  }
+  try {
+    var resp = UrlFetchApp.fetch(target, {
+      method: 'get',
+      muteHttpExceptions: true,
+      followRedirects: true,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)',
+        'Accept': 'text/html,application/xhtml+xml'
+      }
+    });
+    var code = resp.getResponseCode ? resp.getResponseCode() : 0;
+    var hdrs = (resp.getAllHeaders && resp.getAllHeaders()) || {};
+    var resolved = String(hdrs['X-Final-Url'] || hdrs['Location'] || target);
+    var html = String(resp.getContentText ? resp.getContentText('UTF-8') : '');
+    if (code >= 400 || code === 0) {
+      return { ok: false, status: 'ACCESS_LIMITED', reason: 'http_' + code, resolvedUrl: resolved, bodyText: '', bodySnippet: '' };
+    }
+    // Check paywall / Google News JS shell
+    if (isGoogleNewsRssShell553_(target) && isGoogleNewsRssShell553_(resolved) && html.length < 25000 && !/<article\b/i.test(html)) {
+      return { ok: false, status: 'ACCESS_LIMITED', reason: 'google_news_js_shell', resolvedUrl: resolved, bodyText: '', bodySnippet: '' };
+    }
+    var bodyText = stripHtmlToReadableText553_(html);
+    if (bodyText.length < 120) {
+      return { ok: false, status: 'ACCESS_LIMITED', reason: 'body_too_short_' + bodyText.length, resolvedUrl: resolved, bodyText: bodyText, bodySnippet: bodyText.slice(0, 240) };
+    }
+    return { ok: true, status: 'FETCHED', reason: 'ok', resolvedUrl: resolved, bodyText: bodyText, bodySnippet: bodyText.slice(0, 280) };
+  } catch (e) {
+    return { ok: false, status: 'ACCESS_LIMITED', reason: 'fetch_error:' + String(e).slice(0, 80), resolvedUrl: target, bodyText: '', bodySnippet: '' };
+  }
+}
+
+function summarizeArticleBody553_(title, bodyText) {
+  var body = String(bodyText || '').trim();
+  if (body.length < 120) {
+    return { ok: false, status: 'ACCESS_LIMITED', summaryKo: '', charCount: 0, reason: 'body_lt_120' };
+  }
+  var apiKey = '';
+  try { apiKey = String(PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY') || '').trim(); } catch (_e) {}
+  if (!apiKey || typeof callGeminiGenerateContent_ !== 'function') {
+    return { ok: false, status: 'AWAITING_API_KEY', summaryKo: '', charCount: 0, reason: 'missing_api_key' };
+  }
+  var model = (typeof getActiveGeminiModel445_ === 'function') ? getActiveGeminiModel445_() : (DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-2.5-flash-lite');
+  var prompt = [
+    '아래 원문 본문에 실제로 나온 사실과 수치만 사용하여 JSON 하나로 출력하라 (코드블록/설명 금지).',
+    '필수 키: summaryKo, titleEn, titleZh, titleJa, titleEs.',
+    '규칙: 1) summaryKo는 220~320자(반드시 200자 이상)의 한국어 핵심 요약. 본문에 없는 수치·사실·추측 금지. 제목 반복 금지. 2) titleEn/titleZh/titleJa/titleEs는 제목의 자연스러운 번역(각 1문장, 간체 중국어).',
+    '제목: ' + String(title || '').slice(0, 160),
+    '본문:\n' + body.slice(0, 4200)
+  ].join('\n');
+  var resp = callGeminiGenerateContent_(apiKey, model, prompt, 'article_sum_554', String(title || '').slice(0, 40));
+  if (resp && resp.httpStatus === 429) {
+    return { ok: false, status: 'COOLDOWN_429', summaryKo: '', titleEn: '', titleZh: '', titleJa: '', titleEs: '', charCount: 0, reason: 'http_429' };
+  }
+  var rawOut = String((resp && resp.text) || '').trim();
+  var parsedJson = null;
+  try {
+    var cleanJ = rawOut.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    parsedJson = JSON.parse(cleanJ);
+  } catch (_je) { parsedJson = null; }
+  var out = parsedJson && parsedJson.summaryKo
+    ? String(parsedJson.summaryKo).replace(/\s+/g, ' ').trim()
+    : rawOut.replace(/\s+/g, ' ').trim();
+  if (out.length < 180) {
+    return { ok: false, status: 'ACCESS_LIMITED', summaryKo: '', titleEn: '', titleZh: '', titleJa: '', titleEs: '', charCount: out.length, reason: 'summary_too_short' };
+  }
+  return {
+    ok: true,
+    status: 'VERIFIED_BODY',
+    summaryKo: out,
+    titleEn: parsedJson ? String(parsedJson.titleEn || '').trim() : '',
+    titleZh: parsedJson ? String(parsedJson.titleZh || '').trim() : '',
+    titleJa: parsedJson ? String(parsedJson.titleJa || '').trim() : '',
+    titleEs: parsedJson ? String(parsedJson.titleEs || '').trim() : '',
+    charCount: out.length,
+    reason: 'ok'
+  };
+}
+
+function enrichArticleSummaries553_(opts) {
+  var startMs = (opts && typeof opts.startMs === 'number') ? opts.startMs : Date.now();
+  var budgetMs = (opts && typeof opts.budgetMs === 'number') ? opts.budgetMs : 300000;
+  var maxBatch = Math.max(1, Math.min(8, Number((opts && opts.maxBatch) || 6)));
+  var props = PropertiesService.getScriptProperties();
+  var cooldownUntil = Number(props.getProperty(PKOS_SUMMARY_COOLDOWN_KEY_553_) || 0);
+  if (cooldownUntil > Date.now()) {
+    return { ok: true, skipped: true, reason: 'cooldown_429', enriched: 0, accessLimited: 0 };
+  }
+  var ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+  if (!ss) return { ok: true, skipped: true, reason: 'no_spreadsheet', enriched: 0, accessLimited: 0 };
+  var artSh = ss.getSheetByName('Articles') || ss.getSheetByName('ARTICLES');
+  if (!artSh || artSh.getLastRow() < 2) return { ok: true, skipped: true, reason: 'no_articles', enriched: 0, accessLimited: 0 };
+  var sumSh = ensureEnrichedSummariesSheet553_(ss);
+  var existing = {};
+  if (sumSh && sumSh.getLastRow() >= 2) {
+    var sRows = sumSh.getRange(2, 1, sumSh.getLastRow() - 1, 6).getValues();
+    sRows.forEach(function (r) {
+      var k = String(r[0] || '').trim();
+      var st = String(r[5] || '').trim();
+      if (k && (st === 'VERIFIED_BODY' || st === 'ACCESS_LIMITED')) existing[k] = st;
+    });
+  }
+  var lr = artSh.getLastRow();
+  var lc = Math.min(12, artSh.getLastColumn());
+  var rows = artSh.getRange(Math.max(2, lr - 49), 1, Math.min(50, lr - 1), lc).getValues();
+  var processed = 0, enriched = 0, accessLimited = 0;
+  var today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  for (var i = rows.length - 1; i >= 0 && processed < maxBatch; i--) {
+    if (Date.now() - startMs > budgetMs - 22000) break;
+    var r = rows[i];
+    var codeId = String(r[1] || r[0] || '').trim();
+    var title = String(r[3] || r[2] || '').trim();
+    var url = '';
+    for (var c = 0; c < r.length; c++) {
+      var cell = String(r[c] || '');
+      if (/^https?:\/\//i.test(cell)) { url = cell; break; }
+    }
+    if (!codeId || !url || existing[codeId]) continue;
+    var fetched = fetchReadableArticleBody553_(url);
+    var sumRes = fetched.ok ? summarizeArticleBody553_(title, fetched.bodyText) : { ok: false, status: 'ACCESS_LIMITED', summaryKo: '', charCount: 0, reason: fetched.reason };
+    if (sumRes.status === 'COOLDOWN_429') {
+      props.setProperty(PKOS_SUMMARY_COOLDOWN_KEY_553_, String(Date.now() + 30 * 60 * 1000));
+      break;
+    }
+    sumSh.appendRow([
+      codeId,
+      url,
+      fetched.resolvedUrl || url,
+      sumRes.summaryKo || '',
+      fetched.bodySnippet || '',
+      sumRes.status,
+      sumRes.charCount || 0,
+      extractDomain553_(fetched.resolvedUrl || url),
+      today,
+      sumRes.titleEn || '',
+      sumRes.titleZh || '',
+      sumRes.titleJa || '',
+      sumRes.titleEs || ''
+    ]);
+    existing[codeId] = sumRes.status;
+    processed++;
+    if (sumRes.ok) enriched++;
+    else if (sumRes.status === 'ACCESS_LIMITED') accessLimited++;
+  }
+  return { ok: true, phase: '5.53', processed: processed, enriched: enriched, accessLimited: accessLimited };
+}
+
+function handleGetEnrichedSummaries553_(params) {
+  try {
+    var ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+    if (!ss) return { ok: true, phase: '5.53', items: [] };
+    var sh = ss.getSheetByName(PKOS_ENRICHED_SUMMARIES_TAB_553_);
+    if (!sh || sh.getLastRow() < 2) return { ok: true, phase: '5.53', items: [] };
+    var limit = Math.max(1, Math.min(300, Number((params && params.limit) || 150)));
+    var lr = sh.getLastRow();
+    var sr = Math.max(2, lr - limit + 1);
+    var colCount = Math.min(13, Math.max(9, sh.getLastColumn()));
+    var rows = sh.getRange(sr, 1, lr - sr + 1, colCount).getValues();
+    var items = rows.map(function (r) {
+      return {
+        codeId: String(r[0] || ''),
+        articleUrl: String(r[1] || ''),
+        resolvedUrl: String(r[2] || ''),
+        summaryKo: String(r[3] || ''),
+        bodySnippet: String(r[4] || ''),
+        summaryStatus: String(r[5] || ''),
+        charCount: Number(r[6] || 0),
+        sourceDomain: String(r[7] || ''),
+        updatedAt: String(r[8] || ''),
+        titleEn: String(r[9] || ''),
+        titleZh: String(r[10] || ''),
+        titleJa: String(r[11] || ''),
+        titleEs: String(r[12] || '')
+      };
+    });
+    return { ok: true, phase: '5.53', items: items };
+  } catch (e) {
+    return { ok: false, phase: '5.53', error: String(e), items: [] };
+  }
 }

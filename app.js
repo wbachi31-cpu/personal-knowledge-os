@@ -11088,13 +11088,139 @@ if (typeof window !== 'undefined') {
     return { pct, html };
   }
   const DAILY_TRANSCRIPTION_382 = {"2026-12-20": [{"id": "tr-2026-12-20-ko", "lang": "한국어", "label": "적토성산 (기본의 힘)", "target": "큰 기록은 하루의 기적이 아니라 매일 쌓은 작은 기본에서 자랍니다.", "blind": "매일 쌓은 작은 기본"}, {"id": "tr-2026-12-20-en", "lang": "영어", "label": "Steady mountain", "target": "Grain by grain, steady effort rises quietly into a lasting mountain.", "blind": "steady effort rises"}, {"id": "tr-2026-12-20-zh", "lang": "중국어", "label": "積土成山", "target": "积土成山", "display": "<ruby class=\"zh-ruby\">积土成山<rt>jī tǔ chéng shān</rt></ruby>", "blind": "成山"}, {"id": "tr-2026-12-20-ja", "lang": "일본어", "label": "기초의 반복", "target": "小さな基本の積み重ねが大きな信頼になります。", "display": "<ruby>小<rt>ちい</rt></ruby>さな<ruby>基本<rt>きほん</rt></ruby>の<ruby>積<rt>つ</rt></ruby>み<ruby>重<rt>かさ</rt></ruby>ねが<ruby>大<rt>おお</rt></ruby>きな<ruby>信頼<rt>しんらい</rt></ruby>になります。", "blind": "積み重ね"}, {"id": "tr-2026-12-20-es", "lang": "스페인어", "label": "꾸준한 정성", "target": "La constancia diaria construye resultados duraderos.", "blind": "constancia diaria"}], "2026-12-19": [{"id": "tr-2026-12-19-ko", "lang": "한국어", "label": "근고지영 (깊은 뿌리)", "target": "뿌리가 단단해야 추운 계절을 지나도 가지가 다시 무성해집니다.", "blind": "뿌리가 단단해야"}, {"id": "tr-2026-12-19-en", "lang": "영어", "label": "Quiet retreat", "target": "Nowhere can a person find a quieter retreat than inside their own mind.", "blind": "quieter retreat"}, {"id": "tr-2026-12-19-zh", "lang": "중국어", "label": "根固枝榮", "target": "根固枝荣", "display": "<ruby class=\"zh-ruby\">根固枝荣<rt>gēn gù zhī róng</rt></ruby>", "blind": "枝荣"}, {"id": "tr-2026-12-19-ja", "lang": "일본어", "label": "내면의 고요", "target": "静かな心の余白が明日への力を育てます。", "display": "<ruby>静<rt>しず</rt></ruby>かな<ruby>心<rt>こころ</rt></ruby>の<ruby>余白<rt>よはく</rt></ruby>が<ruby>明日<rt>あした</rt></ruby>への<ruby>力<rt>ちから</rt></ruby>を<ruby>育<rt>そだ</rt></ruby>てます。", "blind": "心の余白"}, {"id": "tr-2026-12-19-es", "lang": "스페인어", "label": "깊은 뿌리", "target": "Las raíces profundas sostienen las ramas en invierno.", "blind": "raíces profundas"}], "2026-12-18": [{"id": "tr-2026-12-18-ko", "lang": "한국어", "label": "실사구시 (내실 점검)", "target": "들뜬 구호보다 눈앞의 사실과 내실을 담백하게 살필 때 답이 보입니다.", "blind": "사실과 내실을"}, {"id": "tr-2026-12-18-en", "lang": "영어", "label": "Keep it simple", "target": "Simplicity reveals what truly matters when speed starts costing too much.", "blind": "what truly matters"}, {"id": "tr-2026-12-18-zh", "lang": "중국어", "label": "實事求是", "target": "实事求是", "display": "<ruby class=\"zh-ruby\">实事求是<rt>shí shì qiú shì</rt></ruby>", "blind": "求是"}, {"id": "tr-2026-12-18-ja", "lang": "일본어", "label": "사실과 본질", "target": "速度よりも本質を見つめる習慣が大切です。", "display": "<ruby>速度<rt>そくど</rt></ruby>よりも<ruby>本質<rt>ほんしつ</rt></ruby>を<ruby>見<rt>み</rt></ruby>つめる<ruby>習慣<rt>しゅうかん</rt></ruby>が<ruby>大切<rt>たいせつ</rt></ruby>です。", "blind": "本質を見つめる"}, {"id": "tr-2026-12-18-es", "lang": "스페인어", "label": "단순한 기준", "target": "La claridad nace cuando quitamos lo innecesario.", "blind": "lo innecesario"}], "2026-12-17": [{"id": "tr-2026-12-17-ko", "lang": "한국어", "label": "유비무환 (작은 대비)", "target": "바깥 바람을 멈출 수는 없지만 오늘 작은 우산은 미리 챙길 수 있습니다.", "blind": "작은 우산은 미리"}, {"id": "tr-2026-12-17-en", "lang": "영어", "label": "Control your view", "target": "We are disturbed not by events themselves, but by how we choose to view them.", "blind": "choose to view them"}, {"id": "tr-2026-12-17-zh", "lang": "중국어", "label": "有備無患", "target": "有备无患", "display": "<ruby class=\"zh-ruby\">有备无患<rt>yǒu bèi wú huàn</rt></ruby>", "blind": "无患"}, {"id": "tr-2026-12-17-ja", "lang": "일본어", "label": "미리 준비하기", "target": "事前の小さな備えが不安を安心に変えます。", "display": "<ruby>事前<rt>じぜん</rt></ruby>の<ruby>小<rt>ちい</rt></ruby>さな<ruby>備<rt>そな</rt></ruby>えが<ruby>不安<rt>ふあん</rt></ruby>を<ruby>安心<rt>あんしん</rt></ruby>に<ruby>変<rt>か</rt></ruby>えます。", "blind": "小さな備え"}, {"id": "tr-2026-12-17-es", "lang": "스페인어", "label": "차분한 준비", "target": "La preparación serena reduce el miedo ante el cambio.", "blind": "preparación serena"}], "2026-12-16": [{"id": "tr-2026-12-16-ko", "lang": "한국어", "label": "온고지신 (경험 엮기)", "target": "흩어진 경험도 나만의 언어로 정성껏 꿰어 내면 단단한 힘이 됩니다.", "blind": "나만의 언어로"}, {"id": "tr-2026-12-16-en", "lang": "영어", "label": "Time is ours", "target": "Time is the only possession that truly belongs to us each day.", "blind": "truly belongs to us"}, {"id": "tr-2026-12-16-zh", "lang": "중국어", "label": "溫故知新", "target": "温故知新", "display": "<ruby class=\"zh-ruby\">温故知新<rt>wēn gù zhī xīn</rt></ruby>", "blind": "知新"}, {"id": "tr-2026-12-16-ja", "lang": "일본어", "label": "옛것과 새것", "target": "過去の学びを今の言葉で結び直すことが成長です。", "display": "<ruby>過去<rt>かこ</rt></ruby>の<ruby>学<rt>まな</rt></ruby>びを<ruby>今<rt>いま</rt></ruby>の<ruby>言葉<rt>ことば</rt></ruby>で<ruby>結<rt>むす</rt></ruby>び<ruby>直<rt>なお</rt></ruby>すことが<ruby>成長<rt>せいちょう</rt></ruby>です。", "blind": "今の言葉で"}, {"id": "tr-2026-12-16-es", "lang": "스페인어", "label": "시간의 가치", "target": "El tiempo bien cuidado se convierte en sabiduría.", "blind": "tiempo bien cuidado"}], "2026-12-15": [{"id": "tr-2026-12-15-ko", "lang": "한국어", "label": "등고자비 (첫 한 걸음)", "target": "먼 길을 갈수록 오늘 발밑에서 내딛는 작은 한 걸음이 가장 소중합니다.", "blind": "발밑에서 내딛는"}, {"id": "tr-2026-12-15-en", "lang": "영어", "label": "First small step", "target": "A journey of a thousand miles begins calmly beneath a single step.", "blind": "beneath a single step"}, {"id": "tr-2026-12-15-zh", "lang": "중국어", "label": "登高自卑", "target": "登高自卑", "display": "<ruby class=\"zh-ruby\">登高自卑<rt>dēng gāo zì bēi</rt></ruby>", "blind": "自卑"}, {"id": "tr-2026-12-15-ja", "lang": "일본어", "label": "첫걸음의 무게", "target": "遠い道も今日の小さな一歩から始まります。", "display": "<ruby>遠<rt>とお</rt></ruby>い<ruby>道<rt>みち</rt></ruby>も<ruby>今日<rt>きょう</rt></ruby>の<ruby>小<rt>ちい</rt></ruby>さな<ruby>一歩<rt>いっぽ</rt></ruby>から<ruby>始<rt>はじ</rt></ruby>まります。", "blind": "小さな一歩"}, {"id": "tr-2026-12-15-es", "lang": "스페인어", "label": "작은 시작", "target": "Todo camino largo empieza con un paso sencillo hoy.", "blind": "un paso sencillo"}], "2026-12-21": [{"id": "tr-2026-12-21-ko", "lang": "한국어", "label": "유비무환 (보안·준비)", "target": "빠른 확장보다 먼저 점검해야 할 것은 무너지지 않는 기본기와 보안 방어선입니다."}, {"id": "tr-2026-12-21-en", "lang": "English", "label": "Balanced Speed", "target": "True speed comes from strong brakes: reliable security and resilient supply chains."}], "2026-12-22": [{"id": "tr-2026-12-22-ko", "lang": "한국어", "label": "박학심문 (검증의 힘)", "target": "AI가 답을 빠르게 만들수록, 직접 확인하고 다시 묻는 질문의 밀도가 실력을 가릅니다."}, {"id": "tr-2026-12-22-en", "lang": "English", "label": "Disciplined Verification", "target": "Imagination opens new questions, while patient verification turns them into lasting truth."}]};
+  /* === Phase 5.48e: Perpetual Dynamic 5-Language Copy-Practice Scheduler === */
+  const TR_POOL_548E_ = {
+    ko: [
+      { label: '적토성산 (기본의 힘)', target: '큰 기록은 하루의 기적이 아니라 매일 쌓은 작은 기본에서 자랍니다.', blind: '매일 쌓은 작은 기본' },
+      { label: '근고지영 (깊은 뿌리)', target: '뿌리가 단단해야 추운 계절을 지나도 가지가 다시 무성해집니다.', blind: '뿌리가 단단해야' },
+      { label: '실사구시 (내실 점검)', target: '들뜬 구호보다 눈앞의 사실과 내실을 담백하게 살필 때 답이 보입니다.', blind: '사실과 내실을' },
+      { label: '유비무환 (작은 대비)', target: '바깥 바람을 멈출 수는 없지만 오늘 작은 우산은 미리 챙길 수 있습니다.', blind: '작은 우산은 미리' },
+      { label: '온고지신 (경험 엮기)', target: '흩어진 경험도 나만의 언어로 정성껏 꿰어 내면 단단한 힘이 됩니다.', blind: '나만의 언어로' },
+      { label: '등고자비 (첫 한 걸음)', target: '먼 길을 갈수록 오늘 발밑에서 내딛는 작은 한 걸음이 가장 소중합니다.', blind: '발밑에서 내딛는' },
+      { label: '박학심문 (검증의 힘)', target: 'AI가 답을 빠르게 만들수록 직접 확인하고 다시 묻는 질문의 밀도가 실력을 가릅니다.', blind: '질문의 밀도가' },
+      { label: '수적천석 (꾸준한 반복)', target: '작은 물방울도 한곳에 꾸준히 떨어지면 결국 단단한 바위를 뚫습니다.', blind: '한곳에 꾸준히' },
+      { label: '일신우일신 (작은 개선)', target: '어제의 나를 탓하기보다 오늘 1퍼센트만 더 정돈된 기록을 남겨 봅니다.', blind: '정돈된 기록을' },
+      { label: '화이부동 (다름 존중)', target: '모두와 똑같이 말하기보다 내 기준을 지키며 다른 관점을 넓게 듣습니다.', blind: '내 기준을 지키며' },
+      { label: '지행합일 (실천 연결)', target: '배운 문장을 내 일상과 업무에 한 번이라도 써 보아야 비로소 내 것이 됩니다.', blind: '한 번이라도 써 보아야' },
+      { label: '만시지탄 (지금 시작)', target: '늦었다고 느낄 때가 오히려 불필요한 망설임을 덜어 내기 좋은 순간입니다.', blind: '망설임을 덜어 내기' }
+    ],
+    en: [
+      { label: 'Steady mountain', target: 'Grain by grain, steady effort rises quietly into a lasting mountain.', blind: 'steady effort rises' },
+      { label: 'Quiet retreat', target: 'Nowhere can a person find a quieter retreat than inside their own mind.', blind: 'quieter retreat' },
+      { label: 'Keep it simple', target: 'Simplicity reveals what truly matters when speed starts costing too much.', blind: 'what truly matters' },
+      { label: 'Control your view', target: 'We are disturbed not by events themselves, but by how we choose to view them.', blind: 'choose to view them' },
+      { label: 'Time is ours', target: 'Time is the only possession that truly belongs to us each day.', blind: 'truly belongs to us' },
+      { label: 'First small step', target: 'A journey of a thousand miles begins calmly beneath a single step.', blind: 'beneath a single step' },
+      { label: 'Clear verification', target: 'Imagination opens new questions, while patient verification turns them into lasting truth.', blind: 'patient verification' },
+      { label: 'Daily margin', target: 'Small daily habits quietly compound into calm confidence under pressure.', blind: 'quietly compound' },
+      { label: 'Sharp questions', target: 'Better decisions rarely come from louder opinions, but from sharper questions.', blind: 'sharper questions' },
+      { label: 'Own the basics', target: 'When systems grow complex, the teams that master the basics move fastest.', blind: 'master the basics' },
+      { label: 'Write to think', target: 'Writing one clear sentence forces scattered ideas into honest structure.', blind: 'honest structure' },
+      { label: 'Consistent rhythm', target: 'Consistency beats intensity whenever a goal stretches beyond a single week.', blind: 'beats intensity' }
+    ],
+    zh: [
+      { label: '积土成山', target: '积土成山', display: '<ruby class="zh-ruby">积土成山<rt>jī tǔ chéng shān</rt></ruby>', blind: '成山' },
+      { label: '根固枝荣', target: '根固枝荣', display: '<ruby class="zh-ruby">根固枝荣<rt>gēn gù zhī róng</rt></ruby>', blind: '枝荣' },
+      { label: '实事求是', target: '实事求是', display: '<ruby class="zh-ruby">实事求是<rt>shí shì qiú shì</rt></ruby>', blind: '求是' },
+      { label: '有备无患', target: '有备无患', display: '<ruby class="zh-ruby">有备无患<rt>yǒu bèi wú huàn</rt></ruby>', blind: '无患' },
+      { label: '温故知新', target: '温故知新', display: '<ruby class="zh-ruby">温故知新<rt>wēn gù zhī xīn</rt></ruby>', blind: '知新' },
+      { label: '登高自卑', target: '登高自卑', display: '<ruby class="zh-ruby">登高自卑<rt>dēng gāo zì bēi</rt></ruby>', blind: '自卑' },
+      { label: '水滴石穿', target: '水滴石穿', display: '<ruby class="zh-ruby">水滴石穿<rt>shuǐ dī shí chuān</rt></ruby>', blind: '石穿' },
+      { label: '厚积薄发', target: '厚积薄发', display: '<ruby class="zh-ruby">厚积薄发<rt>hòu jī bó fā</rt></ruby>', blind: '薄发' },
+      { label: '行胜于言', target: '行胜于言', display: '<ruby class="zh-ruby">行胜于言<rt>xíng shèng yú yán</rt></ruby>', blind: '于言' },
+      { label: '学以致用', target: '学以致用', display: '<ruby class="zh-ruby">学以致用<rt>xué yǐ zhì yòng</rt></ruby>', blind: '致用' },
+      { label: '宁静致远', target: '宁静致远', display: '<ruby class="zh-ruby">宁静致远<rt>níng jìng zhì yuǎn</rt></ruby>', blind: '致远' },
+      { label: '日积月累', target: '日积月累', display: '<ruby class="zh-ruby">日积月累<rt>rì jī yuè lěi</rt></ruby>', blind: '月累' }
+    ],
+    ja: [
+      { label: '기초의 반복', target: '小さな基本の積み重ねが大きな信頼になります。', display: '<ruby>小<rt>ちい</rt></ruby>さな<ruby>基本<rt>きほん</rt></ruby>の<ruby>積<rt>つ</rt></ruby>み<ruby>重<rt>かさ</rt></ruby>ねが<ruby>大<rt>おお</rt></ruby>きな<ruby>信頼<rt>しんらい</rt></ruby>になります。', blind: '積み重ね' },
+      { label: '내면의 고요', target: '静かな心の余白が明日への力を育てます。', display: '<ruby>静<rt>しず</rt></ruby>かな<ruby>心<rt>こころ</rt></ruby>の<ruby>余白<rt>よはく</rt></ruby>が<ruby>明日<rt>あした</rt></ruby>への<ruby>力<rt>ちから</rt></ruby>を<ruby>育<rt>そだ</rt></ruby>てます。', blind: '心の余白' },
+      { label: '사실과 본질', target: '速度よりも本質を見つめる習慣が大切です。', display: '<ruby>速度<rt>そくど</rt></ruby>よりも<ruby>本質<rt>ほんしつ</rt></ruby>を<ruby>見<rt>み</rt></ruby>つめる<ruby>習慣<rt>しゅうかん</rt></ruby>が<ruby>大切<rt>たいせつ</rt></ruby>です。', blind: '本質を見つめる' },
+      { label: '미리 준비하기', target: '事前の小さな備えが不安を安心に変えます。', display: '<ruby>事前<rt>じぜん</rt></ruby>の<ruby>小<rt>ちい</rt></ruby>さな<ruby>備<rt>そな</rt></ruby>えが<ruby>不安<rt>ふあん</rt></ruby>を<ruby>安心<rt>あんしん</rt></ruby>に<ruby>変<rt>か</rt></ruby>えます。', blind: '小さな備え' },
+      { label: '옛것과 새것', target: '過去の学びを今の言葉で結び直すことが成長です。', display: '<ruby>過去<rt>かこ</rt></ruby>の<ruby>学<rt>まな</rt></ruby>びを<ruby>今<rt>いま</rt></ruby>の<ruby>言葉<rt>ことば</rt></ruby>で<ruby>結<rt>むす</rt></ruby>び<ruby>直<rt>なお</rt></ruby>すことが<ruby>成長<rt>せいちょう</rt></ruby>です。', blind: '今の言葉で' },
+      { label: '첫걸음의 무게', target: '遠い道も今日の小さな一歩から始まります。', display: '<ruby>遠<rt>とお</rt></ruby>い<ruby>道<rt>みち</rt></ruby>も<ruby>今日<rt>きょう</rt></ruby>の<ruby>小<rt>ちい</rt></ruby>さな<ruby>一歩<rt>いっぽ</rt></ruby>から<ruby>始<rt>はじ</rt></ruby>まります。', blind: '小さな一歩' },
+      { label: '질문의 깊이', target: '良い答えはいつも丁寧な問いから生まれます。', display: '<ruby>良<rt>よ</rt></ruby>い<ruby>答<rt>こた</rt></ruby>えはいつも<ruby>丁寧<rt>ていねい</rt></ruby>な<ruby>問<rt>と</rt></ruby>いから<ruby>生<rt>う</rt></ruby>まれます。', blind: '丁寧な問い' },
+      { label: '꾸준한 기록', target: '毎日の短い記録が未来の自分を支えます。', display: '<ruby>毎日<rt>まいにち</rt></ruby>の<ruby>短<rt>みじか</rt></ruby>い<ruby>記録<rt>きろく</rt></ruby>が<ruby>未来<rt>みらい</rt></ruby>の<ruby>自分<rt>じぶん</rt></ruby>を<ruby>支<rt>ささ</rt></ruby>えます。', blind: '短い記録' },
+      { label: '차분한 검증', target: '急ぐときほど基本の確認を省きません。', display: '<ruby>急<rt>いそ</rt></ruby>ぐときほど<ruby>基本<rt>きほん</rt></ruby>の<ruby>確認<rt>かくにん</rt></ruby>を<ruby>省<rt>はぶ</rt></ruby>きません。', blind: '基本の確認' },
+      { label: '배움의 연결', target: '学んだ言葉を一つ使うと記憶が定着します。', display: '<ruby>学<rt>まな</rt></ruby>んだ<ruby>言葉<rt>ことば</rt></ruby>を<ruby>一<rt>ひと</rt></ruby>つ<ruby>使<rt>つか</rt></ruby>うと<ruby>記憶<rt>きおく</rt></ruby>が<ruby>定着<rt>ていちゃく</rt></ruby>します。', blind: '記憶が定着' },
+      { label: '오늘의 집중', target: '今日できることに静かに集中しましょう。', display: '<ruby>今日<rt>きょう</rt></ruby>できることに<ruby>静<rt>しず</rt></ruby>かに<ruby>集中<rt>しゅうちゅう</rt></ruby>しましょう。', blind: '静かに集中' },
+      { label: '지속의 힘', target: '続ける仕組みがあれば習慣は自然に育ちます。', display: '<ruby>続<rt>つづ</rt></ruby>ける<ruby>仕組<rt>しく</rt></ruby>みがあれば<ruby>習慣<rt>しゅうかん</rt></ruby>は<ruby>自然<rt>しぜん</rt></ruby>に<ruby>育<rt>そだ</rt></ruby>ちます。', blind: '続ける仕組み' }
+    ],
+    es: [
+      { label: '꾸준한 정성', target: 'La constancia diaria construye resultados duraderos.', blind: 'constancia diaria' },
+      { label: '깊은 뿌리', target: 'Las raíces profundas sostienen las ramas en invierno.', blind: 'raíces profundas' },
+      { label: '단순한 기준', target: 'La claridad nace cuando quitamos lo innecesario.', blind: 'lo innecesario' },
+      { label: '차분한 준비', target: 'La preparación serena reduce el miedo ante el cambio.', blind: 'preparación serena' },
+      { label: '시간의 가치', target: 'El tiempo bien cuidado se convierte en sabiduría.', blind: 'tiempo bien cuidado' },
+      { label: '작은 시작', target: 'Todo camino largo empieza con un paso sencillo hoy.', blind: 'un paso sencillo' },
+      { label: '질문의 힘', target: 'Las buenas preguntas abren caminos nuevos cada día.', blind: 'buenas preguntas' },
+      { label: '오늘의 기록', target: 'Escribir cada día ordena la mente con calma.', blind: 'ordena la mente' },
+      { label: '기본의 중요성', target: 'Cuidar lo básico hace fuerte cualquier proyecto.', blind: 'Cuidar lo básico' },
+      { label: '배움의 실천', target: 'Una idea solo crece cuando la pones en práctica.', blind: 'en práctica' },
+      { label: '조용한 집중', target: 'La atención tranquila vale más que la prisa.', blind: 'atención tranquila' },
+      { label: '지속의 리듬', target: 'Un ritmo constante supera al esfuerzo aislado.', blind: 'ritmo constante' }
+    ]
+  };
+  function dayIndex548e_(dateStr) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ''));
+    if (!m) return 0;
+    return Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000);
+  }
+  function buildDailyTranscription548e_(dateStr) {
+    const d = String(dateStr || '').slice(0, 10);
+    const existing = Array.isArray(DAILY_TRANSCRIPTION_382[d]) ? DAILY_TRANSCRIPTION_382[d] : [];
+    const byLang = {};
+    existing.forEach(it => { if (it && it.lang) byLang[it.lang] = it; });
+    const dayIdx = dayIndex548e_(d);
+    const specs = [
+      { key: 'ko', lang: '한국어', salt: 0 },
+      { key: 'en', lang: '영어', salt: 3 },
+      { key: 'zh', lang: '중국어', salt: 5 },
+      { key: 'ja', lang: '일본어', salt: 7 },
+      { key: 'es', lang: '스페인어', salt: 11 }
+    ];
+    return specs.map(sp => {
+      if (byLang[sp.lang] && byLang[sp.lang].target) return byLang[sp.lang];
+      const pool = TR_POOL_548E_[sp.key];
+      const pick = pool[Math.abs(dayIdx + sp.salt) % pool.length];
+      return {
+        id: 'tr-' + d + '-' + sp.key,
+        lang: sp.lang,
+        label: pick.label,
+        target: pick.target,
+        display: pick.display || '',
+        blind: pick.blind || ''
+      };
+    });
+  }
+  window.PKOS_TRANSCRIPTION_548E = { build: buildDailyTranscription548e_, pools: TR_POOL_548E_ };
+  function getTrTodayKst548e_() {
+    try {
+      if (typeof window.getKstToday481_ === 'function') return window.getKstToday481_();
+    } catch (e) {}
+    return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  }
   function getActiveTranscriptionDate382() {
-    const d = state.selectedDate || '2026-12-20';
-    return DAILY_TRANSCRIPTION_382[d] ? d : '2026-12-20';
+    const d = String(state.selectedDate || '').slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
+    return getTrTodayKst548e_();
   }
   function getTranscriptionItems(targetDate) {
-    const d = (targetDate && DAILY_TRANSCRIPTION_382[targetDate]) ? targetDate : getActiveTranscriptionDate382();
-    return DAILY_TRANSCRIPTION_382[d] || DAILY_TRANSCRIPTION_382['2026-12-20'];
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(String(targetDate || '').slice(0, 10))
+      ? String(targetDate).slice(0, 10)
+      : getActiveTranscriptionDate382();
+    return buildDailyTranscription548e_(d);
+  }
+  function getRollingTrDates548e_(activeDate) {
+    const today = getTrTodayKst548e_();
+    const anchor = (activeDate && activeDate > today) ? activeDate : today;
+    const baseMs = Date.UTC(+anchor.slice(0, 4), +anchor.slice(5, 7) - 1, +anchor.slice(8, 10));
+    const list = [];
+    for (let i = 0; i < 10; i++) {
+      list.push(new Date(baseMs - i * 86400000).toISOString().slice(0, 10));
+    }
+    if (activeDate && !list.includes(activeDate)) list.unshift(activeDate);
+    return list;
   }
   function renderTranscriptionPanel() {
     const activeDate = getActiveTranscriptionDate382();
@@ -11107,16 +11233,16 @@ if (typeof window !== 'undefined') {
     const log = (state.transcLogs && state.transcLogs[item.id]) || { typed: '', rewrite: '', blindMode: false, handDone: false };
     const diff = computeSimpleDiff(item.target, log.typed);
     const doneCnt = items.filter(it => state.transcDone && state.transcDone[it.id]).length;
-    const shownTarget = log.blindMode
+    const shownTarget = log.blindMode && item.blind
       ? esc(item.target.replace(item.blind, ' [ ______ ] '))
       : (item.display || esc(item.target));
-    const dateBtns = Object.keys(DAILY_TRANSCRIPTION_382).sort().reverse().map(dt =>
+    const dateBtns = getRollingTrDates548e_(activeDate).map(dt =>
       `<button type="button" class="btn btn-sm ${dt === activeDate ? 'btn-primary' : ''}" data-tr-date="${esc(dt)}">${esc(dt.slice(5))}</button>`
     ).join('');
     return `<section class="card stack-sm" id="transcriptionPanel">
       <div class="row-between" style="flex-wrap:wrap;gap:8px;">
         <div>
-          <span class="badge badge-mint">Phase 3.89 · 일일 고유 필사·따라쓰기</span>
+          <span class="badge badge-mint">일일 고유 필사·따라쓰기 · 자동 갱신</span>
           <h2 class="h2" style="margin-top:4px;">한·영·중·일·스페인어 필사 (${esc(activeDate)} 전용 · 중복 0건)</h2>
         </div>
         <div class="row" style="gap:6px;">
@@ -11165,13 +11291,13 @@ if (typeof window !== 'undefined') {
       <div class="row-between" style="flex-wrap:wrap;gap:8px;">
         <div>
           <span class="badge badge-blue">선택 확장 · 제2외국어</span>
-          <h2 class="h2" style="margin-top:4px;">일본어 (<ruby>後<rt>ふ</rt></ruby>리가나) · 스페인어 확장 학습</h2>
+          <h2 class="h2" style="margin-top:4px;">일본어 (<ruby>振<rt>ふ</rt></ruby>りがな · 후리가나) · 스페인어 확장 학습</h2>
         </div>
         <button type="button" class="btn btn-sm ${open ? 'btn-primary' : ''}" data-toggle-l2="1">${open ? '접기' : '펼쳐서 학습하기'}</button>
       </div>
       ${open ? `<div class="grid-2">
         <div class="subcard stack-sm">
-          <h3 class="h3">🇯🇵 일본어 (한자 위 <ruby>後<rt>ふ</rt></ruby>리가나 + 발음)</h3>
+          <h3 class="h3">🇯🇵 일본어 (한자 위 <ruby>振<rt>ふ</rt></ruby>りがな · 후리가나 + 발음)</h3>
           ${L2_JA_PHRASES.map(p => `<div style="padding:8px;border:1px solid var(--border-hairline);border-radius:8px;background:var(--bg-card,#fff);">
             <div class="row-between" style="gap:6px;"><span class="badge badge-mint">${esc(p.topic)}</span><button type="button" class="btn btn-sm" data-tts-text="${esc(p.plain)}" data-tts-lang="ja-JP">🔊 듣기</button></div>
             <div style="font-size:17px;font-weight:700;margin:6px 0 2px;line-height:1.9;">${p.ruby}</div>
@@ -22041,8 +22167,39 @@ function viewCrossIndustry() {
   window.PKOS_SYNC = { check: function () { return tryRemoteSync(true); } };
 
   /* === Phase 4.40: 전역 이미지 자가 치유 (Wikimedia origin=* 실시간 복구 + HTML/CSS 타이포그래피 카드, 개발자 문구 0건) === */
+  function isCompactThumbImg548c_(img) {
+    if (!img || img.nodeName !== 'IMG') return false;
+    if (img.classList && img.classList.contains('article-thumb-img')) return true;
+    return !!(img.closest && img.closest('.art-thumb-wrap, .art-thumb, .art-thumb-sm'));
+  }
+
+  function mountCompactThumbFallback548c_(img) {
+    if (!img || img.nodeName !== 'IMG') return false;
+    if (img.dataset && img.dataset.pkosFallbackDone === '1') return true;
+    if (img.dataset) img.dataset.pkosFallbackDone = '1';
+    img.onerror = null;
+    img.style.display = 'none';
+    const next = img.nextElementSibling;
+    if (next && (next.classList.contains('art-thumb-editorial') || next.classList.contains('art-thumb') || next.classList.contains('art-thumb-sm'))) {
+      next.style.display = 'flex';
+      return true;
+    }
+    const parent = img.parentElement;
+    if (parent) {
+      const badge = document.createElement('div');
+      badge.className = 'art-thumb-editorial pkos-thumb-fb-548c';
+      badge.setAttribute('role', 'img');
+      badge.setAttribute('aria-label', String(img.getAttribute('alt') || '기사').slice(0, 24));
+      badge.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5L5 19"/></svg>';
+      parent.insertBefore(badge, img.nextSibling);
+      return true;
+    }
+    return false;
+  }
+
   function mountHtmlImageFallback440_(img) {
     if (!img || img.nodeName !== 'IMG') return false;
+    if (isCompactThumbImg548c_(img)) return mountCompactThumbFallback548c_(img);
     if (img.dataset && img.dataset.pkosFallbackDone === '1') return false;
     if (img.dataset) img.dataset.pkosFallbackDone = '1';
     try {
@@ -22074,6 +22231,7 @@ function viewCrossIndustry() {
 
   function handleImageFallback440_(img) {
     if (!img || img.nodeName !== 'IMG') return false;
+    if (isCompactThumbImg548c_(img)) return mountCompactThumbFallback548c_(img);
     if (img.dataset && img.dataset.pkosFallbackDone === '1') return false;
     // 1단계: 무키 Wikimedia Commons API(origin=* CORS 허용)로 브라우저 실시간 대체 이미지 1회 탐색
     const altQuery = String(img.getAttribute('alt') || '').replace(/\(.*?\)/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 50);
@@ -22690,6 +22848,30 @@ function viewCrossIndustry() {
       rssUrl: '',
       officialUrl: 'https://www.youtube.com/results?search_query=%EB%93%A3%EB%98%91%EB%9D%BC',
       episodes: [{"id": "economy-init-548", "title": "손에 잡히는 경제 · 최신 방송", "pubDate": "", "duration": "", "audioUrl": "", "pageUrl": "https://www.youtube.com/watch?v=5nWSUKNlbcg"}]
+    },
+    zapzisa: {
+      key: 'zapzisa',
+      title: '이강민의 잡지사',
+      lang: 'ko',
+      rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC1PqFAlePcXy419VNXVOqCA',
+      officialUrl: 'https://www.youtube.com/channel/UC1PqFAlePcXy419VNXVOqCA',
+      episodes: []
+    },
+    sciencepeople: {
+      key: 'sciencepeople',
+      title: '과학하고 앉아있네',
+      lang: 'ko',
+      rssUrl: 'https://anchor.fm/s/de2f3e54/podcast/rss',
+      officialUrl: 'https://www.sciencepeople.co.kr/',
+      episodes: []
+    },
+    idwk: {
+      key: 'idwk',
+      title: '그것은 알기 싫다',
+      lang: 'ko',
+      rssUrl: 'http://www.xsfm.co.kr/xml/idwk.xml',
+      officialUrl: 'http://www.xsfm.co.kr/xml/idwk.xml',
+      episodes: []
     }
   };
 
@@ -22757,12 +22939,14 @@ function viewCrossIndustry() {
       btn.classList.toggle('is-active', btn.dataset.podShow === show.key);
     });
 
-    sel.innerHTML = show.episodes.map((x, idx) =>
-      `<option value="${idx}"${idx === _podState390.epIdx ? ' selected' : ''}>${esc(x.title)}${x.pubDate ? ' (' + esc(x.pubDate.slice(0, 10)) + ')' : ''}</option>`
-    ).join('');
+    sel.innerHTML = show.episodes.length
+      ? show.episodes.map((x, idx) =>
+          `<option value="${idx}"${idx === _podState390.epIdx ? ' selected' : ''}>${esc(x.title)}${x.pubDate ? ' (' + esc(x.pubDate.slice(0, 10)) + ')' : ''}</option>`
+        ).join('')
+      : `<option value="0" selected>${esc(show.title)} · 실시간 RSS 동기화 대기 중</option>`;
 
     if (official) official.href = (ep && ep.pageUrl) ? ep.pageUrl : show.officialUrl;
-    const _podShort521 = { nsq: 'NSQ', richroll: 'Rich Roll', wuliao: '无聊斋', zhankai: '展开讲讲', afterschool: '放学以后', espresso: 'Espresso', piachia: '파이아키아', jidae: '지대넓얕', economy: '손경제', zapzisa: '잡지사', sciencepeople: '과학하고', idwk: '그알싫' }; const _podSelTop521 = document.getElementById('podShowSelect391'); if (_podSelTop521 && _podSelTop521.value !== show.key) _podSelTop521.value = show.key; if (collapsedLbl) collapsedLbl.textContent = ep ? `${_podShort521[show.key] || show.title} · ${ep.title.slice(0, 22)}` : '팟캐스트 · 이어듣기';
+    const _podShort521 = { nsq: 'NSQ', richroll: 'Rich Roll', wuliao: '无聊斋', zhankai: '展开讲讲', afterschool: '放学以后', espresso: 'Espresso', piachia: '파이아키아', jidae: '지대넓얕', economy: '손경제', zapzisa: '잡지사', sciencepeople: '과학하고', idwk: '그알싫' }; const _podSelTop521 = document.getElementById('podShowSelect391'); if (_podSelTop521 && _podSelTop521.value !== show.key) _podSelTop521.value = show.key; if (collapsedLbl) collapsedLbl.textContent = ep ? `${_podShort521[show.key] || show.title} · ${ep.title.slice(0, 22)}` : `${_podShort521[show.key] || show.title} · 실시간 RSS 대기`;
     if (speedSel) speedSel.value = String(_podState390.speed);
     if (volRange) volRange.value = String(_podState390.volume);
     if (autoChk) autoChk.checked = !!_podState390.autoNext;
@@ -22770,6 +22954,10 @@ function viewCrossIndustry() {
     if (note) {
       if (ep && ep.audioUrl) {
         note.textContent = '한 번 재생을 누르면 탭 이동·다음 에피소드까지 이어듣기 (브라우저 정책상 첫 방문 자동 재생은 제한됩니다).';
+      } else if (!show.episodes.length) {
+        const offHref = esc(show.officialUrl || '#');
+        note.innerHTML = `<span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;"><span><strong>${esc(show.title)}</strong> · 아직 로컬에 캐시된 에피소드가 없습니다.</span><a href="${offHref}" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="text-decoration:none;">공식 채널/YouTube 바로 듣기 ↗</a><button type="button" class="btn btn-sm btn-primary" data-pod-fetch-now="1">지금 최신 에피소드 불러오기</button></span>`;
+        note.querySelector('[data-pod-fetch-now="1"]')?.addEventListener('click', () => fetchPodcastsRss390(true));
       } else {
         note.textContent = '정적 모드에서는 허위 MP3 없이 검증된 최신 메타데이터와 공식 링크만 표시합니다. APPS_SCRIPT_WEBAPP_URL 연결 시 RSS(action=podcasts)로 실제 오디오를 자동 연동합니다.';
       }
@@ -22802,7 +22990,15 @@ function viewCrossIndustry() {
     const show = PODCAST_SHOWS_390[_podState390.show] || PODCAST_SHOWS_390.nsq;
     const ep = show.episodes[_podState390.epIdx];
     const note = document.getElementById('podStatusNote390');
-    if (!audio || !ep) return;
+    if (!audio) return;
+    if (!ep) {
+      _podState390.collapsed = false;
+      savePodPref390();
+      syncPodUI390();
+      if (typeof showToast === 'function') showToast(`${show.title}: 공식 채널 버튼으로 바로 듣거나 [지금 최신 에피소드 불러오기]를 눌러주세요.`);
+      fetchPodcastsRss390(true);
+      return;
+    }
     if (!ep.audioUrl) {
       if (typeof window.__pkosIsYtShow540 === 'function' && window.__pkosIsYtShow540(_podState390.show) && typeof window.__pkosToggleYtPlay540 === 'function') {
         if (typeof window.__pkosStopHtmlAudio540 === 'function') window.__pkosStopHtmlAudio540();
@@ -23591,13 +23787,19 @@ function viewCrossIndustry() {
       const frag = document.createDocumentFragment();
       // Phase 5.48: Strip embedded ASCII/English words (e.g. "Fluent Forever") from pinyin syllable array
       // so English runs remain plain text and never misalign <ruby><rt> tags over neighboring Hanzi.
+      // Phase 5.49: Strictly extract pinyin syllables matching Hanzi only — drop embedded English/ASCII, quotes & punctuation
       const asciiWords544 = new Set((String(zhText || '').match(/[A-Za-z][A-Za-z0-9'’-]*/g) || []).map(w => w.toLowerCase()));
       const rawSyls544 = pyAligned ? String(pyAligned).split(/\s+/).filter(Boolean) : [];
+      const pinyinToneRe549 = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/i;
       const syls = rawSyls544.filter(tok => {
-        const cleanTok = tok.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, '').toLowerCase();
-        if (cleanTok && asciiWords544.has(cleanTok)) return false;
+        if (!/[A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/i.test(tok)) return false;
+        if (/[“”"‘’()（）—·、，。；：!?！？]/.test(tok) && !pinyinToneRe549.test(tok)) return false;
+        const cleanTok = tok.replace(/^[^A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+|[^A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+$/gi, '').toLowerCase();
+        if (!cleanTok) return false;
+        if (asciiWords544.has(cleanTok) && !pinyinToneRe549.test(cleanTok)) return false;
+        if (!pinyinToneRe549.test(cleanTok) && cleanTok.length > 6) return false;
         return true;
-      });
+      }).map(tok => tok.replace(/^[^A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+|[^A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+$/gi, ''));
       let sIdx = 0;
       let buf = '';
       const flushBuf = () => {
@@ -25002,14 +25204,17 @@ function viewCrossIndustry() {
       <div class="ff-cards-grid-448">
         ${cards.map(function (c) {
           const rec = srs[c.id];
-          const dueTxt = rec && rec.interval ? (rec.interval + '일 후') : '오늘 복습';
+          const _cls552 = (window.PKOS_STUDY_MODE_551 && typeof window.PKOS_STUDY_MODE_551.classify === 'function')
+            ? window.PKOS_STUDY_MODE_551.classify('ff:' + c.term, (window.__PKOS_SELECTED_DATE_456__ || ''), { isLive: Boolean(c.isLive), pubDate: c.createdDate || '', srsInterval: rec && rec.interval ? rec.interval + 'd' : '' })
+            : { label: rec && rec.interval ? ('복습 · SRS (D+' + rec.interval + ')') : '예습 · 상시 풀 (첫 차례)', cls: rec && rec.interval ? 'pkos551-badge-srs-review' : 'pkos551-badge-cycle-new', reason: '' };
+          const dueTxt = _cls552.label;
           return `<article class="subcard ff-card-448" data-ff-card="${esc(c.id)}">
             <div class="ff-img-wrap-448">
               <img src="${esc(c.img)}" alt="${esc(c.term)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="window.ffImgFallback448_(this, '${esc(c.term)}')" />
             </div>
             <div class="row-between" style="margin-top:6px;">
               <strong>${esc(c.term)}</strong>
-              <span class="badge badge-gray" data-ff-due-lbl="${esc(c.id)}">${esc(dueTxt)}</span>
+              <span class="badge ${_cls552.cls}" data-ff-due-lbl="${esc(c.id)}" title="${esc(_cls552.reason || '')}">${esc(dueTxt)}</span>
             </div>
             <p class="meta" style="margin:4px 0;">${esc(c.monoDef)}</p>
             <div class="ff-ko-meaning" data-ff-peek="1" tabindex="0" role="button" title="클릭해서 한국어 뜻 확인">
@@ -26115,51 +26320,150 @@ function viewCrossIndustry() {
     };
   }
 
+  const PKOS_META_552 = {"deleveraging": {"exKo": "한국은 4년 목표보다 앞서 점진적인 가계 부채 축소를 달성했다.", "similarEx": "After the rate spike, regional banks focused on steady deleveraging over expansion.", "similarExKo": "금리 급등 이후 지방 은행들은 확장보다 꾸준한 부채 축소에 집중했다.", "ant": ["leveraging up", "debt expansion"]}, "basket size": {"exKo": "연말 프로모션 덕분에 백화점 1회 평균 구매액이 올랐다.", "similarEx": "Adding free-shipping thresholds quickly raised the online grocery basket size.", "similarExKo": "무료배송 기준을 설정하자 온라인 장보기 객단가가 빠르게 올랐다.", "ant": ["small-ticket buy"]}, "occupancy rate": {"exKo": "겨울 관광 수요가 서울 럭셔리 호텔 객실 점유율을 82% 위로 끌어올렸다.", "similarEx": "Weekday business bookings keep the airport hotel occupancy rate steady year-round.", "similarExKo": "평일 출장 예약 덕분에 공항 호텔 객실 점유율이 연중 안정적으로 유지된다.", "ant": ["vacancy rate"]}, "latency budget": {"exKo": "음성 비서는 300밀리초 이하의 엄격한 지연 시간 허용치가 필요하다.", "similarEx": "The checkout API broke its latency budget during the flash sale spike.", "similarExKo": "반짝 세일 트래픽이 몰리자 결제 API가 지연 시간 허용치를 초과했다.", "ant": ["unbounded lag"]}, "peak shaving": {"exKo": "배터리 저장장치는 대형 리테일 복합몰의 최대 전력 분산을 가능하게 한다.", "similarEx": "Smart thermostats automate peak shaving across office floors in late afternoon.", "similarExKo": "스마트 온도조절기는 늦은 오후 사무실 층별 최대 전력 분산을 자동화한다.", "ant": ["peak spiking"]}, "frictionless cue": {"exKo": "러닝화를 문 앞에 두면 저항 없는 습관 시작 신호가 된다.", "similarEx": "Opening my notebook before bed serves as a frictionless cue for morning journaling.", "similarExKo": "자기 전 노트를 펼쳐 두는 것이 아침 기록의 저항 없는 시작 신호가 된다.", "ant": ["hidden barrier"]}, "agentic workflow": {"exKo": "리테일 팀은 상품 등록 시간을 줄이기 위해 에이전트형 업무 흐름을 도입한다.", "similarEx": "Our support team tested an agentic workflow to draft refund replies for review.", "similarExKo": "우리 지원팀은 환불 답변 초안을 작성·검토하는 에이전트형 업무 흐름을 시험했다.", "ant": ["manual process"]}, "conversational search": {"exKo": "패션 앱에서 대화형 상품 검색이 딱딱한 키워드 필터를 대체한다.", "similarEx": "Travelers use conversational search to compare direct flights and hotel perks at once.", "similarExKo": "여행객들은 대화형 검색으로 직항 항공편과 호텔 혜택을 한 번에 비교한다.", "ant": ["keyword-only filter"]}, "concierge AI": {"exKo": "AI 컨시어지가 6개 언어로 기본 체크인 요청을 처리한다.", "similarEx": "Guests asked concierge AI for quiet ramen spots near the station after midnight.", "similarExKo": "투숙객들이 자정 이후 역 근처 조용한 라멘집을 AI 컨시어지에게 물어봤다.", "ant": ["desk-only queue"]}, "margin compression": {"exKo": "공격적인 배달 할인이 앱 전반의 수익성 압박을 촉발했다.", "similarEx": "Rising cocoa prices caused sharp margin compression for craft chocolatiers.", "similarExKo": "카카오 가격 상승으로 수제 초콜릿 업체들이 급격한 마진 압박을 겪었다.", "ant": ["margin expansion"]}, "time blocking": {"exKo": "오전 시간 블록 나누기가 매일 평일 2시간의 깊은 집중을 지켜냈다.", "similarEx": "Using Friday time blocking keeps weekly planning from spilling into the weekend.", "similarExKo": "금요일 시간 블록을 활용해 주간 계획이 주말로 밀리지 않도록 지킨다.", "ant": ["reactive multitasking"]}, "carbon accounting": {"exKo": "글로벌 바이어는 이제 분기마다 공급업체의 탄소 회계를 점검한다.", "similarEx": "Accurate carbon accounting helps exporters avoid surprise border adjustments.", "similarExKo": "정확한 탄소 회계는 수출 기업이 예상치 못한 국경세 부담을 피하게 돕는다.", "ant": ["untracked emissions"]}, "export control": {"exKo": "최신 수출 통제가 첨단 반도체 장비 교역 구도를 재편하고 있다.", "similarEx": "Legal teams review every overseas shipment under updated export controls.", "similarExKo": "법무팀은 개정된 수출 통제 기준에 따라 모든 해외 선적을 점검한다.", "ant": ["unrestricted trade"]}, "nearshoring": {"exKo": "의류 브랜드들은 배송 리드타임을 절반으로 줄이기 위해 근거리 생산 이전을 활용한다.", "similarEx": "Nearshoring cut factory-to-store transit from four weeks down to five days.", "similarExKo": "근거리 생산 이전으로 공장-매장 운송 기간이 4주에서 5일로 단축됐다.", "ant": ["distant offshoring"]}, "seasonal surge": {"exKo": "호텔들은 12월 성수기 수요 급증을 앞두고 유연 인력을 미리 채용한다.", "similarEx": "Airports open extra check-in lanes to absorb the summer seasonal surge.", "similarExKo": "공항은 여름 성수기 수요 급증을 흡수하기 위해 체크인 창구를 추가 개방한다.", "ant": ["off-season lull"]}, "tariff pass-through": {"exKo": "경제학자들은 수입 식품 가격에서 관세 가격 전가 현상을 면밀히 지켜본다.", "similarEx": "Store brands absorbed half the cost to limit tariff pass-through for families.", "similarExKo": "자체 브랜드는 가계 부담을 줄이기 위해 관세 가격 전가의 절반을 자체 흡수했다.", "ant": ["cost absorption"]}, "grid bottleneck": {"exKo": "전력망 병목이 여러 지역에서 신규 산업 시설 가동을 지연시키고 있다.", "similarEx": "New battery plants stall while utilities fix local grid bottlenecks.", "similarExKo": "전력 회사가 지역 전력망 병목을 해소하는 동안 신규 배터리 공장 가동이 지연된다.", "ant": ["grid headroom"]}, "retrieval practice": {"exKo": "짧은 인출 연습이 시험 전 수동적 형광펜 밑줄 긋기보다 훨씬 효과적이다.", "similarEx": "Closing the book for two minutes of retrieval practice doubles recall next day.", "similarExKo": "책을 덮고 2분간 인출 연습을 하면 다음 날 기억률이 두 배로 높아진다.", "ant": ["passive rereading"]}, "biological hypothesis": {"exKo": "AI 모델이 공개 데이터에서 검증 가능한 생물학 가설 270건을 도출했다.", "similarEx": "Researchers ranked each biological hypothesis by lab cost before running assays.", "similarExKo": "연구진은 실험에 앞서 각 생물학 가설을 실험 비용 순으로 우선순위화했다.", "ant": ["untestable claim"]}, "curated experience": {"exKo": "부티크 숙소는 맞춤형 로컬 다이닝 큐레이션 경험으로 차별화된다.", "similarEx": "Small bookstores win repeat visits through curated weekend reading experiences.", "similarExKo": "동네 서점은 큐레이션된 주말 독서 경험으로 재방문을 끌어낸다.", "ant": ["generic package"]}, "omnichannel loyalty": {"exKo": "옴니채널 로열티가 앱 이용자를 대표 오프라인 매장으로 다시 불러들인다.", "similarEx": "Unified points turn casual coffee app users into omnichannel loyalty members.", "similarExKo": "통합 포인트가 가벼운 커피 앱 이용자를 옴니채널 충성 고객으로 전환시킨다.", "ant": ["siloed rewards"]}, "grant funding": {"exKo": "이번 분기 실험실 검증 프로젝트가 상당한 연구 지원금을 확보했다.", "similarEx": "Public grant funding helped the clinic pilot free winter screenings.", "similarExKo": "공공 보조금 덕분에 병원이 겨울철 무료 검진 시범 사업을 진행할 수 있었다.", "ant": ["repayable debt"]}, "thermal storage": {"exKo": "얼음 기반 열에너지 저장이 호텔의 여름 냉방비를 낮춘다.", "similarEx": "Campus buildings charge thermal storage tanks overnight when power rates drop.", "similarExKo": "캠퍼스 건물들은 전력 요금이 내려가는 밤사이 열에너지 저장 탱크를 충전한다.", "ant": ["instant peak draw"]}, "minimum viable habit": {"exKo": "하루 5분의 최소 실행 습관이 추진력이 끊기지 않게 지켜준다.", "similarEx": "Reading one page on exhausting days works as a reliable minimum viable habit.", "similarExKo": "피곤한 날 책 한 페이지를 읽는 것이 믿을 만한 최소 실행 습관이 된다.", "ant": ["all-or-nothing goal"]}, "brand trust": {"exKo": "데이터 보안 투자를 소홀히 하면 장기적인 브랜드 신뢰가 빠르게 무너진다.", "similarEx": "Honest delay alerts preserve brand trust better than silent excuses.", "similarExKo": "침묵과 변명보다 정직한 지연 안내가 브랜드 신뢰를 훨씬 잘 지킨다.", "ant": ["brand distrust"]}, "generative engine": {"exKo": "상품 카탈로그는 생성형 검색 엔진 최적화에 맞춰 적응해야 한다.", "similarEx": "Clear FAQ tables make it easier for a generative engine to cite verified specs.", "similarExKo": "명확한 FAQ 표는 생성형 검색 엔진이 검증된 스펙을 인용하기 쉽게 만든다.", "ant": ["static link index"]}, "service recovery": {"exKo": "권한을 위임받은 프런트 팀은 빠른 서비스 회복에 뛰어나다.", "similarEx": "A sincere apology plus next-day delivery completed the service recovery smoothly.", "similarExKo": "진심 어린 사과와 익일 배송으로 서비스 회복이 매끄럽게 마무리됐다.", "ant": ["unresolved complaint"]}, "governance reform": {"exKo": "유통 그룹들이 투명성을 높이기 위한 지배구조 개편을 발표했다.", "similarEx": "Independent audit committees often anchor corporate governance reform.", "similarExKo": "독립적인 감사위원회가 기업 지배구조 개편의 중심축이 되곤 한다.", "ant": ["opaque oversight"]}, "spaced repetition": {"exKo": "간격 반복은 새 어휘를 장기 기억 속에 단단히 고정한다.", "similarEx": "Short daily spaced repetition sessions beat cramming the night before an exam.", "similarExKo": "매일 짧은 간격 반복 학습이 시험 전날 벼락치기보다 훨씬 낫다.", "ant": ["massed cramming"]}, "circular packaging": {"exKo": "명절 선물 세트가 플라스틱 없는 순환 패키징으로 전환됐다.", "similarEx": "Returnable insulated crates expand circular packaging in meal-kit delivery.", "similarExKo": "반납형 보냉 상자가 밀키트 배송의 순환 패키징을 확대하고 있다.", "ant": ["single-use waste"]}, "small modular reactor": {"exKo": "전력 수요가 큰 데이터센터들이 소형모듈원전(SMR) 계약을 체결하고 있다.", "similarEx": "Remote industrial parks evaluate a small modular reactor for steady 24/7 power.", "similarExKo": "원거리 산업단지들이 24시간 안정적인 전력 확보를 위해 SMR 도입을 검토한다.", "ant": ["diesel peaker"]}, "power purchase agreement": {"exKo": "클라우드 사업자들은 20년 장기 전력구매계약(PPA)을 체결한다.", "similarEx": "A fixed-price power purchase agreement shields factories from winter tariff swings.", "similarExKo": "고정가 전력구매계약이 공장을 겨울철 요금 변동 위험으로부터 보호한다.", "ant": ["spot-market exposure"]}, "inference scaling": {"exKo": "추론 연산 확장이 냉각 하드웨어에 대한 전례 없는 수요를 이끌고 있다.", "similarEx": "Video generation models push inference scaling costs faster than training runs.", "similarExKo": "영상 생성 모델은 학습 비용보다 추론 연산 확장 비용을 더 빠르게 끌어올린다.", "ant": ["compute contraction"]}, "value tier": {"exKo": "대형마트들이 올겨울 자체 브랜드 가성비 라인을 확대했다.", "similarEx": "Budget-conscious travelers choose the hotel's value tier for clean essentials without extras.", "similarExKo": "실속파 여행객들은 부가 옵션 대신 깔끔한 기본기를 갖춘 호텔 가성비 라인을 고른다.", "ant": ["premium tier", "luxury line"]}, "bleisure travel": {"exKo": "주중 블레저 여행이 콘퍼런스 종료 후 객실 수요 하락을 완화해 준다.", "similarEx": "Many engineers turn a Friday client visit in Busan into weekend bleisure travel.", "similarExKo": "많은 엔지니어들이 금요일 부산 고객 방문을 주말 블레저 여행으로 연장한다.", "ant": ["in-and-out trip"]}, "weekly review": {"exKo": "차분한 20분 주간 회고가 월요일의 의사결정 피로를 줄여 준다.", "similarEx": "My Sunday weekly review clears stale tasks and picks three priorities for Monday.", "similarExKo": "일요일 주간 회고를 통해 밀린 일을 정리하고 월요일 핵심 우선순위 3가지를 정한다.", "ant": ["unplanned drift"]}, "threat modeling": {"exKo": "빠른 AI 코딩이 확산될수록 초기 위협 모델링의 중요성이 커진다.", "similarEx": "Spending one hour on threat modeling prevented an exposed payment token leak.", "similarExKo": "위협 모델링에 한 시간을 투자해 결제 토큰 노출 사고를 사전에 막았다.", "ant": ["reactive patching"]}, "zero trust": {"exKo": "클라우드 팀은 사무실 내부에서도 제로 트러스트 보안을 적용한다.", "similarEx": "Under zero trust, laptops still re-verify identity before opening payroll files.", "similarExKo": "제로 트러스트 환경에서는 급여 파일을 열기 전 사내 노트북도 신원을 재검증한다.", "ant": ["implicit trust"]}, "contactless check-in": {"exKo": "비대면 체크인이 저녁 로비 대기 시간을 크게 줄여 준다.", "similarEx": "Tired red-eye flyers appreciate contactless check-in straight to their room door.", "similarExKo": "야간 비행으로 지친 승객들은 객실 문으로 바로 가는 비대면 체크인을 반긴다.", "ant": ["front-desk queue"]}, "churn rate": {"exKo": "환불 투명성을 개선하자 연간 멤버십 이탈률이 낮아졌다.", "similarEx": "Onboarding emails cut the first-month app churn rate by four percentage points.", "similarExKo": "온보딩 안내 메일 덕분에 출시 첫 달 앱 이탈률이 4%포인트 줄었다.", "ant": ["retention rate"]}, "solstice effect": {"exKo": "북부 전력망에서 동짓날 난방 부하가 크게 상승했다.", "similarEx": "Solar operators plan around the solstice effect when daylight hours hit their low.", "similarExKo": "태양광 운영사들은 일조 시간이 가장 짧은 동지 계절 효과에 맞춰 계획을 세운다.", "ant": ["summer peak daylight"]}, "audit trail": {"exKo": "명확한 학습 점검 기록을 남기면 시간이 지날수록 실제 성장이 보인다.", "similarEx": "Finance keeps a timestamped audit trail for every supplier refund approval.", "similarExKo": "재무팀은 모든 공급사 환불 승인 내역에 타임스탬프 추적 로그를 남긴다.", "ant": ["unlogged change"]}, "liquid cooling": {"exKo": "데이터센터가 액체 냉각으로 빠르게 전환하면서 인수합병이 급증하고 있다.", "similarEx": "Direct-to-chip liquid cooling lets dense server racks run quieter at full load.", "similarExKo": "칩 직결 액체 냉각으로 고밀도 서버 랙이 최대 부하에서도 조용하게 작동한다.", "ant": ["air cooling"]}, "M&A pipeline": {"exKo": "인프라 펀드는 2027년을 앞두고 탄탄한 인수합병 대기 건을 쌓았다.", "similarEx": "Stable interest rates reopened the mid-cap M&A pipeline across healthcare.", "similarExKo": "금리 안정세로 헬스케어 분야의 중견 인수합병 대기 건이 다시 활기를 띠었다.", "ant": ["deal freeze"]}, "rigorous verification": {"exKo": "AI가 더 빨리 초안을 만들수록 엄격한 검증이 핵심 경쟁력이 된다.", "similarEx": "Publishers require rigorous verification before printing any quoted market figure.", "similarExKo": "언론사는 인용된 시장 수치를 게재하기 전에 엄격한 검증을 요구한다.", "ant": ["blind trust"]}, "culinary positioning": {"exKo": "대표 호텔들은 연말 예약을 겨냥해 미식 포지셔닝을 새롭게 다듬고 있다.", "similarEx": "Local pastry chefs sharpened the bakery's culinary positioning around seasonal grain.", "similarExKo": "지역 제빵사들이 제철 곡물을 중심으로 베이커리의 미식 포지셔닝을 선명히 했다.", "ant": ["generic menu"]}, "channel efficiency": {"exKo": "리테일 기업은 단순 출점보다 채널 효율성을 우선시한다.", "similarEx": "Closing low-footfall kiosks lifted overall channel efficiency within two quarters.", "similarExKo": "유동인구가 적은 키오스크를 정리하자 두 분기 만에 전체 채널 효율성이 올랐다.", "ant": ["overexpansion"]}, "sovereign power": {"exKo": "우주·핵융합 투자가 장기적인 에너지 주권을 강화한다.", "similarEx": "Domestic grid storage strengthens sovereign power during global fuel disruptions.", "similarExKo": "국내 전력망 저장장치가 글로벌 연료 공급 차질 시 에너지 주권을 강화한다.", "ant": ["import reliance"]}, "inference elasticity": {"exKo": "단위 지연 시간과 비용이 낮아지면 AI 추론 수요가 탄력적으로 확장된다.", "similarEx": "Strong inference elasticity explains why cheaper APIs triple daily token usage.", "similarExKo": "높은 추론 탄력성 덕분에 API 단가가 내리면 일일 토큰 사용량이 세 배로 뛴다.", "ant": ["fixed demand"]}, "yield compression": {"exKo": "자산 수익률과 조달 금리 사이의 격차가 좁혀지는 수익률 압축이 나타난다.", "similarEx": "Heavy fund inflows drove yield compression across prime logistics centers.", "similarExKo": "대규모 자금 유입으로 핵심 물류센터의 수익률 압축이 진행됐다.", "ant": ["yield widening"]}, "thermal envelope": {"exKo": "고밀도 연산 랙이 안전하게 방출할 수 있는 최대 열 허용 한계다.", "similarEx": "New GPU designs stay within the hall's existing thermal envelope using cold plates.", "similarExKo": "신형 GPU는 냉각판으로 기존 서버실의 열 허용 한계 안에서 작동한다.", "ant": ["thermal overload"]}, "grid curtailment": {"exKo": "송전 병목으로 재생에너지 발전량을 강제로 줄이는 출력 제어다.", "similarEx": "Grid curtailment dropped after new high-voltage lines opened along the coast.", "similarExKo": "해안가에 고압 송전선이 새로 개통되자 출력 제어가 줄어들었다.", "ant": ["full dispatch"]}, "demand shaping": {"exKo": "동적 요금제로 피크 시간대 소비를 비수요 시간대로 옮기는 수요 평준화다.", "similarEx": "Evening EV charging discounts work as practical demand shaping for utilities.", "similarExKo": "야간 전기차 충전 할인은 전력사의 실용적인 수요 평준화 수단이 된다.", "ant": ["unmanaged peak"]}, "basket depth": {"exKo": "한 번의 결제에서 고객이 구매하는 서로 다른 상품 품목 수다.", "similarEx": "Recipe cards beside fresh produce increased average basket depth per visit.", "similarExKo": "신선 코너 옆 레시피 카드가 방문당 장바구니 깊이를 늘렸다.", "ant": ["single-item cart"]}, "inventory velocity": {"exKo": "입고된 재고가 실제 현금 매출로 전환되는 속도를 뜻한다.", "similarEx": "Smaller weekly restocks improved inventory velocity for seasonal knitwear.", "similarExKo": "소량 주간 재입고가 계절 니트류의 재고 회전 속도를 높였다.", "ant": ["dead stock"]}, "prompt governance": {"exKo": "기업용 AI의 입력·출력·감사를 체계적으로 통제하는 프롬프트 거버넌스다.", "similarEx": "Banks set up prompt governance so staff never paste client IDs into public models.", "similarExKo": "은행은 직원이 고객 ID를 공개 모델에 입력하지 못하도록 프롬프트 거버넌스를 도입했다.", "ant": ["ad-hoc usage"]}, "capital discipline": {"exKo": "엄격한 수익 기준을 통과한 프로젝트에만 설비투자를 배분하는 자본 규율이다.", "similarEx": "Strong capital discipline helped the airline keep debt low after fleet upgrades.", "similarExKo": "철저한 자본 규율 덕분에 항공사는 기단 교체 후에도 부채를 낮게 유지했다.", "ant": ["reckless spending"]}, "pricing elasticity": {"exKo": "특정 가격 변화에 대해 예약이나 판매량이 얼마나 민감하게 반응하는지 보여준다.", "similarEx": "Commuter rail tickets show lower pricing elasticity than weekend leisure flights.", "similarExKo": "통근 철도 표는 주말 레저 항공권보다 가격 탄력성이 낮다.", "ant": ["price insensitivity"]}, "edge caching": {"exKo": "자주 찾는 응답을 사용자 가까이 저장해 네트워크 지연을 줄이는 엣지 캐싱이다.", "similarEx": "Edge caching lets mobile readers open breaking news summaries in under 100ms.", "similarExKo": "엣지 캐싱 덕분에 모바일 독자가 속보 요약을 0.1초 만에 열 수 있다.", "ant": ["origin bottleneck"]}, "supply resilience": {"exKo": "공급업체 차질을 흡수하면서도 주문 이행을 멈추지 않는 공급망 복원력이다.", "similarEx": "Dual-sourcing packaging cartons strengthened supply resilience before the holidays.", "similarExKo": "포장 상자를 이원화 조달해 성수기 전 공급망 복원력을 강화했다.", "ant": ["single-point fragility"]}, "margin bridge": {"exKo": "기간별 영업이익률 변동 요인을 분해해 설명하는 마진 브리지다.", "similarEx": "The CFO walked through a crisp margin bridge separating fuel from pricing gains.", "similarExKo": "CFO는 연료비와 가격 인상 효과를 구분한 간결한 마진 브리지를 설명했다.", "ant": ["blended guesswork"]}, "cohort retention": {"exKo": "특정 기간에 유입된 고객 집단이 시간이 지나도 활성 상태로 남는 비율이다.", "similarEx": "Better onboarding pushed six-month cohort retention up to sixty-four percent.", "similarExKo": "온보딩 개선으로 6개월 코호트 유지율이 64%까지 상승했다.", "ant": ["cohort attrition"]}, "contractual moat": {"exKo": "업무 흐름에 깊이 내장된 장기 계약 전환 비용이 만드는 방어력이다.", "similarEx": "Multi-year hospital software licenses form a durable contractual moat.", "similarExKo": "다년 병원 소프트웨어 라이선스는 탄탄한 계약 기반 해자를 형성한다.", "ant": ["easy switching"]}, "data lineage": {"exKo": "데이터셋이 어디서 이동하고 변환됐는지 추적할 수 있는 데이터 계보다.", "similarEx": "Auditors inspect data lineage first to verify every number in the ESG report.", "similarExKo": "감사인은 ESG 보고서의 모든 수치를 확인하기 위해 데이터 계보를 가장 먼저 본다.", "ant": ["untraced pipeline"]}, "channel mix": {"exKo": "직판·파트너·마켓플레이스 간 매출 비중을 가리킨다.", "similarEx": "Shifting channel mix toward direct bookings raised average room profit.", "similarExKo": "직접 예약 비중으로 채널 구성을 옮기자 객실당 평균 이익이 올랐다.", "ant": ["single-channel reliance"]}, "decision latency": {"exKo": "운영 신호를 포착한 시점부터 실제 실행하기까지 걸리는 지연 시간이다.", "similarEx": "Real-time store dashboards cut regional decision latency from days to hours.", "similarExKo": "실시간 매장 대시보드가 지역 의사결정 지연을 며칠에서 몇 시간으로 줄였다.", "ant": ["instant execution"]}};
+  function getMeta552_(term) {
+    const raw = String(term || '').trim();
+    const low = raw.toLowerCase();
+    if (PKOS_META_552[raw]) return PKOS_META_552[raw];
+    if (PKOS_META_552[low]) return PKOS_META_552[low];
+    // Case-insensitive match
+    for (const k of Object.keys(PKOS_META_552)) {
+      if (k.toLowerCase() === low) return PKOS_META_552[k];
+    }
+    // Check live-accumulated pool (Phase 5.52)
+    try {
+      const liveArr = JSON.parse(localStorage.getItem('pkos_live_fresh_552') || '[]');
+      if (Array.isArray(liveArr)) {
+        const hit = liveArr.find(x => x && String(x.term || '').trim().toLowerCase() === low);
+        if (hit) {
+          return {
+            exKo: hit.exKo || '',
+            similarEx: hit.similarEx || '',
+            similarExKo: hit.similarExKo || '',
+            ant: Array.isArray(hit.ant) ? hit.ant : String(hit.ant || '').split(',').map(s => s.trim()).filter(Boolean)
+          };
+        }
+      }
+    } catch (e) {}
+    const fb = getMeta456_(raw);
+    return {
+      exKo: fb.exKo || '',
+      similarEx: '',
+      similarExKo: '',
+      ant: Array.isArray(fb.ant) ? fb.ant.filter(Boolean) : []
+    };
+  }
+
   function enhanceCards456_() {
     document.querySelectorAll('#fluentForeverHub448 .ff-card-448, #fluentForeverHub448 .card, #ffStageAndDeck452 .ff-stage-box-452').forEach(function (card) {
-      if (card.dataset.fcSynDone456 === '1') return;
+      if (card.dataset.fcSynDone552 === '1') return;
       const titleEl = card.querySelector('strong, h4, .ff-term-448');
       if (!titleEl) return;
       const term = titleEl.textContent.trim();
       if (!term || term.startsWith('1)') || term.startsWith('2)') || term.startsWith('3)')) return;
-      const meta = getMeta456_(term);
+      const meta = getMeta552_(term);
       card.dataset.fcSynDone456 = '1';
+      card.dataset.fcSynDone552 = '1';
 
-      // 1) 예문 한국어 해석 토글 (기본 숨김)
+      // Remove any stale pre-5.52 wrap
+      const oldWrap = card.querySelector('.fc-exko-syn-wrap-456');
+      if (oldWrap) oldWrap.remove();
+
       const wrap = document.createElement('div');
-      wrap.className = 'fc-exko-syn-wrap-456';
-      wrap.style.cssText = 'margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:13px;';
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'ff-tts-btn-452 fc-exko-btn-456';
-      btn.textContent = '예문 해석 보기';
-      const exDiv = document.createElement('div');
-      exDiv.className = 'fc-exko-text-456';
-      exDiv.hidden = true;
-      exDiv.textContent = meta.exKo;
-      btn.addEventListener('click', function () {
-        exDiv.hidden = !exDiv.hidden;
-        btn.textContent = exDiv.hidden ? '예문 해석 보기' : '예문 해석 숨기기';
-      });
-      wrap.appendChild(btn);
-      wrap.appendChild(exDiv);
+      wrap.className = 'fc-exko-syn-wrap-456 pkos552-card-extra';
 
-      // 2) 우측 하단 동의어·유사어 2+ / 반의어 2+
-      const synAnt = document.createElement('div');
-      synAnt.className = 'fc-syn-ant-456';
-      synAnt.style.cssText = 'text-align:right;font-size:13px;opacity:.9;line-height:1.45;';
-      synAnt.innerHTML = '';
-      const sLine = document.createElement('div');
-      sLine.textContent = '동의어·유사어: ' + meta.syn.join(', ');
-      const aLine = document.createElement('div');
-      aLine.textContent = '반의어: ' + meta.ant.join(', ');
-      synAnt.appendChild(sLine);
-      synAnt.appendChild(aLine);
-      wrap.appendChild(synAnt);
+      // 1) 유사 예문 (1 crisp additional realistic example sentence — replaces 동의어·유사어:)
+      const hasSimEx = Boolean(meta.similarEx && String(meta.similarEx).trim());
+      if (hasSimEx) {
+        const simBox = document.createElement('div');
+        simBox.className = 'pkos552-sim-box';
+        const simLbl = document.createElement('span');
+        simLbl.className = 'pkos552-sim-lbl';
+        simLbl.textContent = '유사 예문: ';
+        const simTxt = document.createElement('span');
+        simTxt.textContent = meta.similarEx;
+        simBox.appendChild(simLbl);
+        simBox.appendChild(simTxt);
+        wrap.appendChild(simBox);
+      }
+
+      // 2) 예문 해석 보기 토글 (main exKo + similarExKo BOTH!)
+      const hasExKo = Boolean((meta.exKo && meta.exKo.trim()) || (meta.similarExKo && meta.similarExKo.trim()));
+      if (hasExKo) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ff-tts-btn-452 fc-exko-btn-456 pkos552-exko-btn';
+        btn.textContent = '예문 해석 보기';
+        btn.setAttribute('aria-expanded', 'false');
+
+        const exBox = document.createElement('div');
+        exBox.className = 'fc-exko-text-456 pkos552-exko-box';
+        exBox.hidden = true;
+        exBox.style.display = 'none';
+
+        if (meta.exKo && meta.exKo.trim()) {
+          const p1 = document.createElement('div');
+          p1.innerHTML = '<strong>기본 예문:</strong> ' + String(meta.exKo).replace(/</g, '&lt;');
+          exBox.appendChild(p1);
+        }
+        if (meta.similarExKo && meta.similarExKo.trim()) {
+          const p2 = document.createElement('div');
+          p2.style.marginTop = '4px';
+          p2.innerHTML = '<strong>유사 예문:</strong> ' + String(meta.similarExKo).replace(/</g, '&lt;');
+          exBox.appendChild(p2);
+        }
+
+        btn.addEventListener('click', function () {
+          const nextHidden = !exBox.hidden;
+          exBox.hidden = nextHidden;
+          exBox.style.display = nextHidden ? 'none' : 'block';
+          btn.setAttribute('aria-expanded', nextHidden ? 'false' : 'true');
+          btn.textContent = nextHidden ? '예문 해석 보기' : '예문 해석 숨기기';
+        });
+        wrap.appendChild(btn);
+        wrap.appendChild(exBox);
+      }
+
+      // 3) 반의어: cleanly hide when empty (never print bare "반의어:")
+      const antVals = (meta.ant || []).map(s => String(s || '').trim()).filter(Boolean);
+      if (antVals.length > 0) {
+        const antLine = document.createElement('div');
+        antLine.className = 'pkos552-ant-line';
+        antLine.innerHTML = '<strong>반의어:</strong> ' + antVals.join(', ').replace(/</g, '&lt;');
+        wrap.appendChild(antLine);
+      }
 
       card.appendChild(wrap);
     });
   }
+
+  // Non-blocking background live accumulation fetch (Phase 5.52)
+  function fetchLiveFreshPool552_() {
+    try {
+      const url = (typeof resolveWebAppUrl_ === 'function') ? resolveWebAppUrl_() : '';
+      if (!url || !/^https?:\/\//i.test(url)) return;
+      const sep = url.indexOf('?') >= 0 ? '&' : '?';
+      fetch(url + sep + 'action=liveFreshPool552', { method: 'GET', mode: 'cors' })
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (!data || !data.ok || !Array.isArray(data.items) || !data.items.length) return;
+          const prev = JSON.parse(localStorage.getItem('pkos_live_fresh_552') || '[]');
+          const seen = new Set();
+          const merged = [];
+          for (const it of data.items.concat(Array.isArray(prev) ? prev : [])) {
+            const k = String((it && it.term) || '').toLowerCase().trim();
+            if (!k || seen.has(k)) continue;
+            seen.add(k);
+            merged.push(it);
+          }
+          localStorage.setItem('pkos_live_fresh_552', JSON.stringify(merged.slice(0, 300)));
+        })
+        .catch(() => {});
+    } catch (e) {}
+  }
+  setTimeout(fetchLiveFreshPool552_, 1200);
+  window.PKOS_META_552 = PKOS_META_552;
+  window.PKOS_GET_META_552_ = getMeta552_;
 
   // Track active date globally on click
   document.addEventListener('click', function (e) {
@@ -26300,11 +26604,60 @@ function viewCrossIndustry() {
     sec.dataset.renderKey459 = key;
 
     const srs = loadSrs459_();
+    /* === Phase 5.48e: Perpetual Unique Date-Seeded EN/ZH OPIc Deck Resolver === */
     const _resolveOpic542 = (ds) => {
-      if (OPIC_BY_DATE_459[ds] && OPIC_BY_DATE_459[ds].length) return OPIC_BY_DATE_459[ds];
+      const dStr = String(ds || '').trim().slice(0, 10);
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dStr);
+      const dayIdx = m ? Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000) : 20811;
+      const base = (OPIC_BY_DATE_459[dStr] && OPIC_BY_DATE_459[dStr].length) ? OPIC_BY_DATE_459[dStr].slice() : [];
+      const buildFromSched = (lang, wantLevel, slotSalt) => {
+        try {
+          const sched = window.PKOS_SCHEDULER_544;
+          const deck = (sched && typeof sched.buildDeck === 'function') ? (sched.buildDeck(lang, dStr) || []) : [];
+          if (!deck.length) return null;
+          const cands = deck.filter(c => {
+            if (!c || !c.term) return false;
+            if (wantLevel === 'AL') return c.lv === 'AL' || c.diff === '고급';
+            if (wantLevel === 'IH') return c.lv === 'IH' || c.diff === '중급';
+            return c.lv === 'IM2' || c.diff === '초급';
+          });
+          const p = cands.length ? cands : deck;
+          const pick = p[Math.abs(dayIdx * 7 + slotSalt) % p.length];
+          if (!pick) return null;
+          return {
+            id: 'op548e-' + dStr + '-' + lang + '-' + wantLevel.replace(/[^A-Z0-9]/g, ''),
+            lang: lang,
+            level: wantLevel,
+            term: pick.term,
+            pinyin: lang === 'zh' ? (pick.pron || '') : '',
+            ko: pick.ko || '',
+            ex: (pick.examples && pick.examples[0]) || '',
+            exKo: (Array.isArray(pick.exKo) && pick.exKo[0]) || pick.ko || '',
+            tip: lang === 'en' ? '실전 OPIc ' + wantLevel + ' · 날짜별 자동 순환' : 'OPIc 중국어 ' + wantLevel + ' · 날짜별 자동 순환',
+            syn: pick.syn || '',
+            ant: pick.ant || '',
+            badge: lang === 'en' ? ('OPIc ' + wantLevel) : ('OPIc 중국어 ' + wantLevel),
+            img: pick.img || 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=560&q=68'
+          };
+        } catch (e) { return null; }
+      };
+      if (base.length) {
+        if (!base.some(x => x.lang === 'en' && x.level === 'AL')) { const c = buildFromSched('en', 'AL', 1); if (c) base.push(c); }
+        if (!base.some(x => x.lang === 'zh' && x.level === 'AL')) { const c = buildFromSched('zh', 'AL', 2); if (c) base.push(c); }
+        return base;
+      }
+      const built = [
+        buildFromSched('en', 'IM2~IM3', 1),
+        buildFromSched('zh', 'IM2~IM3', 2),
+        buildFromSched('en', 'IH', 3),
+        buildFromSched('zh', 'IH', 4),
+        buildFromSched('en', 'AL', 5),
+        buildFromSched('zh', 'AL', 6)
+      ].filter(Boolean);
+      if (built.length) return built;
       const ks = Object.keys(OPIC_BY_DATE_459).sort();
       if (!ks.length) return [];
-      const h = (typeof window.hashDateSeed542_ === 'function') ? window.hashDateSeed542_(ds) : 0;
+      const h = (typeof window.hashDateSeed542_ === 'function') ? window.hashDateSeed542_(dStr) : 0;
       return OPIC_BY_DATE_459[ks[h % ks.length]] || [];
     };
     window.resolveOpicForDate542_ = _resolveOpic542;
@@ -26344,10 +26697,12 @@ function viewCrossIndustry() {
             <button type="button" class="opic-srs-btn-459 ${curSrs==='7d'?'is-selected':''}" data-opic-srs="${esc459_(c.id)}" data-opic-int="7d">좋음 7일</button>
             <button type="button" class="opic-srs-btn-459 ${curSrs==='14d'?'is-selected':''}" data-opic-srs="${esc459_(c.id)}" data-opic-int="14d">쉬움 14일+</button>
           </div>
-          <div style="text-align:right;font-size:13px;opacity:.9;line-height:1.45;" class="opic-syn-ant-459">
-            <div>동의어·유사어: ${esc459_(c.syn.join(', '))}</div>
-            <div>반의어: ${esc459_(c.ant.join(', '))}</div>
-          </div>
+          ${(() => {
+            const synTxt = Array.isArray(c.syn) ? c.syn.filter(Boolean).join(', ') : String(c.syn || '').trim();
+            const antTxt = Array.isArray(c.ant) ? c.ant.filter(Boolean).join(', ') : String(c.ant || '').trim();
+            if (!synTxt && !antTxt) return '';
+            return `<div style="text-align:right;font-size:13px;opacity:.9;line-height:1.45;" class="opic-syn-ant-459">${synTxt ? `<div>동의어·유사어: ${esc459_(synTxt)}</div>` : ''}${antTxt ? `<div>반의어: ${esc459_(antTxt)}</div>` : ''}</div>`;
+          })()}
         </article>`;
     }).join('');
 
@@ -26542,20 +26897,56 @@ function viewCrossIndustry() {
     'revisit decisions on', 'simplify workflows for', 'audit outcomes of', 'balance effort against'
   ];
   const ZH_STEMS = [["拆解问题", "chāijiě wèntí", "문제를 분해해 이해하다"], ["跟进进度", "gēnjìn jìndù", "진척 상황을 후속 점검하다"], ["跟上节奏", "gēnshàng jiézòu", "흐름과 속도를 따라잡다"], ["建立信任", "jiànlì xìnrèn", "신뢰를 쌓다"], ["权衡利弊", "quánhéng lìbì", "장단점을 따져보다"], ["减少阻力", "jiǎnshǎo zǔlì", "마찰과 저항을 줄이다"], ["坚持习惯", "jiānchí xíguàn", "습관을 꾸준히 유지하다"], ["再三确认", "zàisān quèrèn", "거듭 확인하다"], ["优先处理", "yōuxiān chǔlǐ", "우선적으로 처리하다"], ["简化流程", "jiǎnhuà liúchéng", "절차를 단순화하다"], ["快速适应", "kuàisù shìyìng", "빠르게 적응하다"], ["复盘总结", "fùpán zǒngjié", "복기하고 정리하다"], ["严格验证", "yángé yànzhèng", "엄격하게 검증하다"], ["明确目标", "míngquè mùbiāo", "목표를 명확히 하다"], ["优化体验", "yōuhuà tǐyàn", "경험을 최적화하다"], ["沟通顺畅", "gōutōng shùnchàng", "소통이 원활하다"], ["达成共识", "dáchéng gòngshí", "합의에 도달하다"], ["分析原因", "fēnxī yuányīn", "원인을 분석하다"], ["提出方案", "tíchū fāng’àn", "해결 방안을 제시하다"], ["积累经验", "jīlěi jīngyàn", "경험을 쌓다"], ["保持专注", "bǎochí zhuānzhù", "집중력을 유지하다"], ["合理安排", "hélǐ ānpái", "합리적으로 배치하다"], ["控制成本", "kòngzhì chéngběn", "비용을 통제하다"], ["提升效率", "tíshēng xiàolǜ", "효율을 높이다"], ["注重细节", "zhùzhòng xìjié", "디테일을 중시하다"], ["应对变化", "yìngduì biànhuà", "변화에 대응하다"], ["分享观点", "fēnxiǎng guāndiǎn", "관점을 공유하다"], ["调整策略", "tiáozhěng cèlüè", "전략을 조정하다"], ["落实计划", "luòshí jìhuà", "계획을 실행에 옮기다"], ["把握机会", "bǎwò jīhuì", "기회를 포착하다"], ["克服困难", "kèfú kùnnan", "어려움을 극복하다"], ["改善质量", "gǎishàn zhìliàng", "품질을 개선하다"], ["评估风险", "pínggū fēngxiǎn", "위험을 평가하다"], ["拓展思路", "tuòzhǎn sīlù", "사고의 폭을 넓히다"], ["巩固基础", "gǒnggù jīchǔ", "기초를 다지다"], ["及时反馈", "jíshí fǎnkuì", "제때 피드백을 주다"], ["协同合作", "xiétóng hézuò", "서로 협력하다"], ["突破瓶颈", "tūpò píngjǐng", "병목을 돌파하다"], ["稳步推进", "wěnbù tuījìn", "차분히 추진하다"], ["持续学习", "chíxù xuéxí", "꾸준히 학습하다"], ["理清思路", "lǐqīng sīlù", "생각의 흐름을 정리하다"], ["核实数据", "héshí shùjù", "데이터를 사실 확인하다"], ["紧贴需求", "jǐntiē xūqiú", "수요에 밀착하다"], ["赢得口碑", "yíngdé kǒubēi", "좋은 평판을 얻다"], ["兼顾效率", "jiāngù xiàolǜ", "효율을 함께 챙기다"], ["消除误会", "xiāochú wùhuì", "오해를 해소하다"], ["养成节奏", "yǎngchéng jiézòu", "리듬을 습관화하다"], ["反复核对", "fǎnfù héduì", "반복 대조 확인하다"], ["分清主次", "fēnqīng zhǔcì", "중요도를 구분하다"], ["压缩耗时", "yāsuō hàoshí", "소요 시간을 단축하다"], ["从容面对", "cóngróng miànduì", "여유롭게 마주하다"], ["梳理重点", "shūlǐ zhòngdiǎn", "핵심 포인트를 추리다"], ["交叉检验", "jiāochā jiǎnyàn", "교차 검증하다"], ["锁定方向", "suǒdìng fāngxiàng", "방향을 고정하다"], ["打磨细节", "dǎmó xìjié", "세부 완성도를 다듬다"], ["坦诚交流", "tǎnchéng jiāoliú", "솔직하게 교류하다"], ["凝聚共识", "níngjù gòngshí", "뜻을 하나로 모으다"], ["追根溯源", "zhuīgēn sùyuán", "근본 원인을 파고들다"], ["制定对策", "zhìdìng duìcè", "대책을 수립하다"], ["沉淀方法", "chéndiàn fāngfǎ", "노하우를 축적하다"], ["排除干扰", "páichú gānrǎo", "방해 요소를 걷어내다"], ["统筹规划", "tǒngchóu guīhuà", "전체적으로 기획하다"], ["节约预算", "jiéyuē yùsuàn", "예산을 절약하다"], ["加快响应", "jiākuài xiǎngyìng", "응답 속도를 높이다"], ["严把标准", "yánbǎ biāozhǔn", "기준을 엄격히 지키다"], ["灵活应变", "línghuó yìngbiàn", "유연하게 대처하다"], ["阐述立场", "chǎnshù lìchǎng", "입장을 명확히 밝히다"], ["更新假设", "gēngxīn jiǎshè", "가설을 업데이트하다"], ["按时交付", "ànshí jiāofù", "제때 결과물을 전달하다"], ["抢占先机", "qiǎngzhàn xiānjī", "선점을 꾀하다"], ["化解矛盾", "huàjiě máodùn", "갈등을 원만히 풀다"], ["提升口碑", "tíshēng kǒubēi", "평판과 신뢰를 높이다"], ["防范隐患", "fángfàn yǐnhuàn", "잠재 위험을 예방하다"], ["启发思考", "qǐfā sīkǎo", "사고를 자극하다"], ["夯实能力", "hāngshí nénglì", "실력을 탄탄히 다지다"], ["主动汇报", "zhǔdòng huìbào", "선제적으로 공유하다"], ["默契配合", "mòqì pèihé", "호흡 맞춰 협업하다"], ["打破僵局", "dǎpò jiāngjú", "교착 상태를 깨다"], ["有序落地", "yǒuxù luòdì", "질서 있게 안착시키다"], ["迭代升级", "diédài shēngjí", "반복 개선해 업그레이드하다"]];
-  const JA_STEMS = [
-    ['かみ砕いて話す', '쉽게 풀어서 말하다'], ['進捗を確認する', '진척 상황을 확인하다'], ['流れに追いつく', '흐름을 따라잡다'],
-    ['信頼を築く', '신뢰를 쌓다'], ['長短を比較する', '장단점을 비교하다'], ['手間を減らす', '번거로움을 줄이다'],
-    ['習慣を続ける', '습관을 이어가다'], ['念入りに確認する', '꼼꼼히 확인하다'], ['優先順位を決める', '우선순위를 정하다'],
-    ['手順を整える', '절차를 정리하다'], ['変化に適応する', '변화에 적응하다'], ['振り返って学ぶ', '되돌아보며 배우다'],
-    ['丁寧に検証する', '정성껏 검증하다']
-  ];
-  const ES_STEMS = [
-    ['explicar paso a paso', '단계별로 설명하다'], ['dar seguimiento a', '후속 점검하다'], ['seguir el ritmo de', '속도를 따라가다'],
-    ['generar confianza en', '신뢰를 쌓다'], ['evaluar ventajas de', '장점을 평가하다'], ['reducir fricción en', '마찰을 줄이다'],
-    ['mantener el hábito de', '습관을 유지하다'], ['verificar dos veces', '두 번 확인하다'], ['priorizar mejor', '우선순위를 정하다'],
-    ['simplificar procesos', '절차를 단순화하다'], ['adaptarse rápido a', '빠르게 적응하다'], ['reflexionar sobre', '되돌아보다'],
-    ['comprobar datos de', '데이터를 검증하다']
-  ];
+  const JA_STEMS = [["かみ砕いて話す", "쉽게 풀어서 말하다"], ["進捗を確認する", "진척 상황을 확인하다"], ["流れに追いつく", "흐름을 따라잡다"], ["信頼を築く", "신뢰를 쌓다"], ["長短を比較する", "장단점을 비교하다"], ["手間を減らす", "번거로움을 줄이다"], ["習慣を続ける", "습관을 이어가다"], ["念入りに確認する", "꼼꼼히 확인하다"], ["優先順位を決める", "우선순위를 정하다"], ["手順を整える", "절차를 정리하다"], ["変化に適応する", "변화에 적응하다"], ["振り返って学ぶ", "되돌아보며 배우다"], ["丁寧に検証する", "정성껏 검증하다"], ["目標を明確にする", "목표를 명확히 하다"], ["体験を最適化する", "경험을 최적화하다"], ["意見をすり合わせる", "의견을 조율하다"], ["合意を形成する", "합의를 이루다"], ["原因を掘り下げる", "원인을 파고들다"], ["解決策を提案する", "해결책을 제안하다"], ["経験を積み重ねる", "경험을 쌓아가다"], ["集中力を保つ", "집중력을 유지하다"], ["日程を調整する", "일정을 조정하다"], ["費用を抑える", "비용을 절감하다"], ["効率を高める", "효율을 높이다"], ["細部にこだわる", "디테일에 신경 쓰다"], ["状況に対応する", "상황에 대응하다"], ["視点を共有する", "관점을 공유하다"], ["方針を見直す", "방침을 재점검하다"], ["計画を実行する", "계획을 실행하다"], ["機会を活かす", "기회를 살리다"], ["困難を乗り越える", "어려움을 극복하다"], ["品質を高める", "품질을 높이다"], ["リスクを見積もる", "리스크를 가늠하다"], ["視野を広げる", "시야를 넓히다"], ["基礎を固める", "기초를 다지다"], ["素早く反応する", "빠르게 반응하다"], ["連携を強める", "협력을 강화하다"], ["課題を解決する", "과제를 해결하다"], ["着実に進める", "착실히 진행하다"], ["学びを定着させる", "배움을 정착시키다"]];
+  const ES_STEMS = [["explicar paso a paso", "단계별로 설명하다"], ["dar seguimiento a", "후속 점검하다"], ["seguir el ritmo de", "속도를 따라가다"], ["generar confianza en", "신뢰를 쌓다"], ["evaluar ventajas de", "장점을 평가하다"], ["reducir fricción en", "마찰을 줄이다"], ["mantener el hábito de", "습관을 유지하다"], ["verificar dos veces", "두 번 확인하다"], ["priorizar mejor", "우선순위를 정하다"], ["simplificar procesos", "절차를 단순화하다"], ["adaptarse rápido a", "빠르게 적응하다"], ["reflexionar sobre", "되돌아보다"], ["comprobar datos de", "데이터를 검증하다"], ["definir metas claras", "분명한 목표를 세우다"], ["mejorar la experiencia", "경험을 개선하다"], ["comunicar con claridad", "명확히 소통하다"], ["llegar a un acuerdo", "합의에 도달하다"], ["analizar la causa", "원인을 분석하다"], ["proponer una solución", "해결책을 제안하다"], ["acumular experiencia", "경험을 쌓다"], ["mantener el enfoque", "집중력을 유지하다"], ["ajustar el horario", "일정을 조율하다"], ["controlar los gastos", "비용을 관리하다"], ["elevar la eficiencia", "효율을 높이다"], ["cuidar los detalles", "세부 사항을 챙기다"], ["reaccionar al cambio", "변화에 대응하다"], ["compartir puntos de vista", "관점을 공유하다"], ["revisar la estrategia", "전략을 점검하다"], ["poner en marcha", "실행에 옮기다"], ["aprovechar la ocasión", "기회를 살리다"], ["superar el obstáculo", "장애물을 넘다"], ["subir la calidad", "품질을 높이다"], ["medir el riesgo", "위험을 측정하다"], ["ampliar la perspectiva", "시야를 넓히다"], ["reforzar la base", "기초를 탄탄히 하다"], ["responder a tiempo", "제때 응답하다"], ["trabajar en equipo", "팀워크로 협업하다"], ["romper el bloqueo", "정체를 돌파하다"], ["avanzar con calma", "차분히 전진하다"], ["consolidar lo aprendido", "배운 것을 다지다"]];
+
+
+  // === Phase 5.51: Disjoint Full-Cycle Chunk Permutation Scheduler ===
+  function pkosHashStr551_(str) {
+    let h = 2166136261 >>> 0;
+    const s = String(str || '');
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+  function pkosEpochDay551_(dateStr) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dateStr || ''));
+    const y = m ? parseInt(m[1], 10) : 2026;
+    const mo = m ? parseInt(m[2], 10) : 12;
+    const d = m ? parseInt(m[3], 10) : 24;
+    return Math.floor(Date.UTC(y, mo - 1, d) / 86400000);
+  }
+  function pkosSeededPerm551_(len, seedNum) {
+    const arr = Array.from({ length: len }, (_, i) => i);
+    let s = (seedNum >>> 0) || 1;
+    for (let i = len - 1; i > 0; i--) {
+      s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+      const j = s % (i + 1);
+      const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function pkosDisjointSlice551_(pool, dateStr, pageSize, salt) {
+    if (!Array.isArray(pool) || pool.length === 0) return [];
+    const sz = Math.max(1, Math.min(pool.length, pageSize || 1));
+    const totalPages = Math.max(1, Math.floor(pool.length / sz));
+    const dayIdx = pkosEpochDay551_(dateStr);
+    const cycle = Math.floor(dayIdx / totalPages);
+    const pageInCycle = ((dayIdx % totalPages) + totalPages) % totalPages;
+    const seed = pkosHashStr551_(String(salt || 'pkos') + '|c' + cycle);
+    const perm = pkosSeededPerm551_(pool.length, seed);
+    const start = pageInCycle * sz;
+    const out = [];
+    for (let i = 0; i < sz; i++) out.push(pool[perm[start + i]]);
+    return out;
+  }
+  window.PKOS_DISJOINT_CYCLE_551 = {
+    epochDay: pkosEpochDay551_,
+    perm: pkosSeededPerm551_,
+    slice: pkosDisjointSlice551_
+  };
 
   function hashDate461_(d) {
     return String(d || (window.getKstToday481_ ? window.getKstToday481_() : new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10))).split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) & 0xffff, 7);
@@ -26582,43 +26973,46 @@ function viewCrossIndustry() {
       ja: ['JLPT N5 · JPT 350', 'JLPT N3 · JPT 550', 'JLPT N2 · JPT 700', 'JLPT N1 · JPT 850+'],
       es: ['DELE A1 · FLEX 1C', 'DELE B1 · FLEX 2B', 'DELE B2 · FLEX 2A', 'DELE C1 · FLEX 3A']
     };
-    const synAnt = {
-      en: [['clarify', 'explain clearly'], ['complicate', 'ignore']],
-      zh: [['明确说明', '清晰表达'], ['含糊其辞', '敷衍跳过']],
-      ja: [['分かりやすく伝える', '整理して話す'], ['曖昧にする', '先延ばしにする']],
-      es: [['aclarar con ejemplos', 'resumir bien'], ['confundir el punto', 'evitar el tema']]
-    };
-
+    // Phase 5.51: Genuine per-term synonyms/antonyms (never stamp one fake string on all cards!)
+    const synAntEnMap551 = {"break down": [["unpack", "analyze"], ["gloss over", "obscure"]], "follow up on": [["check back on", "track"], ["drop", "neglect"]], "keep pace with": [["keep up with", "match"], ["fall behind", "lag"]], "build trust in": [["earn confidence in", "rely on"], ["undermine", "doubt"]], "weigh trade-offs of": [["balance pros and cons", "assess"], ["decide blindly", "ignore risks"]], "cut friction in": [["smooth out", "ease"], ["complicate", "slow down"]], "stay consistent with": [["stick to", "maintain"], ["waver from", "abandon"]], "double-check": [["re-verify", "cross-check"], ["assume", "skip review"]], "prioritize": [["put first", "rank"], ["deprioritize", "postpone"]], "streamline": [["simplify", "optimize"], ["bloat", "overcomplicate"]], "adapt quickly to": [["adjust smoothly to", "pivot to"], ["resist", "freeze on"]], "reflect on": [["look back on", "review"], ["dismiss", "move on blindly"]], "verify results of": [["confirm", "validate"], ["take on faith", "guess"]], "map out": [["outline", "chart"], ["improvise blindly", "scatter"]], "circle back to": [["revisit", "return to"], ["bury", "forget"]], "set boundaries on": [["limit", "define scope"], ["let sprawl", "overcommit"]], "trim excess from": [["pare down", "prune"], ["pad", "inflate"]], "rally support for": [["gather backing for", "build buy-in"], ["alienate", "isolate"]], "flag early risks in": [["spot warnings in", "surface"], ["hide", "overlook"]], "validate assumptions about": [["test", "verify"], ["presume", "guess"]], "compare notes on": [["sync up on", "debrief"], ["work in silos", "withhold"]], "lock in habits for": [["anchor", "cement"], ["break", "skip"]], "bridge the gap in": [["close the gap", "connect"], ["widen", "divide"]], "keep tabs on": [["monitor", "watch closely"], ["lose track of", "ignore"]], "test small bets on": [["pilot", "experiment with"], ["go all-in blindly", "stall"]], "step back from": [["zoom out from", "detach from"], ["obsess over", "tunnel-vision"]], "clarify expectations for": [["spell out", "align on"], ["leave vague", "blur"]], "spot patterns across": [["detect trends", "recognize"], ["miss signals", "ignore"]], "narrow down options for": [["shortlist", "filter"], ["sprawl", "expand endlessly"]], "document lessons from": [["record takeaways", "log"], ["forget", "discard"]], "reset priorities around": [["refocus on", "re-order"], ["drift", "scatter"]], "check blind spots in": [["audit gaps in", "review"], ["assume perfection", "overlook"]], "align schedules with": [["coordinate with", "sync"], ["conflict with", "clash"]], "scale back noise in": [["mute distractions", "declutter"], ["amplify clutter", "overload"]], "pinpoint bottlenecks in": [["locate blockers", "diagnose"], ["mask", "guess"]], "frame questions around": [["angle", "center"], ["ramble around", "muddle"]], "trade speed for quality in": [["prioritize craft over haste", "slow down"], ["rush carelessly", "cut corners"]], "sustain momentum on": [["keep rolling on", "maintain pace"], ["lose steam", "stall"]], "revisit decisions on": [["re-evaluate", "reconsider"], ["lock rigidly", "ignore"]], "simplify workflows for": [["uncomplicate", "trim steps"], ["add red tape", "complicate"]], "audit outcomes of": [["inspect results", "measure"], ["skip checks", "guess"]], "balance effort against": [["weigh ROI on", "proportion"], ["over-invest blindly", "neglect"]]};
     const seen461 = { en: new Set(), zh: new Set(), ja: new Set(), es: new Set() };
     const normHead461 = (s) => String(s || '').toLowerCase().trim().replace(/\s+/g, ' ');
-    const maxLen461 = Math.max(EN_STEMS.length, ZH_STEMS.length, JA_STEMS.length, ES_STEMS.length);
+
+    // Disjoint full-cycle slices per language: 0 consecutive-day overlap within each cycle!
+    const enBatch = pkosDisjointSlice551_(EN_STEMS, d, 14, 'opic4-en');
+    const zhBatch = pkosDisjointSlice551_(ZH_STEMS, d, 16, 'opic4-zh');
+    const jaBatch = pkosDisjointSlice551_(JA_STEMS, d, 10, 'opic4-ja');
+    const esBatch = pkosDisjointSlice551_(ES_STEMS, d, 10, 'opic4-es');
+    const imgPerm = pkosSeededPerm551_(IMG_POOL_461.length, pkosHashStr551_('img|' + d));
+    const pickImg551 = (idx) => IMG_POOL_461[imgPerm[idx % imgPerm.length]];
+
+    const maxLen461 = Math.max(enBatch.length, zhBatch.length, jaBatch.length, esBatch.length);
     for (let i = 0; i < maxLen461; i++) {
       const th = themes[i % themes.length];
       const lvIdx = i % 4;
       const lv = LEVELS_461[lvIdx];
       const isArt = (i % 3 === 0);
-      const img = IMG_POOL_461[(i + seed) % IMG_POOL_461.length];
 
-      // EN (strictly unique, no fake #N suffix)
-      if (i < EN_STEMS.length) {
-        const es = EN_STEMS[(i + seed) % EN_STEMS.length];
+      // EN (disjoint full-cycle + genuine per-term syn/ant)
+      if (i < enBatch.length) {
+        const es = enBatch[i];
         const nk = normHead461(es);
         if (nk && !seen461.en.has(nk)) {
           seen461.en.add(nk);
+          const sa = synAntEnMap551[nk] || null;
           items.push({
             id: `o4-${dayTag}-en-${seen461.en.size}`, date: d, lang: 'en', tts: 'en-US', level: lv, isArt, theme: th,
             term: es,
             ko: `${th} 주제에서 "${es}" 표현을 자연스럽게 말하기`,
             ex: `On ${d}, I try to ${es} the ${th} issue with one clear example.`,
             exKo: `${d} 기준, ${th} 이슈를 명확한 사례 하나로 "${es}" 방식으로 설명합니다.`,
-            syn: synAnt.en[0], ant: synAnt.en[1], exam: examMap.en[lvIdx], img
+            syn: sa ? sa[0] : null, ant: sa ? sa[1] : null, exam: examMap.en[lvIdx], img: pickImg551(i)
           });
         }
       }
-      // ZH (strictly unique, no fake #N suffix)
-      if (i < ZH_STEMS.length) {
-        const dayParity462 = (parseInt(String(d).slice(-2), 10) || 0) % 2;
-        const zs = ZH_STEMS[(dayParity462 * Math.floor(ZH_STEMS.length / 2) + i) % ZH_STEMS.length];
+      // ZH (disjoint full-cycle; omit syn/ant rather than stamping fake placeholders)
+      if (i < zhBatch.length) {
+        const zs = zhBatch[i];
         const nk = normHead461(zs[0]);
         if (nk && !seen461.zh.has(nk)) {
           seen461.zh.add(nk);
@@ -26628,13 +27022,13 @@ function viewCrossIndustry() {
             ko: `${th}: ${zs[2]}`,
             ex: `${d} 我们围绕${th}话题练习"${zs[0]}"。`,
             exKo: `${d}에는 ${th} 주제로 "${zs[2]}" 표현을 연습합니다.`,
-            syn: synAnt.zh[0], ant: synAnt.zh[1], exam: examMap.zh[lvIdx], img: IMG_POOL_461[(i + seed + 3) % IMG_POOL_461.length]
+            syn: null, ant: null, exam: examMap.zh[lvIdx], img: pickImg551(i + 3)
           });
         }
       }
-      // JA (strictly unique, no fake #N suffix)
-      if (i < JA_STEMS.length) {
-        const js = JA_STEMS[(i + seed) % JA_STEMS.length];
+      // JA (disjoint full-cycle)
+      if (i < jaBatch.length) {
+        const js = jaBatch[i];
         const nk = normHead461(js[0]);
         if (nk && !seen461.ja.has(nk)) {
           seen461.ja.add(nk);
@@ -26644,13 +27038,13 @@ function viewCrossIndustry() {
             ko: `${th}: ${js[1]}`,
             ex: `${d}は${th}について「${js[0]}」ことを意識します。`,
             exKo: `${d}에는 ${th}에 관해 "${js[1]}"는 점을 의식합니다.`,
-            syn: synAnt.ja[0], ant: synAnt.ja[1], exam: examMap.ja[lvIdx], img: IMG_POOL_461[(i + seed + 5) % IMG_POOL_461.length]
+            syn: null, ant: null, exam: examMap.ja[lvIdx], img: pickImg551(i + 6)
           });
         }
       }
-      // ES (strictly unique, no fake #N suffix)
-      if (i < ES_STEMS.length) {
-        const ss = ES_STEMS[(i + seed) % ES_STEMS.length];
+      // ES (disjoint full-cycle)
+      if (i < esBatch.length) {
+        const ss = esBatch[i];
         const nk = normHead461(ss[0]);
         if (nk && !seen461.es.has(nk)) {
           seen461.es.add(nk);
@@ -26660,12 +27054,12 @@ function viewCrossIndustry() {
             ko: `${th}: ${ss[1]}`,
             ex: `El ${d} practicamos "${ss[0]}" sobre ${th}.`,
             exKo: `${d}에는 ${th} 주제로 "${ss[1]}" 표현을 연습합니다.`,
-            syn: synAnt.es[0], ant: synAnt.es[1], exam: examMap.es[lvIdx], img: IMG_POOL_461[(i + seed + 7) % IMG_POOL_461.length]
+            syn: null, ant: null, exam: examMap.es[lvIdx], img: pickImg551(i + 9)
           });
         }
       }
     }
-    return items; // Phase 5.43: 100% unique items only (no fake #N suffix)
+    return items; // Phase 5.51: disjoint full-cycle rotation + zero fake syn/ant
   }
   window.__PKOS_BUILD_OPIC4_DECK_461__ = buildOpic4Deck461_;
 
@@ -27677,6 +28071,30 @@ function viewCrossIndustry() {
     if (Array.isArray(map456[d]) && map456[d].length >= 6) {
       return map456[d].slice(0, 6);
     }
+    const TOPIC_IMGS_548D = {
+      'inference elasticity': 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=560&q=68',
+      'yield compression': 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=560&q=68',
+      'thermal envelope': 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=560&q=68',
+      'grid curtailment': 'https://images.unsplash.com/photo-1509391366360-2e959784a276?w=560&q=68',
+      'demand shaping': 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=560&q=68',
+      'service recovery': 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=560&q=68',
+      'basket depth': 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=560&q=68',
+      'inventory velocity': 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=560&q=68',
+      'prompt governance': 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=560&q=68',
+      'capital discipline': 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=560&q=68',
+      'pricing elasticity': 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=560&q=68',
+      'edge caching': 'https://images.unsplash.com/photo-1544197151-b927da7c48b6?w=560&q=68',
+      'supply resilience': 'https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?w=560&q=68',
+      'margin bridge': 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=560&q=68',
+      'cohort retention': 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=560&q=68',
+      'contractual moat': 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=560&q=68',
+      'data lineage': 'https://images.unsplash.com/photo-1518186285589-2f7649de83e0?w=560&q=68',
+      'peak shaving': 'https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=560&q=68',
+      'channel mix': 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=560&q=68',
+      'decision latency': 'https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=560&q=68'
+    };
+    const FALLBACK_POOL_548D = Object.values(TOPIC_IMGS_548D);
+    const usedImgs548d = new Set();
     const dayNum = parseInt(d.replace(/-/g, ''), 10) || 20261223;
     const baseIdx = Math.abs(dayNum - 20261223);
     const out = [];
@@ -27684,6 +28102,12 @@ function viewCrossIndustry() {
       const p = FUTURE_POOL_EN_468[(baseIdx * 6 + i) % FUTURE_POOL_EN_468.length];
       const termKey = p[0] + ' (' + d.slice(5) + ')';
       const island = ISLANDS_468[i % ISLANDS_468.length];
+      let imgUrl = TOPIC_IMGS_548D[p[0]] || FALLBACK_POOL_548D[(baseIdx + i) % FALLBACK_POOL_548D.length];
+      if (usedImgs548d.has(imgUrl)) {
+        const alt = FALLBACK_POOL_548D.find(u => !usedImgs548d.has(u));
+        if (alt) imgUrl = alt;
+      }
+      usedImgs548d.add(imgUrl);
       out.push({
         id: 'ff-fut-' + d + '-' + i,
         island: island,
@@ -27693,7 +28117,7 @@ function viewCrossIndustry() {
         ko: p[2],
         orig: d + ' briefing highlights ' + p[0] + ' across ' + island + ' decisions.',
         ex: 'On ' + d + ', teams track ' + p[0] + ' to protect execution quality.',
-        img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=560&q=68'
+        img: imgUrl
       });
     }
     return out;
@@ -28117,7 +28541,7 @@ function viewCrossIndustry() {
       <div class="op471-card" translate="no" data-i18n-skip="true">
         <strong>${esc471_(p.cat)} · ${esc471_(p.level)}</strong>
         <div class="op471-en-line" data-opic-orig="en">EN: ${esc471_(p.en)}</div>
-        <div class="op471-zh-line" data-opic-orig="zh">ZH: <ruby>${esc471_(p.zh)}<rt>${esc471_(p.py)}</rt></ruby></div>
+        <div class="op471-zh-line" data-opic-orig="zh"><span class="op471-lang-tag">ZH:</span><span class="op471-zh-ruby"><ruby>${esc471_(p.zh)}<rt>${esc471_(p.py)}</rt></ruby></span></div>
         <div class="op471-ja-line" data-opic-orig="ja">JA: ${esc471_(p.ja)}</div>
         <div class="op471-es-line" data-opic-orig="es">ES: ${esc471_(p.es)}</div>
       </div>`).join('');
@@ -29183,6 +29607,27 @@ function viewCrossIndustry() {
     ['취업 · 면접 준비', '중상급', 'I practice concise stories instead of memorizing scripts.', '我练习简短故事，而不是死背稿子。', 'Wǒ liànxí jiǎnduǎn gùshi, bù sǐbèi gǎozi.', '丸暗記ではなく短い実体験で練習します。', 'Practico historias breves en vez de memorizar guiones.'],
     ['가구 · 공간 정리', '기초', 'Simple wooden shelves make the room feel wider.', '简洁的木质书架让房间看起来更宽敞。', 'Jiǎnjié mù shūjià ràng fángjiān gèng kuānchǎng.', 'シンプルな木製の棚で部屋が広く感じます。', 'Estantes de madera simples hacen el cuarto más amplio.'],
     ['고급 · 메타 인사이트', '고급', 'Steady reflection turns everyday moments into fluency.', '持续复盘能把日常片段转化为流利度。', 'Chíxù fùpán bǎ rìcháng biàn chéng liúlìdù.', '振り返りの習慣が日常会話を流暢さに変えます。', 'La reflexión constante convierte lo diario en fluidez.']
+,
+    ["취향 · 음식 설명", "기초", "I usually crave something warm and savory on rainy days.", "下雨天我通常想吃点热乎咸香的东西。", "Xiàyǔtiān wǒ tōngcháng xiǎng chī diǎn rèhu xiánxiāng de dōngxi.", "雨の日は温かくて塩気のあるものが食べたくなります。", "En días lluviosos suelo antojar algo caliente y salado."],
+    ["여행 · 숙소 체크인", "중급", "Is there any chance we could check in an hour early?", "我们能提前一小时办理入住吗？", "Wǒmen néng tíqián yī xiǎoshí bànlǐ rùzhù ma?", "1時間早めにチェックインできますか？", "¿Hay posibilidad de hacer el check-in una hora antes?"],
+    ["롤플레이 · 예약 변경", "중급", "I need to adjust the headcount from two to four.", "我想把人数从两位改成四位。", "Wǒ xiǎng bǎ rénshù cóng liǎng wèi gǎichéng sì wèi.", "人数を2名から4名に変更したいのですが。", "Necesito cambiar la reserva de dos a cuatro personas."],
+    ["집안 · 주말 루틴", "기초", "Sunday afternoons are reserved for laundry and meal prep.", "周日下午我专门用来洗衣服和备餐。", "Zhōurì xiàwǔ wǒ zhuānmén yònglái xǐ yīfu hé bèicān.", "日曜の午後は洗濯と作り置きに充てています。", "Los domingos por la tarde lavo ropa y preparo comidas."],
+    ["운동 · 회복 습관", "중급", "Ten minutes of foam rolling saves my legs the next morning.", "十分钟泡沫轴放松能让我第二天腿不酸。", "Shí fēnzhōng pàomòzhóu fàngsōng ràng wǒ dì èr tiān tuǐ bù suān.", "10分のストレッチで翌朝の脚が楽になります。", "Diez minutos de estiramiento alivian las piernas al día siguiente."],
+    ["직장 · 회의 요약", "중상급", "Let us wrap up with clear owners and next Friday deadlines.", "我们用明确负责人和下周五截止时间来收尾吧。", "Wǒmen yòng míngquè fùzérén hé xià zhōuwǔ jiézhǐ lái shōuwěi ba.", "担当者と来週金曜の期限を確認して締めましょう。", "Cerremos definiendo responsables y plazos para el próximo viernes."],
+    ["기술 · 앱 활용", "기초", "This app turns messy voice notes into clean bullet points.", "这个应用能把凌乱的语音整理成清晰要点。", "Zhège yìngyòng néng bǎ yǔyīn zhěnglǐ chéng qīngxī yàodiǎn.", "このアプリは音声メモを箇条書きに整理してくれます。", "Esta app convierte notas de voz en puntos claros."],
+    ["필러 · 잠시 멈춤", "기초", "Give me just a moment to put that into words.", "请给我一秒钟整理一下说法。", "Qǐng gěi wǒ yī miǎozhōng zhěnglǐ yīxià shuōfǎ.", "うまく言葉にするので少しだけ待ってください。", "Dame un segundo para decirlo con mejores palabras."],
+    ["비교 · 도시 vs 교외", "중상급", "Downtown feels lively, yet the suburbs let you breathe easier.", "市中心很热闹，但郊区住起来更轻松。", "Shìzhōngxīn hěn rènào, dàn jiāoqū zhù qǐlái gèng qīngsōng.", "都心は賑やかですが、郊外の方が落ち着いて暮らせます。", "El centro es vibrante, pero las afueras se sienten más tranquilas."],
+    ["교통 · 지연 대응", "중급", "The bus ran twenty minutes late, so I caught the subway instead.", "公交晚点了二十分钟，我就改坐地铁了。", "Gōngjiāo wǎndiǎnle èrshí fēnzhōng, wǒ gǎi zuò dìtiě le.", "バスが20分遅れたので地下鉄に切り替えました。", "El autobús se retrasó veinte minutos y tomé el metro."],
+    ["쇼핑 · 가격 비교", "중급", "Before buying big items, I compare warranties as well as prices.", "买大件前，除了价格我还会比较保修政策。", "Mǎi dàjiàn qián, chúle jiàgé wǒ hái bǐjiào bǎoxiū.", "大きな買い物では価格だけでなく保証も比べます。", "Antes de comprar algo grande comparo precio y garantía."],
+    ["감정 · 뿌듯함", "기초", "Finishing a tough task before noon feels so refreshing.", "中午前完成难题的感觉特别清爽。", "Zhōngwǔ qián wánchéng nántí gǎnjué tèbié qīngshuǎng.", "正午前に難しい仕事を終えると本当にすっきりします。", "Terminar una tarea difícil antes del mediodía se siente genial."],
+    ["건강 · 수면 관리", "중급", "Keeping my phone outside the bedroom improved my sleep quality.", "把手机放在卧室外面明显提高了睡眠质量。", "Bǎ shǒujī fàng wòshì wàimiàn tígāole shuìmián zhìliàng.", "スマホを寝室の外に置いたら睡眠の質が上がりました。", "Dejar el móvil fuera del cuarto mejoró mi descanso."],
+    ["환경 · 재활용", "기초", "Rinsing containers first makes recycling much easier for everyone.", "先冲洗一下容器会让大家的回收分类方便很多。", "Xiān chōngxǐ róngqì ràng huíshōu fēnlèi fāngbiàn hěn duō.", "先に容器を軽く洗うだけで分別がぐっと楽になります。", "Enjuagar los envases facilita mucho el reciclaje."],
+    ["이웃 · 첫인사", "기초", "When we moved in, we dropped off fruit for the neighbors.", "搬家时我们给邻居送了一点水果打招呼。", "Bānjiā shí wǒmen gěi línjū sòngle shuǐguǒ dǎ zhāohu.", "引っ越しの時、ご近所に果物を渡して挨拶しました。", "Al mudarnos llevamos fruta para saludar a los vecinos."],
+    ["은행 · 카드 분실", "중상급", "I misplaced my debit card — could you freeze it right away?", "我的借记卡找不到了，能马上先冻结吗？", "Wǒ de jièjìkǎ zhǎobudào le, néng mǎshàng dòngjié ma?", "デビットカードを失くしたので今すぐ止めてもらえますか？", "Perdí mi tarjeta de débito, ¿pueden bloquearla ahora?"],
+    ["음악 · 콘서트 경험", "중급", "Hearing the crowd sing along gave me instant goosebumps.", "听到全场一起合唱时，我瞬间起了鸡皮疙瘩。", "Tīngdào quánchǎng héchàng wǒ shùnjiān qǐle jīpí gēda.", "会場全員の合唱を聴いて思わず鳥肌が立ちました。", "Oír al público cantar junto me puso la piel de gallina."],
+    ["학습 · 복습 팁", "중상급", "Saying one example out loud beats rereading the page five times.", "大声说出一个例句比默读五遍更有用。", "Dàshēng shuō chū yīgè lìjù bǐ mòdú wǔ biàn gèng yǒuyòng.", "5回黙読するより1文を声に出す方が定着します。", "Decir un ejemplo en voz alta supera releer cinco veces."],
+    ["문제 해결 · 고장", "중급", "The heater stopped blowing warm air, so I reset the breaker.", "暖气不出热风了，我就先重启了空气开关。", "Nuǎnqì bù chū rèfēng le, wǒ chóngqǐle kāiguān.", "暖房から温風が出ないのでブレーカーを入れ直しました。", "La calefacción dejó de calentar y reinicié el interruptor."],
+    ["고급 · 균형 잡힌 시각", "고급", "True convenience saves time without taking away human warmth.", "真正的便利既节省时间，又不失人情味。", "Zhēnzhèng de biànlì jì shěngshí yòu bù shī rénqíngwèi.", "本当の便利さとは、人の温かみを残したまま時短することです。", "La verdadera comodidad ahorra tiempo sin perder calidez humana."]
   ];
 
   // Exact mapping for 12/17, 12/18, 12/20, 12/22 to guarantee 0 overlap!
@@ -29194,16 +29639,11 @@ function viewCrossIndustry() {
   };
 
   function getPatternsForDate473_(dateStr) {
-    const d = String(dateStr || '2026-12-23');
-    let blockIdx;
-    if (Object.prototype.hasOwnProperty.call(DAY_BLOCK_MAP_473, d)) {
-      blockIdx = DAY_BLOCK_MAP_473[d];
-    } else {
-      const n = parseInt(d.replace(/-/g, ''), 10) || 0;
-      blockIdx = n % 4;
-    }
-    const start = blockIdx * 10;
-    return PATTERN_POOL_473.slice(start, start + 10).map((row, i) => ({
+    const d = String(dateStr || '2026-12-24');
+    const slice = (typeof pkosDisjointSlice551_ === 'function')
+      ? pkosDisjointSlice551_(PATTERN_POOL_473, d, 6, 'pat473-bank')
+      : PATTERN_POOL_473.slice(0, 6);
+    return slice.map((row, i) => ({
       id: `op473-${d}-${i}`,
       cat: row[0], level: row[1], en: row[2], zh: row[3], py: row[4], ja: row[5], es: row[6]
     }));
@@ -29363,13 +29803,23 @@ function viewCrossIndustry() {
     const dayNum = parseInt(String(selDate).replace(/-/g, ''), 10) || 20261223;
     const todayTopics = [0, 1, 2, 3].map(i => surveyTopics[(dayNum + i * 3) % surveyTopics.length]);
 
+    const _patKeys551 = [];
+    let _pPre551 = 0, _pSrs551 = 0, _pRep551 = 0;
     const cardsHtml = patterns.map(p => {
       const lvDisp = (dict.lv && dict.lv[p.level]) || p.level;
+      const _pk = 'pat473:' + String(p.en || '').toLowerCase().trim();
+      _patKeys551.push(_pk);
+      const _st = (typeof pkosClassify551_ === 'function')
+        ? pkosClassify551_(_pk, selDate, {})
+        : { bucket: 'preview', kind: 'cycle-new', cls: 'pkos551-badge-cycle-new', label: '예습 · 상시 풀 (첫 차례)', reason: String(selDate).slice(5).replace('-', '/') + ' 순환 배정' };
+      if (_st.kind === 'srs-review') _pSrs551++;
+      else if (_st.kind === 'prior-repeat') _pRep551++;
+      else _pPre551++;
       return `
-        <div class="op471-card" data-op473-id="${esc473_(p.id)}" translate="no" data-i18n-skip="true">
-          <div class="op473-card-meta"><strong>${lang === 'ko' ? esc473_(p.cat) : esc473_(lvDisp)}</strong></div>
+        <div class="op471-card" data-op473-id="${esc473_(p.id)}" data-pkos-bucket="${_st.bucket}" data-pkos-kind="${_st.kind}" translate="no" data-i18n-skip="true">
+          <div class="op473-card-meta"><strong>${lang === 'ko' ? esc473_(p.cat) : esc473_(lvDisp)}</strong> <span class="o475-badge ${_st.cls} pkos551-inline-chip" title="${esc473_(_st.reason)}">${esc473_(_st.label)}</span></div>
           <div class="op471-en-line" data-opic-orig="en">EN: ${esc473_(p.en)}</div>
-          <div class="op471-zh-line" data-opic-orig="zh">ZH: <ruby>${esc473_(p.zh)}<rt>${esc473_(p.py)}</rt></ruby></div>
+          <div class="op471-zh-line" data-opic-orig="zh"><span class="op471-lang-tag">ZH:</span><span class="op471-zh-ruby"><ruby>${esc473_(p.zh)}<rt>${esc473_(p.py)}</rt></ruby></span></div>
           <div class="op471-ja-line" data-opic-orig="ja">JA: ${esc473_(p.ja)}</div>
           <div class="op471-es-line" data-opic-orig="es">ES: ${esc473_(p.es)}</div>
         </div>`;
@@ -29378,8 +29828,26 @@ function viewCrossIndustry() {
     box.innerHTML = `
       <div><strong class="op473-bank-title">${esc473_(dict.bankTitle)}</strong> (<strong>${esc473_(selDate)}</strong>) · <span class="op473-bank-sub">${esc473_(dict.bankSub)}</span></div>
       <div style="margin-top:4px;opacity:.9;"><span class="op473-survey-lbl">${esc473_(dict.surveyLabel)}</span>: <strong>${esc473_(todayTopics.join(' · '))}</strong></div>
-      <div class="op471-grid">${cardsHtml}</div>
+      <div class="pkos551-mode-bar" id="op551ModeBar" style="margin:6px 0 8px;">
+        <button type="button" class="pkos551-mode-pill is-active" data-pkos551-pfilter="all">전체 (${patterns.length})</button>
+        <button type="button" class="pkos551-mode-pill" data-pkos551-pfilter="preview">예습용 · 새 표현 (${_pPre551})</button>
+        <button type="button" class="pkos551-mode-pill" data-pkos551-pfilter="review">복습용 · SRS (${_pSrs551 + _pRep551})</button>
+      </div>
+      <div class="op471-grid" id="op551Grid">${cardsHtml}</div>
     `;
+    if (typeof pkosRecordSeen551_ === 'function') pkosRecordSeen551_(_patKeys551, selDate);
+    const _pb551 = box.querySelector('#op551ModeBar');
+    if (_pb551) {
+      _pb551.querySelectorAll('[data-pkos551-pfilter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = btn.getAttribute('data-pkos551-pfilter') || 'all';
+          _pb551.querySelectorAll('[data-pkos551-pfilter]').forEach(x => x.classList.toggle('is-active', x === btn));
+          box.querySelectorAll('#op551Grid .op471-card').forEach(c => {
+            c.hidden = (m !== 'all' && (c.getAttribute('data-pkos-bucket') || 'preview') !== m);
+          });
+        });
+      });
+    }
   }
   window.__PKOS_RENDER_OPIC_PATTERNS_473__ = renderDateDisjointPatternBank473_;
 
@@ -29498,92 +29966,2934 @@ function viewCrossIndustry() {
       exams: 'OPIc IM2~AL · TOEIC Speaking',
       name: { ko: '영어 (OPIc EN)', en: 'English (OPIc EN)', zh: '英语 (OPIc EN)', 'zh-pinyin': 'Yīngyǔ (OPIc EN)', ja: '英語 (OPIc EN)', es: 'Inglés (OPIc EN)' },
       tip: '모음 장단(ship/sheep)·유성/무성 자음·구어체 필러 리듬에 집중하세요.',
-      syn: ['clear point', 'practical example'],
-      ant: ['vague claim', 'off-topic detour']
+      syn: [],
+      ant: []
     },
     zh: {
       tts: 'zh-CN',
       exams: 'OPIc ZH · HSKK · HSK 4~5급 · BCT',
       name: { ko: '중국어 (OPIc ZH)', en: 'Chinese (OPIc ZH)', zh: '中文 (OPIc ZH)', 'zh-pinyin': 'Zhōngwén (OPIc ZH)', ja: '中国語 (OPIc ZH)', es: 'Chino (OPIc ZH)' },
       tip: '4성 높낮이 곡선과 권설음(zh/ch/sh)/설면음(z/c/s)을 구별해 말하세요.',
-      syn: ['清楚表达', '具体说明'],
-      ant: ['含糊其辞', '跑题偏离']
+      syn: [],
+      ant: []
     },
     ja: {
       tts: 'ja-JP',
       exams: 'OPIc JA · SJPT · JLPT N3~N2 · JPT',
       name: { ko: '일본어 (OPIc JA)', en: 'Japanese (OPIc JA)', zh: '日语 (OPIc JA)', 'zh-pinyin': 'Rìyǔ (OPIc JA)', ja: '日本語 (OPIc JA)', es: 'Japonés (OPIc JA)' },
       tip: '장음·촉음(っ) 박자와 です/ます ↔ 반말 전환 감각을 익히세요.',
-      syn: ['はっきり伝える', '具体例を挙げる'],
-      ant: ['曖昧に話す', '話題から外れる']
+      syn: [],
+      ant: []
     },
     es: {
       tts: 'es-ES',
       exams: 'OPIc ES · DELE B1~B2 · FLEX',
       name: { ko: '스페인어 (OPIc ES)', en: 'Spanish (OPIc ES)', zh: '西班牙语 (OPIc ES)', 'zh-pinyin': 'Xībānyáyǔ (OPIc ES)', ja: 'スペイン語 (OPIc ES)', es: 'Español (OPIc ES)' },
       tip: '강세 기호(á/é/í/ó/ú), r/rr 진동, ser vs estar 구분을 의식하세요.',
-      syn: ['idea clara', 'ejemplo concreto'],
-      ant: ['frase vaga', 'desvío del tema']
+      syn: [],
+      ant: []
     }
   };
 
   const MINIMAL_PAIRS_475 = {
-    en: [
-      ['ship', 'sheep', '짧은 /ɪ/ vs 긴 /iː/'],
-      ['live', 'leave', '짧은 /ɪ/ vs 긴 /iː/'],
-      ['light', 'right', '설측음 /l/ vs 권설음 /r/'],
-      ['work', 'walk', '모음 /ɜː/ vs /ɔː/'],
-      ['bit', 'beat', '짧은 /ɪ/ vs 긴 /iː/'],
-      ['bat', 'bad', '무성 /t/ vs 유성 /d/']
+  "en": [
+    [
+      "ship",
+      "sheep",
+      "짧은 /ɪ/ vs 긴 /iː/"
     ],
-    zh: [
-      ['mā', 'má', '1성(평평) vs 2성(상승)', '妈', '麻'],
-      ['mǎ', 'mà', '3성(굴곡) vs 4성(하강)', '马', '骂'],
-      ['shì', 'sì', '권설음 sh vs 설면음 s', '是', '四'],
-      ['zhì', 'zì', '권설음 zh vs 설면음 z', '治', '字'],
-      ['chī', 'cī', '권설음 ch vs 설면음 c', '吃', '呲'],
-      ['mǎi', 'mài', '3성(사다) vs 4성(팔다)', '买', '卖']
+    [
+      "live",
+      "leave",
+      "짧은 /ɪ/ vs 긴 /iː/"
     ],
-    ja: [
-      ['おばさん', 'おばあさん', '단음(이모) vs 장음(할머니)'],
-      ['きて', 'きって', '일반음(와줘) vs 촉음(우표)'],
-      ['こうこう', 'ここ', '장음(고등학교) vs 단음(여기)'],
-      ['びよういん', 'びょういん', '장음(미용실) vs 요음(병원)'],
-      ['ビル', 'ビール', '단음(빌딩) vs 장음(맥주)'],
-      ['さか', 'さが', '청음(언덕) vs 탁음(차이)']
+    [
+      "bit",
+      "beat",
+      "짧은 /ɪ/ vs 긴 /iː/"
     ],
-    es: [
-      ['pero', 'perro', '단일 r(하지만) vs 진동 rr(개)'],
-      ['caro', 'carro', '단일 r(비싼) vs 진동 rr(차)'],
-      ['papa', 'papá', '1음절 강세(감자) vs 2음절(아빠)'],
-      ['esta', 'está', '지시형용사 vs 위치/상태 동사'],
-      ['si', 'sí', '조건(만약) vs 긍정(네)'],
-      ['año', 'ano', 'ñ(해/나이) vs n']
+    [
+      "sit",
+      "seat",
+      "짧은 /ɪ/ vs 긴 /iː/"
+    ],
+    [
+      "fit",
+      "feet",
+      "짧은 /ɪ/ vs 긴 /iː/"
+    ],
+    [
+      "fill",
+      "feel",
+      "짧은 /ɪ/ vs 긴 /iː/"
+    ],
+    [
+      "dip",
+      "deep",
+      "짧은 /ɪ/ vs 긴 /iː/"
+    ],
+    [
+      "hit",
+      "heat",
+      "짧은 /ɪ/ vs 긴 /iː/"
+    ],
+    [
+      "slip",
+      "sleep",
+      "짧은 /ɪ/ vs 긴 /iː/"
+    ],
+    [
+      "grin",
+      "green",
+      "짧은 /ɪ/ vs 긴 /iː/"
+    ],
+    [
+      "pill",
+      "peel",
+      "짧은 /ɪ/ vs 긴 /iː/"
+    ],
+    [
+      "rich",
+      "reach",
+      "짧은 /ɪ/ vs 긴 /iː/"
+    ],
+    [
+      "light",
+      "right",
+      "설측음 /l/ vs 권설음 /r/"
+    ],
+    [
+      "lead",
+      "read",
+      "설측음 /l/ vs 권설음 /r/"
+    ],
+    [
+      "play",
+      "pray",
+      "설측음 /l/ vs 권설음 /r/"
+    ],
+    [
+      "fly",
+      "fry",
+      "설측음 /l/ vs 권설음 /r/"
+    ],
+    [
+      "glass",
+      "grass",
+      "설측음 /l/ vs 권설음 /r/"
+    ],
+    [
+      "lock",
+      "rock",
+      "설측음 /l/ vs 권설음 /r/"
+    ],
+    [
+      "late",
+      "rate",
+      "설측음 /l/ vs 권설음 /r/"
+    ],
+    [
+      "long",
+      "wrong",
+      "설측음 /l/ vs 권설음 /r/"
+    ],
+    [
+      "work",
+      "walk",
+      "모음 /ɜː/ vs /ɔː/"
+    ],
+    [
+      "word",
+      "ward",
+      "모음 /ɜː/ vs /ɔː/"
+    ],
+    [
+      "bird",
+      "board",
+      "모음 /ɜː/ vs /ɔː/"
+    ],
+    [
+      "turn",
+      "torn",
+      "모음 /ɜː/ vs /ɔː/"
+    ],
+    [
+      "bat",
+      "bad",
+      "무성 /t/ vs 유성 /d/"
+    ],
+    [
+      "cap",
+      "cab",
+      "무성 /p/ vs 유성 /b/"
+    ],
+    [
+      "back",
+      "bag",
+      "무성 /k/ vs 유성 /ɡ/"
+    ],
+    [
+      "ice",
+      "eyes",
+      "무성 /s/ vs 유성 /z/"
+    ],
+    [
+      "bus",
+      "buzz",
+      "무성 /s/ vs 유성 /z/"
+    ],
+    [
+      "price",
+      "prize",
+      "무성 /s/ vs 유성 /z/"
+    ],
+    [
+      "fan",
+      "van",
+      "무성 /f/ vs 유성 /v/"
+    ],
+    [
+      "fine",
+      "vine",
+      "무성 /f/ vs 유성 /v/"
+    ],
+    [
+      "pat",
+      "fat",
+      "폐쇄 /p/ vs 마찰 /f/"
+    ],
+    [
+      "coffee",
+      "copy",
+      "마찰 /f/ vs 폐쇄 /p/"
+    ],
+    [
+      "berry",
+      "very",
+      "폐쇄 /b/ vs 마찰 /v/"
+    ],
+    [
+      "vest",
+      "best",
+      "마찰 /v/ vs 폐쇄 /b/"
+    ],
+    [
+      "think",
+      "sink",
+      "치간 /θ/ vs 치경 /s/"
+    ],
+    [
+      "thin",
+      "sin",
+      "치간 /θ/ vs 치경 /s/"
+    ],
+    [
+      "they",
+      "day",
+      "치간 /ð/ vs 폐쇄 /d/"
+    ],
+    [
+      "breathe",
+      "breeze",
+      "치간 /ð/ vs 마찰 /z/"
+    ],
+    [
+      "bat",
+      "bet",
+      "전설 /æ/ vs /e/"
+    ],
+    [
+      "man",
+      "men",
+      "전설 /æ/ vs /e/"
+    ],
+    [
+      "pan",
+      "pen",
+      "전설 /æ/ vs /e/"
+    ],
+    [
+      "bad",
+      "bed",
+      "전설 /æ/ vs /e/"
+    ],
+    [
+      "sad",
+      "said",
+      "전설 /æ/ vs /e/"
+    ],
+    [
+      "land",
+      "lend",
+      "전설 /æ/ vs /e/"
+    ],
+    [
+      "flash",
+      "flesh",
+      "전설 /æ/ vs /e/"
+    ],
+    [
+      "pack",
+      "peck",
+      "전설 /æ/ vs /e/"
+    ],
+    [
+      "full",
+      "fool",
+      "짧은 /ʊ/ vs 긴 /uː/"
+    ],
+    [
+      "pull",
+      "pool",
+      "짧은 /ʊ/ vs 긴 /uː/"
+    ],
+    [
+      "look",
+      "Luke",
+      "짧은 /ʊ/ vs 긴 /uː/"
+    ],
+    [
+      "should",
+      "shoed",
+      "짧은 /ʊ/ vs 긴 /uː/"
+    ],
+    [
+      "cap",
+      "cup",
+      "모음 /æ/ vs /ʌ/"
+    ],
+    [
+      "hat",
+      "hut",
+      "모음 /æ/ vs /ʌ/"
+    ],
+    [
+      "bag",
+      "bug",
+      "모음 /æ/ vs /ʌ/"
+    ],
+    [
+      "ran",
+      "run",
+      "모음 /æ/ vs /ʌ/"
+    ],
+    [
+      "cot",
+      "caught",
+      "모음 /ɑ/ vs /ɔː/"
+    ],
+    [
+      "not",
+      "note",
+      "단모음 /ɑ/ vs 이중 /oʊ/"
+    ],
+    [
+      "hop",
+      "hope",
+      "단모음 /ɑ/ vs 이중 /oʊ/"
+    ],
+    [
+      "rob",
+      "robe",
+      "단모음 /ɑ/ vs 이중 /oʊ/"
+    ],
+    [
+      "mad",
+      "made",
+      "단모음 /æ/ vs 이중 /eɪ/"
+    ],
+    [
+      "plan",
+      "plane",
+      "단모음 /æ/ vs 이중 /eɪ/"
+    ],
+    [
+      "tap",
+      "tape",
+      "단모음 /æ/ vs 이중 /eɪ/"
+    ],
+    [
+      "win",
+      "wing",
+      "치경 /n/ vs 연구개 /ŋ/"
     ]
-  };
+  ],
+  "zh": [
+    [
+      "mā",
+      "má",
+      "1성(평평) vs 2성(상승)",
+      "妈",
+      "麻"
+    ],
+    [
+      "mǎ",
+      "mà",
+      "3성(굴곡) vs 4성(하강)",
+      "马",
+      "骂"
+    ],
+    [
+      "mǎi",
+      "mài",
+      "3성(사다) vs 4성(팔다)",
+      "买",
+      "卖"
+    ],
+    [
+      "shì",
+      "sì",
+      "권설음 sh vs 설면음 s",
+      "是",
+      "四"
+    ],
+    [
+      "zhì",
+      "zì",
+      "권설음 zh vs 설면음 z",
+      "治",
+      "字"
+    ],
+    [
+      "chī",
+      "cī",
+      "권설음 ch vs 설면음 c",
+      "吃",
+      "呲"
+    ],
+    [
+      "bā",
+      "pā",
+      "무기음 b vs 유기음 p",
+      "八",
+      "趴"
+    ],
+    [
+      "dà",
+      "tà",
+      "무기음 d vs 유기음 t",
+      "大",
+      "踏"
+    ],
+    [
+      "gē",
+      "kē",
+      "무기음 g vs 유기음 k",
+      "哥",
+      "科"
+    ],
+    [
+      "jī",
+      "qī",
+      "무기음 j vs 유기음 q",
+      "鸡",
+      "七"
+    ],
+    [
+      "zhī",
+      "chī",
+      "무기음 zh vs 유기음 ch",
+      "知",
+      "吃"
+    ],
+    [
+      "zī",
+      "cī",
+      "무기음 z vs 유기음 c",
+      "资",
+      "呲"
+    ],
+    [
+      "shuì",
+      "suì",
+      "권설음 sh vs 설면음 s",
+      "睡",
+      "岁"
+    ],
+    [
+      "shān",
+      "sān",
+      "권설음 sh vs 설면음 s",
+      "山",
+      "三"
+    ],
+    [
+      "zhǎng",
+      "zǎng",
+      "권설음 zh vs 설면음 z",
+      "长",
+      "脏"
+    ],
+    [
+      "chá",
+      "cá",
+      "권설음 ch vs 설면음 c",
+      "茶",
+      "擦"
+    ],
+    [
+      "shī",
+      "sī",
+      "권설음 sh vs 설면음 s",
+      "师",
+      "思"
+    ],
+    [
+      "zhōu",
+      "zōu",
+      "권설음 zh vs 설면음 z",
+      "周",
+      "邹"
+    ],
+    [
+      "fēng",
+      "fēn",
+      "후비음 -ng vs 전비음 -n",
+      "风",
+      "分"
+    ],
+    [
+      "jīn",
+      "jīng",
+      "전비음 -n vs 후비음 -ng",
+      "今",
+      "京"
+    ],
+    [
+      "shēn",
+      "shēng",
+      "전비음 -n vs 후비음 -ng",
+      "身",
+      "生"
+    ],
+    [
+      "mín",
+      "míng",
+      "전비음 -n vs 후비음 -ng",
+      "民",
+      "明"
+    ],
+    [
+      "xīn",
+      "xīng",
+      "전비음 -n vs 후비음 -ng",
+      "心",
+      "星"
+    ],
+    [
+      "bān",
+      "bāng",
+      "전비음 -n vs 후비음 -ng",
+      "班",
+      "帮"
+    ],
+    [
+      "kàn",
+      "kàng",
+      "전비음 -n vs 후비음 -ng",
+      "看",
+      "抗"
+    ],
+    [
+      "lán",
+      "láng",
+      "전비음 -n vs 후비음 -ng",
+      "蓝",
+      "狼"
+    ],
+    [
+      "táng",
+      "tán",
+      "후비음 -ng vs 전비음 -n",
+      "糖",
+      "谈"
+    ],
+    [
+      "yīn",
+      "yīng",
+      "전비음 -n vs 후비음 -ng",
+      "音",
+      "英"
+    ],
+    [
+      "tāng",
+      "táng",
+      "1성(국) vs 2성(사탕)",
+      "汤",
+      "糖"
+    ],
+    [
+      "bēi",
+      "bèi",
+      "1성(컵) vs 4성(배/이불)",
+      "杯",
+      "被"
+    ],
+    [
+      "jiǔ",
+      "jiù",
+      "3성(오래/술) vs 4성(곧/구)",
+      "九",
+      "就"
+    ],
+    [
+      "qǐng",
+      "qīng",
+      "3성(청하다) vs 1성(가볍다)",
+      "请",
+      "轻"
+    ],
+    [
+      "xiǎng",
+      "xiàng",
+      "3성(생각하다) vs 4성(향하다)",
+      "想",
+      "像"
+    ],
+    [
+      "yǒu",
+      "yòu",
+      "3성(있다) vs 4성(또)",
+      "有",
+      "又"
+    ],
+    [
+      "hǎo",
+      "hào",
+      "3성(좋다) vs 4성(좋아하다)",
+      "好",
+      "号"
+    ],
+    [
+      "shū",
+      "shù",
+      "1성(책) vs 4성(나무)",
+      "书",
+      "树"
+    ],
+    [
+      "fā",
+      "fá",
+      "1성(보내다) vs 2성(벌하다)",
+      "发",
+      "罚"
+    ],
+    [
+      "wèn",
+      "wén",
+      "4성(묻다) vs 2성(듣다)",
+      "问",
+      "闻"
+    ],
+    [
+      "diàn",
+      "diǎn",
+      "4성(전기) vs 3성(점/시)",
+      "电",
+      "点"
+    ],
+    [
+      "lù",
+      "lǚ",
+      "원순 u vs 전설 원순 ü",
+      "路",
+      "旅"
+    ],
+    [
+      "gǔ",
+      "gù",
+      "3성(옛) vs 4성(고향/이유)",
+      "古",
+      "故"
+    ],
+    [
+      "bù",
+      "bú",
+      "4성 원음 vs 2성 변조(bú shì)",
+      "不",
+      "不是"
+    ],
+    [
+      "nán",
+      "lán",
+      "비음 n vs 설측음 l",
+      "男",
+      "蓝"
+    ],
+    [
+      "nǐ",
+      "lǐ",
+      "비음 n vs 설측음 l",
+      "你",
+      "里"
+    ]
+  ],
+  "ja": [
+    [
+      "おばさん",
+      "おばあさん",
+      "단음(이모) vs 장음(할머니)"
+    ],
+    [
+      "おじさん",
+      "おじいさん",
+      "단음(삼촌) vs 장음(할아버지)"
+    ],
+    [
+      "きて",
+      "きって",
+      "일반음(와줘) vs 촉음(우표)"
+    ],
+    [
+      "こうこう",
+      "ここ",
+      "장음(고등학교) vs 단음(여기)"
+    ],
+    [
+      "びよういん",
+      "びょういん",
+      "장음(미용실) vs 요음(병원)"
+    ],
+    [
+      "ビル",
+      "ビール",
+      "단음(빌딩) vs 장음(맥주)"
+    ],
+    [
+      "さか",
+      "さが",
+      "청음(언덕) vs 탁음(차이)"
+    ],
+    [
+      "かぎ",
+      "かき",
+      "탁음(열쇠) vs 청음(감)"
+    ],
+    [
+      "しゅじん",
+      "しじん",
+      "요음(남편) vs 일반음(시인)"
+    ],
+    [
+      "りょこう",
+      "りょうこう",
+      "단음(여행) vs 장음(양호)"
+    ],
+    [
+      "しゅうかん",
+      "しゅかん",
+      "장음(습관) vs 단음(주관)"
+    ],
+    [
+      "くうこう",
+      "こうこう",
+      "모음 u(공항) vs o(고교)"
+    ],
+    [
+      "ゆき",
+      "ゆうき",
+      "단음(눈) vs 장음(용기)"
+    ],
+    [
+      "とり",
+      "とおり",
+      "단음(새) vs 장음(거리)"
+    ],
+    [
+      "とる",
+      "とおる",
+      "단음(잡다) vs 장음(지나가다)"
+    ],
+    [
+      "いえ",
+      "いいえ",
+      "단음(집) vs 장음(아니오)"
+    ],
+    [
+      "え",
+      "ええ",
+      "단음(그림) vs 장음(네)"
+    ],
+    [
+      "いし",
+      "いっし",
+      "일반음(돌) vs 촉음(한 뜻)"
+    ],
+    [
+      "おと",
+      "おっと",
+      "일반음(소리) vs 촉음(남편)"
+    ],
+    [
+      "かた",
+      "かった",
+      "일반음(어깨) vs 촉음(이겼다)"
+    ],
+    [
+      "さき",
+      "さっき",
+      "일반음(앞) vs 촉음(방금)"
+    ],
+    [
+      "まて",
+      "まって",
+      "일반음(기다려) vs 촉음(기다려줘)"
+    ],
+    [
+      "はし",
+      "ばし",
+      "청음(다리/젓가락) vs 탁음(연탁)"
+    ],
+    [
+      "そら",
+      "ぞうり",
+      "청음 s vs 탁음 z"
+    ],
+    [
+      "たね",
+      "だね",
+      "청음 t vs 탁음 d"
+    ],
+    [
+      "かみ",
+      "がみ",
+      "청음 k vs 탁음 g"
+    ],
+    [
+      "はな",
+      "ばな",
+      "청음 h vs 탁음 b"
+    ],
+    [
+      "ぱん",
+      "ばん",
+      "반탁음 p(빵) vs 탁음 b(저녁)"
+    ],
+    [
+      "ひ",
+      "び",
+      "청음 h(불) vs 탁음 b(미)"
+    ],
+    [
+      "かこ",
+      "かご",
+      "청음(과거) vs 탁음(바구니)"
+    ],
+    [
+      "せき",
+      "せぎ",
+      "청음(자리) vs 일반 변별"
+    ],
+    [
+      "まち",
+      "まっち",
+      "일반음(마을) vs 촉음(성냥)"
+    ],
+    [
+      "ね",
+      "ねえ",
+      "단음 vs 장음(저기)"
+    ],
+    [
+      "くろ",
+      "くろう",
+      "단음(검정) vs 장음(고생)"
+    ],
+    [
+      "すし",
+      "すうじ",
+      "청음(초밥) vs 장음·탁음(숫자)"
+    ],
+    [
+      "よる",
+      "ようる",
+      "일반음(밤) vs 장음 구분"
+    ],
+    [
+      "こい",
+      "こうい",
+      "단음(사랑) vs 장음(호의)"
+    ],
+    [
+      "あい",
+      "あおい",
+      "단음(사랑) vs 파랑"
+    ],
+    [
+      "し",
+      "じ",
+      "청음(시) vs 탁음(시간/글자)"
+    ],
+    [
+      "ちず",
+      "ちす",
+      "탁음(지도) vs 청음 변별"
+    ],
+    [
+      "みせ",
+      "みっせ",
+      "일반음(가게) vs 촉음 연습"
+    ],
+    [
+      "いしゃ",
+      "いっしょ",
+      "요음(의사) vs 촉음(함께)"
+    ],
+    [
+      "じゆう",
+      "じゅう",
+      "분절(자유) vs 요음·장음(10)"
+    ],
+    [
+      "きゃく",
+      "かぎゃ",
+      "요음(손님) vs 탁음 비교"
+    ]
+  ],
+  "es": [
+    [
+      "pero",
+      "perro",
+      "단일 r(하지만) vs 진동 rr(개)"
+    ],
+    [
+      "caro",
+      "carro",
+      "단일 r(비싼) vs 진동 rr(차)"
+    ],
+    [
+      "papa",
+      "papá",
+      "1음절 강세(감자) vs 2음절(아빠)"
+    ],
+    [
+      "esta",
+      "está",
+      "지시형용사 vs 위치/상태 동사"
+    ],
+    [
+      "si",
+      "sí",
+      "조건(만약) vs 긍정(네)"
+    ],
+    [
+      "año",
+      "ano",
+      "ñ(해/나이) vs n"
+    ],
+    [
+      "cama",
+      "cana",
+      "양순비음 m vs 치경비음 n"
+    ],
+    [
+      "peso",
+      "beso",
+      "무성 p(무게) vs 유성 b(입맞춤)"
+    ],
+    [
+      "tasa",
+      "casa",
+      "치경 t(컵/요율) vs 연구개 k(집)"
+    ],
+    [
+      "cala",
+      "gala",
+      "무성 k vs 유성 g"
+    ],
+    [
+      "cero",
+      "pero",
+      "치간/치경 c vs 양순 p"
+    ],
+    [
+      "solo",
+      "sólo",
+      "형용사(혼자) vs 부사 관용"
+    ],
+    [
+      "tu",
+      "tú",
+      "소유형용사(너의) vs 주어(너)"
+    ],
+    [
+      "el",
+      "él",
+      "정관사(그) vs 대명사(그)"
+    ],
+    [
+      "mi",
+      "mí",
+      "소유(나의) vs 전치사 목적(나)"
+    ],
+    [
+      "te",
+      "té",
+      "대명사(너에게) vs 명사(차)"
+    ],
+    [
+      "se",
+      "sé",
+      "재귀대명사 vs 알다(1인칭)"
+    ],
+    [
+      "de",
+      "dé",
+      "전치사(~의) vs 주다(접속법)"
+    ],
+    [
+      "mas",
+      "más",
+      "하지만(문어) vs 더(more)"
+    ],
+    [
+      "como",
+      "cómo",
+      "~처럼 vs 어떻게"
+    ],
+    [
+      "cuando",
+      "cuándo",
+      "~할 때 vs 언제"
+    ],
+    [
+      "donde",
+      "dónde",
+      "~하는 곳 vs 어디"
+    ],
+    [
+      "que",
+      "qué",
+      "관계사 vs 무엇"
+    ],
+    [
+      "quien",
+      "quién",
+      "관계사 vs 누구"
+    ],
+    [
+      "lata",
+      "rata",
+      "설측 l(캔) vs 진동 r(쥐)"
+    ],
+    [
+      "pala",
+      "para",
+      "설측 l(삽) vs 탄음 r(~를 위해)"
+    ],
+    [
+      "bala",
+      "vala",
+      "폐쇄 b vs 마찰 계열 변별"
+    ],
+    [
+      "sopa",
+      "copa",
+      "마찰 s(수프) vs 폐쇄 k(컵)"
+    ],
+    [
+      "noche",
+      "coche",
+      "비음 n(밤) vs 연구개 k(차)"
+    ],
+    [
+      "mesa",
+      "pesa",
+      "비음 m(테이블) vs 폐쇄 p(무게)"
+    ],
+    [
+      "vino",
+      "pino",
+      "유성 v/b(와인) vs 무성 p(소나무)"
+    ],
+    [
+      "foco",
+      "poco",
+      "마찰 f(전구) vs 폐쇄 p(조금)"
+    ]
+  ]
+};
 
   const CLOZE_475 = {
-    en: [
-      { q: 'Can I take a rain ___ on dinner tonight?', opts: ['check', 'time', 'note', 'plan'], ans: 'check', hint: '일정을 다음으로 미루는 구어 표현' },
-      { q: 'I usually stop ___ a coffee shop before work.', opts: ['by', 'to', 'on', 'for'], ans: 'by', hint: '잠깐 들르다 = stop by' },
-      { q: 'Honestly, it was way better ___ I expected.', opts: ['than', 'then', 'that', 'as'], ans: 'than', hint: '비교급 뒤에는 than' }
-    ],
-    zh: [
-      { q: '今天临时有点事，___改天再约吗？', opts: ['能', '很', '太', '被'], ans: '能', hint: '가능 요청 조동사 能' },
-      { q: '我每天早上都会___咖啡馆买一杯美式。', opts: ['去', '给', '把', '对'], ans: '去', hint: '장소 이동 동사 去' },
-      { q: '说实话，这次比我想象___好多了。', opts: ['的', '得', '地', '了'], ans: '的', hint: '명사화 구조 想象的' }
-    ],
-    ja: [
-      { q: 'それについて少し質問してもいい___？', opts: ['ですか', 'でした', 'ますか', 'ですかね'], ans: 'ですか', hint: '정중한 허가 요청 〜てもいいですか' },
-      { q: '正直___言うと、こんな感じです。', opts: ['に', 'で', 'を', 'が'], ans: 'に', hint: '부사화 조사 に' },
-      { q: '今日はちょっと用事___できてしまいました。', opts: ['が', 'を', 'に', 'で'], ans: 'が', hint: '주격 조사 が' }
-    ],
-    es: [
-      { q: '¿Podemos dejarlo ___ otro día?', opts: ['para', 'por', 'con', 'en'], ans: 'para', hint: '기한·목표 시점은 para' },
-      { q: 'La verdad, ___ bastante cansado hoy.', opts: ['estoy', 'soy', 'es', 'son'], ans: 'estoy', hint: '일시적 컨디션/감정은 estar' },
-      { q: 'Me gustaría pedir ___ café con leche.', opts: ['un', 'una', 'el', 'los'], ans: 'un', hint: '남성 단수 명사 café → un' }
-    ]
-  };
+  "en": [
+    {
+      "q": "Can I take a rain ___ on dinner tonight?",
+      "opts": [
+        "check",
+        "time",
+        "note",
+        "plan"
+      ],
+      "ans": "check",
+      "hint": "일정을 다음으로 미루는 구어 표현"
+    },
+    {
+      "q": "I usually stop ___ a coffee shop before work.",
+      "opts": [
+        "by",
+        "to",
+        "on",
+        "for"
+      ],
+      "ans": "by",
+      "hint": "잠깐 들르다 = stop by"
+    },
+    {
+      "q": "Honestly, it was way better ___ I expected.",
+      "opts": [
+        "than",
+        "then",
+        "that",
+        "as"
+      ],
+      "ans": "than",
+      "hint": "비교급 뒤에는 than"
+    },
+    {
+      "q": "We ran ___ of time before finishing the last slide.",
+      "opts": [
+        "out",
+        "off",
+        "up",
+        "down"
+      ],
+      "ans": "out",
+      "hint": "다 써버리다 = run out of"
+    },
+    {
+      "q": "I'm looking forward ___ hearing your feedback.",
+      "opts": [
+        "to",
+        "for",
+        "at",
+        "with"
+      ],
+      "ans": "to",
+      "hint": "look forward to + 동명사/명사"
+    },
+    {
+      "q": "Could you fill me ___ on what I missed yesterday?",
+      "opts": [
+        "in",
+        "on",
+        "out",
+        "by"
+      ],
+      "ans": "in",
+      "hint": "빠진 내용을 알려주다 = fill someone in"
+    },
+    {
+      "q": "It took me a week to get used ___ the new commute.",
+      "opts": [
+        "to",
+        "with",
+        "for",
+        "on"
+      ],
+      "ans": "to",
+      "hint": "익숙해지다 = get used to"
+    },
+    {
+      "q": "Let's call it a ___ and continue tomorrow morning.",
+      "opts": [
+        "day",
+        "night",
+        "time",
+        "end"
+      ],
+      "ans": "day",
+      "hint": "오늘은 여기까지 하자 = call it a day"
+    },
+    {
+      "q": "She came ___ with a brilliant backup plan.",
+      "opts": [
+        "up",
+        "in",
+        "out",
+        "on"
+      ],
+      "ans": "up",
+      "hint": "아이디어를 내다 = come up with"
+    },
+    {
+      "q": "I'd rather walk ___ wait twenty minutes for the bus.",
+      "opts": [
+        "than",
+        "then",
+        "to",
+        "as"
+      ],
+      "ans": "than",
+      "hint": "would rather A than B"
+    },
+    {
+      "q": "Please keep an eye ___ the oven while I grab salt.",
+      "opts": [
+        "on",
+        "at",
+        "to",
+        "for"
+      ],
+      "ans": "on",
+      "hint": "주의 깊게 지켜보다 = keep an eye on"
+    },
+    {
+      "q": "He turned ___ the job offer to move closer to family.",
+      "opts": [
+        "down",
+        "off",
+        "out",
+        "away"
+      ],
+      "ans": "down",
+      "hint": "거절하다 = turn down"
+    },
+    {
+      "q": "We ended ___ staying at a cozy guesthouse by the sea.",
+      "opts": [
+        "up",
+        "in",
+        "on",
+        "out"
+      ],
+      "ans": "up",
+      "hint": "결국 ~하게 되다 = end up -ing"
+    },
+    {
+      "q": "Make sure you back ___ your files before updating.",
+      "opts": [
+        "up",
+        "in",
+        "off",
+        "on"
+      ],
+      "ans": "up",
+      "hint": "백업하다 = back up"
+    },
+    {
+      "q": "I ran ___ an old college friend at the subway station.",
+      "opts": [
+        "into",
+        "at",
+        "on",
+        "over"
+      ],
+      "ans": "into",
+      "hint": "우연히 마주치다 = run into"
+    },
+    {
+      "q": "Can you figure ___ why the heater keeps turning off?",
+      "opts": [
+        "out",
+        "in",
+        "up",
+        "on"
+      ],
+      "ans": "out",
+      "hint": "알아내다/해결하다 = figure out"
+    },
+    {
+      "q": "Don't put ___ replying until the last minute.",
+      "opts": [
+        "off",
+        "out",
+        "up",
+        "down"
+      ],
+      "ans": "off",
+      "hint": "미루다 = put off"
+    },
+    {
+      "q": "I'm trying to cut ___ on late-night coffee.",
+      "opts": [
+        "back",
+        "up",
+        "out",
+        "off"
+      ],
+      "ans": "back",
+      "hint": "줄이다 = cut back on"
+    },
+    {
+      "q": "She broke the complex report ___ into three bullets.",
+      "opts": [
+        "down",
+        "up",
+        "off",
+        "out"
+      ],
+      "ans": "down",
+      "hint": "잘게 나누어 설명하다 = break down"
+    },
+    {
+      "q": "He brought ___ a great point during the weekly sync.",
+      "opts": [
+        "up",
+        "in",
+        "out",
+        "on"
+      ],
+      "ans": "up",
+      "hint": "화제를 꺼내다 = bring up"
+    },
+    {
+      "q": "Let's go ___ the checklist once more before leaving.",
+      "opts": [
+        "over",
+        "on",
+        "at",
+        "up"
+      ],
+      "ans": "over",
+      "hint": "다시 점검하다 = go over"
+    },
+    {
+      "q": "I rely ___ my calendar to protect deep-work blocks.",
+      "opts": [
+        "on",
+        "in",
+        "at",
+        "to"
+      ],
+      "ans": "on",
+      "hint": "의지하다 = rely on"
+    },
+    {
+      "q": "The flight was delayed due ___ heavy fog.",
+      "opts": [
+        "to",
+        "of",
+        "for",
+        "at"
+      ],
+      "ans": "to",
+      "hint": "~ 때문에 = due to"
+    },
+    {
+      "q": "I'm not used ___ speaking in front of big crowds yet.",
+      "opts": [
+        "to",
+        "for",
+        "with",
+        "on"
+      ],
+      "ans": "to",
+      "hint": "be used to + -ing"
+    },
+    {
+      "q": "If I ___ known earlier, I would have booked sooner.",
+      "opts": [
+        "had",
+        "have",
+        "did",
+        "was"
+      ],
+      "ans": "had",
+      "hint": "가정법 과거완료 if + had p.p."
+    },
+    {
+      "q": "Neither the bus ___ the train arrived on time.",
+      "opts": [
+        "nor",
+        "or",
+        "and",
+        "but"
+      ],
+      "ans": "nor",
+      "hint": "neither A nor B"
+    },
+    {
+      "q": "Hardly ___ I sat down when the phone rang.",
+      "opts": [
+        "had",
+        "have",
+        "did",
+        "was"
+      ],
+      "ans": "had",
+      "hint": "부정어 도치 hardly had + S + p.p."
+    },
+    {
+      "q": "By the time we arrived, the movie ___ already started.",
+      "opts": [
+        "had",
+        "has",
+        "was",
+        "is"
+      ],
+      "ans": "had",
+      "hint": "과거 시점 이전 완료 = had p.p."
+    },
+    {
+      "q": "You should check ___ the new bakery around the corner.",
+      "opts": [
+        "out",
+        "in",
+        "on",
+        "at"
+      ],
+      "ans": "out",
+      "hint": "가보다/살펴보다 = check out"
+    },
+    {
+      "q": "I can't afford ___ waste another afternoon on rumors.",
+      "opts": [
+        "to",
+        "of",
+        "for",
+        "in"
+      ],
+      "ans": "to",
+      "hint": "afford + to 부정사"
+    },
+    {
+      "q": "It's worth ___ a second opinion before deciding.",
+      "opts": [
+        "getting",
+        "get",
+        "to get",
+        "got"
+      ],
+      "ans": "getting",
+      "hint": "be worth + -ing"
+    },
+    {
+      "q": "I'm keen ___ learning how to roast coffee at home.",
+      "opts": [
+        "on",
+        "at",
+        "in",
+        "for"
+      ],
+      "ans": "on",
+      "hint": "be keen on + -ing"
+    },
+    {
+      "q": "She managed ___ finish the marathon despite rain.",
+      "opts": [
+        "to",
+        "on",
+        "in",
+        "for"
+      ],
+      "ans": "to",
+      "hint": "manage to + 동사원형"
+    },
+    {
+      "q": "We should hold ___ on launching until tests pass.",
+      "opts": [
+        "off",
+        "out",
+        "on",
+        "in"
+      ],
+      "ans": "off",
+      "hint": "보류하다 = hold off on"
+    },
+    {
+      "q": "He pointed ___ a tiny typo in the table header.",
+      "opts": [
+        "out",
+        "up",
+        "in",
+        "on"
+      ],
+      "ans": "out",
+      "hint": "지적하다 = point out"
+    },
+    {
+      "q": "Let's catch ___ over lunch next Tuesday.",
+      "opts": [
+        "up",
+        "on",
+        "in",
+        "out"
+      ],
+      "ans": "up",
+      "hint": "밀린 근황을 나누다 = catch up"
+    },
+    {
+      "q": "I have a hard time ___ asleep after late workouts.",
+      "opts": [
+        "falling",
+        "fall",
+        "to fall",
+        "fell"
+      ],
+      "ans": "falling",
+      "hint": "have a hard time + -ing"
+    },
+    {
+      "q": "She insisted ___ paying for the coffee today.",
+      "opts": [
+        "on",
+        "at",
+        "to",
+        "for"
+      ],
+      "ans": "on",
+      "hint": "insist on + -ing"
+    },
+    {
+      "q": "Despite ___ tired, he kept his evening promise.",
+      "opts": [
+        "being",
+        "be",
+        "to be",
+        "was"
+      ],
+      "ans": "being",
+      "hint": "despite + 명사/동명사"
+    },
+    {
+      "q": "I look ___ to my parents for grounded advice.",
+      "opts": [
+        "up",
+        "on",
+        "in",
+        "at"
+      ],
+      "ans": "up",
+      "hint": "존경하다 = look up to"
+    },
+    {
+      "q": "The plan fell ___ when funding was delayed.",
+      "opts": [
+        "through",
+        "out",
+        "off",
+        "away"
+      ],
+      "ans": "through",
+      "hint": "무산되다 = fall through"
+    },
+    {
+      "q": "Can you drop me ___ near the library entrance?",
+      "opts": [
+        "off",
+        "out",
+        "up",
+        "in"
+      ],
+      "ans": "off",
+      "hint": "차에서 내려주다 = drop off"
+    },
+    {
+      "q": "I picked ___ some fresh herbs on my way home.",
+      "opts": [
+        "up",
+        "on",
+        "out",
+        "in"
+      ],
+      "ans": "up",
+      "hint": "사오다/집어들다 = pick up"
+    },
+    {
+      "q": "We need to set ___ a quick meeting for Monday.",
+      "opts": [
+        "up",
+        "in",
+        "out",
+        "on"
+      ],
+      "ans": "up",
+      "hint": "일정을 잡다 = set up"
+    },
+    {
+      "q": "She worked ___ a fair compromise with the vendor.",
+      "opts": [
+        "out",
+        "up",
+        "in",
+        "on"
+      ],
+      "ans": "out",
+      "hint": "타협안을 도출하다 = work out"
+    },
+    {
+      "q": "I'm short ___ cash right now — can I transfer it?",
+      "opts": [
+        "on",
+        "of",
+        "in",
+        "at"
+      ],
+      "ans": "on",
+      "hint": "부족하다 = be short on"
+    },
+    {
+      "q": "He takes pride ___ keeping his workspace tidy.",
+      "opts": [
+        "in",
+        "on",
+        "at",
+        "of"
+      ],
+      "ans": "in",
+      "hint": "take pride in + -ing"
+    },
+    {
+      "q": "The cafe is famous ___ its honey butter toast.",
+      "opts": [
+        "for",
+        "of",
+        "to",
+        "at"
+      ],
+      "ans": "for",
+      "hint": "~로 유명하다 = be famous for"
+    },
+    {
+      "q": "I'm responsible ___ updating the weekly tracker.",
+      "opts": [
+        "for",
+        "to",
+        "of",
+        "with"
+      ],
+      "ans": "for",
+      "hint": "be responsible for + -ing"
+    },
+    {
+      "q": "Don't hesitate ___ ask if anything feels unclear.",
+      "opts": [
+        "to",
+        "for",
+        "on",
+        "in"
+      ],
+      "ans": "to",
+      "hint": "hesitate to + 동사원형"
+    },
+    {
+      "q": "It's been ages ___ we last visited Busan.",
+      "opts": [
+        "since",
+        "for",
+        "from",
+        "when"
+      ],
+      "ans": "since",
+      "hint": "완료 시제 + since + 과거시점"
+    },
+    {
+      "q": "The more you practice, the ___ natural it sounds.",
+      "opts": [
+        "more",
+        "most",
+        "much",
+        "very"
+      ],
+      "ans": "more",
+      "hint": "the 비교급, the 비교급"
+    },
+    {
+      "q": "I suggest ___ early to beat weekend traffic.",
+      "opts": [
+        "leaving",
+        "leave",
+        "to leave",
+        "left"
+      ],
+      "ans": "leaving",
+      "hint": "suggest + -ing"
+    },
+    {
+      "q": "Would you mind ___ the window just a little?",
+      "opts": [
+        "opening",
+        "open",
+        "to open",
+        "opened"
+      ],
+      "ans": "opening",
+      "hint": "would you mind + -ing"
+    },
+    {
+      "q": "He promised ___ call as soon as he landed.",
+      "opts": [
+        "to",
+        "for",
+        "of",
+        "on"
+      ],
+      "ans": "to",
+      "hint": "promise to + 동사원형"
+    },
+    {
+      "q": "She kept ___ working even after the power flickered.",
+      "opts": [
+        "on",
+        "in",
+        "at",
+        "up"
+      ],
+      "ans": "on",
+      "hint": "keep on + -ing"
+    },
+    {
+      "q": "Let's make the ___ of the sunny weather today.",
+      "opts": [
+        "most",
+        "best",
+        "much",
+        "more"
+      ],
+      "ans": "most",
+      "hint": "최대한 활용하다 = make the most of"
+    },
+    {
+      "q": "Everything turned ___ better than we had hoped.",
+      "opts": [
+        "out",
+        "up",
+        "in",
+        "off"
+      ],
+      "ans": "out",
+      "hint": "결과가 ~하게 되다 = turn out"
+    },
+    {
+      "q": "I'll get back ___ you by five o'clock today.",
+      "opts": [
+        "to",
+        "at",
+        "for",
+        "with"
+      ],
+      "ans": "to",
+      "hint": "다시 연락하다 = get back to"
+    },
+    {
+      "q": "It boils ___ to practicing ten focused minutes daily.",
+      "opts": [
+        "down",
+        "up",
+        "in",
+        "out"
+      ],
+      "ans": "down",
+      "hint": "결국 ~로 요약되다 = boil down to"
+    }
+  ],
+  "zh": [
+    {
+      "q": "今天临时有点事，___改天再约吗？",
+      "opts": [
+        "能",
+        "很",
+        "太",
+        "被"
+      ],
+      "ans": "能",
+      "hint": "가능 요청 조동사 能"
+    },
+    {
+      "q": "我每天早上都会___咖啡馆买一杯美式。",
+      "opts": [
+        "去",
+        "给",
+        "把",
+        "对"
+      ],
+      "ans": "去",
+      "hint": "장소 이동 동사 去"
+    },
+    {
+      "q": "说实话，这次比我想象___好多了。",
+      "opts": [
+        "的",
+        "得",
+        "地",
+        "了"
+      ],
+      "ans": "的",
+      "hint": "명사화 구조 想象的"
+    },
+    {
+      "q": "你___把手机放在桌子上吧。",
+      "opts": [
+        "先",
+        "才",
+        "再",
+        "很"
+      ],
+      "ans": "先",
+      "hint": "우선 ~해라 = 先"
+    },
+    {
+      "q": "虽然下雨了，___我们还是按时出门了。",
+      "opts": [
+        "但是",
+        "因为",
+        "如果",
+        "或者"
+      ],
+      "ans": "但是",
+      "hint": "虽然 ~ 但是 ~ 양보 호응"
+    },
+    {
+      "q": "他跑___特别快，我们都追不上。",
+      "opts": [
+        "得",
+        "的",
+        "地",
+        "了"
+      ],
+      "ans": "得",
+      "hint": "정도보어 앞에는 得"
+    },
+    {
+      "q": "请你认真___听老师的说明。",
+      "opts": [
+        "地",
+        "的",
+        "得",
+        "过"
+      ],
+      "ans": "地",
+      "hint": "동사 수식 부사어 뒤 地"
+    },
+    {
+      "q": "我去年去___一次上海。",
+      "opts": [
+        "过",
+        "着",
+        "得",
+        "地"
+      ],
+      "ans": "过",
+      "hint": "경험 동태조사 过"
+    },
+    {
+      "q": "门开___呢，你可以直接进来。",
+      "opts": [
+        "着",
+        "过",
+        "得",
+        "地"
+      ],
+      "ans": "着",
+      "hint": "상태 지속 조사 着"
+    },
+    {
+      "q": "我___昨天才收到你的快递。",
+      "opts": [
+        "直到",
+        "因为",
+        "虽然",
+        "如果"
+      ],
+      "ans": "直到",
+      "hint": "直到 ~ 才 ~ (~해서야 비로소)"
+    },
+    {
+      "q": "无论有多忙，我___坚持每天散步。",
+      "opts": [
+        "都",
+        "才",
+        "就",
+        "也"
+      ],
+      "ans": "都",
+      "hint": "无论 ~ 都 ~"
+    },
+    {
+      "q": "除了英语以外，我___学一点中文。",
+      "opts": [
+        "还",
+        "就",
+        "才",
+        "再"
+      ],
+      "ans": "还",
+      "hint": "除了 ~ 以外，还 ~"
+    },
+    {
+      "q": "只要每天练习，口语___会进步。",
+      "opts": [
+        "就",
+        "才",
+        "都",
+        "再"
+      ],
+      "ans": "就",
+      "hint": "只要 ~ 就 ~"
+    },
+    {
+      "q": "这次会议___他来主持。",
+      "opts": [
+        "由",
+        "被",
+        "把",
+        "比"
+      ],
+      "ans": "由",
+      "hint": "담당 주체 표시 由"
+    },
+    {
+      "q": "杯子不小心___猫打碎了。",
+      "opts": [
+        "被",
+        "把",
+        "由",
+        "对"
+      ],
+      "ans": "被",
+      "hint": "피동문 표지 被"
+    },
+    {
+      "q": "请___桌子上的书递给我。",
+      "opts": [
+        "把",
+        "被",
+        "比",
+        "从"
+      ],
+      "ans": "把",
+      "hint": "처치문 표지 把"
+    },
+    {
+      "q": "今天的天气___昨天暖和多了。",
+      "opts": [
+        "比",
+        "跟",
+        "对",
+        "把"
+      ],
+      "ans": "比",
+      "hint": "비교문 표지 比"
+    },
+    {
+      "q": "我___每天喝咖啡习惯了。",
+      "opts": [
+        "对",
+        "把",
+        "被",
+        "由"
+      ],
+      "ans": "对",
+      "hint": "대상 표시 对"
+    },
+    {
+      "q": "你___再说一遍吗？我没听清。",
+      "opts": [
+        "可以",
+        "必须",
+        "应该",
+        "已经"
+      ],
+      "ans": "可以",
+      "hint": "정중한 부탁 可以"
+    },
+    {
+      "q": "我们___地铁去机场比较快。",
+      "opts": [
+        "坐",
+        "骑",
+        "开",
+        "走"
+      ],
+      "ans": "坐",
+      "hint": "대중교통 탑승 동사 坐"
+    },
+    {
+      "q": "我昨天___车去公园逛了一圈。",
+      "opts": [
+        "骑",
+        "坐",
+        "穿",
+        "戴"
+      ],
+      "ans": "骑",
+      "hint": "자전거 타다 = 骑车"
+    },
+    {
+      "q": "出门前记得___一件外套。",
+      "opts": [
+        "穿",
+        "戴",
+        "骑",
+        "坐"
+      ],
+      "ans": "穿",
+      "hint": "의류 착용 = 穿"
+    },
+    {
+      "q": "冬天风大，最好___上帽子。",
+      "opts": [
+        "戴",
+        "穿",
+        "背",
+        "拿"
+      ],
+      "ans": "戴",
+      "hint": "모자/안경 착용 = 戴"
+    },
+    {
+      "q": "他___会说中文，也会说日语。",
+      "opts": [
+        "不但",
+        "因为",
+        "如果",
+        "或者"
+      ],
+      "ans": "不但",
+      "hint": "不但 ~ 而且/也 ~"
+    },
+    {
+      "q": "这个地方离车站___近，走五分钟就到。",
+      "opts": [
+        "很",
+        "太",
+        "最",
+        "更"
+      ],
+      "ans": "很",
+      "hint": "중립 정도부사 很"
+    },
+    {
+      "q": "我打算明天___早出发。",
+      "opts": [
+        "一",
+        "点",
+        "起",
+        "早"
+      ],
+      "ans": "一",
+      "hint": "一早 = 이른 아침"
+    },
+    {
+      "q": "我们___在图书馆复习功课。",
+      "opts": [
+        "正在",
+        "已经",
+        "刚才",
+        "马上"
+      ],
+      "ans": "正在",
+      "hint": "진행 표시 正在"
+    },
+    {
+      "q": "会议___结束了，你可以回去了。",
+      "opts": [
+        "已经",
+        "正在",
+        "一直",
+        "刚才"
+      ],
+      "ans": "已经",
+      "hint": "이미 = 已经"
+    },
+    {
+      "q": "他___忙着准备明天的演讲。",
+      "opts": [
+        "一直",
+        "曾经",
+        "马上",
+        "刚刚"
+      ],
+      "ans": "一直",
+      "hint": "줄곧 = 一直"
+    },
+    {
+      "q": "飞机___就要起飞了，请系好安全带。",
+      "opts": [
+        "马上",
+        "刚才",
+        "曾经",
+        "已经"
+      ],
+      "ans": "马上",
+      "hint": "곧 = 马上"
+    },
+    {
+      "q": "你___说的那本书我买到了。",
+      "opts": [
+        "刚才",
+        "马上",
+        "一直",
+        "正在"
+      ],
+      "ans": "刚才",
+      "hint": "방금 전 = 刚才"
+    },
+    {
+      "q": "周末我喜欢在家___音乐看书。",
+      "opts": [
+        "听",
+        "看",
+        "读",
+        "讲"
+      ],
+      "ans": "听",
+      "hint": "음악 듣다 = 听音乐"
+    },
+    {
+      "q": "这篇文章写___非常清楚。",
+      "opts": [
+        "得",
+        "的",
+        "地",
+        "了"
+      ],
+      "ans": "得",
+      "hint": "동사 + 得 + 형용사"
+    },
+    {
+      "q": "这是一家___安静的咖啡馆。",
+      "opts": [
+        "非常",
+        "已经",
+        "曾经",
+        "刚才"
+      ],
+      "ans": "非常",
+      "hint": "정도부사 非常"
+    },
+    {
+      "q": "如果明天天气好，我们___去爬山。",
+      "opts": [
+        "就",
+        "才",
+        "再",
+        "刚"
+      ],
+      "ans": "就",
+      "hint": "如果 ~ 就 ~"
+    },
+    {
+      "q": "你为什么今天___来上班？",
+      "opts": [
+        "这么晚",
+        "这么早",
+        "太好了",
+        "没关系"
+      ],
+      "ans": "这么晚",
+      "hint": "이유 질문 문맥"
+    },
+    {
+      "q": "___我来介绍一下今天的计划。",
+      "opts": [
+        "首先",
+        "然后",
+        "最后",
+        "不过"
+      ],
+      "ans": "首先",
+      "hint": "첫 번째 순서 = 首先"
+    },
+    {
+      "q": "饭后我们顺便去公园___散步吧。",
+      "opts": [
+        "散",
+        "走",
+        "跑",
+        "跳"
+      ],
+      "ans": "散",
+      "hint": "산책하다 = 散步"
+    },
+    {
+      "q": "谢谢你一直___我这么多帮助。",
+      "opts": [
+        "给",
+        "把",
+        "被",
+        "比"
+      ],
+      "ans": "给",
+      "hint": "주다/베풀다 = 给"
+    },
+    {
+      "q": "希望下次有机会___一起合作。",
+      "opts": [
+        "再",
+        "又",
+        "刚",
+        "才"
+      ],
+      "ans": "再",
+      "hint": "미래의 반복 = 再"
+    }
+  ],
+  "ja": [
+    {
+      "q": "それについて少し質問してもいい___？",
+      "opts": [
+        "ですか",
+        "でした",
+        "ますか",
+        "ですかね"
+      ],
+      "ans": "ですか",
+      "hint": "정중한 허가 요청 〜てもいいですか"
+    },
+    {
+      "q": "正直___言うと、こんな感じです。",
+      "opts": [
+        "に",
+        "で",
+        "を",
+        "が"
+      ],
+      "ans": "に",
+      "hint": "부사화 조사 に"
+    },
+    {
+      "q": "今日はちょっと用事___できてしまいました。",
+      "opts": [
+        "が",
+        "を",
+        "に",
+        "で"
+      ],
+      "ans": "が",
+      "hint": "주격 조사 が"
+    },
+    {
+      "q": "駅___歩いて五分かかります。",
+      "opts": [
+        "から",
+        "まで",
+        "で",
+        "を"
+      ],
+      "ans": "から",
+      "hint": "출발점 조사 から"
+    },
+    {
+      "q": "毎朝カフェ___コーヒーを買います。",
+      "opts": [
+        "で",
+        "に",
+        "を",
+        "へ"
+      ],
+      "ans": "で",
+      "hint": "동작 장소 조사 で"
+    },
+    {
+      "q": "電車___間に合うように急ぎました。",
+      "opts": [
+        "に",
+        "を",
+        "で",
+        "が"
+      ],
+      "ans": "に",
+      "hint": "대상·도달 조사 に"
+    },
+    {
+      "q": "雨が降った___、試合は中止になりました。",
+      "opts": [
+        "ので",
+        "のに",
+        "でも",
+        "なら"
+      ],
+      "ans": "ので",
+      "hint": "원인·이유 〜ので"
+    },
+    {
+      "q": "高い___、とても使いやすいパソコンです。",
+      "opts": [
+        "のに",
+        "ので",
+        "から",
+        "ため"
+      ],
+      "ans": "のに",
+      "hint": "역접 〜のに"
+    },
+    {
+      "q": "時間が___とき、よく散歩します。",
+      "opts": [
+        "ある",
+        "いる",
+        "する",
+        "なる"
+      ],
+      "ans": "ある",
+      "hint": "사물·시간 존재 ある"
+    },
+    {
+      "q": "日本語が上手に___たいです。",
+      "opts": [
+        "なり",
+        "やり",
+        "し",
+        "あり"
+      ],
+      "ans": "なり",
+      "hint": "〜になる(되다)"
+    },
+    {
+      "q": "ここで写真を___もいいですか。",
+      "opts": [
+        "撮って",
+        "撮る",
+        "撮った",
+        "撮り"
+      ],
+      "ans": "撮って",
+      "hint": "〜てもいいですか (て형)"
+    },
+    {
+      "q": "もうすぐ会議___始まります。",
+      "opts": [
+        "が",
+        "を",
+        "に",
+        "で"
+      ],
+      "ans": "が",
+      "hint": "자동사 始まる의 주어 조사 が"
+    },
+    {
+      "q": "窓を___いただけますか。",
+      "opts": [
+        "閉めて",
+        "閉める",
+        "閉めた",
+        "閉め"
+      ],
+      "ans": "閉めて",
+      "hint": "〜ていただけますか"
+    },
+    {
+      "q": "昨日___ずっと本を読んでいます。",
+      "opts": [
+        "から",
+        "まで",
+        "に",
+        "で"
+      ],
+      "ans": "から",
+      "hint": "시간 기점 から"
+    },
+    {
+      "q": "友達___映画を見に行きました。",
+      "opts": [
+        "と",
+        "を",
+        "に",
+        "で"
+      ],
+      "ans": "と",
+      "hint": "동반 조사 と"
+    },
+    {
+      "q": "この本は前___面白いと思います。",
+      "opts": [
+        "より",
+        "から",
+        "まで",
+        "ほど"
+      ],
+      "ans": "より",
+      "hint": "비교 조사 より"
+    },
+    {
+      "q": "毎日少しずつ練習___ことが大事です。",
+      "opts": [
+        "する",
+        "した",
+        "して",
+        "しろ"
+      ],
+      "ans": "する",
+      "hint": "형식명사 こと 앞 기본형"
+    },
+    {
+      "q": "忘れずに傘を___ください。",
+      "opts": [
+        "持って行って",
+        "持て",
+        "持った",
+        "持つ"
+      ],
+      "ans": "持って行って",
+      "hint": "가지고 가다 = 持って行く"
+    },
+    {
+      "q": "忙しく___、休む時間がありません。",
+      "opts": [
+        "て",
+        "で",
+        "に",
+        "と"
+      ],
+      "ans": "て",
+      "hint": "い형용사 て형 忙しくて"
+    },
+    {
+      "q": "東京は大阪___大きいです。",
+      "opts": [
+        "より",
+        "ほど",
+        "まで",
+        "から"
+      ],
+      "ans": "より",
+      "hint": "비교 기준 より"
+    },
+    {
+      "q": "朝早く___ことにしました。",
+      "opts": [
+        "起きる",
+        "起きた",
+        "起きて",
+        "起き"
+      ],
+      "ans": "起きる",
+      "hint": "〜ことにする(결정)"
+    },
+    {
+      "q": "日本へ行った___がありますか。",
+      "opts": [
+        "こと",
+        "もの",
+        "とき",
+        "ため"
+      ],
+      "ans": "こと",
+      "hint": "경험 〜たことがある"
+    },
+    {
+      "q": "説明を聞いて、意味が分かり___。",
+      "opts": [
+        "ました",
+        "でした",
+        "ますか",
+        "ません"
+      ],
+      "ans": "ました",
+      "hint": "과거 정중형 〜ました"
+    },
+    {
+      "q": "これからは気をつける___にします。",
+      "opts": [
+        "よう",
+        "こと",
+        "はず",
+        "わけ"
+      ],
+      "ans": "よう",
+      "hint": "습관·노력 결심 〜ようにする"
+    },
+    {
+      "q": "電気が___ています。消しましょう。",
+      "opts": [
+        "つい",
+        "つけ",
+        "つぎ",
+        "つく"
+      ],
+      "ans": "つい",
+      "hint": "자동사 ついている"
+    },
+    {
+      "q": "明日までにレポートを___なければなりません。",
+      "opts": [
+        "出さ",
+        "出す",
+        "出し",
+        "出して"
+      ],
+      "ans": "出さ",
+      "hint": "의무 〜なければならない"
+    },
+    {
+      "q": "駅の近くに新しい店が___ました。",
+      "opts": [
+        "でき",
+        "あり",
+        "い",
+        "なり"
+      ],
+      "ans": "でき",
+      "hint": "생기다 = できる"
+    },
+    {
+      "q": "静か___場所で勉強したいです。",
+      "opts": [
+        "な",
+        "に",
+        "の",
+        "で"
+      ],
+      "ans": "な",
+      "hint": "な형용사 명사 수식 な"
+    },
+    {
+      "q": "健康の___に、毎日歩いています。",
+      "opts": [
+        "ため",
+        "こと",
+        "よう",
+        "はず"
+      ],
+      "ans": "ため",
+      "hint": "목적 〜のために"
+    },
+    {
+      "q": "約束の時間に___そうです。",
+      "opts": [
+        "遅れ",
+        "遅く",
+        "遅い",
+        "遅れた"
+      ],
+      "ans": "遅れ",
+      "hint": "양태 추측 어간 + そうだ"
+    },
+    {
+      "q": "最近、寒く___きましたね。",
+      "opts": [
+        "なって",
+        "して",
+        "いて",
+        "あって"
+      ],
+      "ans": "なって",
+      "hint": "변화 진행 〜てきた"
+    },
+    {
+      "q": "すみません、もう一度___ください。",
+      "opts": [
+        "言って",
+        "言う",
+        "言った",
+        "言い"
+      ],
+      "ans": "言って",
+      "hint": "부탁 〜てください"
+    },
+    {
+      "q": "電話で予約を___おきます。",
+      "opts": [
+        "して",
+        "し",
+        "した",
+        "する"
+      ],
+      "ans": "して",
+      "hint": "사전 준비 〜ておく"
+    },
+    {
+      "q": "ここに名前を___ください。",
+      "opts": [
+        "書いて",
+        "書く",
+        "書いた",
+        "書き"
+      ],
+      "ans": "書いて",
+      "hint": "書く → 書いて"
+    },
+    {
+      "q": "冬___夏の方が好きです。",
+      "opts": [
+        "より",
+        "から",
+        "まで",
+        "で"
+      ],
+      "ans": "より",
+      "hint": "비교 표현 AよりBの方が"
+    },
+    {
+      "q": "ゆっくり休んで___くださいね。",
+      "opts": [
+        "いて",
+        "も",
+        "から",
+        "まで"
+      ],
+      "ans": "いて",
+      "hint": "상태 지속 〜ていてください"
+    },
+    {
+      "q": "会議は三時___終わる予定です。",
+      "opts": [
+        "に",
+        "を",
+        "が",
+        "で"
+      ],
+      "ans": "に",
+      "hint": "시점 조사 に"
+    },
+    {
+      "q": "お時間がある___、ご連絡ください。",
+      "opts": [
+        "ときに",
+        "ことが",
+        "ものが",
+        "ように"
+      ],
+      "ans": "ときに",
+      "hint": "~할 때 = ときに"
+    },
+    {
+      "q": "この資料をみんなで共有___ましょう。",
+      "opts": [
+        "し",
+        "す",
+        "せ",
+        "さ"
+      ],
+      "ans": "し",
+      "hint": "권유 〜しましょう"
+    },
+    {
+      "q": "今日の天気は昨日___寒くないです。",
+      "opts": [
+        "ほど",
+        "より",
+        "から",
+        "まで"
+      ],
+      "ans": "ほど",
+      "hint": "부정 비교 〜ほど〜ない"
+    }
+  ],
+  "es": [
+    {
+      "q": "¿Podemos dejarlo ___ otro día?",
+      "opts": [
+        "para",
+        "por",
+        "con",
+        "en"
+      ],
+      "ans": "para",
+      "hint": "기한·목표 시점은 para"
+    },
+    {
+      "q": "La verdad, ___ bastante cansado hoy.",
+      "opts": [
+        "estoy",
+        "soy",
+        "es",
+        "son"
+      ],
+      "ans": "estoy",
+      "hint": "일시적 컨디션/감정은 estar"
+    },
+    {
+      "q": "Me gustaría pedir ___ café con leche.",
+      "opts": [
+        "un",
+        "una",
+        "el",
+        "los"
+      ],
+      "ans": "un",
+      "hint": "남성 단수 명사 café → un"
+    },
+    {
+      "q": "Mañana ___ que entregar el informe.",
+      "opts": [
+        "tengo",
+        "soy",
+        "estoy",
+        "hay"
+      ],
+      "ans": "tengo",
+      "hint": "의무 tener que + 원형"
+    },
+    {
+      "q": "¿___ dónde queda la estación de metro?",
+      "opts": [
+        "Sabes",
+        "Conoces",
+        "Tienes",
+        "Eres"
+      ],
+      "ans": "Sabes",
+      "hint": "위치 정보·사실 알다 = saber"
+    },
+    {
+      "q": "No ___ a esa cafetería todavía.",
+      "opts": [
+        "conozco",
+        "sé",
+        "estoy",
+        "tengo"
+      ],
+      "ans": "conozco",
+      "hint": "장소를 가봤다/알다 = conocer"
+    },
+    {
+      "q": "___ gusta escuchar música tranquila al leer.",
+      "opts": [
+        "Me",
+        "Mi",
+        "Yo",
+        "Mí"
+      ],
+      "ans": "Me",
+      "hint": "gustar 간접목적대명사 Me"
+    },
+    {
+      "q": "Normalmente ___ en casa los domingos.",
+      "opts": [
+        "como",
+        "comes",
+        "come",
+        "comen"
+      ],
+      "ans": "como",
+      "hint": "1인칭 단수 현재 como"
+    },
+    {
+      "q": "Ayer ___ con mi hermano por teléfono.",
+      "opts": [
+        "hablé",
+        "hablo",
+        "hablaba",
+        "hablaré"
+      ],
+      "ans": "hablé",
+      "hint": "단순과거 완료 hablé"
+    },
+    {
+      "q": "Voy ___ salir en diez minutos.",
+      "opts": [
+        "a",
+        "de",
+        "en",
+        "por"
+      ],
+      "ans": "a",
+      "hint": "근접미래 ir a + 원형"
+    },
+    {
+      "q": "Este libro es más interesante ___ aquel.",
+      "opts": [
+        "que",
+        "de",
+        "como",
+        "por"
+      ],
+      "ans": "que",
+      "hint": "비교급 뒤 que"
+    },
+    {
+      "q": "Mi apartamento ___ cerca del parque.",
+      "opts": [
+        "está",
+        "es",
+        "son",
+        "hay"
+      ],
+      "ans": "está",
+      "hint": "위치 표현은 estar"
+    },
+    {
+      "q": "Madrid ___ la capital de España.",
+      "opts": [
+        "es",
+        "está",
+        "hay",
+        "tiene"
+      ],
+      "ans": "es",
+      "hint": "본질적 정의는 ser"
+    },
+    {
+      "q": "En mi barrio ___ dos supermercados.",
+      "opts": [
+        "hay",
+        "están",
+        "son",
+        "tienen"
+      ],
+      "ans": "hay",
+      "hint": "불특정 존재 표현 hay"
+    },
+    {
+      "q": "Gracias ___ tu ayuda con el proyecto.",
+      "opts": [
+        "por",
+        "para",
+        "con",
+        "en"
+      ],
+      "ans": "por",
+      "hint": "감사의 이유 por"
+    },
+    {
+      "q": "Estudio español ___ viajar con confianza.",
+      "opts": [
+        "para",
+        "por",
+        "en",
+        "de"
+      ],
+      "ans": "para",
+      "hint": "목적 para + 원형"
+    },
+    {
+      "q": "¿Te importaría ___ la ventana un poco?",
+      "opts": [
+        "abrir",
+        "abres",
+        "abierto",
+        "abriendo"
+      ],
+      "ans": "abrir",
+      "hint": "전치사/동사 뒤 원형 abrir"
+    },
+    {
+      "q": "Hace mucho frío; deberías ___ un abrigo.",
+      "opts": [
+        "llevar",
+        "llevas",
+        "llevado",
+        "llevando"
+      ],
+      "ans": "llevar",
+      "hint": "deberías + 동사원형"
+    },
+    {
+      "q": "Prefiero el té ___ el café por la noche.",
+      "opts": [
+        "al",
+        "del",
+        "en",
+        "con"
+      ],
+      "ans": "al",
+      "hint": "preferir A a B (a + el = al)"
+    },
+    {
+      "q": "Siempre me despierto ___ las siete.",
+      "opts": [
+        "a",
+        "en",
+        "por",
+        "de"
+      ],
+      "ans": "a",
+      "hint": "시각 앞 전치사 a"
+    },
+    {
+      "q": "El lunes ___ de trabajo a las seis.",
+      "opts": [
+        "salgo",
+        "salen",
+        "sale",
+        "sales"
+      ],
+      "ans": "salgo",
+      "hint": "salir 불규칙 1인칭 salgo"
+    },
+    {
+      "q": "¿Qué ___ haciendo este fin de semana?",
+      "opts": [
+        "estás",
+        "eres",
+        "tienes",
+        "hay"
+      ],
+      "ans": "estás",
+      "hint": "현재진행 estar + gerundio"
+    },
+    {
+      "q": "Lo siento, no ___ ir hoy.",
+      "opts": [
+        "puedo",
+        "sepo",
+        "estoy",
+        "soy"
+      ],
+      "ans": "puedo",
+      "hint": "poder 불규칙 1인칭 puedo"
+    },
+    {
+      "q": "Ojalá ___ buen tiempo mañana.",
+      "opts": [
+        "haga",
+        "hace",
+        "hará",
+        "hizo"
+      ],
+      "ans": "haga",
+      "hint": "Ojalá + 접속법 현재 haga"
+    },
+    {
+      "q": "Cuando era niño, ___ fútbol todos los días.",
+      "opts": [
+        "jugaba",
+        "jugué",
+        "juego",
+        "jugaré"
+      ],
+      "ans": "jugaba",
+      "hint": "과거 습관 불완료 jugaba"
+    },
+    {
+      "q": "Ya ___ terminado todas las tareas.",
+      "opts": [
+        "he",
+        "has",
+        "ha",
+        "han"
+      ],
+      "ans": "he",
+      "hint": "현재완료 1인칭 he + p.p."
+    },
+    {
+      "q": "Necesito comprar ___ camisa azul.",
+      "opts": [
+        "una",
+        "un",
+        "unos",
+        "los"
+      ],
+      "ans": "una",
+      "hint": "여성 단수 camisa → una"
+    },
+    {
+      "q": "¿Cuánto ___ esta chaqueta?",
+      "opts": [
+        "cuesta",
+        "cuestan",
+        "custo",
+        "cuesto"
+      ],
+      "ans": "cuesta",
+      "hint": "단수 주어 가격 cuesta"
+    },
+    {
+      "q": "Nos vemos ___ la entrada del cine.",
+      "opts": [
+        "en",
+        "por",
+        "de",
+        "a"
+      ],
+      "ans": "en",
+      "hint": "만남 장소 전치사 en"
+    },
+    {
+      "q": "Creo que ___ una buena idea empezar hoy.",
+      "opts": [
+        "es",
+        "está",
+        "hay",
+        "tiene"
+      ],
+      "ans": "es",
+      "hint": "판단·평가 ser buena idea"
+    }
+  ]
+};
 
   const PATTERNS_475 = {
     en: [
@@ -29783,6 +33093,106 @@ function viewCrossIndustry() {
     });
   }
 
+
+  // === Phase 5.51: Preview (예습용) vs Review (복습용) vs Prior-Cycle Repeat (재등장) ===
+  const PKOS_SEEN_KEY_551 = 'pkos_seen_dates_551';
+  const PKOS_SRS_META_KEY_551 = 'pkos_srs_meta_551';
+  function pkosLoadObj551_(k) {
+    try { const p = JSON.parse(localStorage.getItem(k) || '{}'); return (p && typeof p === 'object' && !Array.isArray(p)) ? p : {}; } catch (e) { return {}; }
+  }
+  function pkosSaveObj551_(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+  }
+  function pkosMmDd551_(dStr) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dStr || ''));
+    return m ? (m[2] + '/' + m[3]) : String(dStr || '');
+  }
+  function pkosClassify551_(itemKey, viewDate, opts) {
+    const o = opts || {};
+    const key = String(itemKey || '').toLowerCase().trim();
+    const vd = /^\d{4}-\d{2}-\d{2}$/.test(String(viewDate || '')) ? String(viewDate) : '2026-12-24';
+    const seenMap = pkosLoadObj551_(PKOS_SEEN_KEY_551);
+    const srsMetaMap = pkosLoadObj551_(PKOS_SRS_META_KEY_551);
+    const srsInfo = srsMetaMap[key] || (o.srsInterval ? { interval: o.srsInterval, savedDate: o.srsDate || vd } : null);
+
+    // 1. Explicit SRS Review (user clicked 1d/3d/7d/14d)
+    if (srsInfo && srsInfo.interval) {
+      const iv = String(srsInfo.interval).replace(/[^0-9]/g, '') || '1';
+      const saved = srsInfo.savedDate || vd;
+      return {
+        bucket: 'review',
+        kind: 'srs-review',
+        cls: 'pkos551-badge-srs-review',
+        label: '복습 · SRS (D+' + iv + ')',
+        reason: pkosMmDd551_(saved) + ' 학습 → D+' + iv + ' 복습 예정'
+      };
+    }
+
+    // 2. Live article / RSS item published on viewed date
+    if (o.isLive && o.pubDate && String(o.pubDate).slice(0, 10) === vd) {
+      return {
+        bucket: 'preview',
+        kind: 'live-new',
+        cls: 'pkos551-badge-live-new',
+        label: '예습 · 신규 (라이브)',
+        reason: pkosMmDd551_(o.pubDate) + ' 신규 수집'
+      };
+    }
+
+    // 3. Prior exposure in localStorage (earlier date than vd, NOT SRS-scheduled)
+    const hist = Array.isArray(seenMap[key]) ? seenMap[key] : [];
+    const earlier = hist.filter(d => d && d < vd).sort();
+    if (earlier.length > 0) {
+      const prev = earlier[earlier.length - 1];
+      return {
+        bucket: 'review',
+        kind: 'prior-repeat',
+        cls: 'pkos551-badge-prior-repeat',
+        label: '재등장 · 이전 노출 ' + pkosMmDd551_(prev),
+        reason: '이전 순환 노출 · SRS 미등록'
+      };
+    }
+
+    // 4. First time in current non-repeating cycle (honest evergreen preview)
+    return {
+      bucket: 'preview',
+      kind: 'cycle-new',
+      cls: 'pkos551-badge-cycle-new',
+      label: '예습 · 상시 풀 (첫 차례)',
+      reason: pkosMmDd551_(vd) + ' 순환 배정'
+    };
+  }
+  function pkosRecordSeen551_(keys, viewDate) {
+    if (!Array.isArray(keys) || !keys.length) return;
+    const vd = /^\d{4}-\d{2}-\d{2}$/.test(String(viewDate || '')) ? String(viewDate) : '2026-12-24';
+    const seenMap = pkosLoadObj551_(PKOS_SEEN_KEY_551);
+    let dirty = false;
+    for (const raw of keys) {
+      const k = String(raw || '').toLowerCase().trim();
+      if (!k) continue;
+      const arr = Array.isArray(seenMap[k]) ? seenMap[k] : [];
+      if (!arr.includes(vd)) {
+        arr.push(vd);
+        if (arr.length > 12) arr.splice(0, arr.length - 12);
+        seenMap[k] = arr;
+        dirty = true;
+      }
+    }
+    if (dirty) pkosSaveObj551_(PKOS_SEEN_KEY_551, seenMap);
+  }
+  function pkosRecordSrsMeta551_(key, interval, savedDate) {
+    const k = String(key || '').toLowerCase().trim();
+    if (!k) return;
+    const m = pkosLoadObj551_(PKOS_SRS_META_KEY_551);
+    m[k] = { interval: String(interval || '1d'), savedDate: String(savedDate || '2026-12-24') };
+    pkosSaveObj551_(PKOS_SRS_META_KEY_551, m);
+  }
+  window.PKOS_STUDY_MODE_551 = {
+    classify: pkosClassify551_,
+    recordSeen: pkosRecordSeen551_,
+    recordSrs: pkosRecordSrsMeta551_
+  };
+
   function getStageBadge475_(idx, hasSrs) {
     if (hasSrs) return { cls: 'o475-badge-rev', label: idx % 3 === 0 ? '[복습 · D+1]' : idx % 3 === 1 ? '[복습 · D+3]' : '[복습 · D+7]' };
     if (idx < 6) return { cls: 'o475-badge-rev', label: idx % 2 === 0 ? '[복습 · D+1]' : '[복습 · D+3]' };
@@ -29836,12 +33246,12 @@ function viewCrossIndustry() {
 
     const dayNum = parseInt(String(selDate).replace(/-/g, ''), 10) || 20261222;
     const mpList = MINIMAL_PAIRS_475[lang];
-    const mpRotated = mpList.map((_, i) => mpList[(i + (dayNum % mpList.length)) % mpList.length]).slice(0, 4);
+    const mpRotated = pkosDisjointSlice551_(mpList, selDate, 4, 'mp-' + lang);
     const mpHtml = mpRotated.map(p => {
       if (lang === 'zh') {
         return `<div class="o475-mp-card" translate="no" data-i18n-skip="true">
           <div><ruby>${esc475_(p[3])}<rt>${esc475_(p[0])}</rt></ruby> ↔ <ruby>${esc475_(p[4])}<rt>${esc475_(p[1])}</rt></ruby></div>
-          <div class="o475-ko-hint">${esc475_(p[2])}</div>
+          ${p[2] ? `<div class="o475-ko-hint">${esc475_(p[2])}</div>` : ''}
           <div class="o475-tts-row">
             <button type="button" class="o475-mini-btn" data-o475-tts="${esc475_(p[3])}" data-o475-tlang="zh-CN" data-o475-rate="0.8">🔊 ${esc475_(p[0])}</button>
             <button type="button" class="o475-mini-btn" data-o475-tts="${esc475_(p[4])}" data-o475-tlang="zh-CN" data-o475-rate="0.8">🔊 ${esc475_(p[1])}</button>
@@ -29859,24 +33269,40 @@ function viewCrossIndustry() {
     }).join('');
 
     const clozeArr = CLOZE_475[lang];
-    const cloze = clozeArr[dayNum % clozeArr.length];
+    const cloze = pkosDisjointSlice551_(clozeArr, selDate, 1, 'cloze-' + lang)[0];
     const clozeHtml = `<div class="o475-cloze-box" data-o475-cloze-ans="${esc475_(cloze.ans)}" translate="no" data-i18n-skip="true">
       <div class="o475-cloze-q">${esc475_(cloze.q)}</div>
       <div class="o475-cloze-opts">${cloze.opts.map(o => `<button type="button" class="o475-cloze-opt" data-o475-opt="${esc475_(o)}">${esc475_(o)}</button>`).join('')}</div>
       <div class="o475-cloze-fb o475-ko-hint">${esc475_(cloze.hint)}</div>
     </div>`;
 
-    const _patPool527 = PATTERNS_475[lang] || [];
-    const _patDate527 = String(window.__PKOS_SELECTED_DATE_456__ || (typeof state !== 'undefined' && state && state.selectedDate) || '2026-12-23');
-    const _patHash527 = _patDate527.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-    const _patStart527 = _patPool527.length > 6 ? ((_patHash527 % Math.max(1, Math.floor(_patPool527.length / 6))) * 6) : 0;
-    const _patSlice527 = _patPool527.length > 6 ? _patPool527.slice(_patStart527, _patStart527 + 6) : _patPool527;
+    const _patBase551 = (PATTERNS_475[lang] || []).slice();
+    const _patSeen551 = new Set(_patBase551.map(r => String(r[1] || '').trim().toLowerCase()));
+    if (Array.isArray(PATTERN_POOL_473)) {
+      for (const pRow of PATTERN_POOL_473) {
+        const badge = pRow[0] + ' · ' + pRow[1];
+        if (lang === 'en') {
+          const k = String(pRow[2] || '').trim().toLowerCase();
+          if (k && !_patSeen551.has(k)) { _patSeen551.add(k); _patBase551.push([badge, pRow[2], '']); }
+        } else if (lang === 'zh') {
+          const k = String(pRow[3] || '').trim().toLowerCase();
+          if (k && !_patSeen551.has(k)) { _patSeen551.add(k); _patBase551.push([badge, pRow[3], pRow[4], '']); }
+        } else if (lang === 'ja') {
+          const k = String(pRow[5] || '').trim().toLowerCase();
+          if (k && !_patSeen551.has(k)) { _patSeen551.add(k); _patBase551.push([badge, pRow[5], '', '']); }
+        } else if (lang === 'es') {
+          const k = String(pRow[6] || '').trim().toLowerCase();
+          if (k && !_patSeen551.has(k)) { _patSeen551.add(k); _patBase551.push([badge, pRow[6], '']); }
+        }
+      }
+    }
+    const _patSlice527 = pkosDisjointSlice551_(_patBase551, selDate, 6, 'pat475-' + lang);
     const patHtml = _patSlice527.map(p => {
       if (lang === 'zh' || lang === 'ja') {
         return `<div class="o475-pat-card" translate="no" data-i18n-skip="true">
           <div class="o475-badge">${esc475_(p[0])}</div>
-          <div><ruby>${esc475_(p[1])}<rt>${esc475_(p[2])}</rt></ruby></div>
-          <div class="o475-ko-hint">${esc475_(p[3])}</div>
+          <div>${p[2] ? `<ruby>${esc475_(p[1])}<rt>${esc475_(p[2])}</rt></ruby>` : `<strong>${esc475_(p[1])}</strong>`}</div>
+          ${p[3] ? `<div class="o475-ko-hint">${esc475_(p[3])}</div>` : ''}
         </div>`;
       }
       return `<div class="o475-pat-card" translate="no" data-i18n-skip="true">
@@ -29887,24 +33313,43 @@ function viewCrossIndustry() {
     }).join('');
 
     const dictFn = DICT_LINKS_475[lang];
+    const _seenBatchKeys551 = [];
+    let _cntPre551 = 0, _cntSrs551 = 0, _cntRep551 = 0;
     const cardsHtml = cards.map((c, idx) => {
-      const stage = getStageBadge475_(idx, Boolean(srsMap[c.id]));
+      const _termKey551 = 'o475:' + lang + ':' + String(c.term || '').toLowerCase().trim();
+      _seenBatchKeys551.push(_termKey551);
+      const curSrsPre = srsMap[c.id] || '';
+      const stage = pkosClassify551_(_termKey551, selDate, {
+        isLive: Boolean(c.isLive),
+        pubDate: c.pubDate || '',
+        srsInterval: curSrsPre
+      });
+      if (stage.kind === 'srs-review') _cntSrs551++;
+      else if (stage.kind === 'prior-repeat') _cntRep551++;
+      else _cntPre551++;
       const cleanTerm = String(c.term || '').replace(/\s*\[.*\]$/, '');
       const q = encodeURIComponent(cleanTerm);
       const dicts = dictFn(q).map(pair => `<a class="o475-dict-link" href="${pair[1]}" target="_blank" rel="noopener noreferrer">${esc475_(pair[0])}</a>`).join('');
       const termHtml = lang === 'zh'
         ? `<ruby>${esc475_(cleanTerm)}<rt>${esc475_(c.pinyin || '')}</rt></ruby>`
         : esc475_(cleanTerm);
-      const synTxt = (c.syn && !/similar expression|related term/i.test(c.syn)) ? c.syn : meta.syn.join(', ');
-      const antTxt = (c.ant && !/opposite concept|contrasting phrase/i.test(c.ant)) ? c.ant : meta.ant.join(', ');
+      const _synList551 = Array.isArray(c.syn) ? c.syn.filter(Boolean) : (typeof c.syn === 'string' && c.syn.trim() ? [c.syn.trim()] : []);
+      const _antList551 = Array.isArray(c.ant) ? c.ant.filter(Boolean) : (typeof c.ant === 'string' && c.ant.trim() ? [c.ant.trim()] : []);
+      const _badSaRe551 = /clarify,\s*explain clearly|complicate,\s*ignore|similar expression|related term|opposite concept|contrasting phrase/i;
+      const synTxt = _synList551.join(', ');
+      const antTxt = _antList551.join(', ');
+      const synAntHtml551 = ((synTxt && !_badSaRe551.test(synTxt)) || (antTxt && !_badSaRe551.test(antTxt)))
+        ? `<div class="o475-synant">${synTxt && !_badSaRe551.test(synTxt) ? `<strong>${esc475_(ui.syn)}:</strong> ${esc475_(synTxt)}` : ''}${(synTxt && antTxt && !_badSaRe551.test(synTxt) && !_badSaRe551.test(antTxt)) ? ' / ' : ''}${antTxt && !_badSaRe551.test(antTxt) ? `<strong>${esc475_(ui.ant)}:</strong> ${esc475_(antTxt)}` : ''}</div>`
+        : '';
       const curSrs = srsMap[c.id] || '';
       const memoVal = memoMap[c.id] || '';
-      return `<article class="o475-card" data-o475-card="${esc475_(c.id)}" data-o475-lang="${lang}" translate="no" data-i18n-skip="true">
+      return `<article class="o475-card" data-o475-card="${esc475_(c.id)}" data-o475-lang="${lang}" data-pkos-bucket="${stage.bucket}" data-pkos-kind="${stage.kind}" data-pkos-key="${esc475_(_termKey551)}" translate="no" data-i18n-skip="true">
         <img class="o475-card-img" src="${esc475_(c.img)}" alt="${esc475_(c.theme)}" loading="lazy" decoding="async">
         <div class="o475-badges">
-          <span class="o475-badge ${stage.cls}">${stage.label}</span>
+          <span class="o475-badge ${stage.cls}" title="${esc475_(stage.reason)}">${esc475_(stage.label)}</span>
           <span class="o475-badge">${esc475_(c.exam || meta.exams)}</span>
         </div>
+        <div class="pkos551-reason-line">${esc475_(stage.reason)}</div>
         <div class="o475-term">${termHtml}</div>
         <div class="o475-tts-row">
           <button type="button" class="o475-mini-btn" data-o475-tts="${esc475_(cleanTerm)}" data-o475-tlang="${meta.tts}" data-o475-rate="0.6">0.6x</button>
@@ -29916,7 +33361,7 @@ function viewCrossIndustry() {
           <div>${esc475_(c.ex)}</div>
           <div class="o475-ko-hint" style="margin-top:4px;opacity:.9;">${esc475_(c.ko || '')} · ${esc475_(c.exKo || '')}</div>
         </div>
-        <div class="o475-synant"><strong>${esc475_(ui.syn)}:</strong> ${esc475_(synTxt)} / <strong>${esc475_(ui.ant)}:</strong> ${esc475_(antTxt)}</div>
+        ${synAntHtml551}
         <div class="o475-dict-row">${dicts}</div>
         <input type="text" class="o475-memo" data-o475-memo="${esc475_(c.id)}" value="${esc475_(memoVal)}" placeholder="${esc475_(ui.memoPh)}">
         <div class="o475-srs-row">
@@ -29944,10 +33389,21 @@ function viewCrossIndustry() {
           <span class="o475-progress">${doneCount} / ${cards.length}</span>
         </div>
       </div>
-      <div class="o475-panel"><h3 class="o475-panel-title">${esc475_(ui.mpTitle)}</h3><div class="o475-mp-grid">${mpHtml}</div></div>
-      <div class="o475-panel"><h3 class="o475-panel-title">${esc475_(ui.clozeTitle)}</h3>${clozeHtml}</div>
-      <div class="o475-panel"><h3 class="o475-panel-title">${esc475_(ui.patTitle)}</h3><div class="o475-pat-grid">${patHtml}</div></div>
-      <div class="o475-panel"><h3 class="o475-panel-title">${esc475_(ui.deckTitle)}</h3><div class="o475-deck-grid">${cardsHtml}</div></div>
+      <div class="o475-panel"><h3 class="o475-panel-title">${esc475_(ui.mpTitle)} <span class="pkos551-badge-cycle-new pkos551-inline-chip">예습 · 상시 풀 (${esc475_(selDate.slice(5).replace("-","/"))} 순환 배정)</span></h3><div class="o475-mp-grid">${mpHtml}</div></div>
+      <div class="o475-panel"><h3 class="o475-panel-title">${esc475_(ui.clozeTitle)} <span class="pkos551-badge-cycle-new pkos551-inline-chip">예습 · 상시 풀 (${esc475_(selDate.slice(5).replace("-","/"))} 순환 배정)</span></h3>${clozeHtml}</div>
+      <div class="o475-panel"><h3 class="o475-panel-title">${esc475_(ui.patTitle)} <span class="pkos551-badge-cycle-new pkos551-inline-chip">예습 · 상시 풀 (${esc475_(selDate.slice(5).replace("-","/"))} 순환 배정)</span></h3><div class="o475-pat-grid">${patHtml}</div></div>
+      <div class="o475-panel">
+        <div class="pkos551-panel-head">
+          <h3 class="o475-panel-title">${esc475_(ui.deckTitle)}</h3>
+          <div class="pkos551-mode-bar" id="o475ModeBar" role="tablist" aria-label="예습·복습 필터">
+            <button type="button" class="pkos551-mode-pill is-active" data-pkos551-filter="all">전체 (${cards.length})</button>
+            <button type="button" class="pkos551-mode-pill" data-pkos551-filter="preview">예습용 · 새 표현 (${_cntPre551})</button>
+            <button type="button" class="pkos551-mode-pill" data-pkos551-filter="review">복습용 · SRS (${_cntSrs551 + _cntRep551})</button>
+          </div>
+        </div>
+        <div class="pkos551-legend-row">예습 ${_cntPre551} · 복습 ${_cntSrs551} · 재등장 ${_cntRep551} <span class="pkos551-legend-sep">|</span> 순환 배정(겹침 없음) vs SRS 복습 vs 이전 노출 구분</div>
+        <div class="o475-deck-grid" id="o475DeckGrid">${cardsHtml}</div>
+      </div>
     </div>`;
 
     // Hide all sibling children in <main>
@@ -29998,7 +33454,24 @@ function viewCrossIndustry() {
       setJson475_(MEMO_KEY + lang, m);
     }));
 
+    pkosRecordSeen551_(_seenBatchKeys551, selDate);
+    const _modeBar551 = sec.querySelector('#o475ModeBar');
+    if (_modeBar551) {
+      _modeBar551.querySelectorAll('[data-pkos551-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-pkos551-filter') || 'all';
+          _modeBar551.querySelectorAll('[data-pkos551-filter]').forEach(x => x.classList.toggle('is-active', x === btn));
+          sec.querySelectorAll('#o475DeckGrid .o475-card').forEach(card => {
+            const bkt = card.getAttribute('data-pkos-bucket') || 'preview';
+            card.hidden = (mode !== 'all' && bkt !== mode);
+          });
+        });
+      });
+    }
     sec.querySelectorAll('[data-o475-srs]').forEach(b => b.addEventListener('click', () => {
+      const _cardEl551 = b.closest('.o475-card');
+      const _pkKey551 = _cardEl551 ? _cardEl551.getAttribute('data-pkos-key') : '';
+      if (_pkKey551) pkosRecordSrsMeta551_(_pkKey551, b.getAttribute('data-o475-int'), selDate);
       const id = b.getAttribute('data-o475-srs');
       const iv = b.getAttribute('data-o475-int');
       const m = getJson475_(SRS_KEY + lang, {});
@@ -31677,14 +35150,20 @@ window.PKOS484_OPEN_APIS = {
     const it = item || {};
     const kind = String(it.sourceKind || (it.isLive ? 'podcast_shownotes' : (it.sourceTag === 'PodcastExprBank' ? 'podcast_shownotes' : 'builtin_db')));
     const label = String(it.sourceLabel || it.sourceTag || '').trim();
-    const dt = normDotDate546_(it.sourceDate || it.date);
+    const isRealDated = !!(it.sourceDate || (it.isLive && it.pubDate) || kind === 'daily_article');
     let prefix;
     if (kind === 'podcast_transcript') prefix = label ? ('스크립트 - ' + label) : '스크립트';
     else if (kind === 'podcast_shownotes') prefix = label ? ('팟캐스트 쇼노트 - ' + label) : '팟캐스트 쇼노트';
     else if (kind === 'podcast_meta') prefix = label ? ('팟캐스트 메타 - ' + label) : '팟캐스트 메타';
     else if (kind === 'daily_article') prefix = label ? ('일일 기사 - ' + label) : '일일 기사';
     else prefix = (label && label !== 'OPIc Bank') ? label : 'OPIc 내장 DB';
-    return '[출처: ' + prefix + ' | ' + dt + ']';
+    if (isRealDated) {
+      const dt = normDotDate546_(it.sourceDate || it.pubDate || it.date);
+      return '[출처: ' + prefix + ' | ' + dt + ']';
+    }
+    const seen = Array.isArray(it.seenOnDates) ? it.seenOnDates.filter(Boolean) : [];
+    const meta = seen.length ? ('이전 등장: ' + seen[0]) : '상시 풀';
+    return '[출처: ' + prefix + ' | ' + meta + ']';
   }
   window.formatSourceBadge546_ = formatSourceBadge546_;
 
@@ -31695,10 +35174,13 @@ window.PKOS484_OPEN_APIS = {
   window.renderSourceBadgeHtml546_ = renderSourceBadgeHtml546_;
 
   function formatSeenBadgeHtml544_(card) {
-    const arr = (card && Array.isArray(card.seenOnDates)) ? card.seenOnDates : [];
-    const seenHtml = !arr.length
-      ? '<span class="pkos544-seen-badge is-first" title="최근 28일 내 첫 등장">첫 등장 · 신규</span>'
-      : '<span class="pkos544-seen-badge is-seen" title="이전 등장 날짜: ' + esc485_(arr.join(', ')) + '">이전 등장: ' + esc485_(arr.join(' · ')) + '</span>';
+    const arr = (card && Array.isArray(card.seenOnDates)) ? card.seenOnDates.filter(Boolean) : [];
+    const isGenuineLiveNew = !!(card && card.isLive && !arr.length);
+    const seenHtml = isGenuineLiveNew
+      ? '<span class="pkos544-seen-badge is-first" title="실제 라이브 신규 항목">첫 등장 · 신규</span>'
+      : (arr.length
+          ? '<span class="pkos544-seen-badge is-seen" title="이전 등장 날짜: ' + esc485_(arr.join(', ')) + '">이전 등장: ' + esc485_(arr.join(' · ')) + '</span>'
+          : '<span class="pkos544-seen-badge is-evergreen" title="사전 구축된 상시 내장 DB 항목">상시 내장 DB</span>');
     return seenHtml + ' ' + renderSourceBadgeHtml546_(card);
   }
   window.formatSeenBadgeHtml544_ = formatSeenBadgeHtml544_;
@@ -32139,7 +35621,14 @@ window.PKOS484_OPEN_APIS = {
         <article class="pkos485-focus-card ${st.flipped?'is-flipped':''}" data-card485="${cur.id}">
           <div class="pkos485-card-meta">${formatSeenBadgeHtml544_(cur)}
             <span class="pkos485-badge">${esc485_(cur.topicLabel)} · ${esc485_(cur.diff)} · ${esc485_(t.cats[cur.cat] || cur.cat)} · ${st.idx + 1}/${filtered.length}</span>
-            <span class="pkos485-badge-right"><span class="pkos488-stage-tag pkos488-st-${cur.ffStage==='신규'?'new':(cur.ffStage==='복습'?'rev':'pre')}">${esc485_(cur.ffStage || '신규')}${cur.isLive ? ' · LIVE' : ''}</span> · ${esc485_(cur.lv)} · ${srsRec ? (t.review + ' ' + srsRec.days + 'd') : 'New'}</span>
+            ${(() => {
+              const _hasSeen550 = Array.isArray(cur.seenOnDates) && cur.seenOnDates.length > 0;
+              const _isTrueNew550 = !!(cur.isLive && !_hasSeen550 && !srsRec);
+              const _stageTxt550 = srsRec ? '복습' : (_isTrueNew550 ? '신규' : (_hasSeen550 ? '재등장' : '상시'));
+              const _stageCls550 = srsRec ? 'rev' : (_isTrueNew550 ? 'new' : 'pre');
+              const _srsTxt550 = srsRec ? (t.review + ' ' + srsRec.days + 'd') : (_isTrueNew550 ? 'New' : '미학습');
+              return `<span class="pkos485-badge-right"><span class="pkos488-stage-tag pkos488-st-${_stageCls550}">${esc485_(_stageTxt550)}${cur.isLive ? ' · LIVE' : ''}</span> · ${esc485_(cur.lv)} · ${_srsTxt550}</span>`;
+            })()}
           </div>
           <div class="pkos485-term-wrap" translate="no" data-flip485="1">
             ${cur.lang === 'zh'
@@ -32162,7 +35651,7 @@ window.PKOS484_OPEN_APIS = {
             <div class="pkos492-ex3-list" translate="no">
               ${(cur.examples || []).filter(Boolean).slice(0, 3).map((ex, ei) => `<div class="pkos492-ex-item"><span class="pkos492-ex-num">${ei + 1}</span>${st.cloze500 ? maskCloze500_(ex, cur.term) : esc485_(ex)}</div>`).join('')}
             </div>
-            ${st.flipped && !st.noTrans ? (() => {
+            ${!st.noTrans ? (() => {
               const _ekArr = Array.isArray(cur.exKo) ? cur.exKo.filter(Boolean) : [];
               const _sentHtml = _ekArr.length
                 ? `<div class="pkos506-exko-list">${_ekArr.slice(0, 3).map((koS, ki) => `<div class="pkos506-exko-row"><span class="pkos492-ex-num">${ki + 1}</span><span>${esc485_(koS)}</span></div>`).join('')}</div>`
@@ -32293,19 +35782,30 @@ window.PKOS484_OPEN_APIS = {
     }));
     mountEl.querySelectorAll('[data-exko492]').forEach(b => b.addEventListener('click', e => {
       e.preventDefault(); e.stopPropagation();
-      st.showExKo492 = !st.showExKo492;
       const box = b.closest('.pkos492-ex3-box');
       const koEl = box ? box.querySelector('.pkos492-ex-ko-text') : null;
-      if (koEl) {
-        if (st.showExKo492) { koEl.removeAttribute('hidden'); b.classList.add('active'); b.textContent = '해석 숨기기'; }
-        else { koEl.setAttribute('hidden', ''); b.classList.remove('active'); b.textContent = '해석 보기'; }
+      if (!koEl) return;
+      const willShow = koEl.hasAttribute('hidden');
+      st.showExKo492 = willShow;
+      if (willShow) {
+        koEl.removeAttribute('hidden');
+        koEl.style.display = 'block';
+        b.classList.add('active');
+        b.textContent = '해석 숨기기';
+        b.setAttribute('aria-expanded', 'true');
+      } else {
+        koEl.setAttribute('hidden', '');
+        koEl.style.display = 'none';
+        b.classList.remove('active');
+        b.textContent = '해석 보기';
+        b.setAttribute('aria-expanded', 'false');
       }
     }));
     mountEl.querySelectorAll('[data-flip485]').forEach(b => b.addEventListener('click', e => {
       e.stopPropagation(); st.flipped = !st.flipped; rerender();
     }));
     mountEl.querySelectorAll('[data-nav485]').forEach(b => b.addEventListener('click', e => {
-      e.stopPropagation(); st.idx += Number(b.getAttribute('data-nav485')) || 0; st.flipped = false; rerender();
+      e.stopPropagation(); st.idx += Number(b.getAttribute('data-nav485')) || 0; st.flipped = false; st.showExKo492 = false; rerender();
     }));
     mountEl.querySelectorAll('[data-pg485]').forEach(b => b.addEventListener('click', e => {
       e.stopPropagation(); st.page = Number(b.getAttribute('data-pg485')) || 1; rerender();
@@ -32313,7 +35813,7 @@ window.PKOS484_OPEN_APIS = {
     mountEl.querySelectorAll('[data-srs485]').forEach(b => b.addEventListener('click', e => {
       e.stopPropagation();
       if (cur) saveSrs485_(cur.id, Number(b.getAttribute('data-srs485')) || 1, cur.normKey);
-      st.idx = (st.idx + 1) % total; st.flipped = false; rerender();
+      st.idx = (st.idx + 1) % total; st.flipped = false; st.showExKo492 = false; rerender();
     }));
     mountEl.querySelectorAll('[data-tts485]').forEach(b => b.addEventListener('click', e => {
       e.stopPropagation(); if (cur) speak485_(cur.term, cur.lang, b.getAttribute('data-tts485'));
@@ -33125,7 +36625,12 @@ window.PKOS484_OPEN_APIS = {
       return true;
     });
     if (typeof window.__PKOS_ROTATE_BY_DATE_535__ === 'function') {
-      const selDate = (typeof window.__PKOS_ACTIVE_DATE_535__ === 'function' ? window.__PKOS_ACTIVE_DATE_535__() : '2026-12-23');
+      const selDate = (typeof window.__PKOS_ACTIVE_DATE_535__ === 'function' ? window.__PKOS_ACTIVE_DATE_535__() : '2026-12-24');
+      if (state499._lastDate548f && state499._lastDate548f !== selDate) {
+        state499.idx = 0;
+        state499.flipped = false;
+      }
+      state499._lastDate548f = selDate;
       const rotated = window.__PKOS_ROTATE_BY_DATE_535__(base, selDate);
       // When viewing all shows, take a distinct daily focus slice so dates differ meaningfully
       if (state499.show === 'all' && state499.cat === '전체' && rotated.length > 18) {
@@ -33187,7 +36692,7 @@ window.PKOS484_OPEN_APIS = {
         <div class="pkos499-hdr">
           <div>
             <span class="pkos499-eyebrow">Phase 5.43 · 팟캐스트 × Fluent Forever × 체득 루틴</span>
-            <h3 class="pkos499-title">🎙 6개 팟캐스트 표현 덱 <span class="pkos499-count">${list.length}장</span></h3>
+            <h3 class="pkos499-title">🎙 12개 팟캐스트 표현 덱 <span class="pkos499-count">${list.length}장</span></h3>
           </div>
           <div class="pkos499-langs">
             ${['en', 'zh', 'ja', 'es'].map(lg => `<button type="button" class="btn btn-sm ${state499.lang === lg ? 'btn-primary' : ''}" data-p499-lang="${lg}">${lg.toUpperCase()}</button>`).join('')}
@@ -34252,15 +37757,23 @@ window.PKOS484_OPEN_APIS = {
     } catch (_) {}
     return '2026-12-23';
   };
+  /* === Phase 5.48f: Guaranteed Anti-Repetition Date Rotation (0 consecutive #1 dupes) === */
   window.__PKOS_ROTATE_BY_DATE_535__ = function (arr, dateStr) {
     if (!Array.isArray(arr) || arr.length <= 1) return arr || [];
-    const rng = mulberry32_(hashDate535_(dateStr));
+    const n = arr.length;
+    const ds = String(dateStr || '').trim().slice(0, 10);
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ds);
+    const dayIdx = m ? Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000) : hashDate535_(ds);
+    // Deterministic fixed base permutation + monotonic UTC day rotation:
+    // Mathematically guarantees 0 consecutive-day #1 duplicates for ALL n >= 2 forever!
+    const pos = ((dayIdx % n) + n) % n;
+    const rng = mulberry32_((n * 1013904223 + 2654435761) >>> 0);
     const copy = arr.slice();
-    for (let i = copy.length - 1; i > 0; i--) {
+    for (let i = n - 1; i > 0; i--) {
       const j = Math.floor(rng() * (i + 1));
       const tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
     }
-    return copy;
+    return copy.slice(pos).concat(copy.slice(0, pos));
   };
   window.__PKOS_PODCAST_DAILY_535__ = function (dateStr) {
     const pack = Array.isArray(window.PODCAST_LANG_PACK_499_) ? window.PODCAST_LANG_PACK_499_ : [];
@@ -34994,8 +38507,16 @@ window.PKOS484_OPEN_APIS = {
       const walker = document.createTreeWalker(rail, NodeFilter.SHOW_TEXT, null);
       let node;
       while ((node = walker.nextNode())) {
-        if (/Phase 5\.4[0-7]/.test(node.nodeValue)) {
-          node.nodeValue = node.nodeValue.replace(/Phase 5\.4[0-7]/g, 'Phase 5.48');
+        if (/Phase 5\.4[0-9]/.test(node.nodeValue)) {
+          node.nodeValue = node.nodeValue.replace(/Phase 5\.(?:4[0-9]|5[01])/g, 'Phase 5.52');
+        const _rc551 = document.getElementById('leftStudyCoachRail');
+        if (_rc551 && !_rc551.querySelector('#pkos551RailLegend')) {
+          const _lg = document.createElement('div');
+          _lg.id = 'pkos551RailLegend';
+          _lg.className = 'pkos551-rail-legend';
+          _lg.textContent = '배지 구분: 예습(신규·순환 첫 차례) / 복습(SRS D+N) / 재등장(이전 노출·미등록)';
+          _rc551.appendChild(_lg);
+        }
         }
       }
     } catch (_) {}
@@ -35278,3 +38799,262 @@ window.PKOS_PODCAST_LINEUP_548 = [
   { key: 'sciencepeople', lang: 'ko', title: '과학하고 앉아있네', feedType: 'audio_rss', rssUrl: 'https://anchor.fm/s/de2f3e54/podcast/rss', playbackMode: 'audio', domain: '과학, 우주, 기술, 인물', tone: '유머러스하면서도 깊이 있음', bestFor: '1시간+ 지적 호기심' },
   { key: 'idwk', lang: 'ko', title: '그것은 알기 싫다', feedType: 'audio_rss', rssUrl: 'http://www.xsfm.co.kr/xml/idwk.xml', playbackMode: 'audio', domain: '심층 시사, 사회 비평', tone: '날카롭고 문학적인 비유', bestFor: '뉴스 이면·심도 분석' }
 ];
+
+/* === Phase 5.49: Daily Language Routine Progress Bar + 6-Language Heading Polish === */
+(function initPhase549_() {
+  if (window.__PKOS_549_INITED__) return;
+  window.__PKOS_549_INITED__ = true;
+
+  const I18N_ROUTINE_549 = {
+    ko: { title: '오늘의 언어 루틴', done: '완료', s1: '① 팟캐스트 듣기', s2: '② OPIc 해석·빈칸', s3: '③ 필사·출력 1문장', s4: '④ SM-2 복습' },
+    en: { title: "Today's Routine", done: 'done', s1: '① Podcast', s2: '② OPIc Gloss/Cloze', s3: '③ Copy/Output', s4: '④ SM-2 Review' },
+    zh: { title: '今日语言计划', done: '完成', s1: '① 播客听力', s2: '② OPIc 释义·填空', s3: '③ 抄写·输出1句', s4: '④ SM-2 复习' },
+    'zh-pinyin': { title: 'Jīnrì yǔyán jìhuà', done: 'wánchéng', s1: '① Bōkè tīnglì', s2: '② OPIc shìyì·tiánkòng', s3: '③ Chāoxiě·shūchū', s4: '④ SM-2 fùxí' },
+    ja: { title: '今日の語学ルーティン', done: '完了', s1: '① ポッドキャスト', s2: '② OPIc 訳・穴埋め', s3: '③ 筆写・出力1文', s4: '④ SM-2 復習' },
+    es: { title: 'Rutina de hoy', done: 'hecho', s1: '① Pódcast', s2: '② OPIc Glosa/Cloze', s3: '③ Copia/Salida', s4: '④ Repaso SM-2' }
+  };
+
+  // Targeted learning-section headings that previously leaked Korean in foreign UI modes
+  const HEADING_MAP_549 = [
+    ['소리 → 탈번역 이미지 → 빈칸 문법 → SRS & 66일 습관', {
+      en: 'Sound → Image (No-Trans) → Cloze Grammar → SRS & 66-Day Habit',
+      zh: '声音 → 去翻译图像 → 填空语法 → SRS 与 66天习惯',
+      'zh-pinyin': 'Shēngyīn → Túxiàng → Tiánkòng yǔfǎ → SRS & 66 tiān xíguàn',
+      ja: '音 → 脱翻訳イメージ → 穴埋め文法 → SRS＆66日習慣',
+      es: 'Sonido → Imagen → Gramática Cloze → SRS y Hábito de 66 días'
+    }],
+    ['한·영·중·일·스페인어 필사', {
+      en: '5-Language Copy Practice (KO·EN·ZH·JA·ES)',
+      zh: '韩·英·中·日·西 五语抄写练习',
+      'zh-pinyin': 'Hán·Yīng·Zhōng·Rì·Xī chāoxiě liànxí',
+      ja: '韓・英・中・日・西 5言語筆写',
+      es: 'Práctica de copia en 5 idiomas'
+    }],
+    ['일본어 (ふりがな · 후리가나) · 스페인어 확장 학습', {
+      en: 'Japanese (Furigana) · Spanish Extended Study',
+      zh: '日语（假名标注）· 西班牙语扩展学习',
+      'zh-pinyin': 'Rìyǔ (Jiǎmíng) · Xībānyáyǔ kuòzhǎn xuéxí',
+      ja: '日本語（ふりがな）· スペイン語 拡張学習',
+      es: 'Japonés (Furigana) · Español Estudio Extendido'
+    }],
+    ['일본어 (振り仮名 · 후리가나) · 스페인어 확장 학습', {
+      en: 'Japanese (Furigana) · Spanish Extended Study',
+      zh: '日语（假名标注）· 西班牙语扩展学习',
+      'zh-pinyin': 'Rìyǔ (Jiǎmíng) · Xībānyáyǔ kuòzhǎn xuéxí',
+      ja: '日本語（ふりがな）· スペイン語 拡張学習',
+      es: 'Japonés (Furigana) · Español Estudio Extendido'
+    }],
+    ['플래시카드 학습 덱', {
+      en: 'Flashcard Study Deck',
+      zh: '抽认卡学习卡组',
+      'zh-pinyin': 'Chōurènkǎ xuéxí kǎzǔ',
+      ja: 'フラッシュカード学習デッキ',
+      es: 'Mazo de tarjetas de estudio'
+    }],
+    ['12개 팟캐스트 표현 덱', {
+      en: '12-Podcast Expression Deck',
+      zh: '12档播客表达卡组',
+      'zh-pinyin': '12 dǎng bōkè biǎodá kǎzǔ',
+      ja: '12番組ポッドキャスト表現デッキ',
+      es: 'Mazo de expresiones de 12 pódcasts'
+    }],
+    ['① 소리·쉐도잉 (0.6→1.0x·YouGlish)', {
+      en: '① Sound & Shadowing (0.6→1.0x·YouGlish)',
+      zh: '① 听音跟读 (0.6→1.0x·YouGlish)',
+      'zh-pinyin': '① Tīngyīn gēndú (0.6→1.0x)',
+      ja: '① 音・シャドーイング (0.6→1.0x)',
+      es: '① Sonido y Shadowing (0.6→1.0x)'
+    }],
+    ['② 탈번역·이미지 연상', {
+      en: '② Direct Image Association',
+      zh: '② 去翻译·图像联想',
+      'zh-pinyin': '② Qù fānyì · Túxiàng liánxiǎng',
+      ja: '② 脱翻訳・イメージ連想',
+      es: '② Asociación visual directa'
+    }],
+    ['③ 빈칸 인출·말하기', {
+      en: '③ Cloze Recall & Speaking',
+      zh: '③ 填空回忆·口语输出',
+      'zh-pinyin': '③ Tiánkòng huíyì · Kǒuyǔ',
+      ja: '③ 穴埋め想起・スピーキング',
+      es: '③ Cloze y práctica oral'
+    }],
+    ['④ SM-2 복습', {
+      en: '④ SM-2 Review',
+      zh: '④ SM-2 复习',
+      'zh-pinyin': '④ SM-2 fùxí',
+      ja: '④ SM-2 復習',
+      es: '④ Repaso SM-2'
+    }]
+  ];
+
+  function kstDateKey549_() {
+    try {
+      if (typeof getKstToday481_ === 'function') return String(getKstToday481_()).slice(0, 10);
+    } catch (_) {}
+    const d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function storageKey549_() {
+    return 'pkos_routine_549_' + kstDateKey549_();
+  }
+
+  function getRoutineState549_() {
+    try {
+      const raw = localStorage.getItem(storageKey549_());
+      if (raw) {
+        const p = JSON.parse(raw);
+        return { s1: !!p.s1, s2: !!p.s2, s3: !!p.s3, s4: !!p.s4 };
+      }
+    } catch (_) {}
+    return { s1: false, s2: false, s3: false, s4: false };
+  }
+
+  function setRoutineState549_(st) {
+    try { localStorage.setItem(storageKey549_(), JSON.stringify(st)); } catch (_) {}
+    renderRoutineBar549_();
+  }
+
+  function markStep549_(stepKey) {
+    const st = getRoutineState549_();
+    if (!st[stepKey]) {
+      st[stepKey] = true;
+      setRoutineState549_(st);
+    }
+  }
+
+  function currentUiLang549_() {
+    const act = document.querySelector('.lang-btn-424.is-active');
+    const code = (act && act.dataset.uiLang) || localStorage.getItem('pkos_ui_lang_424') || 'ko';
+    return I18N_ROUTINE_549[code] ? code : 'ko';
+  }
+
+  function renderRoutineBar549_() {
+    const bar = document.getElementById('pkos549RoutineBar');
+    if (!bar) return;
+    const lang = currentUiLang549_();
+    const t = I18N_ROUTINE_549[lang] || I18N_ROUTINE_549.ko;
+    const st = getRoutineState549_();
+    const doneCnt = ['s1', 's2', 's3', 's4'].filter(k => st[k]).length;
+    const pct = doneCnt * 25;
+    bar.setAttribute('aria-label', t.title + ' ' + doneCnt + '/4');
+    bar.innerHTML =
+      '<div class="pkos549-routine-head">' +
+        '<span>🎯 ' + t.title + '</span>' +
+        '<span class="pkos549-routine-pct">' + doneCnt + '/4 · ' + pct + '%</span>' +
+      '</div>' +
+      '<div class="pkos549-routine-track" aria-hidden="true">' +
+        '<div class="pkos549-routine-fill" style="width:' + pct + '%"></div>' +
+      '</div>' +
+      '<div class="pkos549-routine-steps">' +
+        ['s1', 's2', 's3', 's4'].map(k =>
+          '<button type="button" class="pkos549-step-btn' + (st[k] ? ' is-done' : '') + '" data-rstep549="' + k + '" aria-pressed="' + (st[k] ? 'true' : 'false') + '">' +
+            (st[k] ? '✓ ' : '') + t[k] +
+          '</button>'
+        ).join('') +
+      '</div>';
+  }
+
+  function ensureRoutineBarMounted549_() {
+    const anchor = document.querySelector('.pkos500-routine-bar, #opic4Section461, .pkos499-wrap, #ffWriteInput448');
+    if (!anchor) return;
+    let bar = document.getElementById('pkos549RoutineBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'pkos549RoutineBar';
+      bar.className = 'pkos549-routine-bar';
+      bar.setAttribute('role', 'region');
+      const host = anchor.closest('.card, section') || anchor.parentElement;
+      if (host && host.parentElement) {
+        host.parentElement.insertBefore(bar, host);
+      } else if (anchor.parentElement) {
+        anchor.parentElement.insertBefore(bar, anchor);
+      }
+      bar.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-rstep549]');
+        if (!btn) return;
+        const k = btn.dataset.rstep549;
+        const st = getRoutineState549_();
+        st[k] = !st[k];
+        setRoutineState549_(st);
+      });
+    }
+    renderRoutineBar549_();
+  }
+
+  function syncRailVersion549_() {
+    const rail = document.getElementById('leftStudyCoachRail');
+    if (!rail) return;
+    const walker = document.createTreeWalker(rail, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue && /Phase 5\.4[0-9]/.test(node.nodeValue)) {
+        node.nodeValue = node.nodeValue.replace(/Phase 5\.(?:4[0-9]|5[01])/g, 'Phase 5.52');
+      }
+    }
+  }
+
+  function applyHeadingPolish549_() {
+    const lang = currentUiLang549_();
+    const els = document.querySelectorAll('h1,h2,h3,h4,.pkos500-routine-step,.pkos499-title');
+    for (let i = 0; i < els.length; i++) {
+      const el = els[i];
+      if (!el.hasAttribute('data-orig-ko-549')) {
+        const raw = (el.innerText || '').trim();
+        for (let j = 0; j < HEADING_MAP_549.length; j++) {
+          if (raw.indexOf(HEADING_MAP_549[j][0]) !== -1) {
+            el.setAttribute('data-orig-ko-549', raw);
+            el.setAttribute('data-map-idx-549', String(j));
+            break;
+          }
+        }
+      }
+      const idxStr = el.getAttribute('data-map-idx-549');
+      if (idxStr !== null) {
+        const orig = el.getAttribute('data-orig-ko-549');
+        const entry = HEADING_MAP_549[+idxStr];
+        if (lang === 'ko') {
+          if (el.innerText.trim() !== orig) el.textContent = orig;
+        } else if (entry && entry[1][lang]) {
+          // Preserve date/count suffix if present
+          const suffix = orig.includes('(') && !entry[1][lang].includes('(') && orig.indexOf(entry[0]) === 0
+            ? orig.slice(entry[0].length)
+            : (orig.indexOf('·') !== -1 && entry[0] === '플래시카드 학습 덱' ? orig.slice(entry[0].length) : '');
+          const next = entry[1][lang] + suffix;
+          if (el.innerText.trim() !== next) el.textContent = next;
+        }
+      }
+    }
+    syncRailVersion549_();
+    renderRoutineBar549_();
+  }
+
+  // Auto-track learner interactions across the 4 daily pillars
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('.pod-show-btn-390, .pod-play-btn-390, .pkos499-audio-btn')) markStep549_('s1');
+    if (t.closest('.pkos492-ex-ko-btn, .pkos492-flip, .pkos500-routine-step, .fc-exko-btn-456')) markStep549_('s2');
+    if (t.closest('.ff-srs-bar-448 button, [data-srs-rate]')) markStep549_('s4');
+    if (t.closest('.lang-btn-424')) {
+      setTimeout(() => { applyHeadingPolish549_(); ensureRoutineBarMounted549_(); }, 180);
+      setTimeout(() => { applyHeadingPolish549_(); }, 550);
+    }
+    if (t.closest('[data-ddnav="lang"]')) {
+      setTimeout(() => { ensureRoutineBarMounted549_(); applyHeadingPolish549_(); }, 260);
+    }
+  }, true);
+
+  document.addEventListener('input', (e) => {
+    const t = e.target;
+    if (t && (t.id === 'ffWriteInput448' || t.matches('textarea[placeholder*="따라"]'))) {
+      if ((t.value || '').trim().length >= 5) markStep549_('s3');
+    }
+  }, true);
+
+  // Initial mount
+  setTimeout(() => { ensureRoutineBarMounted549_(); applyHeadingPolish549_(); }, 600);
+  setTimeout(() => { syncRailVersion549_(); }, 1800);
+  window.PKOS_ROUTINE_549 = { get: getRoutineState549_, mark: markStep549_, render: renderRoutineBar549_, polish: applyHeadingPolish549_ };
+})();

@@ -304,6 +304,11 @@ function setupSheets() {
     'id', 'date', 'channel', 'lang', 'title', 'videoUrl', 'transcriptSnippet', 'expressions', 'keywords', 'updatedAt'
   ]);
   // Phase 5.37: MasteryState backup/restore store
+  // Phase 5.52: True end-to-end live auto-accumulated learning pool (append-only, strict dedup)
+  ensureTab_(ss, 'LiveFreshPool552', [
+    'id', 'createdDate', 'kind', 'lang', 'term', 'def', 'ko',
+    'ex', 'exKo', 'similarEx', 'similarExKo', 'ant', 'source', 'updatedAt'
+  ]);
   ensureTab_(ss, 'MasteryState', [
     'key', 'json', 'updatedAt'
   ]);
@@ -1150,6 +1155,10 @@ function doGet(e) {
     return jsonResponse_(handleGetYoutubePool517_(params));
   }
   // Phase 5.37: MasteryState backup/restore read
+  // Phase 5.52: Read-only live accumulated pool endpoint
+  if (params.action === 'liveFreshPool552') {
+    return jsonResponse_(handleGetLiveFreshPool552_(params));
+  }
   if (params.action === 'masteryState') {
     return jsonResponse_(handleGetMasteryState519_(params));
   }
@@ -4952,7 +4961,7 @@ function syncPodcastsAuto463_() {
         sh = ensureTab_(ss, 'Podcasts', ['guid', 'show', 'title', 'pubDate', 'link', 'starSummary', 'updatedAt']);
         var last = sh.getLastRow();
         if (last >= 2) {
-          var vals = sh.getRange(2, 1, Math.min(500, last - 1), 1).getValues();
+          var vals = sh.getRange(2, 1, Math.min(800, last - 1), 1).getValues();
           for (var r = 0; r < vals.length; r++) seen[String(vals[r][0] || '').trim()] = true;
         }
       }
@@ -4974,7 +4983,7 @@ function syncPodcastsAuto463_() {
         var xml = res.getContentText();
         var isAtom = (feed.syncMode === 'yt_rss') || (/<entry[\s>]/i.test(xml) && !/<item[\s>]/i.test(xml));
         var items = isAtom ? (xml.match(/<entry[\s\S]*?<\/entry>/gi) || []) : (xml.match(/<item[\s\S]*?<\/item>/gi) || []);
-        for (var i = 0; i < Math.min(25, items.length); i++) {
+        for (var i = 0; i < Math.min(50, items.length); i++) {
           var block = items[i];
           var guid = isAtom
             ? ((block.match(/<id[^>]*>([\s\S]*?)<\/id>/i) || [])[1] || '').trim()
@@ -7691,6 +7700,14 @@ function runRssAndEnrichSync(opts) {
     if (typeof logPipelineError547_ === 'function') logPipelineError547_('runRssAndEnrichSync:unifiedLang546', eArt547);
   }
   out.elapsedMs = Date.now() - startMs;
+  // Phase 5.52: Append new deduplicated live vocab/expression items within budget guard
+  try {
+    if (Date.now() - startMs < 240000 && typeof syncLiveFreshPool552_ === 'function') {
+      out.liveFreshPool552 = syncLiveFreshPool552_({ startMs: startMs, budgetMs: 300000 });
+    }
+  } catch (eLF552) {
+    out.liveFreshPool552 = { ok: false, error: String(eLF552) };
+  }
   Logger.log('[runRssAndEnrichSync 5.47] Done in ' + out.elapsedMs + 'ms');
   return out;
 }
@@ -7937,7 +7954,7 @@ const PKOS_PODCAST_FEEDS_535_ = [
 ];
 
 function dedupAndCapEpisodes535_(existing, incoming, cap) {
-  const maxItems = cap || 25;
+  const maxItems = cap || 50;
   const seen = {};
   const merged = [];
   const list = (incoming || []).concat(existing || []);
@@ -8293,8 +8310,8 @@ function syncPodcastsAuto535_(opts) {
       if (code >= 200 && code < 300) {
         const xml = resp.getContentText('UTF-8');
         const incoming = f.type === 'yt_atom'
-          ? parseYtAtomEpisodes535_(xml, f.key, 25)
-          : parseRssEpisodes535_(xml, f.key, 25);
+          ? parseYtAtomEpisodes535_(xml, f.key, 50) // Note: YouTube videos.xml natively caps at 15 latest entries
+          : parseRssEpisodes535_(xml, f.key, 50);
 
         // Extract expression candidates from real show notes / descriptions
         incoming.slice(0, 8).forEach(function (ep) {
@@ -8319,7 +8336,7 @@ function syncPodcastsAuto535_(opts) {
             sourceType: ep.sourceType || 'rss_shownotes'
           };
         });
-        let merged = dedupAndCapEpisodes535_(prev, compactIncoming, 25);
+        let merged = dedupAndCapEpisodes535_(prev, compactIncoming, 50);
         let serialized = JSON.stringify(merged);
         while (merged.length > 5 && utf8Bytes538_(serialized) > PKOS_PROP_SAFE_BYTES_538_) {
           merged = merged.slice(0, merged.length - 1);
@@ -9227,6 +9244,61 @@ function extract4SectionPodcast545_(inputObj) {
   }
 }
 
+var PKOS_SHOW_ID_MAP_552_ = {
+  nsq: { show: 'No Stupid Questions', lang: 'en' },
+  richroll: { show: 'The Rich Roll Podcast', lang: 'en' },
+  espresso: { show: 'Espresso English Podcast', lang: 'en' },
+  fangxue: { show: '放学以后 After school', lang: 'zh' },
+  wuliaozhai: { show: '无聊斋', lang: 'zh' },
+  zhankai: { show: '展开讲讲', lang: 'zh' },
+  jidae: { show: '지대넓얕', lang: 'ko' },
+  piakia: { show: '이동진의 파이아키아', lang: 'ko' },
+  zapzisa: { show: '이강민의 잡지사', lang: 'ko' },
+  sonkyung: { show: '손에 잡히는 경제', lang: 'ko' },
+  sciencepeople: { show: '과학하고 앉아있네', lang: 'ko' },
+  idwk: { show: '그것은 알기 싫다', lang: 'ko' }
+};
+
+function parseDriveTranscriptHeader552_(raw) {
+  var text = String(raw || '').replace(/^\uFEFF/, '');
+  var lines = text.split(/\r?\n/);
+  var meta = { show: '', showId: '', lang: '', sourceType: '', title: '', date: '', sourceUrl: '' };
+  var keyMap = {
+    SHOW: 'show',
+    SHOW_ID: 'showId',
+    LANG: 'lang',
+    SOURCE_TYPE: 'sourceType',
+    TITLE: 'title',
+    DATE: 'date',
+    SOURCE_URL: 'sourceUrl'
+  };
+  var i = 0;
+  var foundAny = false;
+  while (i < lines.length && i < 20) {
+    var line = String(lines[i] || '').trim();
+    if (!line) {
+      if (foundAny) { i++; break; }
+      i++; continue;
+    }
+    if (/^-{3,}$/.test(line) && foundAny) { i++; break; }
+    var m = line.match(/^(SHOW|SHOW_ID|LANG|SOURCE_TYPE|TITLE|DATE|SOURCE_URL)\s*:\s*(.*)$/i);
+    if (!m) break;
+    var k = keyMap[String(m[1]).toUpperCase()];
+    meta[k] = String(m[2] || '').trim();
+    foundAny = true;
+    i++;
+  }
+  var sid = String(meta.showId || '').toLowerCase();
+  var mapped = PKOS_SHOW_ID_MAP_552_[sid] || null;
+  if (mapped) {
+    meta.showId = sid;
+    if (!meta.show) meta.show = mapped.show;
+    if (!meta.lang) meta.lang = mapped.lang;
+  }
+  var body = foundAny ? lines.slice(i).join('\n').trim() : text.trim();
+  return { meta: meta, body: body, hasHeaders: foundAny };
+}
+
 function ingestDrivePodcastTranscripts545_(opts) {
   var maxBatch = Math.max(1, Math.min(5, Number((opts && opts.maxBatch) || 3)));
   var folderId = '';
@@ -9248,15 +9320,19 @@ function ingestDrivePodcastTranscripts545_(opts) {
       if (!/\.(txt|srt|vtt)$/i.test(fname)) { continue; }
       var raw = '';
       try { raw = file.getBlob().getDataAsString('UTF-8'); } catch (rfErr) { errors.push(fname + ':' + rfErr); continue; }
-      var cleaned = /\.(srt|vtt)$/i.test(fname) ? stripSrtVttTimestamps545_(raw) : String(raw || '').trim();
+      var isSub = /\.(srt|vtt)$/i.test(fname);
+      var parsed = isSub ? { meta: {}, body: stripSrtVttTimestamps545_(raw), hasHeaders: false } : parseDriveTranscriptHeader552_(raw);
+      var cleaned = String(parsed.body || '').trim();
+      var h = parsed.meta || {};
+      var detectedLang = /[\u4e00-\u9fff]/.test(cleaned) ? 'zh' : (/[\uac00-\ud7a3]/.test(cleaned) ? 'ko' : 'en');
       var res = extract4SectionPodcast545_({
         dedupKey: 'drive|' + fid,
-        show: 'Drive Transcript',
-        title: fname.replace(/\.(txt|srt|vtt)$/i, ''),
-        sourceLang: /[\u4e00-\u9fff]/.test(cleaned) ? 'zh' : (/[\uac00-\ud7a3]/.test(cleaned) ? 'ko' : 'en'),
-        sourceMode: 'drive_transcript',
-        sourceUrl: file.getUrl ? file.getUrl() : '',
-        pubDate: Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'),
+        show: h.show || 'Drive Transcript',
+        title: h.title || fname.replace(/\.(txt|srt|vtt)$/i, ''),
+        sourceLang: (h.lang || detectedLang).toLowerCase(),
+        sourceMode: h.sourceType || 'drive_transcript',
+        sourceUrl: h.sourceUrl || (file.getUrl ? file.getUrl() : ''),
+        pubDate: h.date || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'),
         text: cleaned
       });
       if (ss) appendPodcast4SectionSafe545_(ss, res);
@@ -9270,7 +9346,7 @@ function ingestDrivePodcastTranscripts545_(opts) {
   } catch (e) {
     errors.push(String(e));
   }
-  return { ok: errors.length === 0, phase: '5.45', processed: processed, skipped: skipped, errors: errors };
+  return { ok: errors.length === 0, phase: '5.52', processed: processed, skipped: skipped, errors: errors };
 }
 
 function handleGetPodcast4Section545_(params) {
@@ -9519,4 +9595,128 @@ function logPipelineError547_(fnName, err) {
     var sh = ss.getSheetByName('API_LOGS') || ss.getSheetByName('SOURCE_LOGS');
     if (sh) sh.appendRow([ts, String(fnName || 'pipeline547'), 'ERROR', msg]);
   } catch (_s) {}
+}
+
+
+// === Phase 5.52: LiveFreshPool552 append-only auto-accumulation helpers ===
+function appendLiveFreshPool552_(ss, items, dateStr) {
+  var sh = ensureTab_(ss, 'LiveFreshPool552', [
+    'id', 'createdDate', 'kind', 'lang', 'term', 'def', 'ko',
+    'ex', 'exKo', 'similarEx', 'similarExKo', 'ant', 'source', 'updatedAt'
+  ]);
+  var existing = new Set();
+  var lastRow = sh.getLastRow();
+  if (lastRow >= 2) {
+    var vals = sh.getRange(2, 5, lastRow - 1, 1).getValues();
+    for (var i = 0; i < vals.length; i++) {
+      var k = String(vals[i][0] || '').toLowerCase().trim();
+      if (k) existing.add(k);
+    }
+  }
+  var nowIso = new Date().toISOString();
+  var day = dateStr || nowIso.slice(0, 10);
+  var appended = 0;
+  var rows = [];
+  for (var j = 0; j < (items || []).length; j++) {
+    var it = items[j];
+    if (!it || !it.term) continue;
+    var nk = String(it.term).toLowerCase().trim();
+    if (!nk || existing.has(nk)) continue;
+    existing.add(nk);
+    rows.push([
+      it.id || ('lfp552-' + day + '-' + (lastRow + rows.length)),
+      it.createdDate || day,
+      it.kind || 'vocab',
+      it.lang || 'en',
+      String(it.term).trim(),
+      String(it.def || '').trim(),
+      String(it.ko || '').trim(),
+      String(it.ex || '').trim(),
+      String(it.exKo || '').trim(),
+      String(it.similarEx || '').trim(),
+      String(it.similarExKo || '').trim(),
+      Array.isArray(it.ant) ? it.ant.join(', ') : String(it.ant || '').trim(),
+      String(it.source || 'LiveRSS+Gemini').trim(),
+      nowIso
+    ]);
+  }
+  if (rows.length > 0) {
+    sh.getRange(lastRow + 1, 1, rows.length, 14).setValues(rows);
+    appended = rows.length;
+  }
+  return { ok: true, appended: appended, total: Math.max(0, lastRow - 1) + appended };
+}
+
+function handleGetLiveFreshPool552_(params) {
+  try {
+    var ss = getSpreadsheet_();
+    var sh = ss.getSheetByName('LiveFreshPool552');
+    if (!sh || sh.getLastRow() < 2) {
+      return { ok: true, phase: '5.52', count: 0, items: [] };
+    }
+    var lastRow = sh.getLastRow();
+    var vals = sh.getRange(2, 1, lastRow - 1, 14).getValues();
+    var limit = Math.max(1, Math.min(300, Number((params && params.limit) || 120)));
+    var items = [];
+    for (var i = vals.length - 1; i >= 0 && items.length < limit; i--) {
+      var r = vals[i];
+      if (!r[4]) continue;
+      items.push({
+        id: String(r[0] || ''),
+        createdDate: String(r[1] || ''),
+        kind: String(r[2] || 'vocab'),
+        lang: String(r[3] || 'en'),
+        term: String(r[4] || ''),
+        def: String(r[5] || ''),
+        ko: String(r[6] || ''),
+        ex: String(r[7] || ''),
+        exKo: String(r[8] || ''),
+        similarEx: String(r[9] || ''),
+        similarExKo: String(r[10] || ''),
+        ant: String(r[11] || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean),
+        source: String(r[12] || 'LiveFreshPool552'),
+        isLive: true
+      });
+    }
+    return { ok: true, phase: '5.52', count: items.length, items: items };
+  } catch (e) {
+    return { ok: false, phase: '5.52', error: String(e), items: [] };
+  }
+}
+
+function syncLiveFreshPool552_(opts) {
+  var startMs = (opts && typeof opts.startMs === 'number') ? opts.startMs : Date.now();
+  var budgetMs = (opts && typeof opts.budgetMs === 'number') ? opts.budgetMs : 300000;
+  if (Date.now() - startMs > budgetMs - 45000) {
+    return { ok: true, skipped: 'budget_guard', appended: 0 };
+  }
+  var ss = getSpreadsheet_();
+  var today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  // Gather latest article titles safely as prompt seed context
+  var seedTitles = [];
+  try {
+    var artSh = ss.getSheetByName(SHEET_TABS.ARTICLES);
+    if (artSh && artSh.getLastRow() >= 2) {
+      var lr = artSh.getLastRow();
+      var take = Math.min(8, lr - 1);
+      var rows = artSh.getRange(lr - take + 1, 5, take, 1).getValues();
+      for (var i = 0; i < rows.length; i++) if (rows[i][0]) seedTitles.push(String(rows[i][0]).slice(0, 80));
+    }
+  } catch (eSeed) {}
+  if (typeof callGemini_ !== 'function' || !seedTitles.length) {
+    return { ok: true, skipped: 'no_gemini_or_seeds', appended: 0 };
+  }
+  var prompt = 'Return ONLY a JSON array of 4 fresh practical English vocabulary items derived from these headlines: '
+    + seedTitles.join(' | ')
+    + '. Each object MUST have keys: term, def, ko, ex, exKo, similarEx, similarExKo, ant (array of 0-2 short strings).';
+  var raw = callGemini_(prompt, { maxOutputTokens: 1200, temperature: 0.4 });
+  var parsed = [];
+  try {
+    var m = String(raw || '').match(/\[[\s\S]*\]/);
+    if (m) parsed = JSON.parse(m[0]);
+  } catch (eP) {}
+  if (!Array.isArray(parsed) || !parsed.length) {
+    return { ok: true, skipped: 'empty_parse', appended: 0 };
+  }
+  return appendLiveFreshPool552_(ss, parsed, today);
 }

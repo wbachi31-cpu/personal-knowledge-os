@@ -17556,3 +17556,504 @@ body.theme-espresso-dark .pod-video-toggle-540 {
     padding: 0 6px !important;
   }
 }
+
+/* === Phase 5.48c: Priority Article Card & Compact Thumbnail Fallback Hotfix === */
+.pkos-priority-feed-408 .card-hover {
+  overflow: hidden !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+.pkos-priority-feed-408 .art-head-row {
+  overflow: hidden !important;
+  min-width: 0 !important;
+  align-items: flex-start !important;
+}
+.art-thumb-wrap {
+  width: 64px !important;
+  height: 64px !important;
+  min-width: 64px !important;
+  max-width: 64px !important;
+  min-height: 64px !important;
+  max-height: 64px !important;
+  flex: 0 0 64px !important;
+  overflow: hidden !important;
+  border-radius: 10px !important;
+  box-sizing: border-box !important;
+}
+.art-thumb-wrap:has(.is-sm),
+.art-thumb-wrap:has(.art-thumb-sm) {
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  max-width: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+  flex: 0 0 48px !important;
+}
+.art-thumb-wrap .pkos-img-fallback-440 {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-width: 64px !important;
+  max-height: 64px !important;
+  padding: 4px !important;
+  gap: 0 !important;
+  overflow: hidden !important;
+}
+.art-thumb-wrap .pkos-img-fb-title-440 {
+  display: none !important;
+}
+.art-thumb-wrap .pkos-img-fb-icon-440 {
+  width: 34px !important;
+  height: 34px !important;
+}
+.pkos-thumb-fb-548c {
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 10px !important;
+  background: var(--bg-elevated, #f4efe6) !important;
+  border: 1px solid var(--border-hairline, #dfd5c8) !important;
+  color: var(--text-muted, #6b5d52) !important;
+  box-sizing: border-box !important;
+}
+
+/* === Phase 5.48d: 3-Theme WCAG Contrast Fix for SRS Buttons & Vocab Cards === */
+.ff-srs-bar-448 button {
+  background: var(--bg-card, #ffffff) !important;
+  color: var(--text-ink, #1f1813) !important;
+  border: 1px solid var(--border-hairline, rgba(35, 26, 21, 0.22)) !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.ff-srs-bar-448 button:hover {
+  border-color: var(--accent-brown, #6b4e3d) !important;
+}
+.ff-srs-bar-448 button[data-grade="again"] { border-bottom: 2px solid #b91c1c !important; }
+.ff-srs-bar-448 button[data-grade="hard"]  { border-bottom: 2px solid #b45309 !important; }
+.ff-srs-bar-448 button[data-grade="good"]  { border-bottom: 2px solid #15803d !important; }
+.ff-srs-bar-448 button[data-grade="easy"]  { border-bottom: 2px solid #1d4ed8 !important; }
+
+html[data-theme="espresso-dark"] .ff-srs-bar-448 button {
+  background: #2f2520 !important;
+  color: #f5ece2 !important;
+  border-color: #5c493e !important;
+}
+html[data-theme="espresso-dark"] .ff-srs-bar-448 button:hover {
+  background: #3d3029 !important;
+  border-color: #c8a27a !important;
+}
+html[data-theme="espresso-dark"] .ff-srs-bar-448 button[data-grade="again"] { border-bottom-color: #f87171 !important; }
+html[data-theme="espresso-dark"] .ff-srs-bar-448 button[data-grade="hard"]  { border-bottom-color: #fbbf24 !important; }
+html[data-theme="espresso-dark"] .ff-srs-bar-448 button[data-grade="good"]  { border-bottom-color: #4ade80 !important; }
+html[data-theme="espresso-dark"] .ff-srs-bar-448 button[data-grade="easy"]  { border-bottom-color: #60a5fa !important; }
+
+html[data-theme="espresso-dark"] .ff-card-448 .meta,
+html[data-theme="espresso-dark"] .ff-card-448 .p,
+html[data-theme="espresso-dark"] .ff-ko-meaning,
+html[data-theme="espresso-dark"] .ff-mem-input-448,
+html[data-theme="espresso-dark"] .ff-island-pill-448 {
+  color: #f5ece2 !important;
+}
+html[data-theme="espresso-dark"] .ff-ko-meaning {
+  background: rgba(245, 236, 226, 0.08) !important;
+}
+html[data-theme="espresso-dark"] .ff-island-pill-448 {
+  border-color: #5c493e !important;
+}
+html[data-theme="espresso-dark"] .ff-island-pill-448.is-active {
+  background: #03c75a !important;
+  color: #0b1a10 !important;
+  border-color: #03c75a !important;
+}
+html[data-theme="classic-green"] .ff-srs-bar-448 button {
+  background: #ffffff !important;
+  color: #15221a !important;
+  border-color: #b7c9bc !important;
+}
+html[data-theme="classic-green"] .ff-srs-bar-448 button:hover {
+  background: #e9f2ec !important;
+  border-color: #2f6f4e !important;
+}
+
+/* === Phase 5.49: Dark-Mode Podcast Tab AAA Contrast + Daily Language Routine Progress Bar === */
+[data-theme="espresso-dark"] .pod-show-btn-390 {
+  background: #2C231D;
+  border-color: rgba(245, 236, 226, 0.22);
+  color: #F5ECE2;
+}
+[data-theme="espresso-dark"] .pod-show-btn-390.is-active {
+  background: #1B6B44;
+  border-color: #6CE89A;
+  color: #FFFFFF;
+}
+[data-theme="classic-green"] .pod-show-btn-390.is-active {
+  background: #1E5631;
+  border-color: #1E5631;
+  color: #FFFFFF;
+}
+.pkos549-routine-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px 12px;
+  margin: 0 0 12px 0;
+  border-radius: 12px;
+  border: 1px solid var(--border-line, rgba(95, 70, 50, 0.2));
+  background: var(--bg-card, #FFFDF9);
+  color: var(--text-ink, #231A15);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+.pkos549-routine-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.pkos549-routine-pct {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  background: #2F2520;
+  color: #F5ECE2;
+}
+.pkos549-routine-track {
+  position: relative;
+  flex: 1 1 90px;
+  min-width: 72px;
+  max-width: 160px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(95, 70, 50, 0.16);
+  overflow: hidden;
+}
+.pkos549-routine-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #1B6B44;
+  transition: width 0.2s ease;
+}
+.pkos549-routine-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1 1 auto;
+}
+.pkos549-step-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(95, 70, 50, 0.28);
+  background: #F6F1EB;
+  color: #231A15;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.pkos549-step-btn.is-done {
+  background: #1B6B44;
+  border-color: #1B6B44;
+  color: #FFFFFF;
+}
+[data-theme="espresso-dark"] .pkos549-routine-bar {
+  background: #241D18;
+  border-color: rgba(245, 236, 226, 0.2);
+  color: #F5ECE2;
+}
+[data-theme="espresso-dark"] .pkos549-routine-pct {
+  background: #F5ECE2;
+  color: #231A15;
+}
+[data-theme="espresso-dark"] .pkos549-routine-track {
+  background: rgba(245, 236, 226, 0.18);
+}
+[data-theme="espresso-dark"] .pkos549-routine-fill {
+  background: #6CE89A;
+}
+[data-theme="espresso-dark"] .pkos549-step-btn {
+  background: #332922;
+  border-color: rgba(245, 236, 226, 0.28);
+  color: #F5ECE2;
+}
+[data-theme="espresso-dark"] .pkos549-step-btn.is-done {
+  background: #1B6B44;
+  border-color: #6CE89A;
+  color: #FFFFFF;
+}
+[data-theme="classic-green"] .pkos549-routine-bar {
+  background: #FFFFFF;
+  border-color: rgba(30, 86, 49, 0.22);
+  color: #15221A;
+}
+[data-theme="classic-green"] .pkos549-step-btn {
+  background: #EFF5F1;
+  border-color: rgba(30, 86, 49, 0.25);
+  color: #15221A;
+}
+[data-theme="classic-green"] .pkos549-step-btn.is-done {
+  background: #1E5631;
+  border-color: #1E5631;
+  color: #FFFFFF;
+}
+@media (max-width: 480px) {
+  .pkos549-routine-bar { padding: 8px 10px; gap: 6px; }
+  .pkos549-routine-steps { width: 100%; }
+  .pkos549-step-btn { font-size: 11.5px; padding: 4px 8px; }
+}
+
+/* === Phase 5.50: Honest Evergreen Provenance Badge + Front-Face Translation Toggle Parity === */
+.pkos492-ex-ko-text[hidden] {
+  display: none !important;
+}
+.pkos492-ex-ko-text:not([hidden]) {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.pkos544-seen-badge.is-evergreen {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #E8EEF5;
+  color: #1E293B;
+  border: 1px solid #CBD5E1;
+}
+html[data-theme="espresso-dark"] .pkos544-seen-badge.is-evergreen {
+  background: #332A24;
+  color: #F5ECE2;
+  border-color: rgba(245, 236, 226, 0.25);
+}
+
+
+/* === Phase 5.51: Fix ZH: label orphaned above ruby/pinyin line (image_66ebf6.png) === */
+.op471-card .op471-zh-line {
+  display: flex !important;
+  align-items: flex-end !important;
+  gap: 6px !important;
+  flex-wrap: nowrap !important;
+  margin-top: 6px !important;
+  padding-top: 12px !important;
+  padding-bottom: 2px !important;
+  line-height: 2.15 !important;
+  overflow: visible !important;
+}
+.op471-card .op471-lang-tag {
+  flex: 0 0 auto !important;
+  font-weight: 600;
+  white-space: nowrap;
+  padding-bottom: 2px;
+}
+.op471-card .op471-zh-ruby {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  line-height: 2.15 !important;
+}
+.op471-card .op471-zh-ruby ruby {
+  ruby-position: over;
+  ruby-align: start;
+}
+
+
+/* === Phase 5.51: Preview (예습) vs Review (복습) vs Prior-Cycle Repeat (재등장) WCAG >= 4.5:1 === */
+.pkos551-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.pkos551-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pkos551-mode-pill {
+  appearance: none;
+  border: 1px solid #9ca3af;
+  background: #f8fafc;
+  color: #1e293b;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1.3;
+}
+.pkos551-mode-pill.is-active {
+  background: #1d4ed8;
+  border-color: #1e40af;
+  color: #ffffff;
+}
+html[data-theme="espresso-dark"] .pkos551-mode-pill {
+  background: #2c211a;
+  border-color: #8c7059;
+  color: #f5ebe0;
+}
+html[data-theme="espresso-dark"] .pkos551-mode-pill.is-active {
+  background: #d9a066;
+  border-color: #f0c28f;
+  color: #1f140d;
+}
+.pkos551-legend-row {
+  font-size: 12px;
+  color: #334155;
+  margin-bottom: 8px;
+}
+html[data-theme="espresso-dark"] .pkos551-legend-row {
+  color: #e6d5c3;
+}
+.pkos551-legend-sep { opacity: 0.55; margin: 0 4px; }
+.pkos551-reason-line {
+  font-size: 11px;
+  color: #475569;
+  margin: 2px 0 4px;
+}
+html[data-theme="espresso-dark"] .pkos551-reason-line {
+  color: #dcc7b0;
+}
+.pkos551-inline-chip {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  vertical-align: middle;
+  margin-left: 6px;
+  font-weight: 600;
+}
+/* Light mode high-contrast badges (>= 4.5:1) */
+.pkos551-badge-live-new {
+  background: #065f46 !important;
+  color: #ffffff !important;
+  border: 1px solid #064e3b !important;
+}
+.pkos551-badge-cycle-new {
+  background: #1e3a8a !important;
+  color: #ffffff !important;
+  border: 1px solid #172554 !important;
+}
+.pkos551-badge-srs-review {
+  background: #92400e !important;
+  color: #ffffff !important;
+  border: 1px solid #78350f !important;
+}
+.pkos551-badge-prior-repeat {
+  background: #475569 !important;
+  color: #ffffff !important;
+  border: 1px solid #334155 !important;
+}
+/* espresso-dark mode high-contrast badges (>= 4.5:1) */
+html[data-theme="espresso-dark"] .pkos551-badge-live-new {
+  background: #6ee7b7 !important;
+  color: #064e3b !important;
+  border: 1px solid #34d399 !important;
+}
+html[data-theme="espresso-dark"] .pkos551-badge-cycle-new {
+  background: #93c5fd !important;
+  color: #172554 !important;
+  border: 1px solid #60a5fa !important;
+}
+html[data-theme="espresso-dark"] .pkos551-badge-srs-review {
+  background: #fcd34d !important;
+  color: #451a03 !important;
+  border: 1px solid #f59e0b !important;
+}
+html[data-theme="espresso-dark"] .pkos551-badge-prior-repeat {
+  background: #cbd5e1 !important;
+  color: #0f172a !important;
+  border: 1px solid #94a3b8 !important;
+}
+.pkos551-rail-legend {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  background: #eef2ff;
+  color: #1e293b;
+  border: 1px solid #c7d2fe;
+}
+html[data-theme="espresso-dark"] .pkos551-rail-legend {
+  background: #33251c;
+  color: #f5ebe0;
+  border: 1px solid #755b47;
+}
+
+
+/* === Phase 5.52: Left-aligned 유사 예문, reliable dual exKo toggle, conditional 반의어 (WCAG >= 4.5:1) === */
+.pkos552-card-extra {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  text-align: left;
+  width: 100%;
+}
+.pkos552-sim-box {
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+  line-height: 1.45;
+  text-align: left;
+}
+.pkos552-sim-lbl {
+  font-weight: 700;
+  color: #1e3a8a;
+}
+html[data-theme="espresso-dark"] .pkos552-sim-box {
+  background: #2b211a;
+  color: #f5ebe0;
+  border-color: #6b5340;
+}
+html[data-theme="espresso-dark"] .pkos552-sim-lbl {
+  color: #93c5fd;
+}
+.pkos552-exko-btn {
+  align-self: stretch;
+  text-align: center;
+  cursor: pointer;
+}
+.pkos552-exko-box {
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: #ecfdf5;
+  color: #064e3b;
+  border: 1px solid #6ee7b7;
+  line-height: 1.45;
+  text-align: left;
+}
+.pkos552-exko-box[hidden] {
+  display: none !important;
+}
+html[data-theme="espresso-dark"] .pkos552-exko-box {
+  background: #14332a;
+  color: #d1fae5;
+  border-color: #34d399;
+}
+.pkos552-ant-line {
+  font-size: 12px;
+  color: #334155;
+  text-align: left;
+  padding: 2px 2px 0;
+}
+html[data-theme="espresso-dark"] .pkos552-ant-line {
+  color: #e6d5c3;
+}

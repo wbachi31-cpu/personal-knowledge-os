@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko" data-theme="warm-brown">
 <head>
-  <!-- Phase 5.32: Early FOUC-prevention boot script -->
+  <!-- Phase 5.43: Early FOUC-prevention boot script -->
   <script>
     (function () {
       try {
@@ -44,11 +44,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="개인 지식 OS (Personal Knowledge OS) Phase 3 — 통합 검색, 토론·융합·사고법·언어·성장 기록·장기 지식 그래프·My_Growth_OS v3.2 호환" />
-  <title>개인 지식 OS · Phase 5.32</title>
+  <title>개인 지식 OS · Phase 5.43</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=5.32" />
-  <!-- Phase 5.32: preconnect / dns-prefetch for keyless public APIs -->
+  <link rel="stylesheet" href="./styles.css?v=5.43" />
+  <!-- Phase 5.43: preconnect / dns-prefetch for keyless public APIs -->
   <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
   <link rel="dns-prefetch" href="//api.open-meteo.com" />
   <link rel="preconnect" href="https://air-quality-api.open-meteo.com" crossorigin />
@@ -90,6 +90,10 @@
         </div>
       </div>
       <div class="pod-topbar-right-391">
+        <button type="button" id="podTopPrevEpBtn540" class="pod-top-step-391" title="이전 에피소드" aria-label="이전 에피소드">‹</button>
+        <button type="button" id="podTopNextEpBtn540" class="pod-top-step-391" title="다음 에피소드" aria-label="다음 에피소드">›</button>
+        <button type="button" id="podToggleVideoBtn540" class="pod-top-toggle-391 pod-video-toggle-540" hidden aria-pressed="false" title="영상 보기/숨기기">영상 보기</button>
+        <button type="button" id="podTopStopBtn540" class="pod-top-step-391" hidden title="백그라운드 재생 정지 및 닫기" aria-label="재생 정지 및 닫기">✕</button>
         <select id="podSpeedSelect390" class="pod-speed-390" aria-label="재생 속도">
           <option value="0.6">0.6x</option>
           <option value="0.8">0.8x</option>
@@ -100,6 +104,12 @@
         </select>
         <button type="button" id="podExpandBtn390" class="pod-top-toggle-391" aria-expanded="false" aria-controls="podExpandedPanel390" title="에피소드 목록 및 상세 설정 펼치기">목록 ▾</button>
       </div>
+    </div>
+    <div id="podYtInlineHint540" class="pod-yt-inline-hint-540" role="status" aria-live="polite" hidden>
+      <span id="podYtInlineText540">브라우저 정책으로 1회 클릭 후 소리가 재생됩니다.</span>
+      <button type="button" id="podYtInlinePlayBtn540" class="pod-yt-inline-btn-540">▶ 소리 켜고 재생</button>
+      <button type="button" id="podYtInlineVideoBtn540" class="pod-yt-inline-btn-540 is-secondary">영상 보기</button>
+      <button type="button" id="podYtInlineCloseBtn540" class="pod-yt-inline-close-540" aria-label="안내 닫기">✕</button>
     </div>
     <div id="podExpandedPanel390" class="pod-topbar-drawer-391" hidden>
       <div class="pod-drawer-inner-391">
@@ -125,11 +135,11 @@
           </label>
           <a id="podOfficialLink390" href="https://freakonomics.com/series/nsq/" target="_blank" rel="noopener noreferrer" class="pod-link-390">공식 페이지 ↗</a>
           <button type="button" id="podPlayPauseBtn390" class="pod-play-btn-390" aria-label="재생 또는 일시정지">▶ 재생</button>
-          <button type="button" id="podBack15Btn390" class="pod-ctrl-btn-390" hidden>-15s</button>
-          <button type="button" id="podFwd15Btn390" class="pod-ctrl-btn-390" hidden>+15s</button>
+          <button type="button" id="podBack15Btn390" class="pod-ctrl-btn-390" title="15초 뒤로" aria-label="15초 뒤로">-15s</button>
+          <button type="button" id="podFwd15Btn390" class="pod-ctrl-btn-390" title="15초 앞으로" aria-label="15초 앞으로">+15s</button>
           <button type="button" id="podCollapseBtn390" class="pod-icon-btn-390" title="목록 접기" aria-label="목록 접기">▴</button>
         </div>
-        <p id="podStatusNote390" class="pod-note-390">한 번 재생을 누르면 탭 이동·다음 에피소드까지 이어듣기 (브라우저 정책상 첫 방문 자동 재생은 제한됩니다).</p>
+        <p id="podStatusNote390" class="pod-note-390">한 번 재생을 누르면 미니 창 팝업 없이 백그라운드 오디오 우선으로 이어듣기 (영상은 필요할 때만 [영상 보기]로 열기).</p>
       </div>
     </div>
   </aside>
@@ -139,7 +149,7 @@
         <span class="brand-mark">OS</span>
         <span>
           <span class="brand-title" style="display:block;">개인 지식 OS</span>
-          <span class="brand-sub" style="display:block;">Phase 5.32 · 월→일 계층 내비 · Upsert 자동 갱신 · 6분 타임아웃 방어 완료</span>
+          <span class="brand-sub" style="display:block;">Phase 5.43 · 원클릭 백그라운드 오디오 · 전 채널 RSS · 최종 배포판</span>
         </span>
       </button>
 
@@ -216,7 +226,7 @@
         <div class="nav-group-item" data-group-wrap="weatherGroup"><button type="button" class="nav-group-btn nav-group-right-419" data-group="weatherGroup" aria-haspopup="true" aria-expanded="false">날씨</button><div class="nav-dropdown-panel nav-dd-right-419" data-dropdown="weatherGroup" role="menu"></div></div>
         <div class="nav-group-item" data-group-wrap="books"><button type="button" class="nav-group-btn nav-group-right-419" data-group="books" aria-haspopup="true" aria-expanded="false">독서·서평</button><div class="nav-dropdown-panel nav-dd-right-419" data-dropdown="books" role="menu"></div></div>
         <div class="nav-group-item" data-group-wrap="opic4"><button type="button" class="nav-group-btn" id="openOpic4TabBtn461" data-group="opic4" aria-haspopup="true" aria-expanded="false">OPIc 4개국어</button><div class="nav-dropdown-panel nav-dd-right-419" data-dropdown="opic4" role="menu"><button type="button" role="menuitem" class="nav-dd-item" data-ddnav="opic_en" data-tab="opic_en">영어 (OPIc EN)</button><button type="button" role="menuitem" class="nav-dd-item" data-ddnav="opic_zh" data-tab="opic_zh">중국어 (OPIc ZH)</button><button type="button" role="menuitem" class="nav-dd-item" data-ddnav="opic_ja" data-tab="opic_ja">일본어 (OPIc JA)</button><button type="button" role="menuitem" class="nav-dd-item" data-ddnav="opic_es" data-tab="opic_es">스페인어 (OPIc ES)</button></div></div>
-        <button type="button" id="openRefLibBtn450" class="ref-lib-nav-btn-450" aria-haspopup="dialog" aria-expanded="false" title="유튜브 레퍼런스 176+ · 무료 영어 학습 사이트 · Johnny Harris">▶ 유튜브 · 학습 링크 176+</button>
+        <button type="button" id="openRefLibBtn450" class="ref-lib-nav-btn-450" aria-haspopup="dialog" aria-expanded="false" title="유튜브 레퍼런스 214 · 무료 영어 학습 사이트 · Johnny Harris">▶ 유튜브 · 학습 링크 214</button>
       </div>
     </nav>
 
@@ -237,7 +247,7 @@
     <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="roadmapTitle">
       <div class="drawer-head">
         <div>
-          <h2 class="h2" id="roadmapTitle">Phase 5.32 완료 & 배포 안내</h2>
+          <h2 class="h2" id="roadmapTitle">Phase 5.43 완료 & 배포 안내</h2>
           <p class="meta">GitHub Pages 단일 진실 원천 및 안전한 연동 유지 가이드</p>
         </div>
         <button type="button" class="btn btn-sm" id="closeRoadmapBtn">닫기</button>
@@ -286,16 +296,16 @@
   </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.example.js?v=4.99"></script>
+  <script src="config.example.js?v=5.43"></script>
   <script src="opic-exko-509.js"></script>
 <script src="opic-exko-510.js"></script>
 <script src="opic-exko-511-zh.js"></script>
 <script src="opic-exko-512-ja.js"></script>
 <script src="opic-exko-512-es.js"></script>
-<script>window.PKOS_VERSION = "5.32";</script>
-  <script src="mastery-513.js?v=5.32"></script>
-  <script src="diversify-514.js?v=5.32"></script>
-<script src="app.js?v=5.32"></script>
+<script>window.PKOS_VERSION = "5.43";</script>
+  <script src="mastery-513.js?v=5.43"></script>
+  <script src="diversify-514.js?v=5.43"></script>
+<script src="app.js?v=5.43"></script>
 
   <!-- Phase 3.52: Click-to-Zoom Lightbox Modal -->
   <div id="pkosLightboxModal" class="pkos-lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="pkosLightboxTitle">

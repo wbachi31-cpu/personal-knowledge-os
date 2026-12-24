@@ -9,7 +9,7 @@
     "ja",
     "es"
   ],
-  "exactCount": 291,
+  "exactCount": 308,
   "keepOriginalCount": 182,
   "exact": {
     "개인 지식 OS · Phase 4.28": {
@@ -2048,6 +2048,125 @@
       "zh-pinyin": "èr líng èr qī nián èr yuè",
       "ja": "2027年2月",
       "es": "feb 2027"
+    },
+    "↻ 지금 전체 갱신": {
+      "en": "↻ Refresh all now",
+      "zh": "↻ 立即全部刷新",
+      "zh-pinyin": "↻ quán bù shuā xīn",
+      "ja": "↻ 今すぐ全て更新",
+      "es": "↻ Actualizar todo"
+    },
+    "지금 전체 갱신": {
+      "en": "Refresh all now",
+      "zh": "立即全部刷新",
+      "zh-pinyin": "quán bù shuā xīn",
+      "ja": "今すぐ全て更新",
+      "es": "Actualizar todo"
+    },
+    "Fluent Forever 학습법 · 4단계 핵심": {
+      "en": "Fluent Forever Method · 4 Core Steps",
+      "zh": "Fluent Forever 学习法 · 4步核心",
+      "zh-pinyin": "Fluent Forever xué xí fǎ · 4 bù hé xīn",
+      "ja": "Fluent Forever 学習法・4つの核心ステップ",
+      "es": "Método Fluent Forever · 4 pasos clave"
+    },
+    "▶ 소리 켜고 재생": {
+      "en": "▶ Play with sound",
+      "zh": "▶ 开启声音播放",
+      "zh-pinyin": "▶ kāi qǐ shēng yīn bō fàng",
+      "ja": "▶ 音声オンで再生",
+      "es": "▶ Reproducir con sonido"
+    },
+    "소리 켜고 재생": {
+      "en": "Play with sound",
+      "zh": "开启声音播放",
+      "zh-pinyin": "kāi qǐ shēng yīn bō fàng",
+      "ja": "音声オンで再生",
+      "es": "Reproducir con sonido"
+    },
+    "영상 보기": {
+      "en": "Show video",
+      "zh": "显示视频",
+      "zh-pinyin": "xiǎn shì shì pín",
+      "ja": "動画を表示",
+      "es": "Ver video"
+    },
+    "영상 숨기기": {
+      "en": "Hide video",
+      "zh": "隐藏视频",
+      "zh-pinyin": "yǐn cáng shì pín",
+      "ja": "動画を隠す",
+      "es": "Ocultar video"
+    },
+    "누적 보기": {
+      "en": "Cumulative view",
+      "zh": "累计查看",
+      "zh-pinyin": "lěi jì chá kàn",
+      "ja": "累計表示",
+      "es": "Vista acumulada"
+    },
+    "자동 구성 · 라이브 갱신 전": {
+      "en": "Auto-curated · Pre-live refresh",
+      "zh": "自动整理 · 实时刷新前",
+      "zh-pinyin": "zì dòng zhěng lǐ · shuā xīn qián",
+      "ja": "自動構成・ライブ更新前",
+      "es": "Auto-curado · Pre-actualización en vivo"
+    },
+    "사전 DB": {
+      "en": "Dict DB",
+      "zh": "词典库",
+      "zh-pinyin": "cí diǎn kù",
+      "ja": "辞書DB",
+      "es": "BD de diccionarios"
+    },
+    "2주 마스터리": {
+      "en": "2-Week Mastery",
+      "zh": "2周精通",
+      "zh-pinyin": "2 zhōu jīng tōng",
+      "ja": "2週間マスター",
+      "es": "Dominio en 2 semanas"
+    },
+    "출처: 내장 스타터 DB": {
+      "en": "Source: Built-in Starter DB",
+      "zh": "来源：内置入门数据库",
+      "zh-pinyin": "lái yuán: nèi zhì DB",
+      "ja": "出典: 内蔵スターターDB",
+      "es": "Fuente: BD inicial integrada"
+    },
+    "정상": {
+      "en": "Healthy",
+      "zh": "正常",
+      "zh-pinyin": "zhèng cháng",
+      "ja": "正常",
+      "es": "OK"
+    },
+    "수집중": {
+      "en": "Building",
+      "zh": "采集中",
+      "zh-pinyin": "cǎi jí zhōng",
+      "ja": "収集中",
+      "es": "En curso"
+    },
+    "오류": {
+      "en": "Error",
+      "zh": "错误",
+      "zh-pinyin": "cuò wù",
+      "ja": "エラー",
+      "es": "Error"
+    },
+    "개인 지식 OS · Phase 5.43": {
+      "en": "Personal Knowledge OS · Phase 5.43",
+      "zh": "个人知识 OS · Phase 5.43",
+      "zh-pinyin": "gè rén zhī shí OS · Phase 5.43",
+      "ja": "個人知識 OS · Phase 5.43",
+      "es": "OS de Conocimiento Personal · Phase 5.43"
+    },
+    "Phase 5.43 완료 & 배포 안내": {
+      "en": "Phase 5.43 Complete & Deployment Guide",
+      "zh": "Phase 5.43 完成与部署指南",
+      "zh-pinyin": "Phase 5.43 wán chéng yǔ bù shǔ",
+      "ja": "Phase 5.43 完了・配布ガイド",
+      "es": "Phase 5.43 completado y guía de despliegue"
     }
   },
   "keepOriginal": {

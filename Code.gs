@@ -7,7 +7,7 @@
  *
  * [필수 스크립트 속성 (프로젝트 설정 > 스크립트 속성) — 코드 내 하드코딩 절대 금지!]
  * - GEMINI_API_KEY       : Google AI Studio 무료 티어 API 키
- * - GEMINI_MODEL         : (선택) 기본값 'gemini-2.5-flash' (폴백 'gemini-2.5-flash-lite')
+ * - GEMINI_MODEL         : (선택) 기본값 'gemini-3.5-flash-lite' (폴백 체인: gemini-3.8-flash → gemini-3.6-flash → gemini-2.5-flash-lite)
  * - SHEET_ID             : 저장용 Google Sheets 파일 ID
  * - DEEP_ANALYSIS_LIMIT  : (선택) 일일 심층 분석 건수 (기본 12)
  * - NOTION_TOKEN         : (선택) Notion 연동 시 Internal Integration Secret
@@ -23,8 +23,8 @@ const DEFAULT_CONFIG = {
   MAX_RETRIES: 3,
   INITIAL_BACKOFF_MS: 2000,
   CACHE_TTL_SECONDS: 1800,
-  DEFAULT_MODEL: 'gemini-2.5-flash',
-  FALLBACK_MODEL: 'gemini-2.5-flash-lite',
+  DEFAULT_MODEL: 'gemini-3.5-flash-lite',
+  FALLBACK_MODEL: 'gemini-3.8-flash',
   TIMEZONE: 'Asia/Seoul',
   SRS_INTERVALS: [1, 3, 7, 14, 30, 60, 90]
 };
@@ -40,8 +40,8 @@ const DEFAULT_CONFIG = {
  * 3) 원문(제목+요약+본문) 변경 시 computeSourceHash_()가 달라지면 무조건 skip하지 않고 덮어쓰기(Upsert)
  * 4) 대량 작업은 PKOS_MAX_EXEC_MS(270초) 가드 + PropertiesService 커서 + 중복 제거된 이어받기 트리거 사용
  * ========================================================= */
-const PKOS_PHASE_VERSION = '5.32';
-const PKOS_MAX_EXEC_MS = 180000; // 3분 하드 컷 (v5.32: Apps Script 6분=360초 제한 안전 마진 180초)
+const PKOS_PHASE_VERSION = '5.41';
+const PKOS_MAX_EXEC_MS = 180000; // 3분 하드 컷 (v5.34: Apps Script 6분=360초 제한 안전 마진 180초)
 const PKOS_I18N_CURSOR_KEY = 'PKOS_I18N_CURSOR_V435';
 const PKOS_RESUME_HANDLER = 'resumeI18nSync_';
 
@@ -85,7 +85,7 @@ function isExecutionBudgetExceeded_(startMs, budgetMs) {
 }
 
 function saveI18nCursor_(cursorObj) {
-  // v5.32: 타임아웃 커서 저장 시 불필요한 날씨 API 호출 및 미정의 report 참조 제거 (즉시 저장)
+  // v5.34: 타임아웃 커서 저장 시 불필요한 날씨 API 호출 및 미정의 report 참조 제거 (즉시 저장)
   try {
     const props = PropertiesService.getScriptProperties();
     const _curJson441 = JSON.stringify(cursorObj || {});
@@ -299,15 +299,15 @@ function setupSheets() {
   ensureTab_(ss, SHEET_TABS.KNOWLEDGE_MAP, [
     'domainId', 'domainName', 'level', 'readCount', 'quizPassedCount', 'selfCheckNote', 'updatedAt'
   ]);
-  // Phase 5.32: YouTubeScripts transcript & expression pool
+  // Phase 5.37: YouTubeScripts transcript & expression pool
   ensureTab_(ss, 'YouTubeScripts', [
     'id', 'date', 'channel', 'lang', 'title', 'videoUrl', 'transcriptSnippet', 'expressions', 'keywords', 'updatedAt'
   ]);
-  // Phase 5.32: MasteryState backup/restore store
+  // Phase 5.37: MasteryState backup/restore store
   ensureTab_(ss, 'MasteryState', [
     'key', 'json', 'updatedAt'
   ]);
-  // Phase 5.32: Unified language supply RSS sources (12 seeded + auto-enroll custom rows)
+  // Phase 5.37: Unified language supply RSS sources (12 seeded + auto-enroll custom rows)
   const rssSh522 = ensureTab_(ss, 'RssSources', [
     'id', 'name', 'lang', 'track', 'url', 'enabled', 'lastFetchedAt', 'failCount'
   ]);
@@ -352,12 +352,23 @@ function setupSheets() {
   ensureTab_(ss, SHEET_TABS.COMPANIES, [
     'name', 'mentionCount', 'lastDate', 'updatedAt', 'sourceHash'
   ]);
-  // Phase 4.88: OPIc 4개국어 일일 누적 카드 은행 (Gemini 생성 + 60일 중복차단)
-  ensureTab_(ss, 'OpicDailyBank', [
+  // Phase 4.88 / 5.39: OPIc 4개국어 일일 누적 카드 은행 (25컬럼 스키마 + PodcastExprBank 사전 생성)
+  const opicHeaders539 = (typeof PKOS_OPIC_BANK_HEADERS_488_ !== 'undefined') ? PKOS_OPIC_BANK_HEADERS_488_ : [
     'date', 'lang', 'cardId', 'category', 'level', 'expr', 'pronunciation',
     'meaningKo', 'meaningEn', 'ex1', 'ex2', 'ex3', 'syn', 'ant', 'similar',
-    'topic', 'normKey', 'createdAt', 'ex1Ko', 'ex2Ko', 'ex3Ko'
-  ]);
+    'topic', 'normKey', 'createdAt', 'ex1Ko', 'ex2Ko', 'ex3Ko',
+    'sourceType', 'sourceName', 'sourceUrl', 'timestamp'
+  ];
+  const opicSh539 = ensureTab_(ss, 'OpicDailyBank', opicHeaders539);
+  ensureColumnHeaders_(opicSh539, ['sourceType', 'sourceName', 'sourceUrl', 'timestamp']);
+  if (typeof ensurePodcastExprBank539_ === 'function') {
+    ensurePodcastExprBank539_(ss);
+  } else {
+    ensureTab_(ss, 'PodcastExprBank', [
+      'date', 'showKey', 'lang', 'cardId', 'category', 'term', 'contextSentence',
+      'sourceType', 'sourceName', 'sourceUrl', 'pubDate', 'timestamp', 'dedupKey', 'createdAt'
+    ]);
+  }
   if (typeof ensurePeriodRollupTabs_ === 'function') {
     ensurePeriodRollupTabs_(ss);
   }
@@ -381,7 +392,7 @@ function installDailyTriggers() {
  * ========================================================= */
 function runDailySync(opts) {
   const startMs = (opts && typeof opts.startMs === 'number') ? opts.startMs : Date.now();
-  const budgetMs = (opts && typeof opts.budgetMs === 'number') ? Math.min(opts.budgetMs, 180000) : 180000; // v5.32: 180s hard cut
+  const budgetMs = (opts && typeof opts.budgetMs === 'number') ? Math.min(opts.budgetMs, 180000) : 180000; // v5.34: 180s hard cut
   const el = function () { return (Date.now() - startMs) + 'ms'; };
   Logger.log('[5.30] runDailySync START (budgetMs=' + budgetMs + ')');
 
@@ -395,7 +406,7 @@ function runDailySync(opts) {
   Logger.log('[5.30] setupSheets end (' + el() + ')');
 
   const todayStr = Utilities.formatDate(new Date(), DEFAULT_CONFIG.TIMEZONE, 'yyyy-MM-dd');
-  // v5.32: 최근 2일 우선 + 소스당 최대 12스레드 + 45초 수집 가드
+  // v5.34: 최근 2일 우선 + 소스당 최대 12스레드 + 45초 수집 가드
   const lookbackDays = (opts && typeof opts.daysBack === 'number') ? opts.daysBack : Math.min(DEFAULT_CONFIG.DAYS_LOOKBACK, 2);
   Logger.log('[5.30] collectGmailBriefings start (daysBack=' + lookbackDays + ', ' + el() + ')');
   const rawItems = collectGmailBriefings_(lookbackDays, todayStr, {
@@ -432,7 +443,7 @@ function runDailySync(opts) {
   Logger.log('[5.30] analyze+i18n loop start (total=' + deduped.unique.length + ', deepLimit=' + deepLimit + ', ' + el() + ')');
   for (let idx = 0; idx < deduped.unique.length; idx++) {
     const article = deduped.unique[idx];
-    // v5.32: 180초 하드 컷 — 이미 수집·분석한 기사는 절대 버리지 않고 즉시 시트에 저장!
+    // v5.34: 180초 하드 컷 — 이미 수집·분석한 기사는 절대 버리지 않고 즉시 시트에 저장!
     if ((Date.now() - startMs) >= budgetMs) {
       pausedByBudget = true;
       for (let rest = idx; rest < deduped.unique.length; rest++) {
@@ -477,12 +488,12 @@ function runDailySync(opts) {
   }
   Logger.log('[5.30] analyze+i18n loop end (analyzed=' + analyzedCount + ', skipped=' + skippedExisting + ', paused=' + pausedByBudget + ', ' + el() + ')');
 
-  // v5.32: 수집/분석된 기사는 partial 여부와 무관하게 무조건 먼저 배치 저장(commit)!
+  // v5.34: 수집/분석된 기사는 partial 여부와 무관하게 무조건 먼저 배치 저장(commit)!
   Logger.log('[5.30] persistArticlesAndLogs start (' + el() + ')');
   persistArticlesAndLogs_(ss, deduped.unique, deduped.sourceLogs);
   Logger.log('[5.30] persistArticlesAndLogs end (' + el() + ')');
 
-  try { removeChunkedCache_(CacheService.getScriptCache(), 'pkos_latest_payload'); } catch (eC) {}
+  try { bumpPayloadCacheVersion533_(todayStr); } catch (eC) { Logger.log('[5.33 cacheInv] ' + eC); }
 
   if (pausedByBudget && pendingI18nIds.length > 0) {
     saveI18nCursor_({ runId: runId, pendingIds: pendingI18nIds, updatedAt: new Date().toISOString() });
@@ -499,6 +510,10 @@ function runDailySync(opts) {
     Logger.log('[5.30] Notion sync end (' + el() + ')');
   }
 
+  try {
+    var autoCur541 = syncDailyCurationAuto541_(ss, todayStr, { articles: deduped.unique });
+    Logger.log('[5.41] syncDailyCurationAuto541_ -> ' + JSON.stringify({ ok: autoCur541.ok, count: autoCur541.count, status: autoCur541.status }));
+  } catch (eCur541) { Logger.log('[5.41] syncDailyCurationAuto541_ WARN: ' + eCur541); }
   Logger.log('[5.30] runDailySync COMPLETE (analyzed=' + analyzedCount + ', elapsed=' + el() + ')');
   return { ok: true, partial: false, status: quotaExhausted ? 'partial_quota_fallback' : 'ok', phase: PKOS_PHASE_VERSION, count: deduped.unique.length, analyzed: analyzedCount, elapsedMs: Date.now() - startMs };
 }
@@ -553,18 +568,20 @@ function collectGmailBriefings_(daysBack, targetDateStr, opts) {
         const receivedDate = msgDateObj ? Utilities.formatDate(msgDateObj, tz, 'yyyy-MM-dd') : (targetDateStr || '');
         const receivedAtKst = msgDateObj ? (Utilities.formatDate(msgDateObj, tz, "yyyy-MM-dd'T'HH:mm:ss") + '+09:00') : '';
 
-        const inMorningWindow = morningWin && !isNaN(msgMs)
-          ? (msgMs >= morningWin.startMs && msgMs < morningWin.endExclusiveMs)
-          : true;
-        if (src.key === 'morning' && morningWin && !isNaN(msgMs) && !inMorningWindow) {
-          continue;
-        }
+        // v5.34 FIX: 기존에는 오후/저녁에 runDailySync 실행 시 getBriefingWindowKst_가 lunch/evening 슬롯을 반환하여
+        // 당일 아침 브리핑(예: 12/23 06:21 KST, 50건)이 inMorningWindow=false로 통째로 스킵(continue)되는 결함이 있었음!
+        // 이제 lookback 윈도우 내 모든 아침/점심/저녁 브리핑을 누락 없이 수집하고, editionDate(10:30 KST 롤링 컷오프)를 함께 부여함.
+        const edMeta533 = msgDateObj ? resolveEditionDateKst530_(msgDateObj) : { editionDate: receivedDate, editionStatus: 'published', windowLabel: '' };
+        const inMorningWindow = true;
 
         const subject = msg.getSubject() || '';
         const body = msg.getPlainBody() || '';
         parseBriefingLines_(body, src, th.getId(), subject, receivedDate, receivedAtKst).forEach(function (p) {
           p.inMorningWindow = inMorningWindow;
           p.receivedAt = receivedAtKst;
+          p.editionDate = edMeta533.editionDate;
+          p.editionStatus = edMeta533.editionStatus;
+          p.editionWindowLabel = edMeta533.windowLabel;
           items.push(p);
           srcItems++;
         });
@@ -695,6 +712,9 @@ function deduplicateArticles_(rawItems, ss) {
         canonicalUrl: canon,
         originalUrl: item.originalUrl,
         archiveDate: item.receivedDate,
+        editionDate: item.editionDate || item.receivedDate,
+        editionStatus: item.editionStatus || 'published',
+        receivedAt: item.receivedAt || '',
         pubDate: item.pubDate,
         title: item.title,
         source: item.source,
@@ -864,7 +884,7 @@ function persistArticlesAndLogs_(ss, articles, sourceLogs) {
     }
   });
   if (newRowsBatch.length > 0) {
-    // v5.32: 단일 배치 setValues로 N회 appendRow() RPC 병목 제거
+    // v5.34: 단일 배치 setValues로 N회 appendRow() RPC 병목 제거
     artSh.getRange(artSh.getLastRow() + 1, 1, newRowsBatch.length, newRowsBatch[0].length).setValues(newRowsBatch);
   }
   if (sourceLogs.length > 0) {
@@ -1103,6 +1123,10 @@ function doGet(e) {
   if (params.action === 'podcasts') {
     return jsonResponse_(handleGetPodcasts390_(params.show, Number(params.limit) || 12, params.fresh === '1'));
   }
+  // Phase 5.37: 원클릭 전체 DB 즉시 갱신 엔드포인트 (180s 예산 가드)
+  if (params.action === 'forceRefreshAll') {
+    return jsonResponse_(handleForceRefreshAll533_({ source: 'doGet', fresh: params.fresh === '1' }));
+  }
   // Phase 4.86: Auto-sync today's content when frontend opens
   if (params.action === 'ensureToday') {
     return jsonResponse_(ensureTodayContentReady481_(params.date || ''));
@@ -1111,27 +1135,27 @@ function doGet(e) {
   if (params.action === 'openApis') {
     return jsonResponse_(getOpenApisSnapshot484_());
   }
-  // Phase 5.32: Live Podcast DB & Script -> Daily Pool Auto-Feeder
+  // Phase 5.37: Live Podcast DB & Script -> Daily Pool Auto-Feeder
   if (params.action === 'podcastPool') {
     return jsonResponse_(handleGetPodcastPool516_(params));
   }
-  // Phase 5.32: YouTubeScripts DB & transcript -> Daily Pool Auto-Feeder
+  // Phase 5.37: YouTubeScripts DB & transcript -> Daily Pool Auto-Feeder
   if (params.action === 'youtubePool') {
     return jsonResponse_(handleGetYoutubePool517_(params));
   }
-  // Phase 5.32: MasteryState backup/restore read
+  // Phase 5.37: MasteryState backup/restore read
   if (params.action === 'masteryState') {
     return jsonResponse_(handleGetMasteryState519_(params));
   }
   // Phase 4.88: OPIc 4-language live accumulated card bank
   if (params.action === 'populationDb') {
-    return jsonResponse(handleGetPopulationDb498_(params));
+    return jsonResponse_(handleGetPopulationDb498_(params));
   }
   if (params.action === 'weatherModels') {
-    return jsonResponse(handleGetWeatherModels496_(params));
+    return jsonResponse_(handleGetWeatherModels496_(params));
   }
   if (params.action === 'researchDb') {
-    return jsonResponse(handleGetResearchDb496_(params));
+    return jsonResponse_(handleGetResearchDb496_(params));
   }
   if (params.action === 'rssSources') {
     return jsonResponse_(handleGetRssSources522_(params));
@@ -1146,10 +1170,22 @@ function doGet(e) {
         _base522.openApi522Error = String(_e522);
       }
     }
-    return jsonResponse(_base522);
+    return jsonResponse_(_base522);
   }
   if (params.action === 'opicDaily') {
     return jsonResponse_(handleGetOpicDaily488_(params.lang || '', Number(params.limit) || 0));
+  }
+  if (params.action === 'sprint2Week') {
+    return jsonResponse_(handleGetSprint2Week539_(params.date || ''));
+  }
+  // Phase 5.41: Semantic image & Nano Banana 3 fallback endpoint
+  if (params.action === 'resolveImage') {
+    return jsonResponse_(resolveSemanticImage537_(
+      params.title || '',
+      params.keywords || '',
+      params.url || '',
+      { detailed: true, skipSemanticMap: params.forceAi === '1', forceRefresh: params.fresh === '1' }
+    ));
   }
   const isFresh = params.fresh === '1';
   const daysParam = params.days ? String(params.days).trim().toLowerCase() : '';
@@ -1161,9 +1197,12 @@ function doGet(e) {
     ? new Date(Date.now() - windowDays * 86400000).toISOString().slice(0, 10)
     : '';
   const sinceDate = params.since ? String(params.since).trim() : computedSince;
-  const cacheKey = wantAll
+  const cacheVer533 = (function () {
+    try { return PropertiesService.getScriptProperties().getProperty('PKOS_PAYLOAD_CACHE_VER_533') || '1'; } catch (e) { return '1'; }
+  })();
+  const cacheKey = (wantAll
     ? 'pkos_latest_payload_all'
-    : ('pkos_latest_payload_' + limitNum + (dateFilter ? ('_d_' + dateFilter) : (sinceDate ? ('_s_' + sinceDate) : '')));
+    : ('pkos_latest_payload_' + limitNum + (dateFilter ? ('_d_' + dateFilter) : (sinceDate ? ('_s_' + sinceDate) : '')))) + '_v' + cacheVer533;
 
   const cache = CacheService.getScriptCache();
   if (!isFresh) {
@@ -1355,6 +1394,10 @@ function doPost(e) {
     }
     if (body.action === 'saveYoutubeScript' && body.item) {
       return jsonResponse_(addYouTubeScriptRow517_(body.item));
+    }
+    // Phase 5.37: 원클릭 전체 DB 즉시 갱신 (POST)
+    if (body.action === 'forceRefreshAll') {
+      return jsonResponse_(handleForceRefreshAll533_({ source: 'doPost', fresh: true }));
     }
     if (body.action === 'saveMasteryState' && (body.state || body.item)) {
       return jsonResponse_(handleSaveMasteryState519_(body.state || body.item));
@@ -2871,7 +2914,7 @@ function callGeminiJson438_(prompt, apiKey, model) {
     return callGeminiWithSelfHeal439_(prompt, { apiKey: apiKey, model: model });
   }
   const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
-    encodeURIComponent(model || 'gemini-2.5-flash') + ':generateContent?key=' + encodeURIComponent(apiKey);
+    encodeURIComponent(model || DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-3.5-flash-lite') + ':generateContent?key=' + encodeURIComponent(apiKey);
   const res = UrlFetchApp.fetch(endpoint, {
     method: 'post',
     contentType: 'application/json',
@@ -2926,7 +2969,7 @@ function generateDailyCurationForDate_(dateStr, articlesForDate, opts) {
   }
 
   const usedKeys = collectUsedCurationKeys_(ss, dateStr);
-  const model = PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL') || 'gemini-2.5-flash';
+  const model = (typeof getActiveGeminiModel445_ === 'function') ? getActiveGeminiModel445_() : (PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL') || 'gemini-3.5-flash-lite');
   const batchA = PKOS_CURATION_KINDS_438.slice(0, 6);
   const batchB = PKOS_CURATION_KINDS_438.slice(6, 12);
 
@@ -3434,8 +3477,8 @@ const PKOS_I18N_RETRY_QUEUE_KEY_V439 = 'PKOS_I18N_RETRY_QUEUE_V439';
 const PKOS_GEMINI_FAIL_STREAK_KEY_V439 = 'PKOS_GEMINI_FAIL_STREAK_V439';
 const PKOS_ACTIVE_GEMINI_MODEL_KEY_V445 = 'PKOS_ACTIVE_GEMINI_MODEL_V445';
 const PKOS_ACTIVE_GEMINI_MODEL_ALIAS_476 = 'ACTIVE_GEMINI_MODEL';
-const PKOS_LEGACY_INVALID_MODELS_V445 = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-1.5-flash', 'gemini-1.5-pro'];
-const PKOS_FALLBACK_MODELS_V439 = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-pro'];
+const PKOS_LEGACY_INVALID_MODELS_V445 = ['gemini-1.0-pro', 'gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-3.1-flash-lite-preview'];
+const PKOS_FALLBACK_MODELS_V439 = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite'];
 const PKOS_GEMINI_429_COOLDOWN_KEY_485 = 'PKOS_GEMINI_429_COOLDOWN_UNTIL_';
 const PKOS_GEMINI_429_COOLDOWN_MS_485 = 30 * 60 * 1000;
 
@@ -3453,20 +3496,47 @@ function notifyAdminOncePerDay439_(reason, detail) {
     try { return Session.getEffectiveUser().getEmail(); } catch (e) { return ''; }
   })();
   const subject = '[Personal Knowledge OS] 자동화 점검 알림 (' + today + '): ' + String(reason || 'ERROR');
+  const reasonStr = String(reason || 'UNKNOWN');
+  let guidanceLines;
+  if (reasonStr === 'GEMINI_API_KEY_MISSING') {
+    guidanceLines = [
+      '권장 해결 방법 (API 키 미설정):',
+      '1) Apps Script 프로젝트 설정 → 스크립트 속성에서 GEMINI_API_KEY를 등록하세요.',
+      '2) (선택) 할당량 우회용 GEMINI_API_KEY_FALLBACK도 함께 등록할 수 있습니다.',
+      '3) 등록 후 bootstrapFullAutoSystem()을 1회 실행하세요.'
+    ];
+  } else if (reasonStr === 'GEMINI_AUTH_ERROR' || /40[13]/.test(reasonStr)) {
+    guidanceLines = [
+      '권장 해결 방법 (API 키 만료/권한 오류 401·403):',
+      '1) Google AI Studio에서 키가 만료·삭제되었는지 확인하세요.',
+      '2) Apps Script 프로젝트 설정 → 스크립트 속성에서 GEMINI_API_KEY(또는 GEMINI_API_KEY_FALLBACK)를 갱신하세요.'
+    ];
+  } else if (reasonStr === 'GEMINI_MODEL_404' || /404/.test(reasonStr) || /GEMINI_HTTP_404/.test(String(detail || ''))) {
+    guidanceLines = [
+      '권장 해결 방법 (Gemini 모델명/엔드포인트 404 — 폐기·오타·접근 제한):',
+      '1) 위 세부 내용에 기록된 실패 모델명/URL을 확인하세요.',
+      '2) 스크립트 속성의 GEMINI_MODEL / PKOS_ACTIVE_GEMINI_MODEL_V445 / ACTIVE_GEMINI_MODEL 값이 폐기된 모델(예: gemini-2.0-flash, gemini-2.5-flash)이면 삭제하거나 gemini-3.5-flash-lite로 변경하세요.',
+      '3) 최신 Code.gs로 새 버전 배포 후 bootstrapFullAutoSystem()을 1회 실행하면 유효 모델 자동 탐색·폴백 체인이 적용됩니다.'
+    ];
+  } else {
+    guidanceLines = [
+      '권장 해결 방법:',
+      '1) 429(할당량 초과): 다음 날 자동 복구되거나 예비 키(GEMINI_API_KEY_FALLBACK) 등록 시 자동 우회됩니다.',
+      '2) 5xx(일시 장애): 다음 트리거 주기에서 자동 재시도됩니다.',
+      '3) 지속 시 Apps Script에서 bootstrapFullAutoSystem()을 1회 실행해 트리거·모델 상태를 점검하세요.'
+    ];
+  }
   const body = [
     '안녕하세요, Personal Knowledge OS 자가 치유 모니터입니다.',
     '',
     '발생 시각: ' + new Date().toISOString(),
-    '오류 유형: ' + String(reason || 'UNKNOWN'),
+    '오류 유형: ' + reasonStr,
     '세부 내용: ' + String(detail || ''),
-    '',
-    '권장 해결 방법:',
-    '1) 401/403(키 만료/권한): Apps Script 프로젝트 설정 → 스크립트 속성에서 GEMINI_API_KEY(또는 예비 GEMINI_API_KEY_FALLBACK)를 갱신하세요.',
-    '2) 429(할당량 초과): 다음 날 자동 복구되거나 예비 키를 등록하면 자동으로 우회됩니다.',
-    '3) 트리거 이상: Apps Script에서 bootstrapFullAutoSystem()을 1회 실행해 트리거를 재정비하세요.',
+    ''
+  ].concat(guidanceLines).concat([
     '',
     '(이 알림은 중복 방지를 위해 하루 최대 1회만 발송됩니다.)'
-  ].join('\n');
+  ]).join('\n');
 
   try {
     if (email && typeof MailApp !== 'undefined' && MailApp.sendEmail) {
@@ -3509,7 +3579,7 @@ function getActiveGeminiModel445_() {
     const configured = String(props.getProperty('GEMINI_MODEL') || '').trim();
     if (configured && !isLegacyInvalidGeminiModel445_(configured)) return configured;
   } catch (e) {}
-  return DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-2.5-flash';
+  return DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-3.5-flash-lite';
 }
 
 function discoverActiveGeminiModel445_(apiKey, excludeModels) {
@@ -3534,7 +3604,7 @@ function discoverActiveGeminiModel445_(apiKey, excludeModels) {
       return String(m.name).replace(/^models\//, '');
     });
     if (!candidates.length) return '';
-    const preferredOrder = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-pro', 'gemini-2.0-flash-lite'];
+    const preferredOrder = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite'];
     let picked = '';
     for (let i = 0; i < preferredOrder.length; i++) {
       const exact = candidates.find(function (c) { return c.toLowerCase() === preferredOrder[i]; });
@@ -3563,7 +3633,7 @@ function probeGeminiModelHealth477_() {
     const _cdUntil485 = Number(props.getProperty(PKOS_GEMINI_429_COOLDOWN_KEY_485) || '0');
     const _now485 = Date.now();
     const _rawPrev485 = getActiveGeminiModel445_();
-    const previous = /omni|image|vision|tts|audio|embedding|imagen|veo/i.test(_rawPrev485 || '') ? 'gemini-2.5-flash-lite' : _rawPrev485;
+    const previous = /omni|image|vision|tts|audio|embedding|imagen|veo/i.test(_rawPrev485 || '') ? 'gemini-3.5-flash-lite' : _rawPrev485;
     if (_rawPrev485 && previous !== _rawPrev485) {
       props.setProperty('PKOS_ACTIVE_GEMINI_MODEL_V445', previous);
       props.setProperty('ACTIVE_GEMINI_MODEL', previous);
@@ -3581,7 +3651,7 @@ function probeGeminiModelHealth477_() {
         attempts: []
       };
     }
-    const baseOrder = [previous].concat(PKOS_FALLBACK_MODELS_V439 || ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-pro']);
+    const baseOrder = [previous].concat(PKOS_FALLBACK_MODELS_V439 || ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite']);
     const tried = [];
     const seen = {};
     const queue = [];
@@ -3601,7 +3671,7 @@ function probeGeminiModelHealth477_() {
         muteHttpExceptions: true,
         payload: JSON.stringify({
           contents: [{ parts: [{ text: 'ping' }] }],
-          generationConfig: { maxOutputTokens: 4, temperature: 0 }
+          generationConfig: /^gemini-[34]\./i.test(model) ? { maxOutputTokens: 4 } : { maxOutputTokens: 4, temperature: 0 }
         })
       });
       var code = res.getResponseCode();
@@ -3689,6 +3759,7 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
   let lastErr = null;
   let authErrorSeen = false;
   let discoveredTried = false;
+  const failed404Log539 = [];
 
   for (let kIdx = 0; kIdx < keys.length; kIdx++) {
     const key = keys[kIdx];
@@ -3705,7 +3776,7 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
             muteHttpExceptions: true,
             payload: JSON.stringify({
               contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { responseMimeType: 'application/json', temperature: 0.4 }
+              generationConfig: /^gemini-[34]\./i.test(cleanModel502) ? { responseMimeType: 'application/json' } : { responseMimeType: 'application/json', temperature: 0.4 }
             })
           });
           const code = res.getResponseCode();
@@ -3726,6 +3797,10 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
             break; // 다음 예비 키로 즉시 전환
           }
           if (code === 404) {
+            const safeUrl539 = endpoint.split('?')[0];
+            const entry539 = cleanModel502 + ' (' + safeUrl539 + ')';
+            if (failed404Log539.indexOf(entry539) === -1) failed404Log539.push(entry539);
+            Logger.log('[GeminiSelfHeal539] 404 NOT_FOUND: ' + entry539 + ' → 다음 예비 모델로 자동 폴백합니다.');
             if (!discoveredTried) {
               discoveredTried = true;
               const failedSoFar = models.slice(0, mIdx + 1);
@@ -3758,11 +3833,12 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
   const nextStreak = prevStreak + 1;
   props.setProperty(PKOS_GEMINI_FAIL_STREAK_KEY_V439, String(nextStreak));
   const errMsg = lastErr ? String(lastErr.message || lastErr) : 'UNKNOWN';
-  if (/GEMINI_HTTP_40[13]/.test(errMsg) || nextStreak >= 3) {
-    notifyAdminOncePerDay439_(
-      /GEMINI_HTTP_40[13]/.test(errMsg) ? 'GEMINI_AUTH_ERROR' : 'GEMINI_CONSECUTIVE_FAIL',
-      '오류=' + errMsg + ', 연속실패=' + nextStreak
-    );
+  const isAuthErr539 = /GEMINI_HTTP_40[13]/.test(errMsg);
+  const isModel404_539 = /GEMINI_HTTP_404/.test(errMsg);
+  if (isAuthErr539 || isModel404_539 || nextStreak >= 3) {
+    const alertType539 = isAuthErr539 ? 'GEMINI_AUTH_ERROR' : (isModel404_539 ? 'GEMINI_MODEL_404' : 'GEMINI_CONSECUTIVE_FAIL');
+    const detail539 = '오류=' + errMsg + ', 연속실패=' + nextStreak + (failed404Log539.length ? ', 실패모델URL=[' + failed404Log539.join(', ') + ']' : '');
+    notifyAdminOncePerDay439_(alertType539, detail539);
   }
   throw lastErr || new Error('GEMINI_SELF_HEAL_EXHAUSTED');
 }
@@ -4067,8 +4143,12 @@ function bootstrapFullAutoSystem() {
     report.steps.hourlyWeatherTrigger = { ok: false, error: String(e) };
   }
   try {
-    if (typeof setupPodcastSyncTrigger463_ === 'function') report.steps.podcastSyncTrigger = setupPodcastSyncTrigger463_();
+    // Phase 5.41: Dedupe legacy syncPodcastsAuto463_ trigger; unified runRssAndEnrichSync (everyHours(2)) runs syncPodcastsAuto535_
+    const removedLegacyPod = (typeof removeHandlerTriggers539_ === 'function' && typeof PKOS_PODCAST_HANDLER_V463 !== 'undefined')
+      ? removeHandlerTriggers539_(PKOS_PODCAST_HANDLER_V463) : 0;
+    report.steps.podcastSyncTrigger = { ok: true, unifiedInto: 'runRssAndEnrichSync', removedLegacyDuplicates: removedLegacyPod };
   } catch (e) {
+    Logger.log('[5.40 bootstrapFullAutoSystem] legacy podcast dedupe error: ' + e);
     report.steps.podcastSyncTrigger = { ok: false, error: String(e) };
   }
   try {
@@ -4603,7 +4683,7 @@ function withScriptLock458_(label, fn, timeoutMs) {
     return { ok: false, error: String(e), label: String(label || '') };
   } finally {
     if (acquired && lock) {
-      try { lock.releaseLock(); } catch (relErr) {}
+      try { lock.releaseLock(); } catch (relErr) { Logger.log('[5.40 silent-guard] ' + (relErr && relErr.message ? relErr.message : relErr)); }
     }
   }
 }
@@ -4616,7 +4696,7 @@ function dedupeTriggers458_() {
     triggers.forEach(function (t) {
       const fn = t.getHandlerFunction();
       if (seen[fn]) {
-        try { ScriptApp.deleteTrigger(t); removed++; } catch (e) {}
+        try { ScriptApp.deleteTrigger(t); removed++; } catch (e) { Logger.log('[5.40 dedupeTriggers458_] ' + e); }
       } else {
         seen[fn] = true;
       }
@@ -4709,10 +4789,10 @@ function syncWeatherHourly463_() {
           condition: String((cacheRes && cacheRes.summary) || 'auto-hourly-sync')
         });
       }
-    } catch (e) {}
+    } catch (e) { Logger.log('[5.40 silent-guard] ' + (e && e.message ? e.message : e)); }
     try {
       PropertiesService.getScriptProperties().setProperty('PKOS_LAST_WEATHER_SYNC_V443', new Date().toISOString());
-    } catch (e) {}
+    } catch (e) { Logger.log('[5.40 silent-guard] ' + (e && e.message ? e.message : e)); }
     return { ok: true, date: todayStr, source: weatherSource, fallbackUsed: !!(fallbackRes && fallbackRes.ok), upserted: upserted, meta: meta };
   });
 }
@@ -4917,9 +4997,13 @@ function syncPodcastsAuto463_() {
 
 function setupPodcastSyncTrigger463_() {
   return withScriptLock458_(function () {
-    var removed = (typeof dedupeTriggers458_ === 'function') ? dedupeTriggers458_(PKOS_PODCAST_HANDLER_V463) : 0;
-    ScriptApp.newTrigger(PKOS_PODCAST_HANDLER_V463).timeBased().everyHours(6).create();
-    return { ok: true, handler: PKOS_PODCAST_HANDLER_V463, intervalHours: 6, removedDuplicates: removed };
+    var removed = (typeof removeHandlerTriggers539_ === 'function') ? removeHandlerTriggers539_(PKOS_PODCAST_HANDLER_V463) : 0;
+    // Phase 5.41: Avoid overlapping 6h podcast trigger; delegate to unified 2h runRssAndEnrichSync runner
+    var unified = (typeof setupRssAndEnrichTrigger525_ === 'function')
+      ? setupRssAndEnrichTrigger525_()
+      : { ok: true, handler: 'runRssAndEnrichSync', schedule: 'everyHours(2)' };
+    Logger.log('[5.40 setupPodcastSyncTrigger463_] Removed ' + removed + ' legacy podcast trigger(s); unified into runRssAndEnrichSync');
+    return { ok: true, deprecated: true, unifiedInto: unified.handler || 'runRssAndEnrichSync', removedLegacyDuplicates: removed, schedule: unified.schedule || 'everyHours(2)' };
   });
 }
 
@@ -4959,7 +5043,7 @@ function invalidateCache464_(keys) {
     for (var i = 0; i < arr.length; i++) {
       if (arr[i]) cache.remove(String(arr[i]));
     }
-  } catch (e) {}
+  } catch (e) { Logger.log('[5.40 silent-guard] ' + (e && e.message ? e.message : e)); }
 }
 
 function syncYoutubeFeedsAuto464_() {
@@ -5012,7 +5096,7 @@ function syncYoutubeFeedsAuto464_() {
       }
     }
     invalidateCache464_(['pkos_doget_reflinks_464']);
-    try { PropertiesService.getScriptProperties().setProperty('PKOS_LAST_YT_SYNC_464', new Date().toISOString()); } catch (e) {}
+    try { PropertiesService.getScriptProperties().setProperty('PKOS_LAST_YT_SYNC_464', new Date().toISOString()); } catch (e) { Logger.log('[5.40 silent-guard] ' + (e && e.message ? e.message : e)); }
     return { ok: true, added: added, skipped: skipped, errors: errors, checkedAt: new Date().toISOString() };
   });
 }
@@ -5080,7 +5164,7 @@ function syncGoogleNewsRssAuto464_() {
       errors.push(String(e));
     }
     invalidateCache464_(['pkos_doget_news464']);
-    try { PropertiesService.getScriptProperties().setProperty('PKOS_LAST_GNEWS_SYNC_464', new Date().toISOString()); } catch (e) {}
+    try { PropertiesService.getScriptProperties().setProperty('PKOS_LAST_GNEWS_SYNC_464', new Date().toISOString()); } catch (e) { Logger.log('[5.40 silent-guard] ' + (e && e.message ? e.message : e)); }
     try { if (typeof syncSecEdgarFilings496_ === 'function') syncSecEdgarFilings496_(); } catch (secErr) { errors.push('SEC:' + String(secErr).slice(0, 60)); }
     try { if (typeof syncDartOptional496_ === 'function') syncDartOptional496_(); } catch (dartErr) { errors.push('DART:' + String(dartErr).slice(0, 60)); }
     try { if (typeof syncResearchFeeds496_ === 'function') syncResearchFeeds496_(); } catch (rfErr) { errors.push('ResearchFeed:' + String(rfErr).slice(0, 60)); }
@@ -5213,7 +5297,7 @@ function getSpreadsheetMemo467_() {
       _PKOS_SS_MEMO_467 = getSpreadsheet_();
       return _PKOS_SS_MEMO_467;
     }
-  } catch (e) {}
+  } catch (e) { Logger.log('[5.40 silent-guard] ' + (e && e.message ? e.message : e)); }
   return null;
 }
 
@@ -5285,6 +5369,7 @@ function syncArtCurationAuto468_() {
       }
     } catch (e) { errors.push(String(e)); }
     invalidateCache464_(['pkos_art_curation_468']);
+    try { syncDailyCurationAuto541_(getSpreadsheetMemo467_(), Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), { force: added > 0 }); } catch (e541) {}
     return { ok: true, source: 'api.artic.edu', added: added, errors: errors };
   });
 }
@@ -5362,7 +5447,7 @@ function buildPodcastStar470_(ep) {
       var txt = String((res && (res.text || res.answer)) || '').trim();
       if (txt.length >= 340) return { mode: 'gemini', star: txt, length: txt.length };
     }
-  } catch (e) {}
+  } catch (e) { Logger.log('[5.40 silent-guard] ' + (e && e.message ? e.message : e)); }
   var fallback = 'S(상황): ' + show + '의 "' + title + '" 에피소드는 일상과 조직에서 반복되는 선택·갈등 상황을 실제 사례로 출발합니다. '
     + 'T(과제): ' + (desc ? desc.slice(0, 90) : '사람들이 관성적으로 넘기는 질문의 진짜 원인과 구조적 제약') + '을 규명하는 것이 핵심 질문입니다. '
     + 'A(행동): 진행자와 게스트는 인지 편향, 유인 설계, 행동 실험 결과를 대조하며 단기 직관과 장기 결과 사이의 간극을 구체적 일화로 풀어냅니다. '
@@ -5465,7 +5550,7 @@ function normOpicKey488_(lang, expr) {
 }
 
 
-// === Phase 5.32: Strict Normalized Headword Dedup + Meaning/Placeholder Guard ===
+// === Phase 5.37: Strict Normalized Headword Dedup + Meaning/Placeholder Guard ===
 function normOpicHeadword529_(expr) {
   return String(expr || '').toLowerCase().trim().replace(/\s+/g, ' ');
 }
@@ -5486,19 +5571,23 @@ function appendOpicBankSafe529_(ss, lang, items, dateStr) {
   var d = String(dateStr || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd')).slice(0, 10);
   var l = String(lang || 'en').toLowerCase().trim();
   var sh = ensureTab_(ss, PKOS_OPIC_BANK_TAB_488_, PKOS_OPIC_BANK_HEADERS_488_);
-  var existingKeys = {};
-  var existingHeads = {};
-  var lastRow = sh.getLastRow();
-  if (lastRow >= 2) {
-    var vals = sh.getRange(2, 1, lastRow - 1, 17).getValues();
-    for (var i = 0; i < vals.length; i++) {
-      var rLang = String(vals[i][1] || '').toLowerCase().trim();
-      var rExpr = String(vals[i][5] || '').trim();
-      var rKey = String(vals[i][16] || '').trim() || normOpicKey488_(rLang, rExpr);
-      var rHead = rLang + '|' + normOpicHeadword529_(rExpr);
-      if (rKey) existingKeys[rKey] = true;
-      /* Phase 5.32: removed undefined existingHeadwords529 typo; existingHeads covers dedup */
-      if (rExpr) existingHeads[rHead] = true;
+  var globalIdx539 = (typeof loadGlobalBankDedupIndex539_ === 'function')
+    ? loadGlobalBankDedupIndex539_(ss, [PKOS_OPIC_BANK_TAB_488_, 'PodcastExprBank'])
+    : null;
+  var existingKeys = globalIdx539 ? globalIdx539.keys : {};
+  var existingHeads = globalIdx539 ? globalIdx539.heads : {};
+  if (!globalIdx539) {
+    var lastRow = sh.getLastRow();
+    if (lastRow >= 2) {
+      var vals = sh.getRange(2, 1, lastRow - 1, 17).getValues();
+      for (var i = 0; i < vals.length; i++) {
+        var rLang = String(vals[i][1] || '').toLowerCase().trim();
+        var rExpr = String(vals[i][5] || '').trim();
+        var rKey = String(vals[i][16] || '').trim() || normOpicKey488_(rLang, rExpr);
+        var rHead = rLang + '|' + normOpicHeadword529_(rExpr);
+        if (rKey) existingKeys[rKey] = true;
+        if (rExpr) existingHeads[rHead] = true;
+      }
     }
   }
   var nowIso = new Date().toISOString();
@@ -5515,8 +5604,11 @@ function appendOpicBankSafe529_(ss, lang, items, dateStr) {
     existingKeys[nKey] = true;
     existingHeads[nHead] = true;
     var cardId = 'og_' + l + '_' + d.replace(/-/g, '') + '_' + (rows.length + 1) + '_' + Math.random().toString(36).slice(2, 6);
+    var normCat539 = (typeof normalizeLangCategory539_ === 'function')
+      ? normalizeLangCategory539_(it.category || '표현', rows.length)
+      : (it.category || '표현');
     rows.push([
-      sc(d, 20), sc(l, 8), sc(cardId, 48), sc(it.category || '표현', 24), sc(it.level || 'IH', 12),
+      sc(d, 20), sc(l, 8), sc(cardId, 48), sc(normCat539, 24), sc(it.level || 'IH', 12),
       sc(expr, 180), sc(it.pronunciation || it.pron || '', 180),
       sc(it.meaningKo || it.ko || '', 240), sc(it.meaningEn || it.en || '', 240),
       sc(it.ex1 || '', 320), sc(it.ex2 || '', 320), sc(it.ex3 || '', 320),
@@ -5545,11 +5637,11 @@ function getOpicDailyTargets488_() {
         if (isFinite(n) && n >= 0 && n <= 40) defaults[l] = n;
       }
     });
-  } catch (e) {}
+  } catch (e) { Logger.log('[5.40 silent-guard] ' + (e && e.message ? e.message : e)); }
   return defaults;
 }
 
-function buildOpicGeminiPrompt488_(lang, count, topics, avoidExprs, dateStr, podcastContext) {
+function buildOpicGeminiPrompt488_(lang, count, topics, avoidExprs, dateStr, podcastContext, sprintInfo) {
   var langNames = { en: 'English (American natural spoken)', zh: 'Simplified Chinese (Mandarin)', ja: 'Japanese (natural conversational)', es: 'Spanish (neutral/Latin conversational)' };
   var pronHint = {
     en: 'IPA or simple stressed syllable guide',
@@ -5562,7 +5654,8 @@ function buildOpicGeminiPrompt488_(lang, count, topics, avoidExprs, dateStr, pod
     'Generate EXACTLY ' + count + ' unique, high-utility OPIc speaking study cards for ' + (langNames[lang] || lang) + ' on ' + dateStr + '.',
     'Target learner: Korean preparing for OPIc AL+ sprint (~75% IM-IH colloquial natural phrasing, ~25% AL advanced/idiomatic nuance).',
     'Topics to focus on today: ' + (topics || []).join(' | ') + '.',
-    'Cover all 7 categories roughly evenly: 표현, 단어, 숙어, 슬랭, 필러, 질문, 문장.',
+    'Cover all 7 core categories evenly (NO typos like 단语): 단어, 표현, 숙어, 슬랭, 필러, 질문, 문법.',
+    sprintInfo ? ('2-Week Sprint: ' + sprintInfo.sprintId + ' Day ' + sprintInfo.sprintDay + '/14 (' + (sprintInfo.isReviewDay ? 'REVIEW & REINFORCEMENT' : 'NEW ACQUISITION') + '); Focus categories today: ' + (sprintInfo.focusCategories || []).join(', ') + '.') : '',
     podcastContext ? ('Blend in natural colloquial speaking themes inspired by recent podcast episodes: ' + String(podcastContext).slice(0, 360)) : '',
     avoidSample ? ('Do NOT repeat any of these expressions: ' + avoidSample) : '',
     'Return ONLY a valid JSON object of shape {"items":[...]} with NO markdown fences.',
@@ -5594,10 +5687,14 @@ function generateOpicDailyCards488_(dateStr, opts) {
     }
   } catch (_e) { Logger.log('[5.31 generateOpicDailyCards488_] ' + (_e && _e.message ? _e.message : _e)); }
 
-  // Load existing rows once for idempotency + global dedup
+  // Phase 5.41: Load global archive-aware dedup index (active + *_Archive) + idempotency counts
+  var sprint539 = (typeof computeSprint2Week539_ === 'function') ? computeSprint2Week539_(d) : null;
+  var globalIdx539 = (typeof loadGlobalBankDedupIndex539_ === 'function')
+    ? loadGlobalBankDedupIndex539_(ss, [PKOS_OPIC_BANK_TAB_488_, 'PodcastExprBank'])
+    : null;
+  var existingKeys = globalIdx539 ? globalIdx539.keys : {};
+  var existingHeadwords529 = globalIdx539 ? globalIdx539.heads : {};
   var lastRow = sh.getLastRow();
-  var existingKeys = {};
-  var existingHeadwords529 = {};
   var existingTodayByLang = { en: 0, zh: 0, ja: 0, es: 0 };
   var recentExprsByLang = { en: [], zh: [], ja: [], es: [] };
   if (lastRow >= 2) {
@@ -5608,6 +5705,7 @@ function generateOpicDailyCards488_(dateStr, opts) {
       var rExpr = String(vals[i][5] || '').trim();
       var rKey = String(vals[i][16] || '').trim() || normOpicKey488_(rLang, rExpr);
       if (rKey) existingKeys[rKey] = true;
+      if (rExpr) existingHeadwords529[rLang + '|' + normOpicHeadword529_(rExpr)] = true;
       if (rDate === d && existingTodayByLang.hasOwnProperty(rLang)) {
         existingTodayByLang[rLang]++;
       }
@@ -5655,7 +5753,7 @@ function generateOpicDailyCards488_(dateStr, opts) {
     }
     var need = target - already;
     try {
-      var prompt = buildOpicGeminiPrompt488_(lang, need, todayTopics, recentExprsByLang[lang], d, podcastContext499);
+      var prompt = buildOpicGeminiPrompt488_(lang, need, todayTopics, recentExprsByLang[lang], d, podcastContext499, sprint539);
       var parsed;
       try {
         parsed = geminiFn(prompt, lang, need);
@@ -5667,6 +5765,8 @@ function generateOpicDailyCards488_(dateStr, opts) {
           try {
             var _pr502 = PropertiesService.getScriptProperties();
             if (typeof PKOS_GEMINI_MODEL_KEY_V439 !== 'undefined') _pr502.deleteProperty(PKOS_GEMINI_MODEL_KEY_V439);
+            if (typeof PKOS_ACTIVE_GEMINI_MODEL_KEY_V445 !== 'undefined') _pr502.deleteProperty(PKOS_ACTIVE_GEMINI_MODEL_KEY_V445);
+            if (typeof PKOS_ACTIVE_GEMINI_MODEL_ALIAS_476 !== 'undefined') _pr502.deleteProperty(PKOS_ACTIVE_GEMINI_MODEL_ALIAS_476);
             _pr502.deleteProperty('PKOS_ACTIVE_GEMINI_MODEL');
             _pr502.deleteProperty('GEMINI_MODEL');
           } catch (_cl502) { Logger.log('[5.31 generateOpicDailyCards488_] ' + (_cl502 && _cl502.message ? _cl502.message : _cl502)); }
@@ -5698,14 +5798,21 @@ function generateOpicDailyCards488_(dateStr, opts) {
         added++;
         var cardId = 'og_' + lang + '_' + d.replace(/-/g, '') + '_' + (already + added);
         var sc = (typeof safeCell_ === 'function') ? safeCell_ : function (v, m) { return String(v || '').slice(0, m || 300); };
+        var normCat539 = (typeof normalizeLangCategory539_ === 'function')
+          ? normalizeLangCategory539_(it.category || '표현', added - 1)
+          : (it.category || '표현');
         rowsToAppend.push([
-          sc(d, 20), sc(lang, 8), sc(cardId, 48), sc(it.category || '표현', 24), sc(it.level || 'IH', 12),
+          sc(d, 20), sc(lang, 8), sc(cardId, 48), sc(normCat539, 24), sc(it.level || 'IH', 12),
           sc(expr, 180), sc(it.pronunciation || it.pron || '', 180),
           sc(it.meaningKo || it.ko || '', 240), sc(it.meaningEn || it.en || '', 240),
           sc(it.ex1 || '', 320), sc(it.ex2 || '', 320), sc(it.ex3 || '', 320),
           sc(it.syn || '', 140), sc(it.ant || '', 140), sc(it.similar || '', 140),
           sc(it.topic || todayTopics[0] || '', 120), sc(nKey, 96), nowIso,
-          sc(it.ex1Ko || '', 320), sc(it.ex2Ko || '', 320), sc(it.ex3Ko || '', 320)
+          sc(it.ex1Ko || '', 320), sc(it.ex2Ko || '', 320), sc(it.ex3Ko || '', 320),
+          sc(it.sourceType || (sprint539 ? ('gemini_' + sprint539.sprintId + '_d' + sprint539.sprintDay) : 'gemini_daily'), 32),
+          sc(it.sourceName || 'OpicDailyBank', 120),
+          sc((/^https?:\/\//i.test(String(it.sourceUrl || '')) ? it.sourceUrl : ''), 400),
+          sc(it.timestamp || '', 24)
         ]);
       }
 
@@ -5982,7 +6089,7 @@ function checkAndRegisterItemCooldown477_(kind, itemKey, dateStr, cooldownDays) 
 function getPhase478ScheduleMeta_() {
   return {
     version: '4.87',
-    dailyWindowKst: '아침 00:00:00~10:59:59 · 점심 11:00:00~16:59:59 · 저녁 17:00:00~23:59:59 KST (아침 07:00~10:59:59 갱신)',
+    dailyWindowKst: '전일 10:30:00 ~ 당일 10:29:59 KST 롤링 발행일 기준 (아침 07:00~10:59:59 갱신)',
     weatherRefreshMinutes: 30,
     rssRefreshHours: 6,
     podcastRefreshHours: 6,
@@ -6794,7 +6901,7 @@ function syncPopulationDb498_(opts) {
   fetchJson498_('USCensus', 'https://api.census.gov/data/2023/acs/acs1?get=NAME,B01003_001E&for=us:*', parseUsCensusPop498_);
   fetchJson498_('Eurostat', 'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjan?time=2024&geo=EU27_2020&sex=T&age=TOTAL', parseEurostatPop498_);
 
-  // OWID CSV (guarded slice for Apps Script memory limits + v5.32 time budget)
+  // OWID CSV (guarded slice for Apps Script memory limits + v5.34 time budget)
   if (Date.now() - startMs <= budgetMs - 30000) try {
     var owidRes = UrlFetchApp.fetch('https://ourworldindata.org/grapher/population.csv?v=1&csvType=full', { muteHttpExceptions: true, headers: { 'User-Agent': PKOS_496_UA } });
     if (owidRes.getResponseCode() === 200) {
@@ -6885,7 +6992,7 @@ function safeJsonParse501_(raw, fallback) {
 
 
 /* =========================================================
- * Phase 5.32: Live Podcast DB & Script -> Daily Pool Auto-Feeder
+ * Phase 5.37: Live Podcast DB & Script -> Daily Pool Auto-Feeder
  * ========================================================= */
 function handleGetPodcastPool516_(params) {
   try {
@@ -6954,7 +7061,7 @@ function handleGetPodcastPool516_(params) {
 
 
 /* =========================================================
- * Phase 5.32: YouTubeScripts Sheet + youtubePool Auto-Feeder
+ * Phase 5.37: YouTubeScripts Sheet + youtubePool Auto-Feeder
  * ========================================================= */
 function addYouTubeScriptRow517_(entry) {
   try {
@@ -7036,7 +7143,7 @@ function handleGetYoutubePool517_(params) {
 
 
 /* =========================================================
- * Phase 5.32: MasteryState Sheet Backup / Restore
+ * Phase 5.37: MasteryState Sheet Backup / Restore
  * ========================================================= */
 function handleGetMasteryState519_(params) {
   try {
@@ -7049,7 +7156,7 @@ function handleGetMasteryState519_(params) {
     for (var i = rows.length - 1; i >= 0; i--) {
       if (String(rows[i][0] || '') === key) {
         var parsed = null;
-        try { parsed = JSON.parse(String(rows[i][1] || 'null')); } catch (_e) {}
+        try { parsed = JSON.parse(String(rows[i][1] || 'null')); } catch (_e) { Logger.log('[5.40 silent-guard] ' + (_e && _e.message ? _e.message : _e)); }
         return { ok: true, phase: PKOS_PHASE_VERSION, found: !!parsed, key: key, state: parsed, updatedAt: String(rows[i][2] || '') };
       }
     }
@@ -7087,21 +7194,24 @@ function handleSaveMasteryState519_(payload) {
 
 
 // ============================================================================
-// Phase 5.32: Unified Language Supply Engine
+// Phase 5.37: Unified Language Supply Engine
 //   1) RssSources (12 public RSS feeds + Reddit 403/429 defense & fallbacks)
 //   2) 5 Open APIs enrichment (Tatoeba, Datamuse, Free Dictionary, Jisho, Wiktionary REST)
 //   3) Google Drive DROP_FOLDER_ID unattended transcript watcher (YouTubeScripts)
 // ============================================================================
 const PKOS_USER_AGENT_522_ = 'Mozilla/5.0 (compatible; PKOS-LanguageEngine/5.22; +https://github.com/)';
-const PKOS_WALL_BUDGET_MS_522_ = 210000; // v5.32: 3m30s wall-clock resume guard
+const PKOS_WALL_BUDGET_MS_522_ = 210000; // v5.34: 3m30s wall-clock resume guard
 
 const RSS_SOURCES_SEED_522_ = [
-  // Track A — EN casual / Q&A / slang (Reddit)
-  { id: 'reddit-askreddit', name: 'r/AskReddit', lang: 'en', track: 'A', url: 'https://www.reddit.com/r/AskReddit/top/.rss?t=day', enabled: true },
-  { id: 'reddit-casual', name: 'r/CasualConversation', lang: 'en', track: 'A', url: 'https://www.reddit.com/r/CasualConversation/top/.rss?t=day', enabled: true },
-  { id: 'reddit-eli5', name: 'r/explainlikeimfive', lang: 'en', track: 'A', url: 'https://www.reddit.com/r/explainlikeimfive/top/.rss?t=day', enabled: true },
-  { id: 'reddit-lpt', name: 'r/LifeProTips', lang: 'en', track: 'A', url: 'https://www.reddit.com/r/LifeProTips/top/.rss?t=day', enabled: true },
-  { id: 'reddit-englearn', name: 'r/EnglishLearning', lang: 'en', track: 'A', url: 'https://www.reddit.com/r/EnglishLearning/top/.rss?t=day', enabled: true },
+  // Track A — EN casual / Q&A / learning (v5.40: Reddit .rss 404/429 차단으로 기본 비활성화 + 검증된 대체 피드 추가)
+  { id: 'reddit-askreddit', name: 'r/AskReddit', lang: 'en', track: 'A', url: 'https://www.reddit.com/r/AskReddit/top/.rss?t=day', enabled: false },
+  { id: 'reddit-casual', name: 'r/CasualConversation', lang: 'en', track: 'A', url: 'https://www.reddit.com/r/CasualConversation/top/.rss?t=day', enabled: false },
+  { id: 'reddit-eli5', name: 'r/explainlikeimfive', lang: 'en', track: 'A', url: 'https://www.reddit.com/r/explainlikeimfive/top/.rss?t=day', enabled: false },
+  { id: 'reddit-lpt', name: 'r/LifeProTips', lang: 'en', track: 'A', url: 'https://www.reddit.com/r/LifeProTips/top/.rss?t=day', enabled: false },
+  { id: 'reddit-englearn', name: 'r/EnglishLearning', lang: 'en', track: 'A', url: 'https://www.reddit.com/r/EnglishLearning/top/.rss?t=day', enabled: false },
+  { id: 'bbc-learning-en', name: 'BBC 6 Minute English', lang: 'en', track: 'A', url: 'https://feeds.bbci.co.uk/learningenglish/english/features/6-minute-english/rss', enabled: true },
+  { id: 'voa-learning-en', name: 'VOA Learning English', lang: 'en', track: 'A', url: 'https://learningenglish.voanews.com/api/zq$omekvi_', enabled: true },
+  { id: 'aeon-essays', name: 'Aeon Essays', lang: 'en', track: 'A', url: 'https://aeon.co/feed.rss', enabled: true },
   // Track B — EN business / essay / broadcast
   { id: 'lenny-nl', name: "Lenny's Newsletter", lang: 'en', track: 'B', url: 'https://www.lennysnewsletter.com/feed', enabled: true },
   { id: 'noahpinion', name: 'Noahpinion', lang: 'en', track: 'B', url: 'https://noahpinion.substack.com/feed', enabled: true },
@@ -7114,8 +7224,9 @@ const RSS_SOURCES_SEED_522_ = [
 ];
 
 const RSS_FALLBACK_FEEDS_522_ = [
-  { id: 'fb-hn-frontpage', name: 'Hacker News Frontpage (Track A fallback)', lang: 'en', track: 'A', url: 'https://hnrss.org/frontpage' },
-  { id: 'fb-voa-learning', name: 'VOA Learning English (Track A fallback)', lang: 'en', track: 'A', url: 'https://learningenglish.voanews.com/api/zq$omekvi_' }
+  { id: 'fb-bbc-learning', name: 'BBC 6 Minute English (Track A fallback)', lang: 'en', track: 'A', url: 'https://feeds.bbci.co.uk/learningenglish/english/features/6-minute-english/rss' },
+  { id: 'fb-voa-learning', name: 'VOA Learning English (Track A fallback)', lang: 'en', track: 'A', url: 'https://learningenglish.voanews.com/api/zq$omekvi_' },
+  { id: 'fb-aeon-essays', name: 'Aeon Essays (Track A fallback)', lang: 'en', track: 'A', url: 'https://aeon.co/feed.rss' }
 ];
 
 function seedRssSources522_(ss, shOpt) {
@@ -7174,7 +7285,7 @@ function syncRssSources522_(opts) {
   let fetched = 0, failed = 0, skippedCooldown = 0, fallbackUsed = 0, paused = false;
   let trackAFallbackTried = false;
   const forceRun = !!(opts && opts.force === true);
-  const COOLDOWN_MS = 24 * 60 * 60 * 1000; // v5.32: 24h cooldown on failCount >= 3 (prevents repeated 403/404 waits)
+  const COOLDOWN_MS = 24 * 60 * 60 * 1000; // v5.34: 24h cooldown on failCount >= 3 (prevents repeated 403/404 waits)
   const nowMs = Date.now();
   const nowIso = new Date(nowMs).toISOString();
 
@@ -7193,7 +7304,7 @@ function syncRssSources522_(opts) {
     const prevFail = Number(data[i][7] || 0);
     if (!enabled || !url) continue;
 
-    // v5.32: 24시간 쿨다운 가드 (Reddit 403/404 연속 실패 시 매 실행마다 대기 방지)
+    // v5.34: 24시간 쿨다운 가드 (Reddit 403/404 연속 실패 시 매 실행마다 대기 방지)
     if (!forceRun && prevFail >= 3 && lastFetchedMs && (nowMs - lastFetchedMs) < COOLDOWN_MS) {
       skippedCooldown++;
       Logger.log('[RSS 5.25] Cooldown skip (failCount=' + prevFail + ') for ' + id);
@@ -7207,7 +7318,7 @@ function syncRssSources522_(opts) {
               headers: { 'User-Agent': PKOS_USER_AGENT_522_ }
             });
             if (fbResp.getResponseCode() === 200) { fallbackUsed++; break; }
-          } catch (_fbErr) {}
+          } catch (_fbErr) { Logger.log('[5.40 syncRssSources522_] Track A fallback error: ' + _fbErr); }
         }
       }
       continue;
@@ -7225,7 +7336,7 @@ function syncRssSources522_(opts) {
         sh.getRange(i + 1, 7).setValue(nowIso);
         sh.getRange(i + 1, 8).setValue(prevFail + 1);
         Logger.log('[RSS 5.25] Blocked/HTTP ' + code + ' for ' + id + ' (failCount=' + (prevFail + 1) + ')');
-        // v5.32: Track A fallback을 실행당 최대 1회만 호출해 5회 중복 지연 방지
+        // v5.34: Track A fallback을 실행당 최대 1회만 호출해 5회 중복 지연 방지
         if (track === 'A' && !trackAFallbackTried && url.indexOf('reddit.com') !== -1 && (Date.now() - startMs <= budgetMs)) {
           trackAFallbackTried = true;
           for (let f = 0; f < RSS_FALLBACK_FEEDS_522_.length; f++) {
@@ -7239,7 +7350,7 @@ function syncRssSources522_(opts) {
                 fallbackUsed++;
                 break;
               }
-            } catch (_fbErr) {}
+            } catch (_fbErr) { Logger.log('[5.40 syncRssSources522_] Track A fallback error: ' + _fbErr); }
           }
         }
         continue;
@@ -7417,7 +7528,7 @@ function scanDropFolder522_() {
 }
 
 
-// === Phase 5.32: Timeout-Safe Split Runners & Staggered Triggers ===
+// === Phase 5.37: Timeout-Safe Split Runners & Staggered Triggers ===
 function runRssAndEnrichSync(opts) {
   const startMs = (opts && typeof opts.startMs === 'number') ? opts.startMs : Date.now();
   const budgetMs = (opts && typeof opts.budgetMs === 'number') ? opts.budgetMs : PKOS_MAX_EXEC_MS;
@@ -7459,15 +7570,23 @@ function runRssAndEnrichSync(opts) {
       Logger.log('[runRssAndEnrichSync 5.25] Enrich error: ' + eEnr);
     }
   }
+  try {
+    if (Date.now() - startMs < budgetMs - 20000 && typeof syncPodcastsAuto535_ === 'function') {
+      out.podcasts535 = syncPodcastsAuto535_({ startMs: startMs, budgetMs: budgetMs });
+    }
+  } catch (ePod535) {
+    out.podcasts535 = { ok: false, error: String(ePod535) };
+    Logger.log('[runRssAndEnrichSync 5.37] Podcast sync error: ' + ePod535);
+  }
   out.elapsedMs = Date.now() - startMs;
-  Logger.log('[runRssAndEnrichSync 5.25] Done in ' + out.elapsedMs + 'ms');
+  Logger.log('[runRssAndEnrichSync 5.37] Done in ' + out.elapsedMs + 'ms');
   return out;
 }
 
 function runPopulationSync(opts) {
   const startMs = (opts && typeof opts.startMs === 'number') ? opts.startMs : Date.now();
   const budgetMs = (opts && typeof opts.budgetMs === 'number') ? opts.budgetMs : 180000;
-  const forceRun = !!(opts && opts.force === true);
+  const forceRun = !!(opts && (opts.force === true || opts.respectCache === false));
   const cache = CacheService.getScriptCache();
   if (!forceRun) {
     try {
@@ -7475,12 +7594,12 @@ function runPopulationSync(opts) {
       if (cached) {
         return { ok: true, phase: PKOS_PHASE_VERSION, skippedCached: true, lastSyncedAt: cached, elapsedMs: Date.now() - startMs };
       }
-    } catch (eC) {}
+    } catch (eC) { Logger.log('[5.40 runPopulationSync] cache read error: ' + eC); }
   }
   try {
     const res = syncPopulationDb498_({ startMs: startMs, budgetMs: budgetMs });
     if (res && res.ok) {
-      try { cache.put('pkos_pop_sync_ok_525', new Date().toISOString(), 21600); } catch (eP) {} // 6h cache
+      try { cache.put('pkos_pop_sync_ok_525', new Date().toISOString(), 21600); } catch (eP) { Logger.log('[5.40 runPopulationSync] cache write error: ' + eP); } // 6h cache
     }
     Logger.log('[runPopulationSync 5.25] Done in ' + (Date.now() - startMs) + 'ms');
     return { ok: true, phase: PKOS_PHASE_VERSION, population: res, elapsedMs: Date.now() - startMs };
@@ -7511,7 +7630,7 @@ function setupPopulationSyncTrigger525_() {
 }
 
 
-// === Phase 5.32: Rolling Edition Cutoff (10:30 KST) & Live Sync Status Meta ===
+// === Phase 5.37: Rolling Edition Cutoff (10:30 KST) & Live Sync Status Meta ===
 /**
  * Rolling Edition Cutoff (weekday & weekend unified):
  *   Previous day 10:30:00 KST ~ Current day 10:29:59 KST -> editionDate = D
@@ -7571,5 +7690,1192 @@ function getSyncStatusMeta530_() {
     lastBriefingTitle: props ? (props.getProperty('PKOS_LAST_BRIEFING_TITLE_530') || '') : '',
     lastErrorCount: props ? Number(props.getProperty('PKOS_LAST_ERR_COUNT_530') || '0') : 0,
     nextAutoSyncKst: '07:00 KST'
+  };
+}
+
+
+/* =========================================================
+ * Phase 5.37: 원자적 캐시 무효화 & 원클릭 전체 DB 즉시 갱신
+ * ========================================================= */
+function bumpPayloadCacheVersion533_(dateStr) {
+  var nextVer = String(Date.now());
+  try {
+    PropertiesService.getScriptProperties().setProperty('PKOS_PAYLOAD_CACHE_VER_533', nextVer);
+  } catch (e) {
+    Logger.log('[5.33 bumpCache] props error: ' + e);
+  }
+  try {
+    var cache = CacheService.getScriptCache();
+    removeChunkedCache_(cache, 'pkos_latest_payload');
+    removeChunkedCache_(cache, 'pkos_latest_payload_all');
+    if (dateStr) {
+      removeChunkedCache_(cache, 'pkos_latest_payload_1500_d_' + dateStr);
+    }
+    removeChunkedCache_(cache, 'pkos_podcast_expr_bank');
+    removeChunkedCache_(cache, 'pkos_podcasts_535');
+    ['en', 'zh', 'ja', 'es'].forEach(function (lg) {
+      removeChunkedCache_(cache, 'pkos_opic_daily_' + lg);
+    });
+  } catch (e2) {
+    Logger.log('[5.33 bumpCache] cache remove error: ' + e2);
+  }
+  return nextVer;
+}
+
+function handleForceRefreshAll533_(opts) {
+  var startMs = (opts && typeof opts.startMs === 'number') ? opts.startMs : Date.now();
+  var totalBudgetMs = (opts && typeof opts.budgetMs === 'number') ? Math.min(opts.budgetMs, 180000) : 180000;
+  var steps = {};
+  var remaining = [];
+  var partial = false;
+  var newArticles = 0;
+
+  var rem = function () { return Math.max(0, totalBudgetMs - (Date.now() - startMs)); };
+
+  // Step 1: runDailySync (Gmail 브리핑 수집/중복제거/배치 저장)
+  try {
+    if (rem() >= 15000) {
+      var rDaily = runDailySync({ startMs: startMs, budgetMs: Math.min(totalBudgetMs, 110000), daysBack: 2 });
+      steps.dailySync = rDaily || { ok: false };
+      if (rDaily && typeof rDaily.count === 'number') newArticles = rDaily.count;
+      if (rDaily && rDaily.partial) {
+        partial = true;
+        remaining.push('dailySync_i18n');
+      }
+    } else {
+      partial = true;
+      remaining.push('dailySync');
+    }
+  } catch (e1) {
+    steps.dailySync = { ok: false, error: String(e1 && e1.message ? e1.message : e1) };
+    Logger.log('[5.33 forceRefreshAll] dailySync err: ' + e1);
+  }
+
+  // Step 2: runRssAndEnrichSync (남은 시간 >= 20s)
+  try {
+    if (rem() >= 20000 && typeof runRssAndEnrichSync === 'function') {
+      steps.rssSync = runRssAndEnrichSync({ startMs: startMs, budgetMs: rem() }) || { ok: true };
+    } else if (typeof runRssAndEnrichSync === 'function') {
+      partial = true;
+      remaining.push('rssSync');
+    }
+  } catch (e2) {
+    steps.rssSync = { ok: false, error: String(e2 && e2.message ? e2.message : e2) };
+    Logger.log('[5.33 forceRefreshAll] rssSync err: ' + e2);
+  }
+
+  // Step 3: runPopulationSync (6시간 캐시 스킵 존중, 남은 시간 >= 20s)
+  try {
+    if (rem() >= 20000 && typeof runPopulationSync === 'function') {
+      steps.populationSync = runPopulationSync({ startMs: startMs, budgetMs: rem(), respectCache: true }) || { ok: true };
+    } else if (typeof runPopulationSync === 'function') {
+      partial = true;
+      remaining.push('populationSync');
+    }
+  } catch (e3) {
+    steps.populationSync = { ok: false, error: String(e3 && e3.message ? e3.message : e3) };
+    Logger.log('[5.33 forceRefreshAll] populationSync err: ' + e3);
+  }
+
+  var todayKst = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  var cacheVer = bumpPayloadCacheVersion533_(todayKst);
+
+  var result = {
+    ok: true,
+    partial: partial,
+    remaining: remaining,
+    newArticles: newArticles,
+    steps: steps,
+    cacheVersion: cacheVer,
+    phase: PKOS_PHASE_VERSION,
+    elapsedMs: Date.now() - startMs,
+    syncMeta: (typeof getSyncStatusMeta530_ === 'function') ? getSyncStatusMeta530_() : null
+  };
+
+  try {
+    var props = PropertiesService.getScriptProperties();
+    props.setProperty('PKOS_LAST_FORCE_REFRESH_533', JSON.stringify({
+      at: new Date().toISOString(),
+      ok: true,
+      partial: partial,
+      newArticles: newArticles,
+      elapsedMs: result.elapsedMs
+    }));
+  } catch (eP) {
+    Logger.log('[5.33 forceRefreshAll] save meta err: ' + eP);
+  }
+  return result;
+}
+
+
+// === Phase 5.37: Unattended Podcast & YouTube Atom RSS Auto-Refresh (20+ Retention & Dedup) ===
+const PKOS_PODCAST_FEEDS_535_ = [
+  { key: 'nsq', type: 'rss', url: 'https://feeds.simplecast.com/dfh_verV' },
+  { key: 'richroll', type: 'rss', url: 'https://feeds.megaphone.fm/the-rich-roll-podcast' },
+  { key: 'espresso', type: 'rss', url: 'https://espressoenglish.libsyn.com/rss' },
+  { key: 'afterschool', type: 'rss', url: 'https://anchor.fm/s/81d05f80/podcast/rss' },
+  { key: 'zhankai', type: 'rss', url: 'https://www.ximalaya.com/album/24672021.xml' },
+  { key: 'piachia', type: 'yt_atom', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCwR9k7QggFEfeHkvTR31JcA' },
+  { key: 'dttok', type: 'yt_atom', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCSsFsvOePFVWgQ8vTf0NjbQ' }
+];
+
+function dedupAndCapEpisodes535_(existing, incoming, cap) {
+  const maxItems = cap || 25;
+  const seen = {};
+  const merged = [];
+  const list = (incoming || []).concat(existing || []);
+  for (let i = 0; i < list.length; i++) {
+    const ep = list[i];
+    if (!ep || !ep.title) continue;
+    const key = String(ep.vid || ep.audioUrl || ep.pageUrl || ep.id || ep.title).trim();
+    if (!key || seen[key]) continue;
+    seen[key] = true;
+    merged.push(ep);
+    if (merged.length >= maxItems) break;
+  }
+  return merged;
+}
+
+// === Phase 5.38: HTML-safe Show Notes / Atom Extractor + 4-Layer Dedup + Quota-Safe Storage ===
+const PKOS_PODCAST_EXPR_TAB_538_ = 'PodcastExprBank';
+const PKOS_PODCAST_EXPR_HEADERS_538_ = [
+  'date', 'showKey', 'lang', 'cardId', 'category', 'term', 'contextSentence',
+  'sourceType', 'sourceName', 'sourceUrl', 'pubDate', 'timestamp', 'dedupKey', 'createdAt'
+];
+const PKOS_BANK_MAX_ROWS_538_ = 2000;
+const PKOS_PROP_SAFE_BYTES_538_ = 7500;
+const PKOS_FEED_COOLDOWN_SEC_538_ = 6 * 3600; // 404/429 backoff cooldown (6h)
+
+function stripHtml538_(raw) {
+  return String(raw || '')
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/gi, '$1')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/https?:\/\/\S+/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function normExprKey538_(lang, expr) {
+  return String(lang || 'en').toLowerCase().slice(0, 2) + '|' +
+    String(expr || '').toLowerCase()
+      .replace(/[^a-z0-9\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\s]/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+}
+
+function normHeadword538_(expr) {
+  var tokens = String(expr || '').toLowerCase()
+    .replace(/[^a-z0-9\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\s]/g, ' ')
+    .trim().split(/\s+/).filter(Boolean);
+  return tokens.slice(0, 3).join(' ');
+}
+
+function utf8Bytes538_(str) {
+  var s = String(str || '');
+  try {
+    if (typeof Utilities !== 'undefined' && Utilities.newBlob) {
+      return Utilities.newBlob(s).getBytes().length;
+    }
+  } catch (_e) { Logger.log('[5.40 silent-guard] ' + (_e && _e.message ? _e.message : _e)); }
+  return encodeURIComponent(s).replace(/%[0-9A-F]{2}/gi, 'x').length;
+}
+
+function parseRssEpisodes535_(xmlText, showKey, limit) {
+  const out = [];
+  const max = limit || 25;
+  const itemRe = /<item[\s\S]*?<\/item>/gi;
+  const items = String(xmlText || '').match(itemRe) || [];
+  for (let i = 0; i < items.length && out.length < max; i++) {
+    const blk = items[i];
+    const tm = blk.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/i);
+    const pm = blk.match(/<pubDate>([\s\S]*?)<\/pubDate>/i);
+    const lm = blk.match(/<link>([\s\S]*?)<\/link>/i);
+    const em = blk.match(/<enclosure[^>]+url=["']([^"']+)["']/i);
+    const dm = blk.match(/<content:encoded>([\s\S]*?)<\/content:encoded>/i)
+      || blk.match(/<itunes:summary>([\s\S]*?)<\/itunes:summary>/i)
+      || blk.match(/<description>([\s\S]*?)<\/description>/i);
+    const trm = blk.match(/<podcast:transcript[^>]+url=["']([^"']+)["']/i);
+    const title = tm ? stripHtml538_(tm[1]) : '';
+    if (!title) continue;
+    const desc = dm ? stripHtml538_(dm[1]).slice(0, 1200) : '';
+    out.push({
+      id: showKey + '-gs-' + (out.length + 1),
+      title: title,
+      pubDate: pm ? pm[1].trim() : '',
+      audioUrl: em ? em[1].trim() : '',
+      pageUrl: lm ? stripHtml538_(lm[1]) : '',
+      description: desc,
+      hasNotes: desc.length >= 25,
+      transcriptUrl: trm ? trm[1].trim() : '',
+      sourceType: 'rss_shownotes',
+      timestamp: '' // Never fabricate MM:SS
+    });
+  }
+  return out;
+}
+
+function parseYtAtomEpisodes535_(xmlText, showKey, limit) {
+  const out = [];
+  const max = limit || 25;
+  const entryRe = /<entry[\s\S]*?<\/entry>/gi;
+  const entries = String(xmlText || '').match(entryRe) || [];
+  for (let i = 0; i < entries.length && out.length < max; i++) {
+    const blk = entries[i];
+    const vm = blk.match(/<yt:videoId>([^<]+)<\/yt:videoId>/i);
+    const tm = blk.match(/<title>([\s\S]*?)<\/title>/i);
+    const pm = blk.match(/<published>([^<]+)<\/published>/i);
+    const dm = blk.match(/<media:description>([\s\S]*?)<\/media:description>/i);
+    const vid = vm ? vm[1].trim() : '';
+    const title = tm ? stripHtml538_(tm[1]) : '';
+    if (!vid || !title) continue;
+    const desc = dm ? stripHtml538_(dm[1]).slice(0, 1200) : '';
+    out.push({
+      id: showKey + '-yt-' + vid,
+      vid: vid,
+      title: title,
+      pubDate: pm ? pm[1].trim().slice(0, 10) : '',
+      pageUrl: 'https://www.youtube.com/watch?v=' + vid,
+      description: desc,
+      hasNotes: desc.length >= 25,
+      transcriptUrl: '',
+      sourceType: 'yt_shownotes',
+      timestamp: '' // Never fabricate MM:SS
+    });
+  }
+  return out;
+}
+
+function extractExprCandidates538_(ep, showInfo) {
+  const out = [];
+  if (!ep || typeof ep !== 'object') return out;
+  const showKey = (showInfo && showInfo.key) || 'pod';
+  const showName = (showInfo && showInfo.title) || showKey;
+  const lang = (showInfo && showInfo.lang) || 'en';
+  const text = String((ep.title || '') + '. ' + (ep.description || '')).trim();
+  if (text.length < 15) return out;
+  const srcType = ep.sourceType === 'yt_shownotes' ? 'yt_shownotes' : 'rss_shownotes';
+  const srcLabel = srcType === 'yt_shownotes' ? '검증된 YouTube oEmbed (' + showName + ')' : '실제 팟캐스트 쇼노트/RSS (' + showName + ')';
+  const safeUrl = /^https?:\/\//i.test(String(ep.pageUrl || '')) ? String(ep.pageUrl) : '';
+  const sentences = text.split(/(?<=[.!?。！？])\s+/).map(function (s) { return s.trim(); }).filter(function (s) {
+    return s.length >= 16 && s.length <= 180 && !/(subscribe|patreon|sponsor|promo code|discount|apple podcasts|spotify|http)/i.test(s);
+  });
+
+  // 1) Question sentences (high value for OPIc/conversation)
+  sentences.forEach(function (s) {
+    if (out.length >= 4) return;
+    if (/[?？]$/.test(s)) {
+      out.push({
+        showKey: showKey, lang: lang, category: '질문',
+        term: s.slice(0, 140), contextSentence: s,
+        sourceType: srcType, sourceName: srcLabel, sourceUrl: safeUrl,
+        pubDate: ep.pubDate || '', timestamp: ''
+      });
+    }
+  });
+
+  // 2) Quoted phrases / collocations or key idioms (EN)
+  if (lang === 'en') {
+    const qMatches = text.match(/["“]([^"”]{4,48})["”]/g) || [];
+    qMatches.slice(0, 3).forEach(function (qm) {
+      if (out.length >= 6) return;
+      const clean = qm.replace(/["“”]/g, '').trim();
+      if (clean.split(/\s+/).length >= 2 && clean.split(/\s+/).length <= 7 && !/sponsor|code|podcast/i.test(clean)) {
+        out.push({
+          showKey: showKey, lang: 'en', category: '표현',
+          term: clean, contextSentence: (sentences[0] || ep.title || '').slice(0, 220),
+          sourceType: srcType, sourceName: srcLabel, sourceUrl: safeUrl,
+          pubDate: ep.pubDate || '', timestamp: ''
+        });
+      }
+    });
+    // Fallback high-value multi-word noun/verb chunk from title
+    const stopRe = /^(the|and|for|with|that|this|from|your|about|into|what|when|how|why|are|you|our|new|all|can|did|does|has|have|was|were|will|just|more|very|episode|part|show|podcast)$/i;
+    const words = String(ep.title || '').replace(/^\d+[.)\s-]+/, '').replace(/[^a-zA-Z\s'-]/g, ' ').split(/\s+/).filter(function (w) { return w.length >= 4 && !stopRe.test(w); });
+    if (out.length < 2 && words.length >= 2) {
+      out.push({
+        showKey: showKey, lang: 'en', category: '어휘',
+        term: words.slice(0, 2).join(' ').toLowerCase(),
+        contextSentence: (sentences[0] || ep.title || '').slice(0, 220),
+        sourceType: srcType, sourceName: srcLabel, sourceUrl: safeUrl,
+        pubDate: ep.pubDate || '', timestamp: ''
+      });
+    }
+  } else if (lang === 'zh') {
+    const zhPhrases = text.match(/[\u4e00-\u9fff]{2,8}/g) || [];
+    zhPhrases.slice(0, 3).forEach(function (zp) {
+      if (out.length >= 4 || /(播客|订阅|赞助|公众号|关注)/.test(zp)) return;
+      out.push({
+        showKey: showKey, lang: 'zh', category: '표현',
+        term: zp, contextSentence: (sentences[0] || ep.title || '').slice(0, 220),
+        sourceType: srcType, sourceName: srcLabel, sourceUrl: safeUrl,
+        pubDate: ep.pubDate || '', timestamp: ''
+      });
+    });
+  } else if (lang === 'ja') {
+    const jaPhrases = text.match(/[\u3040-\u30ff\u4e00-\u9fff]{3,12}/g) || [];
+    jaPhrases.slice(0, 3).forEach(function (jp) {
+      if (out.length >= 4) return;
+      out.push({
+        showKey: showKey, lang: 'ja', category: '표현',
+        term: jp, contextSentence: (sentences[0] || ep.title || '').slice(0, 220),
+        sourceType: srcType, sourceName: srcLabel, sourceUrl: safeUrl,
+        pubDate: ep.pubDate || '', timestamp: ''
+      });
+    });
+  } else if (lang === 'ko') {
+    const koPhrases = text.match(/[가-힣]{2,10}(?:\s+[가-힣]{2,10})?/g) || [];
+    koPhrases.slice(0, 2).forEach(function (kp) {
+      if (out.length >= 3 || /(구독|좋아요|이벤트|광고|쿠폰|다이렉트|페스티벌)/.test(kp)) return;
+      out.push({
+        showKey: showKey, lang: 'ko', category: '표현',
+        term: kp.trim(), contextSentence: (sentences[0] || ep.title || '').slice(0, 220),
+        sourceType: srcType, sourceName: srcLabel, sourceUrl: safeUrl,
+        pubDate: ep.pubDate || '', timestamp: ''
+      });
+    });
+  }
+  return out;
+}
+
+function appendPodcastExprBankSafe538_(ss, items, dateStr) {
+  if (!ss || !Array.isArray(items) || !items.length) return { ok: true, added: 0, duped: 0, rejected: 0 };
+  const d = String(dateStr || (typeof Utilities !== 'undefined' ? Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd') : new Date().toISOString().slice(0, 10))).slice(0, 10);
+  const sh = ensureTab_(ss, PKOS_PODCAST_EXPR_TAB_538_, PKOS_PODCAST_EXPR_HEADERS_538_);
+  // Phase 5.41: Archive-aware global dedup across active + *_Archive tabs
+  const globalIdx539 = (typeof loadGlobalBankDedupIndex539_ === 'function')
+    ? loadGlobalBankDedupIndex539_(ss, [PKOS_PODCAST_EXPR_TAB_538_, PKOS_OPIC_BANK_TAB_488_])
+    : null;
+  const seenKeys = globalIdx539 ? globalIdx539.keys : {};
+  const seenHeads = globalIdx539 ? globalIdx539.heads : {};
+  if (!globalIdx539) {
+    const lastRow = sh.getLastRow();
+    if (lastRow >= 2) {
+      const vals = sh.getRange(2, 1, lastRow - 1, PKOS_PODCAST_EXPR_HEADERS_538_.length).getValues();
+      for (let i = 0; i < vals.length; i++) {
+        const rLang = String(vals[i][2] || 'en').toLowerCase();
+        const rTerm = String(vals[i][5] || '').trim();
+        const rKey = String(vals[i][12] || '').trim() || normExprKey538_(rLang, rTerm);
+        const rHead = rLang + '|' + normHeadword538_(rTerm);
+        if (rKey) seenKeys[rKey] = true;
+        if (rTerm) seenHeads[rHead] = true;
+      }
+    }
+    try {
+      const opicSh = ss.getSheetByName(PKOS_OPIC_BANK_TAB_488_);
+      if (opicSh && opicSh.getLastRow() >= 2) {
+        const ov = opicSh.getRange(2, 1, opicSh.getLastRow() - 1, 17).getValues();
+        for (let j = 0; j < ov.length; j++) {
+          const oLang = String(ov[j][1] || 'en').toLowerCase();
+          const oExpr = String(ov[j][5] || '').trim();
+          if (oExpr) {
+            seenKeys[normExprKey538_(oLang, oExpr)] = true;
+            seenHeads[oLang + '|' + normHeadword538_(oExpr)] = true;
+          }
+        }
+      }
+    } catch (_eOp) {
+      Logger.log('[5.40 appendPodcastExprBankSafe538_] cross-dedup error: ' + _eOp);
+    }
+  }
+
+  // Layer 4: in-batch dedup + strict validation (zero fake timestamps)
+  const sc = (typeof safeCell_ === 'function') ? safeCell_ : function (v, m) { return String(v || '').slice(0, m || 300); };
+  const nowIso = new Date().toISOString();
+  const rows = [];
+  let duped = 0, rejected = 0;
+  for (let k = 0; k < items.length; k++) {
+    const it = items[k] || {};
+    const term = String(it.term || '').trim();
+    const lang = String(it.lang || 'en').toLowerCase().slice(0, 2);
+    if (!term || term.length < 2) { rejected++; continue; }
+    const dKey = normExprKey538_(lang, term);
+    const hKey = lang + '|' + normHeadword538_(term);
+    if (seenKeys[dKey] || seenHeads[hKey]) { duped++; continue; }
+    seenKeys[dKey] = true;
+    seenHeads[hKey] = true;
+    const normCat539 = (typeof normalizeLangCategory539_ === 'function')
+      ? normalizeLangCategory539_(it.category || '표현', rows.length)
+      : (it.category || '표현');
+    const cardId = 'pe_' + (it.showKey || 'pod') + '_' + d.replace(/-/g, '') + '_' + (rows.length + 1);
+    const safeUrl = /^https?:\/\//i.test(String(it.sourceUrl || '')) ? String(it.sourceUrl) : '';
+    rows.push([
+      sc(d, 20), sc(it.showKey || 'pod', 24), sc(lang, 8), sc(cardId, 48),
+      sc(normCat539, 24), sc(term, 180), sc(it.contextSentence || '', 320),
+      sc(it.sourceType || 'rss_shownotes', 32), sc(it.sourceName || '', 140),
+      sc(safeUrl, 400), sc(it.pubDate || '', 40), '', // Never fabricate MM:SS timestamp
+      sc(dKey, 96), nowIso
+    ]);
+  }
+  if (rows.length) {
+    sh.getRange(sh.getLastRow() + 1, 1, rows.length, PKOS_PODCAST_EXPR_HEADERS_538_.length).setValues(rows);
+  }
+  return { ok: true, added: rows.length, duped: duped, rejected: rejected };
+}
+
+function archiveOldBankRows538_(ss, tabName, maxRows) {
+  if (!ss || !tabName) return { ok: true, archived: 0 };
+  const cap = Number(maxRows) || PKOS_BANK_MAX_ROWS_538_;
+  const sh = ss.getSheetByName(tabName);
+  if (!sh) return { ok: true, archived: 0 };
+  const lastRow = sh.getLastRow();
+  const dataRows = lastRow - 1;
+  if (dataRows <= cap) return { ok: true, archived: 0, remaining: dataRows };
+  const excess = dataRows - cap;
+  const width = sh.getLastColumn();
+  const headers = sh.getRange(1, 1, 1, width).getValues()[0];
+  const oldRows = sh.getRange(2, 1, excess, width).getValues();
+  const archSh = ensureTab_(ss, tabName + '_Archive', headers);
+  archSh.getRange(archSh.getLastRow() + 1, 1, oldRows.length, width).setValues(oldRows);
+  sh.deleteRows(2, excess);
+  return { ok: true, archived: excess, remaining: cap };
+}
+
+function syncPodcastsAuto535_(opts) {
+  const startMs = (opts && typeof opts.startMs === 'number') ? opts.startMs : Date.now();
+  const budgetMs = (opts && typeof opts.budgetMs === 'number') ? opts.budgetMs : 120000;
+  const props = (typeof PropertiesService !== 'undefined') ? PropertiesService.getScriptProperties() : null;
+  const cache = (typeof CacheService !== 'undefined') ? CacheService.getScriptCache() : null;
+  const summary = {};
+  const extracted = [];
+  let totalAddedEps = 0;
+
+  for (let i = 0; i < PKOS_PODCAST_FEEDS_535_.length; i++) {
+    if (Date.now() - startMs > budgetMs - 10000) {
+      summary._pausedByBudget = true;
+      break;
+    }
+    const f = PKOS_PODCAST_FEEDS_535_[i];
+    const cooldownKey = 'pkos_feed_cd_538_' + f.key;
+    try {
+      if (cache && cache.get(cooldownKey)) {
+        summary[f.key] = { ok: false, skippedCooldown: true };
+        continue;
+      }
+    } catch (_eCd) { Logger.log('[5.40 syncPodcastsAuto535_] cooldown read error: ' + _eCd); }
+
+    try {
+      const fetchFn = (typeof fetchWithBackoff472_ === 'function')
+        ? fetchWithBackoff472_
+        : function (u, o) { return UrlFetchApp.fetch(u, o); };
+      const resp = fetchFn(f.url, { muteHttpExceptions: true, followRedirects: true, headers: { 'User-Agent': PKOS_USER_AGENT_522_ || 'PKOS/5.38' } }, 2);
+      if (!resp) {
+        if (cache) {
+          try { cache.put(cooldownKey, 'backoff_null', PKOS_FEED_COOLDOWN_SEC_538_); } catch (_ec) { Logger.log('[5.40 syncPodcastsAuto535_] cooldown write error: ' + _ec); }
+        }
+        summary[f.key] = { ok: false, httpStatus: 429, backoffExhausted: true };
+        continue;
+      }
+      const code = resp.getResponseCode();
+      if (code >= 200 && code < 300) {
+        const xml = resp.getContentText('UTF-8');
+        const incoming = f.type === 'yt_atom'
+          ? parseYtAtomEpisodes535_(xml, f.key, 25)
+          : parseRssEpisodes535_(xml, f.key, 25);
+
+        // Extract expression candidates from real show notes / descriptions
+        incoming.slice(0, 8).forEach(function (ep) {
+          const cands = extractExprCandidates538_(ep, { key: f.key, title: f.title || f.key, lang: f.lang || 'en' });
+          cands.forEach(function (c) { extracted.push(c); });
+        });
+
+        // Quota-safe per-show ScriptProperty storage (strip heavy description blobs so NEVER exceeds 9KB)
+        const propKey = 'PKOS_POD538_' + f.key;
+        let prev = [];
+        try {
+          const rawPrev = props ? props.getProperty(propKey) : null;
+          if (rawPrev) prev = JSON.parse(rawPrev) || [];
+        } catch (_ep) { Logger.log('[5.40 syncPodcastsAuto535_] prev prop parse error: ' + _ep); }
+        const compactIncoming = incoming.map(function (ep) {
+          return {
+            id: ep.id, title: String(ep.title || '').slice(0, 110),
+            pubDate: String(ep.pubDate || '').slice(0, 24),
+            audioUrl: String(ep.audioUrl || '').slice(0, 180),
+            pageUrl: String(ep.pageUrl || '').slice(0, 180),
+            hasNotes: !!ep.hasNotes,
+            sourceType: ep.sourceType || 'rss_shownotes'
+          };
+        });
+        let merged = dedupAndCapEpisodes535_(prev, compactIncoming, 25);
+        let serialized = JSON.stringify(merged);
+        while (merged.length > 5 && utf8Bytes538_(serialized) > PKOS_PROP_SAFE_BYTES_538_) {
+          merged = merged.slice(0, merged.length - 1);
+          serialized = JSON.stringify(merged);
+        }
+        if (props) props.setProperty(propKey, serialized);
+        totalAddedEps += incoming.length;
+        summary[f.key] = {
+          ok: true, count: merged.length, fetched: incoming.length,
+          withNotes: incoming.filter(function (e) { return e.hasNotes; }).length,
+          propBytes: utf8Bytes538_(serialized)
+        };
+      } else {
+        if ((code === 404 || code === 429) && cache) {
+          try { cache.put(cooldownKey, String(code), PKOS_FEED_COOLDOWN_SEC_538_); } catch (_ec) { Logger.log('[5.40 syncPodcastsAuto535_] cooldown write error: ' + _ec); }
+        }
+        summary[f.key] = { ok: false, httpStatus: code };
+      }
+    } catch (err) {
+      summary[f.key] = { ok: false, error: String(err) };
+    }
+  }
+
+  let bankResult = { ok: true, added: 0, duped: 0, rejected: 0 };
+  if (extracted.length && typeof getSpreadsheet_ === 'function') {
+    try {
+      const ss = getSpreadsheet_();
+      if (ss) {
+        bankResult = appendPodcastExprBankSafe538_(ss, extracted);
+        archiveOldBankRows538_(ss, PKOS_PODCAST_EXPR_TAB_538_, PKOS_BANK_MAX_ROWS_538_);
+        archiveOldBankRows538_(ss, PKOS_OPIC_BANK_TAB_488_, PKOS_BANK_MAX_ROWS_538_);
+      }
+    } catch (eBank) {
+      bankResult = { ok: false, error: String(eBank) };
+    }
+  }
+  if (totalAddedEps > 0 || (bankResult && bankResult.added > 0)) {
+    try { bumpPayloadCacheVersion533_(); } catch (_eb) { Logger.log('[5.40 syncPodcastsAuto535_] cache bump error: ' + _eb); }
+  }
+  return {
+    ok: true, phase: PKOS_PHASE_VERSION, shows: summary,
+    extractedCount: extracted.length, bank: bankResult,
+    syncedAt: new Date().toISOString()
+  };
+}
+
+// === Phase 5.41: Nano Banana 3 / Gemini Image Generation Constants ===
+const PKOS_IMAGE_MODELS_539_ = ['gemini-nano-banana-3', 'gemini-nano-banana-2.1', 'gemini-3.1-flash-lite-image'];
+const PKOS_RETIRED_IMAGE_MODELS_539_ = ['imagen-3.0-generate-002', 'imagen-3.0-generate-001', 'imagen-4.0-generate-001'];
+const PKOS_IMAGE_DEFAULT_FALLBACK_539_ = 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=640&h=360&q=80';
+const PKOS_IMAGE_DRIVE_FOLDER_539_ = 'PKOS_AI_Images';
+
+function getGeminiImageApiKey539_(props) {
+  if (!props) return '';
+  return String(
+    props.getProperty('GEMINI_IMAGE_API_KEY') ||
+    props.getProperty('NANO_BANANA_API_KEY') ||
+    props.getProperty('IMAGEN_API_KEY') ||
+    props.getProperty('GEMINI_API_KEY') ||
+    props.getProperty('GEMINI_API_KEY_FALLBACK') ||
+    ''
+  ).trim();
+}
+
+function getGeminiImageModelChain539_(props) {
+  const override = props ? String(props.getProperty('GEMINI_IMAGE_MODEL') || '').trim() : '';
+  const chain = [];
+  if (override && PKOS_RETIRED_IMAGE_MODELS_539_.indexOf(override) === -1) {
+    chain.push(override);
+  }
+  PKOS_IMAGE_MODELS_539_.forEach(function (m) {
+    if (chain.indexOf(m) === -1) chain.push(m);
+  });
+  return chain;
+}
+
+function saveGeneratedImageToDrive539_(base64Data, mimeType, fileKey) {
+  if (typeof DriveApp === 'undefined' || !DriveApp.getFoldersByName || !Utilities || !Utilities.base64Decode) {
+    return '';
+  }
+  try {
+    const folders = DriveApp.getFoldersByName(PKOS_IMAGE_DRIVE_FOLDER_539_);
+    const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(PKOS_IMAGE_DRIVE_FOLDER_539_);
+    const ext = (mimeType && mimeType.indexOf('jpeg') !== -1) ? 'jpg' : 'png';
+    const safeName = String(fileKey || 'card').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48) + '.' + ext;
+    const bytes = Utilities.base64Decode(base64Data);
+    const blob = Utilities.newBlob(bytes, mimeType || 'image/png', safeName);
+    const file = folder.createFile(blob);
+    try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (_eSh) {}
+    return 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w1000';
+  } catch (eDrv) {
+    Logger.log('[resolveSemanticImage537_] Drive cache skipped: ' + eDrv);
+    return '';
+  }
+}
+
+// === Phase 5.41: Active AI Image Generation Hook (delegates to resolveSemanticImage537_) ===
+function generateCardImageHook535_(card) {
+  const props = (typeof PropertiesService !== 'undefined') ? PropertiesService.getScriptProperties() : null;
+  const apiKey = getGeminiImageApiKey539_(props);
+  const title = String((card && (card.title || card.keyPhrase || card.term || card.topic)) || '').trim();
+  const kw = String((card && (card.keywords || card.keyPhrase || card.term || card.topic)) || '').trim();
+  const existingUrl = String((card && (card.imageUrl || card.url)) || '').trim();
+  const res = resolveSemanticImage537_(title, kw, existingUrl, { detailed: true, skipSemanticMap: !(card && card.allowSemanticMap) });
+  return {
+    ok: !!(res && res.ok),
+    hasKey: !!apiKey,
+    keyword: kw,
+    url: res ? res.url : PKOS_IMAGE_DEFAULT_FALLBACK_539_,
+    source: res ? res.source : 'default_fallback',
+    model: res ? (res.model || '') : '',
+    cached: !!(res && res.cached),
+    fallbackUsed: !!(res && res.fallbackUsed),
+    reason: res ? (res.reason || '') : 'unknown',
+    attempts: (res && res.attempts) ? res.attempts : []
+  };
+}
+
+// === Phase 5.41: Multi-Stage Semantic Image Matching & Nano Banana 3 Auto-Fallback ===
+function resolveSemanticImage537_(title, keywords, existingUrl, opts) {
+  const options = opts || {};
+  const detailed = !!options.detailed;
+  const pack = function (payload) { return detailed ? payload : payload.url; };
+  const hay = (String(title || '') + ' ' + String(keywords || '')).toLowerCase();
+  const map = [
+    [['ai', 'llm', 'gemini', 'openai', 'gpu', 'semiconductor', '칩', '반도체', '인공지능'], 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=640&h=360&q=80'],
+    [['finance', 'stock', 'market', 'fed', 'rate', 'economy', '금리', '증시', '환율', '경제'], 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=640&h=360&q=80'],
+    [['ev', 'battery', 'mobility', 'car', 'tesla', '배터리', '전기차', '모빌리티'], 'https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=640&h=360&q=80'],
+    [['energy', 'solar', 'grid', 'nuclear', '에너지', '전력', '원전', '태양광'], 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=640&h=360&q=80'],
+    [['bio', 'health', 'pharma', 'drug', 'medical', '바이오', '의료', '신약', '건강'], 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=640&h=360&q=80'],
+    [['security', 'cyber', 'hack', 'privacy', '보안', '사이버', '해킹'], 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=640&h=360&q=80'],
+    [['logistics', 'retail', 'commerce', 'supply', '물류', '유통', '이커머스', '공급망'], 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=640&h=360&q=80'],
+    [['realestate', 'housing', 'city', '부동산', '주택', '도시', '건설'], 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=640&h=360&q=80'],
+    [['sports', 'run', 'fitness', 'workout', '스포츠', '운동', '러닝'], 'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=640&h=360&q=80'],
+    [['travel', 'flight', 'airport', 'hotel', '여행', '항공', '호텔'], 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=640&h=360&q=80'],
+  ];
+
+  // Stage 1: Existing verified URL (excluding known generic clothing-store/desk stock fallbacks)
+  const badFallbacks = ['photo-1441986300917', 'photo-1499750310107'];
+  if (existingUrl && /^https:\/\//.test(existingUrl) && !badFallbacks.some(function (b) { return existingUrl.indexOf(b) !== -1; })) {
+    return pack({ ok: true, url: existingUrl, source: 'existing_url', model: '', cached: false, fallbackUsed: false, reason: '', attempts: [] });
+  }
+
+  // Stage 2: Semantic keyword match (unless caller explicitly forces AI generation)
+  if (!options.skipSemanticMap) {
+    for (let i = 0; i < map.length; i++) {
+      if (map[i][0].some(function (k) { return hay.indexOf(k) !== -1; })) {
+        return pack({ ok: true, url: map[i][1], source: 'semantic_map', model: '', cached: false, fallbackUsed: false, reason: '', attempts: [] });
+      }
+    }
+  }
+
+  // Stage 3: Nano Banana 3 / Gemini Image Generation API (reuses GEMINI_API_KEY when GEMINI_IMAGE_API_KEY is unset)
+  const attempts = [];
+  let skipReason = 'no_api_key';
+  try {
+    const props = (typeof PropertiesService !== 'undefined') ? PropertiesService.getScriptProperties() : null;
+    const apiKey = getGeminiImageApiKey539_(props);
+    if (apiKey) {
+      const cache = (typeof CacheService !== 'undefined') ? CacheService.getScriptCache() : null;
+      const rawKey = (hay || 'default').slice(0, 60);
+      const encoded = (typeof Utilities !== 'undefined' && Utilities.base64EncodeWebSafe)
+        ? Utilities.base64EncodeWebSafe(rawKey)
+        : rawKey.replace(/[^a-zA-Z0-9]/g, '_');
+      const cKey = 'pkos_img539_' + encoded.slice(0, 40);
+      if (cache && !options.forceRefresh) {
+        try {
+          const cached = cache.get(cKey);
+          if (cached) {
+            return pack({ ok: true, url: cached, source: 'cache', model: '', cached: true, fallbackUsed: false, reason: '', attempts: attempts });
+          }
+        } catch (_eCacheGet) {}
+      }
+
+      const models = getGeminiImageModelChain539_(props);
+      const promptText = 'Clean editorial photograph representing: ' + String(title || keywords || 'global business knowledge').slice(0, 140) + '. No text, no watermark, natural lighting.';
+      const payload = {
+        contents: [{ parts: [{ text: promptText }] }],
+        generationConfig: { responseModalities: ['IMAGE'] }
+      };
+
+      skipReason = 'all_models_failed';
+      for (let mIdx = 0; mIdx < models.length; mIdx++) {
+        const model = models[mIdx];
+        const maskedUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+        const endpoint = maskedUrl + '?key=' + encodeURIComponent(apiKey);
+        const resp = UrlFetchApp.fetch(endpoint, {
+          method: 'post',
+          contentType: 'application/json',
+          payload: JSON.stringify(payload),
+          muteHttpExceptions: true
+        });
+        const status = resp.getResponseCode();
+        attempts.push({ model: model, endpoint: maskedUrl, status: status });
+        if (status === 200) {
+          const json = JSON.parse(resp.getContentText() || '{}');
+          const parts = (json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts) || [];
+          let b64 = '';
+          let mime = 'image/png';
+          for (let p = 0; p < parts.length; p++) {
+            const idata = parts[p] && (parts[p].inlineData || parts[p].inline_data);
+            if (idata && idata.data) {
+              b64 = idata.data;
+              mime = idata.mimeType || idata.mime_type || 'image/png';
+              break;
+            }
+          }
+          if (b64) {
+            const dataUri = 'data:' + mime + ';base64,' + b64;
+            let finalUrl = dataUri;
+            let storage = 'data_uri';
+            // Prefer Drive URL when base64 exceeds CacheService ~100KB limit (or explicitly requested)
+            if (options.saveToDrive !== false && dataUri.length >= 90000) {
+              const drvUrl = saveGeneratedImageToDrive539_(b64, mime, cKey);
+              if (drvUrl) {
+                finalUrl = drvUrl;
+                storage = 'drive';
+              }
+            }
+            if (cache && finalUrl.length < 95000) {
+              try { cache.put(cKey, finalUrl, 21600); } catch (_eCachePut) {}
+            }
+            return pack({
+              ok: true,
+              url: finalUrl,
+              source: 'gemini_image_' + storage,
+              model: model,
+              cached: false,
+              fallbackUsed: false,
+              reason: '',
+              attempts: attempts
+            });
+          }
+          skipReason = 'empty_image_data';
+        } else {
+          Logger.log('[resolveSemanticImage537_] model=' + model + ' HTTP=' + status + ' url=' + maskedUrl);
+          if (status === 404) {
+            skipReason = 'model_404';
+            continue;
+          }
+          if (status === 401 || status === 403) {
+            skipReason = 'auth_error_' + status;
+            break;
+          }
+          if (status === 429) {
+            skipReason = 'quota_429';
+            continue;
+          }
+          skipReason = 'http_' + status;
+        }
+      }
+    }
+  } catch (eImg539) {
+    skipReason = 'exception';
+    Logger.log('[resolveSemanticImage537_] optional Nano Banana hook skipped: ' + eImg539);
+  }
+
+  // Stage 4: Honest HTTP 200 neutral editorial fallback
+  return pack({
+    ok: true,
+    url: PKOS_IMAGE_DEFAULT_FALLBACK_539_,
+    source: 'default_fallback',
+    model: '',
+    cached: false,
+    fallbackUsed: true,
+    reason: skipReason,
+    attempts: attempts
+  });
+}
+
+
+// === Phase 5.41: 2-Week (14-Day) Language Master Sprint + Archive-Aware Global Dedup ===
+const PKOS_SPRINT_EPOCH_539_ = '2026-12-15';
+const PKOS_SPRINT_LENGTH_DAYS_539_ = 14;
+const PKOS_LANG_CATEGORIES_539_ = ['단어', '표현', '숙어', '슬랭', '필러', '질문', '문법'];
+
+function ensurePodcastExprBank539_(ss) {
+  if (!ss || typeof ensureTab_ !== 'function') return null;
+  const headers = (typeof PKOS_PODCAST_EXPR_HEADERS_538_ !== 'undefined') ? PKOS_PODCAST_EXPR_HEADERS_538_ : [
+    'date', 'showKey', 'lang', 'cardId', 'category', 'term', 'contextSentence',
+    'sourceType', 'sourceName', 'sourceUrl', 'pubDate', 'timestamp', 'dedupKey', 'createdAt'
+  ];
+  return ensureTab_(ss, (typeof PKOS_PODCAST_EXPR_TAB_538_ !== 'undefined') ? PKOS_PODCAST_EXPR_TAB_538_ : 'PodcastExprBank', headers);
+}
+
+function normalizeLangCategory539_(rawCat, fallbackIdx) {
+  const s = String(rawCat || '').trim();
+  const low = s.toLowerCase();
+  if (!s) return PKOS_LANG_CATEGORIES_539_[Math.abs(Number(fallbackIdx) || 0) % PKOS_LANG_CATEGORIES_539_.length];
+  if (PKOS_LANG_CATEGORIES_539_.indexOf(s) !== -1) return s;
+  if (s === '단语' || s === '단語' || /^(word|vocab|vocabulary|单词|単語|palabra)$/i.test(low)) return '단어';
+  if (/^(expr|expression|phrase|表达|表現|expresión|expresion)$/i.test(low)) return '표현';
+  if (/^(idiom|collocation|成语|熟語|modismo)$/i.test(low)) return '숙어';
+  if (/^(slang|colloquial|俚语|スラング|jerga)$/i.test(low)) return '슬랭';
+  if (/^(filler|hedge|discourse|填充词|フィラー|muletilla)$/i.test(low)) return '필러';
+  if (/^(question|q&a|prompt|问题|質問|pregunta)$/i.test(low)) return '질문';
+  if (/^(grammar|pattern|syntax|语法|文法|gramática|gramatica)$/i.test(low)) return '문법';
+  if (s === '문장' || /^(sentence|example|句子|文|oración|oracion)$/i.test(low)) return '표현';
+  return PKOS_LANG_CATEGORIES_539_[Math.abs(Number(fallbackIdx) || 0) % PKOS_LANG_CATEGORIES_539_.length];
+}
+
+function fnv1aHash539_(str) {
+  const s = String(str || '');
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return ('0000000' + (h >>> 0).toString(16)).slice(-8);
+}
+
+function computeSprint2Week539_(dateStr) {
+  const d = String(dateStr || (typeof Utilities !== 'undefined' ? Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd') : new Date().toISOString().slice(0, 10))).slice(0, 10);
+  const epochMs = Date.parse(PKOS_SPRINT_EPOCH_539_ + 'T00:00:00Z');
+  const targetMs = Date.parse(d + 'T00:00:00Z');
+  const rawDays = (isFinite(epochMs) && isFinite(targetMs)) ? Math.floor((targetMs - epochMs) / 86400000) : 0;
+  const daysSinceEpoch = Math.max(0, rawDays);
+  const sprintIndex = Math.floor(daysSinceEpoch / PKOS_SPRINT_LENGTH_DAYS_539_);
+  const sprintDay = (daysSinceEpoch % PKOS_SPRINT_LENGTH_DAYS_539_) + 1;
+  const sprintId = 'S' + ('0' + (sprintIndex + 1)).slice(-2);
+  const prevSprintId = sprintIndex > 0 ? ('S' + ('0' + sprintIndex).slice(-2)) : '';
+  const isReviewDay = sprintDay === PKOS_SPRINT_LENGTH_DAYS_539_;
+  const acquisitionDayIdx = sprintIndex * (PKOS_SPRINT_LENGTH_DAYS_539_ - 1) + (sprintDay - 1);
+  const startIdx = (acquisitionDayIdx * 3) % PKOS_LANG_CATEGORIES_539_.length;
+  const focusCategories = isReviewDay
+    ? PKOS_LANG_CATEGORIES_539_.slice()
+    : [
+        PKOS_LANG_CATEGORIES_539_[startIdx],
+        PKOS_LANG_CATEGORIES_539_[(startIdx + 1) % PKOS_LANG_CATEGORIES_539_.length],
+        PKOS_LANG_CATEGORIES_539_[(startIdx + 2) % PKOS_LANG_CATEGORIES_539_.length]
+      ];
+  return {
+    ok: true,
+    phase: PKOS_PHASE_VERSION,
+    epoch: PKOS_SPRINT_EPOCH_539_,
+    date: d,
+    daysSinceEpoch: daysSinceEpoch,
+    sprintIndex: sprintIndex,
+    sprintId: sprintId,
+    prevSprintId: prevSprintId,
+    sprintDay: sprintDay,
+    sprintLengthDays: PKOS_SPRINT_LENGTH_DAYS_539_,
+    isReviewDay: isReviewDay,
+    mode: isReviewDay ? 'review_and_consolidate' : (sprintDay === 1 ? 'sprint_rollover_non_overlap' : 'daily_acquisition'),
+    focusCategories: focusCategories,
+    allCategories: PKOS_LANG_CATEGORIES_539_.slice(),
+    topicSeedOffset: (sprintIndex * 14 + (sprintDay - 1)) % 365
+  };
+}
+
+function loadGlobalBankDedupIndex539_(ss, tabNames) {
+  const keys = {};
+  const heads = {};
+  const hashes = {};
+  const counts = { activeRows: 0, archiveRows: 0, uniqueKeys: 0, uniqueHashes: 0 };
+  if (!ss) return { keys: keys, heads: heads, hashes: hashes, counts: counts };
+  const tabs = Array.isArray(tabNames) && tabNames.length ? tabNames : ['OpicDailyBank', 'PodcastExprBank'];
+  const normKeyFn = (typeof normOpicKey488_ === 'function') ? normOpicKey488_ : function (l, e) {
+    return 'op_' + String(l || 'en').toLowerCase() + '_' + String(e || '').toLowerCase().replace(/[^a-z0-9가-힣\u3040-\u30ff\u4e00-\u9fff]+/g, '').slice(0, 64);
+  };
+  const normHeadFn = (typeof normOpicHeadword529_ === 'function') ? normOpicHeadword529_ : function (e) {
+    return String(e || '').toLowerCase().trim().replace(/\s+/g, ' ');
+  };
+
+  for (let t = 0; t < tabs.length; t++) {
+    const baseName = tabs[t];
+    const scanNames = [baseName, baseName + '_Archive'];
+    for (let s = 0; s < scanNames.length; s++) {
+      const shName = scanNames[s];
+      const isArch = s === 1;
+      try {
+        const sh = ss.getSheetByName(shName);
+        if (!sh) continue;
+        const lastRow = sh.getLastRow();
+        if (lastRow < 2) continue;
+        const isPod = baseName === 'PodcastExprBank';
+        const width = isPod ? 13 : 17;
+        const vals = sh.getRange(2, 1, lastRow - 1, width).getValues();
+        for (let r = 0; r < vals.length; r++) {
+          const row = vals[r];
+          const rLang = String((isPod ? row[2] : row[1]) || 'en').toLowerCase().trim();
+          const rTerm = String(row[5] || '').trim();
+          if (!rTerm) continue;
+          const rKey = String((isPod ? row[12] : row[16]) || '').trim() || normKeyFn(rLang, rTerm);
+          const rHead = rLang + '|' + normHeadFn(rTerm);
+          if (rKey) keys[rKey] = true;
+          heads[rHead] = true;
+          hashes[fnv1aHash539_(rHead)] = true;
+          if (isArch) counts.archiveRows++; else counts.activeRows++;
+        }
+      } catch (errScan) {
+        Logger.log('[5.40 loadGlobalBankDedupIndex539_] tab=' + shName + ' err=' + errScan);
+      }
+    }
+  }
+  counts.uniqueKeys = Object.keys(keys).length;
+  counts.uniqueHashes = Object.keys(hashes).length;
+  try {
+    if (typeof PropertiesService !== 'undefined') {
+      const props = PropertiesService.getScriptProperties();
+      props.setProperty('PKOS_BANK_HASH_META_539_', JSON.stringify({
+        updatedAt: new Date().toISOString(),
+        activeRows: counts.activeRows,
+        archiveRows: counts.archiveRows,
+        uniqueKeys: counts.uniqueKeys
+      }));
+    }
+  } catch (errMeta) {
+    Logger.log('[5.40 loadGlobalBankDedupIndex539_] meta save err=' + errMeta);
+  }
+  return { keys: keys, heads: heads, hashes: hashes, counts: counts };
+}
+
+function handleGetSprint2Week539_(dateStr) {
+  try {
+    return computeSprint2Week539_(dateStr);
+  } catch (err) {
+    Logger.log('[5.40 handleGetSprint2Week539_] ' + err);
+    return { ok: false, phase: PKOS_PHASE_VERSION, error: String(err) };
+  }
+}
+
+function removeHandlerTriggers539_(handlerName) {
+  if (!handlerName || typeof ScriptApp === 'undefined' || !ScriptApp.getProjectTriggers) return 0;
+  let removed = 0;
+  try {
+    const list = ScriptApp.getProjectTriggers() || [];
+    for (let i = 0; i < list.length; i++) {
+      const t = list[i];
+      if (t && t.getHandlerFunction && t.getHandlerFunction() === handlerName) {
+        ScriptApp.deleteTrigger(t);
+        removed++;
+      }
+    }
+  } catch (err) {
+    Logger.log('[5.40 removeHandlerTriggers539_] ' + handlerName + ' err=' + err);
+  }
+  return removed;
+}
+
+
+/* ============================================================================
+ * Phase 5.41: Perpetual Auto Daily Curation Engine (syncDailyCurationAuto541_)
+ * - Ensures DailyCuration sheet is NEVER 0 rows on any new date (12/24, 12/25+)
+ * - Combines ArtCuration468 + OnThisDay468 + same-day Articles + deterministic seed pool
+ * ============================================================================ */
+const CURATION_SEED_POOL_541_ = {
+  art: [
+    { title: '절규 (The Scream, 1893)', meta: '에드바르 뭉크 · 오슬로 국립미술관', quote: '“자연 전체를 관통하는 거대한 절규를 느꼈다.”', imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/c/c5/Edvard_Munch%2C_1893%2C_The_Scream%2C_oil%2C_tempera_and_pastel_on_cardboard%2C_91_x_73_cm%2C_National_Gallery_of_Norway.jpg', license: 'Public Domain', sourceUrl: 'https://www.nasjonalmuseet.no/en/collection/object/NG.M.00939' },
+    { title: '모나리자 (Mona Lisa, 1503~1519)', meta: '레오나르도 다 빈치 · 루브르 박물관', quote: '“단순함은 궁극의 정교함이다.”', imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg?width=640', license: 'Public Domain', sourceUrl: 'https://www.louvre.fr/en/explore/the-palace/from-the-mona-lisa-to-the-wedding-feast-at-cana' }
+  ],
+  photo: [
+    { title: '창조의 기둥 (Pillars of Creation, 1995)', meta: '허블 우주망원경 · NASA/ESA', quote: '별이 새로 태어나는 차가운 가스와 먼지의 거대한 기둥.', imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/b/b2/Eagle_nebula_pillars.jpg', license: 'Public Domain (NASA/ESA)', sourceUrl: 'https://science.nasa.gov/mission/hubble/' },
+    { title: '창백한 푸른 점 (Pale Blue Dot, 1990)', meta: '보이저 1호 · NASA/JPL', quote: '우리가 아는 모든 역사가 저 작은 점 위에서 일어났습니다.', imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pale_Blue_Dot.png?width=640', license: 'Public Domain (NASA)', sourceUrl: 'https://science.nasa.gov/mission/voyager/' }
+  ],
+  poem: [
+    { title: 'I Wandered Lonely as a Cloud (수선화)', meta: '윌리엄 워즈워스 · 1807', quote: '“I wandered lonely as a cloud / That floats on high o\'er vales and hills”', imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/8/8c/Wordsworth_on_Helvellyn_by_Benjamin_Robert_Haydon.jpg', license: 'Public Domain', sourceUrl: 'https://www.poetryfoundation.org/poems/45521/i-wandered-lonely-as-a-cloud' },
+    { title: 'If— (만약)', meta: '러디어드 키플링 · 1910', quote: '“If you can keep your head when all about you / Are losing theirs…”', imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rudyard_Kipling_(portrait).jpg?width=640', license: 'Public Domain', sourceUrl: 'https://www.poetryfoundation.org/poems/46473/if---' }
+  ],
+  science_space: [
+    { title: '허블 딥 필드 관측 (1995년 12월 · NASA)', meta: '로버트 윌리엄스 팀 · 10일간 연속 노출', quote: '빈 하늘의 틈을 열흘간 응시하자 약 3,000개의 은하가 드러났습니다.', imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/5/5f/HubbleDeepField.800px.jpg', license: 'Public Domain (NASA)', sourceUrl: 'https://science.nasa.gov/mission/hubble/science/universe-uncovered/hubble-deep-fields/' },
+    { title: '트랜지스터 최초 시연 (1947년 · 벨 연구소)', meta: '바딘 · 브래튼 · 쇼클리', quote: '반도체·스마트폰·AI 데이터센터로 이어지는 디지털 문명의 스위치.', imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Replica-of-first-transistor.jpg?width=640', license: 'Historical Reference', sourceUrl: 'https://www.nobelprize.org/prizes/physics/1956/summary/' }
+  ],
+  quote1: [
+    { title: '알베르 카뮈 (Albert Camus)', meta: '프랑스 소설가 · 철학자', quote: '“한겨울의 한가운데서 나는 내 안에 꺾이지 않는 여름이 있다는 것을 마침내 깨달았다.”', imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/0/08/Albert_Camus%2C_gagnant_de_prix_Nobel%2C_portrait_en_buste%2C_pos%C3%A9_au_bureau%2C_faisant_face_%C3%A0_gauche%2C_cigarette_de_tabagisme.jpg', license: 'Editorial Reference', sourceUrl: 'https://www.nobelprize.org/prizes/literature/1957/camus/facts/' },
+    { title: '피터 드러커 (Peter Drucker)', meta: '경영학자', quote: '“미래를 예측하는 가장 좋은 방법은 미래를 직접 만드는 것이다.”', imageUrl: '', license: 'Editorial Reference', sourceUrl: 'https://www.drucker.institute/' }
+  ],
+  quote2: [
+    { title: '헬렌 켈러 (Helen Keller)', meta: '미국 작가 · 교육가', quote: '“세상에서 가장 아름답고 소중한 것들은 오직 마음으로만 느낄 수 있다.”', imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/7/7b/Helen_Keller_%28circa_1904%29.jpg', license: 'Public Domain', sourceUrl: 'https://www.britannica.com/biography/Helen-Keller' },
+    { title: '마리 퀴리 (Marie Curie)', meta: '물리·화학자 (노벨상 2회)', quote: '“삶에서 두려워할 것은 없다. 오직 이해해야 할 것뿐이다.”', imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Marie_Curie_c._1920s.jpg?width=640', license: 'Public Domain', sourceUrl: 'https://www.nobelprize.org/prizes/physics/1903/marie-curie/facts/' }
+  ],
+  movie: [
+    { title: '트루먼 쇼 (The Truman Show, 1998)', meta: '피터 위어 감독 · 짐 캐리 주연', quote: '“혹시 못 만날지 모르니 미리 인사할게요. 굿 애프터눈, 굿 이브닝, 그리고 굿 나잇!”', imageUrl: 'https://upload.wikimedia.org/wikipedia/en/c/cd/Trumanshow.jpg', license: 'Official Poster', sourceUrl: 'https://www.britannica.com/topic/The-Truman-Show' },
+    { title: '인셉션 (Inception, 2010)', meta: '크리스토퍼 놀란 감독', quote: '“가장 회복력 있는 기생충은 하나의 아이디어다.”', imageUrl: 'https://upload.wikimedia.org/wikipedia/en/2/2e/Inception_%282010%29_theatrical_poster.jpg', license: 'Official Poster', sourceUrl: 'https://www.britannica.com/topic/Inception-film' }
+  ],
+  manga: [
+    { title: '몬스터 (MONSTER)', meta: '우라사와 나오키 원작 · 쇼가쿠칸', quote: '“사람의 목숨은 모두 평등하다.”', imageUrl: 'https://upload.wikimedia.org/wikipedia/en/0/00/Monster_manga_volume_1_cover.jpg', license: 'Vol. 1 Cover', sourceUrl: 'https://en.wikipedia.org/wiki/Monster_(manga)' },
+    { title: '데스노트 (Death Note)', meta: '오바 쓰구미 · 오바타 다케시', quote: '“이긴 자가 정의가 되는가, 규칙을 지키는 자가 정의인가.”', imageUrl: 'https://upload.wikimedia.org/wikipedia/en/6/6f/Death_Note_Vol_1.jpg', license: 'Vol. 1 Cover', sourceUrl: 'https://www.britannica.com/topic/Death-Note' }
+  ],
+  korean_history: [
+    { title: '경복궁 근정전 (국보 제223호)', meta: '1395년 창건 · 서울 종로구', quote: '“천하의 일은 부지런하면 다스려진다(勤政).”', imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Front_view_of_the_Imperial_Throne_Hall_Geunjeongjeon_at_Gyeongbokgung_Palace_with_blue_sky_in_Seoul.jpg?width=640', license: 'Creative Commons', sourceUrl: 'https://royal.khs.go.kr/' },
+    { title: '직지심체요절 (1377년)', meta: '현존 세계 최고 금속활자본', quote: '구텐베르크보다 78년 앞선 지식 기록 기술.', imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Jikji.jpg?width=640', license: 'Public Domain', sourceUrl: 'https://www.unesco.org/en/memory-world' }
+  ],
+  food_culture: [
+    { title: '슈톨렌 (Stollen)', meta: '독일 드레스덴 크리스마스 빵', quote: '대림절부터 하루 한 조각씩 잘라 먹으며 겨울을 기다리는 숙성의 빵.', imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/4/44/Stollen-Dresdner_Christstollen.jpg', license: 'Creative Commons', sourceUrl: 'https://en.wikipedia.org/wiki/Stollen' },
+    { title: '동지 팥죽', meta: '한국 절기 음식', quote: '가장 긴 밤을 보내고 새해의 기운을 나누는 붉은 팥죽.', imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Korean_red_bean_porridge-Patjuk-01.jpg?width=640', license: 'Creative Commons', sourceUrl: 'https://encykorea.aks.ac.kr/' }
+  ],
+  archaic_korean: [
+    { title: '오늘의 옛말·어원: 오롯이', meta: '순우리말 부사 · 중세국어 ‘오롯ᄒᆞ다’', quote: '“모자람이나 흠이 없이 온전하고 고요하게.”', usage: '하루 한 시간만큼은 오롯이 내 생각에 집중해 보았습니다.', synonyms: ['온전히', '고스란히', '오롯하게'], imageUrl: 'https://upload.wikimedia.org/wikipedia/en/7/75/King_Sejong_the_Great_-_Government_Standard_Portrait.jpg', license: '국립국어원 참고', sourceUrl: 'https://stdict.korean.go.kr/' },
+    { title: '오늘의 옛말·어원: 가늠', meta: '순우리말 명사', quote: '“표적을 맞추거나 방향·크기를 헤아려 살핌.”', usage: '지표를 통해 내년 소비 흐름을 가늠해 봅니다.', synonyms: ['어림', '헤아림', '추정'], imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hunmin_jeong-eum.jpg?width=640', license: '국립국어원 참고', sourceUrl: 'https://stdict.korean.go.kr/' }
+  ],
+  world_history: [
+    { title: '크리스마스 휴전 (1914년 12월 24일)', meta: '제1차 세계대전 서부전선', quote: '참호 사이에서 캐럴과 축구를 나누며 하루의 평화를 만든 날.', imageUrl: 'https://upload.wikimedia.org/wikipedia/en/4/42/Illustrated_London_News_-_Christmas_Truce_1914.jpg', license: 'Public Domain', sourceUrl: 'https://www.britannica.com/event/Christmas-Truce' },
+    { title: '미국 연방준비법 제정 (1913년 12월 23일)', meta: 'Federal Reserve Act', quote: '현대 중앙은행 제도의 틀이 마련된 날.', imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Marriner_S._Eccles_Federal_Reserve_Board_Building.jpg?width=640', license: 'Public Domain', sourceUrl: 'https://www.federalreserve.gov/' }
+  ]
+};
+
+function hashDateSeed541_(dateStr) {
+  var h = 2166136261;
+  var s = String(dateStr || Utilities.formatDate(new Date(), (typeof DEFAULT_CONFIG !== 'undefined' && DEFAULT_CONFIG.TIMEZONE) ? DEFAULT_CONFIG.TIMEZONE : 'Asia/Seoul', 'yyyy-MM-dd'));
+  for (var i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = (h * 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+
+function syncDailyCurationAuto541_(ss, dateStr, opts) {
+  opts = opts || {};
+  var targetSs = ss || (typeof getSpreadsheet_ === 'function' ? getSpreadsheet_() : null);
+  if (!targetSs) return { ok: false, error: 'NO_SPREADSHEET' };
+  var dStr = String(dateStr || Utilities.formatDate(new Date(), (typeof DEFAULT_CONFIG !== 'undefined' && DEFAULT_CONFIG.TIMEZONE) ? DEFAULT_CONFIG.TIMEZONE : 'Asia/Seoul', 'yyyy-MM-dd')).trim().slice(0, 10);
+  var tabName = (typeof SHEET_TABS !== 'undefined' && SHEET_TABS.DAILY_CURATION) ? SHEET_TABS.DAILY_CURATION : 'DailyCuration';
+  var headers = ['date', 'curationJson', 'i18nJson', 'sourceHash', 'status', 'updatedAt', 'usedKeys'];
+  var sh = (typeof ensureTab_ === 'function')
+    ? ensureTab_(targetSs, tabName, headers)
+    : targetSs.getSheetByName(tabName);
+  if (!sh) return { ok: false, error: 'NO_DAILY_CURATION_SHEET' };
+
+  var existing = (typeof readSheetAsObjects_ === 'function') ? readSheetAsObjects_(sh) : [];
+  var targetRow = -1;
+  for (var i = 0; i < existing.length; i++) {
+    if (String(existing[i].date || '').trim() === dStr) {
+      targetRow = i + 2;
+      if (!opts.force) {
+        try {
+          var prevArr = JSON.parse(String(existing[i].curationJson || '[]'));
+          if (Array.isArray(prevArr) && prevArr.length >= 12) {
+            return { ok: true, skipped: true, date: dStr, count: prevArr.length, status: 'already_populated' };
+          }
+        } catch (e) {}
+      }
+      break;
+    }
+  }
+
+  // Read live ArtCuration468 & OnThisDay468 sheets if populated
+  var artRows = [];
+  var otdRows = [];
+  try {
+    var artSh = targetSs.getSheetByName('ArtCuration468');
+    if (artSh && typeof readSheetAsObjects_ === 'function') artRows = readSheetAsObjects_(artSh) || [];
+  } catch (e) {}
+  try {
+    var otdSh = targetSs.getSheetByName('OnThisDay468');
+    if (otdSh && typeof readSheetAsObjects_ === 'function') otdRows = readSheetAsObjects_(otdSh) || [];
+  } catch (e) {}
+
+  // Contextual top headline from today's articles
+  var arts = Array.isArray(opts.articles) ? opts.articles : [];
+  var topHeadline = (arts.length > 0 && arts[0] && arts[0].title) ? String(arts[0].title).slice(0, 72) : '';
+  var seed = hashDateSeed541_(dStr);
+  var mmdd = dStr.slice(5);
+
+  var slotMeta = [
+    ['art', '그림작품', 'badge-green'],
+    ['photo', '사진작품', 'badge-sky'],
+    ['poem', '시(Poem)', 'badge-amber'],
+    ['science_space', '과학사·우주', 'badge-blue'],
+    ['quote1', '역사·명언 ①', 'badge-emerald'],
+    ['quote2', '역사·명언 ②', 'badge-emerald'],
+    ['movie', '영화 명대사', 'badge-violet'],
+    ['manga', '만화 명대사', 'badge-rose'],
+    ['korean_history', '한국사·전통', 'badge-orange'],
+    ['food_culture', '음식·문화사', 'badge-teal'],
+    ['archaic_korean', '국어·어원', 'badge-indigo'],
+    ['world_history', '세계사', 'badge-slate']
+  ];
+
+  var items = [];
+  var usedKeys = [];
+  var liveArtUsed = false;
+  var liveOtdUsed = false;
+
+  for (var s = 0; s < slotMeta.length; s++) {
+    var key = slotMeta[s][0];
+    var label = slotMeta[s][1];
+    var badge = slotMeta[s][2];
+    var card = null;
+
+    if (key === 'art' && artRows.length > 0) {
+      var ar = artRows[seed % artRows.length];
+      if (ar && ar.title) {
+        liveArtUsed = true;
+        card = {
+          id: 'dc-auto-' + dStr + '-art',
+          kind: label,
+          kindKey: key,
+          badgeClass: badge,
+          title: String(ar.title),
+          meta: [String(ar.artist || 'Art Institute of Chicago'), String(ar.dateDisplay || '')].filter(Boolean).join(' · '),
+          quote: 'ArtCuration468 라이브 시트에서 자동 큐레이션된 소장 작품입니다.',
+          imageUrl: String(ar.imageUrl || ''),
+          license: 'AIC Open Access',
+          whyPicked: topHeadline ? (dStr + ' 브리핑(' + topHeadline + ')과 함께 읽는 감각 전환') : (dStr + ' 자동 큐레이션 (ArtCuration468)'),
+          sourceUrl: 'https://www.artic.edu/collection'
+        };
+      }
+    }
+
+    if (!card && key === 'world_history' && otdRows.length > 0) {
+      var matched = null;
+      for (var j = 0; j < otdRows.length; j++) {
+        if (String(otdRows[j].mmdd || '').trim() === mmdd) { matched = otdRows[j]; break; }
+      }
+      if (!matched) matched = otdRows[(seed + s) % otdRows.length];
+      if (matched && matched.text) {
+        liveOtdUsed = true;
+        card = {
+          id: 'dc-auto-' + dStr + '-world_history',
+          kind: label,
+          kindKey: key,
+          badgeClass: badge,
+          title: matched.year ? (String(matched.year) + '년 오늘의 사건') : (dStr + ' 역사 기록'),
+          meta: 'OnThisDay468 (' + String(matched.mmdd || mmdd) + ')',
+          quote: String(matched.text),
+          imageUrl: '',
+          license: 'Wikimedia On This Day',
+          whyPicked: dStr + ' 자동 큐레이션 (OnThisDay468)',
+          sourceUrl: 'https://en.wikipedia.org/wiki/Wikipedia:On_this_day/Today'
+        };
+      }
+    }
+
+    if (!card) {
+      var pool = CURATION_SEED_POOL_541_[key] || [];
+      var base = pool[(seed + s) % pool.length] || { title: dStr + ' ' + label, meta: '자동 구성', quote: '', imageUrl: '', license: 'Public Reference', sourceUrl: '' };
+      card = {
+        id: 'dc-auto-' + dStr + '-' + key,
+        kind: label,
+        kindKey: key,
+        badgeClass: badge,
+        title: base.title,
+        meta: base.meta,
+        quote: base.quote,
+        imageUrl: base.imageUrl || '',
+        license: base.license || 'Public Reference',
+        whyPicked: topHeadline ? (dStr + ' 자동 큐레이션 · 연결 이슈: ' + topHeadline) : (dStr + ' 자동 큐레이션'),
+        sourceUrl: base.sourceUrl || ''
+      };
+      if (base.usage) card.usage = base.usage;
+      if (base.synonyms) card.synonyms = base.synonyms;
+    }
+
+    items.push(card);
+    usedKeys.push(key + ':' + card.title);
+  }
+
+  var nowIso = new Date().toISOString();
+  var sourceHash = 'auto541-' + dStr + '-' + seed;
+  var statusStr = (liveArtUsed || liveOtdUsed) ? 'auto_live_enriched' : 'auto_seed_ready';
+  var rowValues = [dStr, JSON.stringify(items), '{}', sourceHash, statusStr, nowIso, JSON.stringify(usedKeys)];
+
+  var rowAction = 'appended';
+  if (targetRow > 0 && typeof sh.getRange === 'function') {
+    sh.getRange(targetRow, 1, 1, rowValues.length).setValues([rowValues]);
+    rowAction = 'updated';
+  } else {
+    sh.appendRow(rowValues);
+  }
+
+  if (typeof invalidateCache464_ === 'function') {
+    try { invalidateCache464_(['pkos_art_curation_468', 'pkos_daily_curation']); } catch (e) {}
+  }
+
+  return {
+    ok: true,
+    date: dStr,
+    count: items.length,
+    status: statusStr,
+    rowAction: rowAction,
+    liveArtUsed: liveArtUsed,
+    liveOtdUsed: liveOtdUsed,
+    usedKeys: usedKeys
   };
 }

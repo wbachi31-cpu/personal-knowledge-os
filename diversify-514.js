@@ -112,7 +112,7 @@
     if (byDateMap) Object.keys(byDateMap).forEach(k => (byDateMap[k] || []).forEach(pushUnique));
     (fallbackArr || []).forEach(pushUnique);
     if (!pool.length) return [];
-    // Phase 5.32: Deterministic unordered 2-pair combination index (28 unique pairs for 8-card pool, zero short-range collisions)
+    // Phase 5.34: Deterministic unordered 2-pair combination index (28 unique pairs for 8-card pool, zero short-range collisions)
     const _baseMs523 = Date.UTC(2026, 11, 14);
     const _curMs523 = Date.parse(String(selDate || '2026-12-23') + 'T00:00:00Z');
     const _dayIdx523 = isNaN(_curMs523) ? hashDate514_(selDate) : Math.max(0, Math.round((_curMs523 - _baseMs523) / 86400000));
@@ -222,7 +222,7 @@
   window.PKOS_LANG_CARDS_POOL_514_ = LANG_CARDS_POOL_514;
 
   window.pickLangCards514_ = function (selDate) {
-    // Phase 5.32: Deterministic unordered 3-card combination index (C(9,3) = 84 unique sets, 0 collisions across 12/14-12/27+)
+    // Phase 5.34: Deterministic unordered 3-card combination index (C(9,3) = 84 unique sets, 0 collisions across 12/14-12/27+)
     const n = LANG_CARDS_POOL_514.length;
     if (n < 3) return LANG_CARDS_POOL_514.slice();
     const _baseMs523 = Date.UTC(2026, 11, 14);
@@ -344,7 +344,7 @@
   window.pickShadowPractice514_ = function (creatorId, selDate, fallbackPractice) {
     const arr = SHADOW_POOL_514[creatorId];
     if (!arr || !arr.length) return fallbackPractice;
-    // Phase 5.32: Consecutive calendar-day rotation (strict 6-day cycle for static 6-item pool, 0 back-to-back repeats)
+    // Phase 5.34: Consecutive calendar-day rotation (strict 6-day cycle for static 6-item pool, 0 back-to-back repeats)
     const _baseMs523 = Date.UTC(2026, 11, 14);
     const _curMs523 = Date.parse(String(selDate || '2026-12-23') + 'T00:00:00Z');
     const _offset523 = creatorId === 'johnny-harris' ? 3 : 0;

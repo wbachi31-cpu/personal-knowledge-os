@@ -8122,7 +8122,7 @@ html, body {
 .ind-lens-panel-355 {
   font-weight: 500;
   line-height: 1.62;
-  overflow-anchor: auto;
+  overflow-anchor: none;
 }
 
 .ind-lens-heading-356 {
@@ -15519,6 +15519,31 @@ html[data-theme="espresso-dark"] .pod-ab-badge-472 {
     flex-wrap: wrap;
     gap: 6px;
     padding: 6px 8px;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  .pod-topbar-left-391 {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  .pod-top-select-391 {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: calc(100% - 138px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pod-top-play-391,
+  .pod-top-step-391 {
+    flex: 0 0 auto;
+    min-width: 28px;
+    padding: 0 5px;
   }
   .pod-topbar-center-391 {
     flex: 1 1 100%;
@@ -15528,6 +15553,7 @@ html[data-theme="espresso-dark"] .pod-ab-badge-472 {
   .pod-topbar-right-391 {
     flex-wrap: wrap;
     gap: 4px;
+    max-width: 100%;
   }
 }
 
@@ -17183,4 +17209,350 @@ body.theme-espresso-dark .pkos530-popover {
 }
 :root[data-theme="espresso-dark"] .pkos532-src-link {
   color: #b7f5cf;
+}
+
+/* Phase 5.33: 원클릭 전체 DB 즉시 갱신 버튼 (3개 테마 WCAG AA >= 4.5:1) */
+#pkosStatusWrap530 {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+}
+.pkos533-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid #3f3a34;
+  background: #3b2a1a;
+  color: #fffaf2;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.pkos533-refresh-btn:hover:not(:disabled) {
+  opacity: 0.92;
+}
+.pkos533-refresh-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+[data-theme="classic-green"] .pkos533-refresh-btn,
+body.theme-classic-green .pkos533-refresh-btn {
+  background: #145338;
+  border-color: #0e3d28;
+  color: #f3fbf6;
+}
+[data-theme="espresso-dark"] .pkos533-refresh-btn,
+body.theme-espresso-dark .pkos533-refresh-btn {
+  background: #f0d7b5;
+  border-color: #f0d7b5;
+  color: #1f1712;
+}
+.pkos533-refresh-ico {
+  display: inline-block;
+  font-size: 12px;
+  line-height: 1;
+}
+.pkos533-refresh-btn.is-loading .pkos533-refresh-ico {
+  animation: pkos533Spin 0.9s linear infinite;
+}
+@keyframes pkos533Spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.pkos533-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 56px;
+  z-index: 9999;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #1f1b16;
+  color: #fffaf2;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+[data-theme="classic-green"] .pkos533-toast,
+body.theme-classic-green .pkos533-toast {
+  background: #103b2a;
+  color: #f3fbf6;
+}
+[data-theme="espresso-dark"] .pkos533-toast,
+body.theme-espresso-dark .pkos533-toast {
+  background: #f0d7b5;
+  color: #1f1712;
+}
+
+
+/* === Phase 5.36: Mini Podcast Embed + Unified Click-to-Reveal Flashcard + Fluent Forever Coach Rail === */
+.pkos535-fc { cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }
+.pkos535-fc:focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }
+.pkos535-flip-hint { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #0f766e; color: #ffffff; }
+.pkos535-front-cue { margin: 8px 0; padding: 10px 12px; border-radius: 8px; border: 1px dashed #64748b; text-align: center; font-size: 12px; font-weight: 700; color: inherit; cursor: pointer; opacity: .9; }
+.pkos535-pron-aid { font-weight: 600; letter-spacing: 0.01em; }
+.pkos535-sec-blank { display: inline-block; padding: 0 5px; border-bottom: 2px solid #0f766e; font-weight: 700; cursor: pointer; color: #0f766e; }
+.pkos535-sec-blank.is-revealed { background: #dcfce7; color: #14532d; border-radius: 4px; border-bottom-color: #16a34a; }
+
+/* Fluent Forever Coach Rail Section — WCAG >=4.5:1 across warm-brown, classic-green, espresso-dark */
+.pkos535-ff-coach { margin-top: 10px; border: 1px solid #8b7355; border-radius: 10px; background: #f8f4ed; color: #2b2118; font-size: 12px; overflow: hidden; }
+.pkos535-ff-summary { padding: 8px 10px; font-weight: 800; cursor: pointer; list-style: none; color: #1f1710; background: #efe6d8; }
+.pkos535-ff-summary::-webkit-details-marker { display: none; }
+.pkos535-ff-body { padding: 8px 10px; line-height: 1.45; }
+.pkos535-ff-steps { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 5px; }
+.pkos535-ff-tip { margin-top: 7px; padding: 6px 8px; border-radius: 6px; background: #e8decb; color: #2b2118; font-size: 11px; font-weight: 600; }
+
+[data-theme="classic-green"] .pkos535-ff-coach,
+body.theme-classic-green .pkos535-ff-coach { background: #f1f6f1; border-color: #2f5e3e; color: #14291c; }
+[data-theme="classic-green"] .pkos535-ff-summary,
+body.theme-classic-green .pkos535-ff-summary { background: #dfece2; color: #102418; }
+[data-theme="classic-green"] .pkos535-ff-tip,
+body.theme-classic-green .pkos535-ff-tip { background: #d5e6d9; color: #102418; }
+
+[data-theme="espresso-dark"] .pkos535-ff-coach,
+body.theme-espresso-dark .pkos535-ff-coach { background: #261e19; border-color: #8f745c; color: #f5ede4; }
+[data-theme="espresso-dark"] .pkos535-ff-summary,
+body.theme-espresso-dark .pkos535-ff-summary { background: #362a22; color: #faf4ec; }
+[data-theme="espresso-dark"] .pkos535-ff-tip,
+body.theme-espresso-dark .pkos535-ff-tip { background: #3c2f26; color: #f5ede4; }
+[data-theme="espresso-dark"] .pkos535-sec-blank,
+body.theme-espresso-dark .pkos535-sec-blank { color: #5eead4; border-bottom-color: #5eead4; }
+
+@media (max-width: 480px) {
+  #podEmbedDrawer528[data-mini-mode="mini"] { width: 220px !important; right: 8px !important; bottom: 8px !important; }
+  #podEmbedDrawer528[data-mini-mode="mini"] #podEmbedVideoWrap528 { width: 220px !important; height: 124px !important; }
+}
+
+/* === Phase 5.36: Zero Scroll-Bounce Stabilization (min-height + overflow-x clip) === */
+html, body { overflow-x: clip; }
+.pkos499-card.pkos535-fc, .pkos485-focus-card { min-height: 290px; }
+.pkos499-examples { min-height: 118px; }
+.direction-cat-thumb-396 { object-fit: cover; width: 100%; height: 100%; display: block; }
+
+
+/* === Phase 5.37: Root-Cause Zero-Bounce Scroll Stability (overflow-anchor: none) === */
+html, body {
+  overflow-x: clip !important;
+  overflow-anchor: none !important;
+}
+#app, main, .main-content,
+#opic4Section461, #pkos482DeckWrap, #flashcardDeck,
+#pkos499PodcastBridgeLang, #pkos499PodcastBridgeOpi,
+.pkos499-wrap, .pkos499-card, .pkos485-wrap, .pkos485-focus-card,
+#leftStudyCoachRail, #leftStudyCoachBody, .sc-body {
+  overflow-anchor: none !important;
+}
+.pkos485-focus-card {
+  contain: layout style;
+}
+.pkos499-card {
+  contain: layout style;
+}
+.pkos535-fc, .pkos499-wrap {
+  min-height: 360px;
+}
+
+
+/* === Phase 5.38: Unified 18-Dict + 5-Open-API Hub & YouTube Reverse Loop === */
+.pkos538-dict-bar, .pkos538-yt-loop, .pkos532-src-wrap {
+  overflow-anchor: none !important;
+}
+.pkos538-dict-bar {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(120, 100, 80, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+}
+.pkos538-dict-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.pkos538-dict-lbl, .pkos538-yt-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+.pkos538-api-btn {
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.pkos538-api-btn.is-active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+.pkos538-dict-chips, .pkos538-yt-loop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+.pkos538-yt-loop {
+  margin-top: 8px;
+}
+.pkos538-yt-chip {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(29, 78, 216, 0.35);
+  text-decoration: none;
+  color: inherit;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pkos538-api-panel {
+  margin-top: 6px;
+  padding: 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  border: 1px dashed rgba(120, 100, 80, 0.3);
+}
+.pkos538-api-src {
+  font-size: 10px;
+  opacity: 0.78;
+}
+.pkos532-src-badge.is-rss {
+  border-color: #15803d;
+}
+.pkos532-src-badge.is-yt {
+  border-color: #b91c1c;
+}
+
+
+/* === Phase 5.40: Audio-First Background Podcast Bar + Mobile Safe Layering === */
+.pod-video-toggle-540 {
+  background: rgba(15, 118, 110, 0.14);
+  color: #0f766e;
+  border: 1px solid rgba(15, 118, 110, 0.38);
+  font-size: 11px !important;
+  padding: 0 8px !important;
+  height: 26px !important;
+}
+html[data-theme="espresso-dark"] .pod-video-toggle-540,
+body.theme-espresso-dark .pod-video-toggle-540 {
+  background: rgba(94, 234, 212, 0.16);
+  color: #5eead4;
+  border-color: rgba(94, 234, 212, 0.42);
+}
+.pod-video-toggle-540[aria-pressed="true"] {
+  background: #0f766e !important;
+  color: #ffffff !important;
+}
+.pod-yt-inline-hint-540 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 3px 10px;
+  font-size: 11px;
+  line-height: 1.3;
+  background: #1e293b;
+  color: #f8fafc;
+  border-top: 1px solid rgba(148, 163, 184, 0.25);
+  overflow-x: auto;
+}
+.pod-yt-inline-hint-540[hidden] { display: none !important; }
+.pod-yt-inline-btn-540 {
+  flex-shrink: 0;
+  border: none;
+  border-radius: 999px;
+  background: #10b981;
+  color: #052e16;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pod-yt-inline-btn-540.is-secondary {
+  background: #334155;
+  color: #f8fafc;
+}
+.pod-yt-inline-close-540 {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+/* Layering: topbar(1050) < toast(9999) < optional video viewer(10010) < #podDrawer472(10020) */
+#podEmbedDrawer528 {
+  z-index: 10010 !important;
+}
+#podEmbedDrawer528[data-audio-mode="audio"] {
+  position: fixed !important;
+  left: -9999px !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: 0 !important;
+  width: 240px !important;
+  height: 135px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  display: block !important;
+}
+#podEmbedDrawer528[data-audio-mode="audio"] #podEmbedVideoWrap528 {
+  width: 240px !important;
+  height: 135px !important;
+}
+#podEmbedDrawer528[data-audio-mode="video"] {
+  position: fixed !important;
+  right: 14px !important;
+  bottom: 14px !important;
+  left: auto !important;
+  top: auto !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: 10010 !important;
+}
+@media (max-width: 768px) {
+  #podEmbedDrawer528[data-audio-mode="video"][data-mini-mode="mini"] {
+    width: 220px !important;
+    right: 8px !important;
+    bottom: 68px !important;
+  }
+  #podEmbedDrawer528[data-audio-mode="video"][data-mini-mode="mini"] #podEmbedVideoWrap528 {
+    width: 220px !important;
+    height: 124px !important;
+  }
+  #podEmbedDrawer528[data-audio-mode="video"][data-mini-mode="expanded"] {
+    width: min(420px, calc(100vw - 16px)) !important;
+    right: 8px !important;
+    bottom: 68px !important;
+  }
+  .pod-topbar-right-391 {
+    gap: 4px;
+  }
+  .pod-video-toggle-540 {
+    font-size: 10px !important;
+    padding: 0 6px !important;
+  }
 }

@@ -333,6 +333,24 @@
       "dates": [
         "2026-12-22"
       ]
+    },
+    {
+      "id": "curation-2026-12-23",
+      "path": "pack-curation-2026-12-23.json",
+      "scope": "curation",
+      "date": "2026-12-23",
+      "tabs": [
+        "briefing"
+      ]
+    },
+    {
+      "id": "curation-2026-12-24",
+      "path": "pack-curation-2026-12-24.json",
+      "scope": "curation",
+      "date": "2026-12-24",
+      "tabs": [
+        "briefing"
+      ]
     }
   ],
   "chunkCount": 24,

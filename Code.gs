@@ -5356,10 +5356,28 @@ function registerUsedTopic468_(dateStr, topic) {
   });
 }
 
+function hasCompleteI18nBundle564_(rawOrObj) {
+  try {
+    var o = (typeof rawOrObj === 'string') ? JSON.parse(rawOrObj || '{}') : (rawOrObj || {});
+    return Boolean(
+      o && o.en && o.zh && o.ja && o.es &&
+      typeof o.en === 'object' && Object.keys(o.en).length > 0 &&
+      typeof o.zh === 'object' && Object.keys(o.zh).length > 0 &&
+      typeof o.ja === 'object' && Object.keys(o.ja).length > 0 &&
+      typeof o.es === 'object' && Object.keys(o.es).length > 0
+    );
+  } catch (e) {
+    return false;
+  }
+}
+
 function syncArtCurationAuto468_() {
   return withScriptLock458_(function () {
+    var _start564 = Date.now();
+    var _budget564 = (typeof PKOS_MAX_EXEC_MS === 'number' ? PKOS_MAX_EXEC_MS : 180000) - 20000;
     var url = 'https://api.artic.edu/api/v1/artworks?limit=4&fields=id,title,artist_title,date_display,image_id';
     var added = 0;
+    var translated = 0;
     var errors = [];
     try {
       var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
@@ -5367,12 +5385,33 @@ function syncArtCurationAuto468_() {
         var json = JSON.parse(res.getContentText());
         var rows = (json && json.data) || [];
         var ss = getSpreadsheetMemo467_();
-        var sh = (ss && typeof ensureTab_ === 'function') ? ensureTab_(ss, 'ArtCuration468', ['id', 'title', 'artist', 'dateDisplay', 'imageUrl', 'updatedAt']) : null;
+        var sh = (ss && typeof ensureTab_ === 'function') ? ensureTab_(ss, 'ArtCuration468', ['id', 'title', 'artist', 'dateDisplay', 'imageUrl', 'updatedAt', 'i18nJson']) : null;
+        if (sh && typeof ensureColumnHeaders_ === 'function') ensureColumnHeaders_(sh, ['i18nJson']);
         for (var i = 0; i < rows.length; i++) {
           var a = rows[i];
           if (!a || !a.id) continue;
           var imgUrl = a.image_id ? ('https://www.artic.edu/iiif/2/' + a.image_id + '/full/843,/0/default.jpg') : '';
-          if (sh) sh.appendRow([String(a.id), safeCell_(a.title || '', 180), safeCell_(a.artist_title || '', 120), safeCell_(a.date_display || '', 60), safeCell_(imgUrl, 260), new Date().toISOString()]);
+          var i18nJsonStr = '';
+          if (hasCompleteI18nBundle564_(a.i18nJson || a.i18n)) {
+            i18nJsonStr = (typeof a.i18nJson === 'string') ? a.i18nJson : JSON.stringify(a.i18n);
+          } else if (Date.now() - _start564 < _budget564 && typeof buildCurationI18nBundle563_ === 'function') {
+            try {
+              var trRes = buildCurationI18nBundle563_({
+                title: String(a.title || ''),
+                meta: String(a.artist_title || '') + (a.date_display ? ' · ' + String(a.date_display) : ''),
+                quote: '',
+                whyPicked: '',
+                license: 'Public Domain (Art Institute of Chicago)'
+              });
+              if (trRes && trRes.ok && trRes.i18n) {
+                i18nJsonStr = JSON.stringify(trRes.i18n);
+                translated++;
+              }
+            } catch (eTr) {
+              errors.push('ARTIC_I18N:' + String(eTr).slice(0, 80));
+            }
+          }
+          if (sh) sh.appendRow([String(a.id), safeCell_(a.title || '', 180), safeCell_(a.artist_title || '', 120), safeCell_(a.date_display || '', 60), safeCell_(imgUrl, 260), new Date().toISOString(), i18nJsonStr]);
           added++;
         }
       } else {
@@ -5381,7 +5420,7 @@ function syncArtCurationAuto468_() {
     } catch (e) { errors.push(String(e)); }
     invalidateCache464_(['pkos_art_curation_468']);
     try { syncDailyCurationAuto541_(getSpreadsheetMemo467_(), Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), { force: added > 0 }); } catch (e541) {}
-    return { ok: true, source: 'api.artic.edu', added: added, errors: errors };
+    return { ok: true, source: 'api.artic.edu', added: added, translated: translated, errors: errors };
   });
 }
 
@@ -5395,9 +5434,12 @@ function setupArtCurationTrigger468_() {
 
 function syncOnThisDayAuto468_() {
   return withScriptLock458_(function () {
+    var _start564 = Date.now();
+    var _budget564 = (typeof PKOS_MAX_EXEC_MS === 'number' ? PKOS_MAX_EXEC_MS : 180000) - 20000;
     var mmdd = Utilities.formatDate(new Date(), 'Asia/Seoul', 'MM/dd');
     var url = 'https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/selected/' + mmdd;
     var added = 0;
+    var translated = 0;
     var errors = [];
     try {
       var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
@@ -5405,9 +5447,31 @@ function syncOnThisDayAuto468_() {
         var json = JSON.parse(res.getContentText());
         var evs = (json && json.selected) ? json.selected.slice(0, 5) : [];
         var ss = getSpreadsheetMemo467_();
-        var sh = (ss && typeof ensureTab_ === 'function') ? ensureTab_(ss, 'OnThisDay468', ['mmdd', 'year', 'text', 'updatedAt']) : null;
+        var sh = (ss && typeof ensureTab_ === 'function') ? ensureTab_(ss, 'OnThisDay468', ['mmdd', 'year', 'text', 'updatedAt', 'i18nJson']) : null;
+        if (sh && typeof ensureColumnHeaders_ === 'function') ensureColumnHeaders_(sh, ['i18nJson']);
         for (var i = 0; i < evs.length; i++) {
-          if (sh) sh.appendRow([mmdd, String(evs[i].year || ''), safeCell_(evs[i].text || '', 300), new Date().toISOString()]);
+          var ev = evs[i] || {};
+          var i18nJsonStr = '';
+          if (hasCompleteI18nBundle564_(ev.i18nJson || ev.i18n)) {
+            i18nJsonStr = (typeof ev.i18nJson === 'string') ? ev.i18nJson : JSON.stringify(ev.i18n);
+          } else if (Date.now() - _start564 < _budget564 && typeof buildCurationI18nBundle563_ === 'function') {
+            try {
+              var trRes = buildCurationI18nBundle563_({
+                title: String(ev.year || '') + ' · ' + String(mmdd),
+                meta: 'Wikimedia On This Day',
+                quote: String(ev.text || ''),
+                whyPicked: '',
+                license: 'CC BY-SA / Wikimedia'
+              });
+              if (trRes && trRes.ok && trRes.i18n) {
+                i18nJsonStr = JSON.stringify(trRes.i18n);
+                translated++;
+              }
+            } catch (eTr) {
+              errors.push('OTD_I18N:' + String(eTr).slice(0, 80));
+            }
+          }
+          if (sh) sh.appendRow([mmdd, String(ev.year || ''), safeCell_(ev.text || '', 300), new Date().toISOString(), i18nJsonStr]);
           added++;
         }
       } else {
@@ -5415,7 +5479,7 @@ function syncOnThisDayAuto468_() {
       }
     } catch (e) { errors.push(String(e)); }
     invalidateCache464_(['pkos_onthisday_468']);
-    return { ok: true, source: 'api.wikimedia.org/onthisday', mmdd: mmdd, added: added, errors: errors };
+    return { ok: true, source: 'api.wikimedia.org/onthisday', mmdd: mmdd, added: added, translated: translated, errors: errors };
   });
 }
 
@@ -9907,4 +9971,35 @@ function handleGetEnrichedSummaries553_(params) {
   } catch (e) {
     return { ok: false, phase: '5.53', error: String(e), items: [] };
   }
+}
+
+
+/**
+ * Phase 5.63: Unattended multilingual i18n bundle generator for future daily curation items.
+ * Uses callGeminiWithSelfHeal439_ (gemini-2.5-flash-lite primary, zero deprecated 3.5/3.6/3.8).
+ */
+function buildCurationI18nBundle563_(item) {
+  var src = item || {};
+  var ko = {
+    title: String(src.title || '').trim(),
+    meta: String(src.meta || '').trim(),
+    quote: String(src.quote || '').trim(),
+    whyPicked: String(src.whyPicked || src.rationale || '').trim(),
+    license: String(src.license || '').trim()
+  };
+  if (!ko.title) return { ok: false, reason: 'empty_title', i18n: null };
+  try {
+    if (typeof callGeminiWithSelfHeal439_ === 'function') {
+      var prompt = 'Translate this Korean cultural curation card into natural EN, ZH (Simplified), JA, and ES. Return STRICT JSON only with keys "en","zh","ja","es", each having {"title","meta","quote","whyPicked","license"}. Keep canonical English titles/quotes accurate.\nSOURCE:\n' + JSON.stringify(ko);
+      var res = callGeminiWithSelfHeal439_(prompt, { maxOutputTokens: 700, temperature: 0.2 });
+      var txt = String((res && (res.text || res.answer)) || '').replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+      var parsed = JSON.parse(txt);
+      if (parsed && parsed.en && parsed.zh && parsed.ja && parsed.es) {
+        return { ok: true, model: String((res && res.model) || 'gemini-2.5-flash-lite'), i18n: parsed };
+      }
+    }
+  } catch (e) {
+    Logger.log('[Phase 5.63 buildCurationI18nBundle563_] ' + e);
+  }
+  return { ok: false, reason: 'fallback_needed', i18n: null };
 }

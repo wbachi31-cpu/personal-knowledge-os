@@ -1,356 +1,437 @@
 {
-  "절규 (The Scream, 1893)": {
-    "en": "The Scream (1893)",
-    "zh": "呐喊 (The Scream, 1893)",
-    "ja": "叫び (The Scream, 1893)",
-    "es": "El grito (The Scream, 1893)"
+  "schemaVersion": "4.33",
+  "chunkId": "pack-curation-2026-12-24",
+  "generatedAt": "2026-12-24T19:58:00+09:00",
+  "tone": "articulate 10-year-old native speaker",
+  "languages": [
+    "en",
+    "zh",
+    "zh-pinyin",
+    "ja",
+    "es"
+  ],
+  "curationCardCount": 12,
+  "grammarDateCount": 1,
+  "directionHeroDateCount": 1,
+  "directionTop10DateCount": 1,
+  "exactCount": 59,
+  "zhPinyinCount": 59,
+  "keepOriginalCount": 0,
+  "exact": {
+    "절규 (The Scream, 1893)": {
+      "en": "The Scream (1893)",
+      "zh": "呐喊 (The Scream, 1893)",
+      "zh-pinyin": "呐喊 (The Scream, 1893)",
+      "ja": "叫び (The Scream, 1893)",
+      "es": "El grito (The Scream, 1893)"
+    },
+    "에드바르 뭉크 (Edvard Munch) · 오슬로 국립미술관 소장": {
+      "en": "Edvard Munch · National Museum, Oslo",
+      "zh": "爱德华·蒙克 · 奥斯陆国家博物馆藏",
+      "zh-pinyin": "爱德华·蒙克 · 奥斯陆国家博物馆藏",
+      "ja": "エドヴァルド・ムンク · オスロ国立美術館所蔵",
+      "es": "Edvard Munch · Museo Nacional de Oslo"
+    },
+    "“자연 전체를 관통하는 거대한 절규를 느꼈다.”": {
+      "en": "“I sensed a great scream passing through nature.”",
+      "zh": "“我感到一阵巨大的呐喊穿过自然。”",
+      "zh-pinyin": "“我感到一阵巨大的呐喊穿过自然。”",
+      "ja": "「自然全体を貫く大きな叫びを感じた。」",
+      "es": "“Sentí un gran grito atravesando la naturaleza.”"
+    },
+    "불안과 불확실성의 시대에 감정의 파동을 가장 직관적인 곡선과 색채로 번역한 표현주의 걸작입니다.": {
+      "en": "An Expressionist masterpiece translating the wave of anxiety and uncertainty into iconic curves and color.",
+      "zh": "在焦虑与不确定性的时代，将情绪波动转化为最具直觉冲击力的曲线与色彩的表现主义杰作。",
+      "zh-pinyin": "在焦虑与不确定性的时代，将情绪波动转化为最具直觉冲击力的曲线与色彩的表现主义杰作。",
+      "ja": "不安と不確実性の時代に、感情の波を最も直観的な曲線と色彩へ昇華させた表現主義の傑作です。",
+      "es": "Obra maestra expresionista que traduce la ola de ansiedad e incertidumbre en curvas y color icónicos."
+    },
+    "Public Domain (텍스트·메타데이터 큐레이션)": {
+      "en": "Public Domain (text & metadata curation)",
+      "zh": "公有领域（文本与元数据精选）",
+      "zh-pinyin": "公有领域（文本与元数据精选）",
+      "ja": "パブリックドメイン（テキスト・メタデータ編集）",
+      "es": "Dominio público (texto y metadatos)"
+    },
+    "창조의 기둥 (Pillars of Creation, 1995)": {
+      "en": "Pillars of Creation (1995)",
+      "zh": "创生之柱 (Pillars of Creation, 1995)",
+      "zh-pinyin": "创生之柱 (Pillars of Creation, 1995)",
+      "ja": "創造の柱 (Pillars of Creation, 1995)",
+      "es": "Pilares de la Creación (1995)"
+    },
+    "허블 우주망원경 (NASA · ESA) · 독수리 성운 (M16)": {
+      "en": "Hubble Space Telescope (NASA · ESA) · Eagle Nebula (M16)",
+      "zh": "哈勃空间望远镜 (NASA · ESA) · 鹰状星云 (M16)",
+      "zh-pinyin": "哈勃空间望远镜 (NASA · ESA) · 鹰状星云 (M16)",
+      "ja": "ハッブル宇宙望遠鏡 (NASA · ESA) · わし星雲 (M16)",
+      "es": "Telescopio Espacial Hubble (NASA · ESA) · Nebulosa del Águila (M16)"
+    },
+    "지구에서 약 6,500광년 떨어진 곳, 별이 새로 태어나는 차가운 가스와 먼지의 거대한 기둥.": {
+      "en": "Colossal pillars of cool gas and dust where new stars are born, roughly 6,500 light-years from Earth.",
+      "zh": "距地球约6,500光年处，孕育新恒星的低温气体与尘埃巨柱。",
+      "zh-pinyin": "距地球约6,500光年处，孕育新恒星的低温气体与尘埃巨柱。",
+      "ja": "地球から約6,500光年、新しい星が生まれる冷たいガスと塵の巨大な柱。",
+      "es": "Columnas colosales de gas frío y polvo donde nacen nuevas estrellas, a unos 6.500 años luz de la Tierra."
+    },
+    "수십억 년 단위로 작동하는 우주의 시간 감각이 오늘의 조급한 판단을 한 걸음 뒤로 물러서게 합니다.": {
+      "en": "A cosmic timescale measured in billions of years helps step back from hasty daily judgments.",
+      "zh": "以数十亿年计的宇宙时间尺度，让人从今日急躁的判断中后退一步看全局。",
+      "zh-pinyin": "以数十亿年计的宇宙时间尺度，让人从今日急躁的判断中后退一步看全局。",
+      "ja": "数十億年単位で動く宇宙の時間感覚が、今日の性急な判断から一歩引かせてくれます。",
+      "es": "Una escala cósmica de miles de millones de años ayuda a tomar distancia frente a decisiones apresuradas."
+    },
+    "Public Domain (NASA / ESA)": {
+      "en": "Public Domain (NASA / ESA)",
+      "zh": "公有领域 (NASA / ESA)",
+      "zh-pinyin": "公有领域 (NASA / ESA)",
+      "ja": "パブリックドメイン (NASA / ESA)",
+      "es": "Dominio público (NASA / ESA)"
+    },
+    "I Wandered Lonely as a Cloud (수선화 · 퍼블릭 도메인)": {
+      "en": "I Wandered Lonely as a Cloud (Daffodils · Public Domain)",
+      "zh": "我孤独地漫游，像一朵云（水仙花 · 公有领域）",
+      "zh-pinyin": "我孤独地漫游，像一朵云（水仙花 · 公有领域）",
+      "ja": "私は雲のようにひとりさまよった（水仙 · パブリックドメイン）",
+      "es": "Vagaba solo como una nube (Narcisos · Dominio público)"
+    },
+    "윌리엄 워즈워스 (William Wordsworth) · 1807년 발표": {
+      "en": "William Wordsworth · Published 1807",
+      "zh": "威廉·华兹华斯 (William Wordsworth) · 1807年发表",
+      "zh-pinyin": "威廉·华兹华斯 (William Wordsworth) · 1807年发表",
+      "ja": "ウィリアム・ワーズワース · 1807年発表",
+      "es": "William Wordsworth · Publicado en 1807"
+    },
+    "“I wandered lonely as a cloud / That floats on high o'er vales and hills” — 고독한 산책 끝에 마주친 춤추는 수선화.": {
+      "en": "“I wandered lonely as a cloud / That floats on high o'er vales and hills” — dancing daffodils met at the end of a solitary walk.",
+      "zh": "“我孤独地漫游，像一朵云 / 飘浮在高高的山谷和山丘之上”——孤独散步尽头邂逅的起舞水仙。",
+      "zh-pinyin": "“我孤独地漫游，像一朵云 / 飘浮在高高的山谷和山丘之上”——孤独散步尽头邂逅的起舞水仙。",
+      "ja": "“I wandered lonely as a cloud / That floats on high o'er vales and hills” — 孤独な散歩の先で出会った踊る水仙。",
+      "es": "“Vagaba solo como una nube / que flota en lo alto sobre valles y colinas” — narcisos danzantes hallados tras un paseo solitario."
+    },
+    "일상에서 스쳐 본 선명한 감각 기억이 훗날 지친 마음을 지탱하는 내면의 자산이 된다는 통찰을 담았습니다.": {
+      "en": "Captures how vivid everyday sensory memories become an inner reserve that sustains a weary mind later.",
+      "zh": "揭示了日常一瞥的鲜明感官记忆，日后会化作支撑疲惫心灵的内在财富。",
+      "zh-pinyin": "揭示了日常一瞥的鲜明感官记忆，日后会化作支撑疲惫心灵的内在财富。",
+      "ja": "日常でふと見た鮮やかな感覚の記憶が、後日疲れた心を支える内面の資産になるという洞察を込めています。",
+      "es": "Muestra cómo los recuerdos sensoriales cotidianos se convierten en una reserva interior que sostiene la mente."
+    },
+    "Public Domain (1807 원문)": {
+      "en": "Public Domain (1807 Original)",
+      "zh": "公有领域（1807年原文）",
+      "zh-pinyin": "公有领域（1807年原文）",
+      "ja": "パブリックドメイン（1807年原文）",
+      "es": "Dominio público (original de 1807)"
+    },
+    "허블 딥 필드 관측 (Hubble Deep Field, 1995년 12월 · NASA)": {
+      "en": "Hubble Deep Field Observation (December 1995 · NASA)",
+      "zh": "哈勃深场观测 (Hubble Deep Field, 1995年12月 · NASA)",
+      "zh-pinyin": "哈勃深场观测 (Hubble Deep Field, 1995年12月 · NASA)",
+      "ja": "ハッブル・ディープ・フィールド観測 (1995年12月 · NASA)",
+      "es": "Observación del Campo Profundo del Hubble (diciembre de 1995 · NASA)"
+    },
+    "로버트 윌리엄스 팀 · 1995년 12월 18~28일 (10일간 연속 노출)": {
+      "en": "Robert Williams Team · Dec 18–28, 1995 (10-day continuous exposure)",
+      "zh": "罗伯特·威廉姆斯团队 · 1995年12月18–28日（连续曝光10天）",
+      "zh-pinyin": "罗伯特·威廉姆斯团队 · 1995年12月18–28日（连续曝光10天）",
+      "ja": "ロバート・ウィリアムズ・チーム · 1995年12月18〜28日（10日間連続露光）",
+      "es": "Equipo de Robert Williams · 18–28 dic. 1995 (exposición continua de 10 días)"
+    },
+    "아무것도 없어 보이던 밤하늘의 작은 틈을 열흘간 응시하자 약 3,000개의 은하가 모습을 드러냈습니다.": {
+      "en": "Staring for ten days at a tiny seemingly empty patch of night sky revealed roughly 3,000 galaxies.",
+      "zh": "凝视夜空中看似空无一物的小缝隙十天后，约3,000个星系显露了出来。",
+      "zh-pinyin": "凝视夜空中看似空无一物的小缝隙十天后，约3,000个星系显露了出来。",
+      "ja": "何もないように見えた夜空の小さな隙間を10日間見つめると、約3,000個の銀河が姿を現しました。",
+      "es": "Al observar durante diez días una pequeña zona aparentemente vacía del cielo nocturno, aparecieron unas 3.000 galaxias."
+    },
+    "‘보이지 않는다’가 ‘존재하지 않는다’를 뜻하지 않는다는 과학적 겸손과 장기 관측의 힘을 증명했습니다.": {
+      "en": "Proves scientific humility and the power of long-horizon observation: unseen does not mean nonexistent.",
+      "zh": "证明了“看不见”不等于“不存在”的科学谦逊与长期观测的力量。",
+      "zh-pinyin": "证明了“看不见”不等于“不存在”的科学谦逊与长期观测的力量。",
+      "ja": "「見えない」は「存在しない」を意味しないという科学的謙虚さと長期観測の力を証明しました。",
+      "es": "Demuestra la humildad científica y el poder de la observación sostenida: no visto no significa inexistente."
+    },
+    "Public Domain (NASA / STScI)": {
+      "en": "Public Domain (NASA / STScI)",
+      "zh": "公有领域 (NASA / STScI)",
+      "zh-pinyin": "公有领域 (NASA / STScI)",
+      "ja": "パブリックドメイン (NASA / STScI)",
+      "es": "Dominio público (NASA / STScI)"
+    },
+    "알베르 카뮈 (Albert Camus)": {
+      "en": "Albert Camus",
+      "zh": "阿尔贝·加缪 (Albert Camus)",
+      "zh-pinyin": "阿尔贝·加缪 (Albert Camus)",
+      "ja": "アルベール・カミュ (Albert Camus)",
+      "es": "Albert Camus"
+    },
+    "프랑스 소설가 · 철학자 (1957 노벨 문학상)": {
+      "en": "French Novelist · Philosopher (1957 Nobel Prize in Literature)",
+      "zh": "法国小说家 · 哲学家（1957年诺贝尔文学奖）",
+      "zh-pinyin": "法国小说家 · 哲学家（1957年诺贝尔文学奖）",
+      "ja": "フランスの小説家 · 哲学者（1957年ノーベル文学賞）",
+      "es": "Novelista y filósofo francés (Premio Nobel de Literatura 1957)"
+    },
+    "“한겨울의 한가운데서 나는 내 안에 꺾이지 않는 여름이 있다는 것을 마침내 깨달았다.”": {
+      "en": "“In the midst of winter, I found there was, within me, an invincible summer.”",
+      "zh": "“在隆冬之中，我终于发现我体内有一个不可战胜的夏天。”",
+      "zh-pinyin": "“在隆冬之中，我终于发现我体内有一个不可战胜的夏天。”",
+      "ja": "「真冬のただ中で、私は自分の中に決して屈しない夏があることをついに見出した。」",
+      "es": "“En medio del invierno, aprendí por fin que había en mí un verano invencible.”"
+    },
+    "외부 환경이 가장 차가울 때에도 스스로 지켜낸 내면의 기준과 활력이 회복 탄력성의 뿌리가 됩니다.": {
+      "en": "Even in the coldest external conditions, the inner standard and vitality you protect remain the root of resilience.",
+      "zh": "即使外部环境最为寒冷，你守护住的内在标准与活力仍是韧性的根源。",
+      "zh-pinyin": "即使外部环境最为寒冷，你守护住的内在标准与活力仍是韧性的根源。",
+      "ja": "外の環境が最も冷たいときにも自ら守り抜いた内面の基準と活力が、回復力の根になります。",
+      "es": "Incluso en el entorno más frío, el criterio y la vitalidad interior que proteges sostienen la resiliencia."
+    },
+    "Editorial Reference (Wikimedia Commons)": {
+      "en": "Editorial Reference (Wikimedia Commons)",
+      "zh": "编辑参考 (Wikimedia Commons)",
+      "zh-pinyin": "编辑参考 (Wikimedia Commons)",
+      "ja": "編集参照 (Wikimedia Commons)",
+      "es": "Referencia editorial (Wikimedia Commons)"
+    },
+    "헬렌 켈러 (Helen Keller)": {
+      "en": "Helen Keller",
+      "zh": "海伦·凯勒 (Helen Keller)",
+      "zh-pinyin": "海伦·凯勒 (Helen Keller)",
+      "ja": "ヘレン・ケラー (Helen Keller)",
+      "es": "Helen Keller"
+    },
+    "미국 작가 · 교육가 · 사회운동가 (1880~1968)": {
+      "en": "American Author · Educator · Activist (1880–1968)",
+      "zh": "美国作家 · 教育家 · 社会活动家 (1880–1968)",
+      "zh-pinyin": "美国作家 · 教育家 · 社会活动家 (1880–1968)",
+      "ja": "アメリカの作家 · 教育者 · 社会運動家 (1880–1968)",
+      "es": "Escritora, educadora y activista estadounidense (1880–1968)"
+    },
+    "“세상에서 가장 아름답고 소중한 것들은 보거나 만질 수 없고, 오직 마음으로만 느낄 수 있다.”": {
+      "en": "“The best and most beautiful things in the world cannot be seen or even touched — they must be felt with the heart.”",
+      "zh": "“世界上最美好、最珍贵的东西既看不见也摸不着，只能用心去感受。”",
+      "zh-pinyin": "“世界上最美好、最珍贵的东西既看不见也摸不着，只能用心去感受。”",
+      "ja": "「世界で最も美しく大切なものは、見ることも触れることもできず、心で感じるしかない。」",
+      "es": "“Las mejores y más bellas cosas del mundo no pueden verse ni tocarse: deben sentirse con el corazón.”"
+    },
+    "신뢰·배려·품격처럼 숫자로 재기 어려운 가치가 관계와 조직을 가장 오래 지탱한다는 메시지를 전합니다.": {
+      "en": "Reminds us that hard-to-measure qualities like trust, care, and dignity sustain relationships and organizations longest.",
+      "zh": "信任、关怀与品格等难以量化的价值，才是最长久支撑关系与组织的基石。",
+      "zh-pinyin": "信任、关怀与品格等难以量化的价值，才是最长久支撑关系与组织的基石。",
+      "ja": "信頼・配慮・品格のように数字で測りにくい価値こそが、関係と組織を最も長く支えます。",
+      "es": "Recuerda que valores difíciles de medir como la confianza, el cuidado y la dignidad sostienen los vínculos más duraderos."
+    },
+    "Public Domain (Library of Congress)": {
+      "en": "Public Domain (Library of Congress)",
+      "zh": "公有领域（美国国会图书馆）",
+      "zh-pinyin": "公有领域（美国国会图书馆）",
+      "ja": "パブリックドメイン（米国議会図書館）",
+      "es": "Dominio público (Biblioteca del Congreso)"
+    },
+    "트루먼 쇼 (The Truman Show, 1998)": {
+      "en": "The Truman Show (1998)",
+      "zh": "楚门的世界 (The Truman Show, 1998)",
+      "zh-pinyin": "楚门的世界 (The Truman Show, 1998)",
+      "ja": "トゥルーマン・ショー (1998)",
+      "es": "The Truman Show (1998)"
+    },
+    "피터 위어 감독 · 짐 캐리 주연": {
+      "en": "Directed by Peter Weir · Starring Jim Carrey",
+      "zh": "彼得·威尔 执导 · 金·凯瑞 主演",
+      "zh-pinyin": "彼得·威尔 执导 · 金·凯瑞 主演",
+      "ja": "ピーター・ウィアー監督 · ジム・キャリー主演",
+      "es": "Dirigida por Peter Weir · Protagonizada por Jim Carrey"
+    },
+    "“혹시 못 만날지 모르니 미리 인사할게요. 굿 애프터눈, 굿 이브닝, 그리고 굿 나잇!”": {
+      "en": "“In case I don't see ya, good afternoon, good evening, and good night!”",
+      "zh": "“假如再也见不到你，祝你早安、午安、晚安！”",
+      "zh-pinyin": "“假如再也见不到你，祝你早安、午安、晚安！”",
+      "ja": "「もしもう会えなかったら、こんにちは、こんばんは、そしておやすみ！」",
+      "es": "“Por si no nos vemos luego: buenos días, buenas tardes y buenas noches.”"
+    },
+    "익숙한 알고리즘과 연출된 세계의 경계를 의심하고 스스로 문을 열고 걸어 나가는 용기를 상징합니다.": {
+      "en": "Symbolizes questioning the borders of curated algorithms and stepping bravely out the door on your own.",
+      "zh": "象征着质疑被算法与剧本编排的边界，并鼓起勇气亲手推门走出去。",
+      "zh-pinyin": "象征着质疑被算法与剧本编排的边界，并鼓起勇气亲手推门走出去。",
+      "ja": "慣れ親しんだアルゴリズムや演出された世界の境界を疑い、自ら扉を開けて歩き出す勇気を象徴します。",
+      "es": "Simboliza cuestionar los límites de un mundo guionizado y atreverse a cruzar la puerta por cuenta propia."
+    },
+    "Wikipedia / Paramount Pictures (Official Poster)": {
+      "en": "Wikipedia / Paramount Pictures (Official Poster)",
+      "zh": "Wikipedia / Paramount Pictures（官方海报）",
+      "zh-pinyin": "Wikipedia / Paramount Pictures（官方海报）",
+      "ja": "Wikipedia / Paramount Pictures（公式ポスター）",
+      "es": "Wikipedia / Paramount Pictures (póster oficial)"
+    },
+    "몬스터 (MONSTER)": {
+      "en": "MONSTER",
+      "zh": "怪物 (MONSTER)",
+      "zh-pinyin": "怪物 (MONSTER)",
+      "ja": "MONSTER（モンスター）",
+      "es": "MONSTER"
+    },
+    "우라사와 나오키 (Naoki Urasawa) 원작 · 쇼가쿠칸": {
+      "en": "Naoki Urasawa · Shogakukan",
+      "zh": "浦泽直树 原作 · 小学馆",
+      "zh-pinyin": "浦泽直树 原作 · 小学馆",
+      "ja": "浦沢直樹 原作 · 小学館",
+      "es": "Naoki Urasawa · Shogakukan"
+    },
+    "“사람의 목숨은 모두 평등하다. 오직 하나, 살아있는 한 누구나 다시 시작할 수 있는 무게는 같다.”": {
+      "en": "“All lives are equal. As long as you are alive, everyone carries the same chance to begin again.”",
+      "zh": "“所有生命都是平等的。只要活着，每个人重新开始的重量都一样。”",
+      "zh-pinyin": "“所有生命都是平等的。只要活着，每个人重新开始的重量都一样。”",
+      "ja": "「人の命はすべて平等だ。生きている限り、誰にでもやり直せる重みは同じだ。」",
+      "es": "“Todas las vidas son iguales. Mientras sigas vivo, todos tienen la misma oportunidad de volver a empezar.”"
+    },
+    "한 번의 의사결정이 불러온 나비효과를 끝까지 책임지고 추적하는 서사가 직업 윤리와 연결됩니다.": {
+      "en": "Links professional ethics to tracing and taking responsibility for the ripple effects of a single decision.",
+      "zh": "将一次决策引发的蝴蝶效应追究到底并承担责任，直指职业伦理核心。",
+      "zh-pinyin": "将一次决策引发的蝴蝶效应追究到底并承担责任，直指职业伦理核心。",
+      "ja": "一度の意思決定が生んだバタフライ効果に最後まで責任を持って向き合う物語が職業倫理とつながります。",
+      "es": "Conecta la ética profesional con asumir y rastrear las consecuencias de una sola decisión."
+    },
+    "Wikipedia / Shogakukan (Vol. 1 Cover)": {
+      "en": "Wikipedia / Shogakukan (Vol. 1 Cover)",
+      "zh": "Wikipedia / 小学馆（第1卷封面）",
+      "zh-pinyin": "Wikipedia / 小学馆（第1卷封面）",
+      "ja": "Wikipedia / 小学館（第1巻表紙）",
+      "es": "Wikipedia / Shogakukan (portada vol. 1)"
+    },
+    "경복궁 근정전 (景福宮 勤政殿 · 국보 제223호)": {
+      "en": "Geunjeongjeon Hall, Gyeongbokgung Palace (National Treasure No. 223)",
+      "zh": "景福宫 勤政殿（韩国国宝第223号）",
+      "zh-pinyin": "景福宫 勤政殿（韩国国宝第223号）",
+      "ja": "景福宮 勤政殿（韓国国宝第223号）",
+      "es": "Salón Geunjeongjeon, Palacio Gyeongbokgung (Tesoro Nacional n.º 223)"
+    },
+    "1395년 창건 · 1867년 중건 · 서울 종로구": {
+      "en": "Built 1395 · Rebuilt 1867 · Jongno-gu, Seoul",
+      "zh": "1395年创建 · 1867年重建 · 首尔钟路区",
+      "zh-pinyin": "1395年创建 · 1867年重建 · 首尔钟路区",
+      "ja": "1395年創建 · 1867年再建 · ソウル鍾路区",
+      "es": "Construido en 1395 · Reconstruido en 1867 · Seúl"
+    },
+    "“천하의 일은 부지런하면 다스려진다(勤政)” — 조선의 정치가 시작되던 법전(法殿).": {
+      "en": "“With diligence, all affairs under heaven are governed (Geunjeong)” — the royal throne hall where Joseon statecraft began.",
+      "zh": "“天下之事，勤则治（勤政）”——朝鲜王朝政务开启的法殿。",
+      "zh-pinyin": "“天下之事，勤则治（勤政）”——朝鲜王朝政务开启的法殿。",
+      "ja": "「天下の事は勤勉であれば治まる（勤政）」— 朝鮮の政治が始まった法殿。",
+      "es": "“Con diligencia se gobiernan los asuntos bajo el cielo (Geunjeong)”: el salón del trono donde iniciaba el gobierno Joseon."
+    },
+    "월대·품계석·드므까지 건축 구조 하나하나에 질서, 방재, 소통의 철학이 촘촘히 설계된 공간입니다.": {
+      "en": "Every element—stone terrace, rank markers, bronze water jars—encodes order, fire safety, and communication.",
+      "zh": "从月台、品阶石到防火水缸，每一处建筑细节都体现了秩序、防灾与沟通哲学。",
+      "zh-pinyin": "从月台、品阶石到防火水缸，每一处建筑细节都体现了秩序、防灾与沟通哲学。",
+      "ja": "月台・品階石・防火用水器まで、建築構造の一つひとつに秩序・防災・対話の哲学が設計されています。",
+      "es": "Cada elemento arquitectónico codifica orden, prevención de incendios y comunicación."
+    },
+    "Creative Commons (Wikimedia Commons)": {
+      "en": "Creative Commons (Wikimedia Commons)",
+      "zh": "Creative Commons (Wikimedia Commons)",
+      "zh-pinyin": "Creative Commons (Wikimedia Commons)",
+      "ja": "Creative Commons (Wikimedia Commons)",
+      "es": "Creative Commons (Wikimedia Commons)"
+    },
+    "슈톨렌 (Stollen · 독일 크리스마스 빵)": {
+      "en": "Stollen (German Christmas Bread)",
+      "zh": "史多伦 (Stollen · 德国圣诞面包)",
+      "zh-pinyin": "史多伦 (Stollen · 德国圣诞面包)",
+      "ja": "シュトレン (Stollen · ドイツのクリスマス菓子パン)",
+      "es": "Stollen (Pan navideño alemán)"
+    },
+    "14세기 드레스덴 유래 · 숙성 발효 버터 과일 빵": {
+      "en": "14th-century Dresden origin · Aged fermented butter & dried-fruit loaf",
+      "zh": "14世纪德累斯顿起源 · 熟成发酵黄油果干面包",
+      "zh-pinyin": "14世纪德累斯顿起源 · 熟成发酵黄油果干面包",
+      "ja": "14世紀ドレスデン由来 · 熟成発酵バター・ドライフルーツパン",
+      "es": "Origen en Dresde, siglo XIV · Pan fermentado de mantequilla y frutos secos"
+    },
+    "대림절부터 하루 한 조각씩 잘라 먹으며 겨울을 기다리는 시간의 빵.": {
+      "en": "A bread of time, sliced once a day through Advent while waiting for winter to deepen.",
+      "zh": "从降临节起每天切一片，在等待冬日的过程中品味的“时间面包”。",
+      "zh-pinyin": "从降临节起每天切一片，在等待冬日的过程中品味的“时间面包”。",
+      "ja": "アドベントから毎日少しずつ切り分け、冬を待ちながら味わう時間のパン。",
+      "es": "Un pan del tiempo, rebanado día a día durante el Adviento mientras avanza el invierno."
+    },
+    "설탕과 버터가 겉면을 밀봉해 시간이 갈수록 풍미가 깊어지는 ‘숙성과 인내’의 식문화입니다.": {
+      "en": "Sealed with sugar and butter so flavor deepens over time—a culinary metaphor for patience and maturation.",
+      "zh": "糖霜与黄油封住外皮，时间越久风味越醇厚，象征着熟成与耐心。",
+      "zh-pinyin": "糖霜与黄油封住外皮，时间越久风味越醇厚，象征着熟成与耐心。",
+      "ja": "砂糖とバターが表面を包み、時間が経つほど風味が深まる「熟成と忍耐」の食文化です。",
+      "es": "Sellado con azúcar y mantequilla para madurar su sabor: una metáfora culinaria de la paciencia."
+    },
+    "오늘의 옛말·어원: 오롯이": {
+      "en": "Korean Word & Etymology: Orosi (오롯이)",
+      "zh": "今日古语·词源：오롯이 (Orosi)",
+      "zh-pinyin": "今日古语·词源：오롯이 (Orosi)",
+      "ja": "今日の古語・語源：오롯이（オロシ）",
+      "es": "Etimología coreana del día: Orosi (오롯이)"
+    },
+    "순우리말 부사 · 중세국어 ‘오롯ᄒᆞ다(온전하다)’ 계열": {
+      "en": "Native Korean adverb · From Middle Korean ‘orot-hada’ (whole, intact)",
+      "zh": "固有韩语副词 · 源于中世韩语“오롯ᄒᆞ다（完整）”",
+      "zh-pinyin": "固有韩语副词 · 源于中世韩语“오롯ᄒᆞ다（完整）”",
+      "ja": "固有韓国語副詞 · 中世韓国語「오롯ᄒᆞ다（完全である）」系",
+      "es": "Adverbio nativo coreano · Del coreano medio ‘orot-hada’ (íntegro)"
+    },
+    "“모자람이나 흠이 없이 온전하고 고요하게.”": {
+      "en": "“Wholly, completely, and serenely, without lack or blemish.”",
+      "zh": "“毫无缺憾、完整而宁静地。”",
+      "zh-pinyin": "“毫无缺憾、完整而宁静地。”",
+      "ja": "「欠けや曇りなく、完全に穏やかに。」",
+      "es": "“Íntegramente, con plenitud y serenidad, sin falta ni defecto.”"
+    },
+    "쪼개지고 분산되기 쉬운 주의력을 한곳에 온전히 모으는 태도를 순우리말로 단정하게 담아냅니다.": {
+      "en": "A crisp native word for gathering fragmented attention wholly into one place.",
+      "zh": "用简练的固有词表达将易分散的注意力完全聚拢于一处的态度。",
+      "zh-pinyin": "用简练的固有词表达将易分散的注意力完全聚拢于一处的态度。",
+      "ja": "散らばりやすい注意力を一つに静かに集める姿勢を端正に表す固有語です。",
+      "es": "Expresa con precisión la actitud de reunir la atención dispersa en un solo punto."
+    },
+    "Public Domain / 국립국어원 표준국어대사전 참고": {
+      "en": "Public Domain / National Institute of Korean Language ref.",
+      "zh": "公有领域 / 参考韩国国立国语院标准词典",
+      "zh-pinyin": "公有领域 / 参考韩国国立国语院标准词典",
+      "ja": "パブリックドメイン / 国立国語院標準国語大辞典参照",
+      "es": "Dominio público / ref. Instituto Nacional de la Lengua Coreana"
+    },
+    "크리스마스 휴전 (Christmas Truce, 1914년 12월 24일 · 서부전선)": {
+      "en": "Christmas Truce (Dec 24, 1914 · Western Front)",
+      "zh": "圣诞休战 (Christmas Truce, 1914年12月24日 · 西线)",
+      "zh-pinyin": "圣诞休战 (Christmas Truce, 1914年12月24日 · 西线)",
+      "ja": "クリスマス休戦 (1914年12月24日 · 西部戦線)",
+      "es": "Tregua de Navidad (24 dic. 1914 · Frente Occidental)"
+    },
+    "제1차 세계대전 벨기에 이프르 인근 · 영국·프랑스·독일군": {
+      "en": "World War I, near Ypres, Belgium · British, French & German soldiers",
+      "zh": "一战比利时伊普尔附近 · 英法德士兵",
+      "zh-pinyin": "一战比利时伊普尔附近 · 英法德士兵",
+      "ja": "第一次世界大戦ベルギー・イーペル付近 · 英仏独軍",
+      "es": "Primera Guerra Mundial, cerca de Ypres, Bélgica · Tropas británicas, francesas y alemanas"
+    },
+    "포화가 멎은 참호 사이 무인지대에서 병사들은 캐럴을 주고받고 축구를 하며 하루의 평화를 나눴습니다.": {
+      "en": "In no-man's-land between silent trenches, soldiers exchanged carols and played football for a single day of peace.",
+      "zh": "炮火停歇后的无人地带，士兵们互相唱起圣诞歌并踢起足球，共享了一天的和平。",
+      "zh-pinyin": "炮火停歇后的无人地带，士兵们互相唱起圣诞歌并踢起足球，共享了一天的和平。",
+      "ja": "砲火が止んだ無人地帯で、兵士たちはキャロルを交わしサッカーをして一日の平和を分かち合いました。",
+      "es": "En tierra de nadie, entre trincheras en silencio, los soldados intercambiaron villancicos y jugaron al fútbol un día de paz."
+    },
+    "갈등과 진영의 논리가 가장 극단적인 순간에도 인간다움과 공감이 먼저 움직일 수 있음을 기록한 날입니다.": {
+      "en": "Records that even at the extreme of conflict, humanity and empathy can still move first.",
+      "zh": "记录了即便在冲突与阵营逻辑最极端的时刻，人性与共情仍能先行一步。",
+      "zh-pinyin": "记录了即便在冲突与阵营逻辑最极端的时刻，人性与共情仍能先行一步。",
+      "ja": "対立と陣営の論理が極限に達した瞬間にも、人間らしさと共感が先に動き得ることを記録した日です。",
+      "es": "Demuestra que incluso en el extremo del conflicto, la humanidad y la empatía pueden dar el primer paso."
+    },
+    "Public Domain (1914 Illustrated London News)": {
+      "en": "Public Domain (1914 Illustrated London News)",
+      "zh": "公有领域 (1914 Illustrated London News)",
+      "zh-pinyin": "公有领域 (1914 Illustrated London News)",
+      "ja": "パブリックドメイン (1914 Illustrated London News)",
+      "es": "Dominio público (1914 Illustrated London News)"
+    }
   },
-  "에드바르 뭉크 (Edvard Munch) · 오슬로 국립미술관 소장": {
-    "en": "Edvard Munch · National Museum, Oslo",
-    "zh": "爱德华·蒙克 · 奥斯陆国家博物馆藏",
-    "ja": "エドヴァルド・ムンク · オスロ国立美術館所蔵",
-    "es": "Edvard Munch · Museo Nacional de Oslo"
-  },
-  "“자연 전체를 관통하는 거대한 절규를 느꼈다.”": {
-    "en": "“I sensed a great scream passing through nature.”",
-    "zh": "“我感到一阵巨大的呐喊穿过自然。”",
-    "ja": "「自然全体を貫く大きな叫びを感じた。」",
-    "es": "“Sentí un gran grito atravesando la naturaleza.”"
-  },
-  "불안과 불확실성의 시대에 감정의 파동을 가장 직관적인 곡선과 색채로 번역한 표현주의 걸작입니다.": {
-    "en": "An Expressionist masterpiece translating the wave of anxiety and uncertainty into iconic curves and color.",
-    "zh": "在焦虑与不确定性的时代，将情绪波动转化为最具直觉冲击力的曲线与色彩的表现主义杰作。",
-    "ja": "不安と不確実性の時代に、感情の波を最も直観的な曲線と色彩へ昇華させた表現主義の傑作です。",
-    "es": "Obra maestra expresionista que traduce la ola de ansiedad e incertidumbre en curvas y color icónicos."
-  },
-  "Public Domain (텍스트·메타데이터 큐레이션)": {
-    "en": "Public Domain (text & metadata curation)",
-    "zh": "公有领域（文本与元数据精选）",
-    "ja": "パブリックドメイン（テキスト・メタデータ編集）",
-    "es": "Dominio público (texto y metadatos)"
-  },
-  "창조의 기둥 (Pillars of Creation, 1995)": {
-    "en": "Pillars of Creation (1995)",
-    "zh": "创生之柱 (Pillars of Creation, 1995)",
-    "ja": "創造の柱 (Pillars of Creation, 1995)",
-    "es": "Pilares de la Creación (1995)"
-  },
-  "허블 우주망원경 (NASA · ESA) · 독수리 성운 (M16)": {
-    "en": "Hubble Space Telescope (NASA · ESA) · Eagle Nebula (M16)",
-    "zh": "哈勃空间望远镜 (NASA · ESA) · 鹰状星云 (M16)",
-    "ja": "ハッブル宇宙望遠鏡 (NASA · ESA) · わし星雲 (M16)",
-    "es": "Telescopio Espacial Hubble (NASA · ESA) · Nebulosa del Águila (M16)"
-  },
-  "지구에서 약 6,500광년 떨어진 곳, 별이 새로 태어나는 차가운 가스와 먼지의 거대한 기둥.": {
-    "en": "Colossal pillars of cool gas and dust where new stars are born, roughly 6,500 light-years from Earth.",
-    "zh": "距地球约6,500光年处，孕育新恒星的低温气体与尘埃巨柱。",
-    "ja": "地球から約6,500光年、新しい星が生まれる冷たいガスと塵の巨大な柱。",
-    "es": "Columnas colosales de gas frío y polvo donde nacen nuevas estrellas, a unos 6.500 años luz de la Tierra."
-  },
-  "수십억 년 단위로 작동하는 우주의 시간 감각이 오늘의 조급한 판단을 한 걸음 뒤로 물러서게 합니다.": {
-    "en": "A cosmic timescale measured in billions of years helps step back from hasty daily judgments.",
-    "zh": "以数十亿年计的宇宙时间尺度，让人从今日急躁的判断中后退一步看全局。",
-    "ja": "数十億年単位で動く宇宙の時間感覚が、今日の性急な判断から一歩引かせてくれます。",
-    "es": "Una escala cósmica de miles de millones de años ayuda a tomar distancia frente a decisiones apresuradas."
-  },
-  "Public Domain (NASA / ESA)": {
-    "en": "Public Domain (NASA / ESA)",
-    "zh": "公有领域 (NASA / ESA)",
-    "ja": "パブリックドメイン (NASA / ESA)",
-    "es": "Dominio público (NASA / ESA)"
-  },
-  "I Wandered Lonely as a Cloud (수선화 · 퍼블릭 도메인)": {
-    "en": "I Wandered Lonely as a Cloud (Daffodils · Public Domain)",
-    "zh": "我孤独地漫游，像一朵云（水仙花 · 公有领域）",
-    "ja": "私は雲のようにひとりさまよった（水仙 · パブリックドメイン）",
-    "es": "Vagaba solo como una nube (Narcisos · Dominio público)"
-  },
-  "윌리엄 워즈워스 (William Wordsworth) · 1807년 발표": {
-    "en": "William Wordsworth · Published 1807",
-    "zh": "威廉·华兹华斯 (William Wordsworth) · 1807年发表",
-    "ja": "ウィリアム・ワーズワース · 1807年発表",
-    "es": "William Wordsworth · Publicado en 1807"
-  },
-  "“I wandered lonely as a cloud / That floats on high o'er vales and hills” — 고독한 산책 끝에 마주친 춤추는 수선화.": {
-    "en": "“I wandered lonely as a cloud / That floats on high o'er vales and hills” — dancing daffodils met at the end of a solitary walk.",
-    "zh": "“我孤独地漫游，像一朵云 / 飘浮在高高的山谷和山丘之上”——孤独散步尽头邂逅的起舞水仙。",
-    "ja": "“I wandered lonely as a cloud / That floats on high o'er vales and hills” — 孤独な散歩の先で出会った踊る水仙。",
-    "es": "“Vagaba solo como una nube / que flota en lo alto sobre valles y colinas” — narcisos danzantes hallados tras un paseo solitario."
-  },
-  "일상에서 스쳐 본 선명한 감각 기억이 훗날 지친 마음을 지탱하는 내면의 자산이 된다는 통찰을 담았습니다.": {
-    "en": "Captures how vivid everyday sensory memories become an inner reserve that sustains a weary mind later.",
-    "zh": "揭示了日常一瞥的鲜明感官记忆，日后会化作支撑疲惫心灵的内在财富。",
-    "ja": "日常でふと見た鮮やかな感覚の記憶が、後日疲れた心を支える内面の資産になるという洞察を込めています。",
-    "es": "Muestra cómo los recuerdos sensoriales cotidianos se convierten en una reserva interior que sostiene la mente."
-  },
-  "Public Domain (1807 원문)": {
-    "en": "Public Domain (1807 Original)",
-    "zh": "公有领域（1807年原文）",
-    "ja": "パブリックドメイン（1807年原文）",
-    "es": "Dominio público (original de 1807)"
-  },
-  "허블 딥 필드 관측 (Hubble Deep Field, 1995년 12월 · NASA)": {
-    "en": "Hubble Deep Field Observation (December 1995 · NASA)",
-    "zh": "哈勃深场观测 (Hubble Deep Field, 1995年12月 · NASA)",
-    "ja": "ハッブル・ディープ・フィールド観測 (1995年12月 · NASA)",
-    "es": "Observación del Campo Profundo del Hubble (diciembre de 1995 · NASA)"
-  },
-  "로버트 윌리엄스 팀 · 1995년 12월 18~28일 (10일간 연속 노출)": {
-    "en": "Robert Williams Team · Dec 18–28, 1995 (10-day continuous exposure)",
-    "zh": "罗伯特·威廉姆斯团队 · 1995年12月18–28日（连续曝光10天）",
-    "ja": "ロバート・ウィリアムズ・チーム · 1995年12月18〜28日（10日間連続露光）",
-    "es": "Equipo de Robert Williams · 18–28 dic. 1995 (exposición continua de 10 días)"
-  },
-  "아무것도 없어 보이던 밤하늘의 작은 틈을 열흘간 응시하자 약 3,000개의 은하가 모습을 드러냈습니다.": {
-    "en": "Staring for ten days at a tiny seemingly empty patch of night sky revealed roughly 3,000 galaxies.",
-    "zh": "凝视夜空中看似空无一物的小缝隙十天后，约3,000个星系显露了出来。",
-    "ja": "何もないように見えた夜空の小さな隙間を10日間見つめると、約3,000個の銀河が姿を現しました。",
-    "es": "Al observar durante diez días una pequeña zona aparentemente vacía del cielo nocturno, aparecieron unas 3.000 galaxias."
-  },
-  "‘보이지 않는다’가 ‘존재하지 않는다’를 뜻하지 않는다는 과학적 겸손과 장기 관측의 힘을 증명했습니다.": {
-    "en": "Proves scientific humility and the power of long-horizon observation: unseen does not mean nonexistent.",
-    "zh": "证明了“看不见”不等于“不存在”的科学谦逊与长期观测的力量。",
-    "ja": "「見えない」は「存在しない」を意味しないという科学的謙虚さと長期観測の力を証明しました。",
-    "es": "Demuestra la humildad científica y el poder de la observación sostenida: no visto no significa inexistente."
-  },
-  "Public Domain (NASA / STScI)": {
-    "en": "Public Domain (NASA / STScI)",
-    "zh": "公有领域 (NASA / STScI)",
-    "ja": "パブリックドメイン (NASA / STScI)",
-    "es": "Dominio público (NASA / STScI)"
-  },
-  "알베르 카뮈 (Albert Camus)": {
-    "en": "Albert Camus",
-    "zh": "阿尔贝·加缪 (Albert Camus)",
-    "ja": "アルベール・カミュ (Albert Camus)",
-    "es": "Albert Camus"
-  },
-  "프랑스 소설가 · 철학자 (1957 노벨 문학상)": {
-    "en": "French Novelist · Philosopher (1957 Nobel Prize in Literature)",
-    "zh": "法国小说家 · 哲学家（1957年诺贝尔文学奖）",
-    "ja": "フランスの小説家 · 哲学者（1957年ノーベル文学賞）",
-    "es": "Novelista y filósofo francés (Premio Nobel de Literatura 1957)"
-  },
-  "“한겨울의 한가운데서 나는 내 안에 꺾이지 않는 여름이 있다는 것을 마침내 깨달았다.”": {
-    "en": "“In the midst of winter, I found there was, within me, an invincible summer.”",
-    "zh": "“在隆冬之中，我终于发现我体内有一个不可战胜的夏天。”",
-    "ja": "「真冬のただ中で、私は自分の中に決して屈しない夏があることをついに見出した。」",
-    "es": "“En medio del invierno, aprendí por fin que había en mí un verano invencible.”"
-  },
-  "외부 환경이 가장 차가울 때에도 스스로 지켜낸 내면의 기준과 활력이 회복 탄력성의 뿌리가 됩니다.": {
-    "en": "Even in the coldest external conditions, the inner standard and vitality you protect remain the root of resilience.",
-    "zh": "即使外部环境最为寒冷，你守护住的内在标准与活力仍是韧性的根源。",
-    "ja": "外の環境が最も冷たいときにも自ら守り抜いた内面の基準と活力が、回復力の根になります。",
-    "es": "Incluso en el entorno más frío, el criterio y la vitalidad interior que proteges sostienen la resiliencia."
-  },
-  "Editorial Reference (Wikimedia Commons)": {
-    "en": "Editorial Reference (Wikimedia Commons)",
-    "zh": "编辑参考 (Wikimedia Commons)",
-    "ja": "編集参照 (Wikimedia Commons)",
-    "es": "Referencia editorial (Wikimedia Commons)"
-  },
-  "헬렌 켈러 (Helen Keller)": {
-    "en": "Helen Keller",
-    "zh": "海伦·凯勒 (Helen Keller)",
-    "ja": "ヘレン・ケラー (Helen Keller)",
-    "es": "Helen Keller"
-  },
-  "미국 작가 · 교육가 · 사회운동가 (1880~1968)": {
-    "en": "American Author · Educator · Activist (1880–1968)",
-    "zh": "美国作家 · 教育家 · 社会活动家 (1880–1968)",
-    "ja": "アメリカの作家 · 教育者 · 社会運動家 (1880–1968)",
-    "es": "Escritora, educadora y activista estadounidense (1880–1968)"
-  },
-  "“세상에서 가장 아름답고 소중한 것들은 보거나 만질 수 없고, 오직 마음으로만 느낄 수 있다.”": {
-    "en": "“The best and most beautiful things in the world cannot be seen or even touched — they must be felt with the heart.”",
-    "zh": "“世界上最美好、最珍贵的东西既看不见也摸不着，只能用心去感受。”",
-    "ja": "「世界で最も美しく大切なものは、見ることも触れることもできず、心で感じるしかない。」",
-    "es": "“Las mejores y más bellas cosas del mundo no pueden verse ni tocarse: deben sentirse con el corazón.”"
-  },
-  "신뢰·배려·품격처럼 숫자로 재기 어려운 가치가 관계와 조직을 가장 오래 지탱한다는 메시지를 전합니다.": {
-    "en": "Reminds us that hard-to-measure qualities like trust, care, and dignity sustain relationships and organizations longest.",
-    "zh": "信任、关怀与品格等难以量化的价值，才是最长久支撑关系与组织的基石。",
-    "ja": "信頼・配慮・品格のように数字で測りにくい価値こそが、関係と組織を最も長く支えます。",
-    "es": "Recuerda que valores difíciles de medir como la confianza, el cuidado y la dignidad sostienen los vínculos más duraderos."
-  },
-  "Public Domain (Library of Congress)": {
-    "en": "Public Domain (Library of Congress)",
-    "zh": "公有领域（美国国会图书馆）",
-    "ja": "パブリックドメイン（米国議会図書館）",
-    "es": "Dominio público (Biblioteca del Congreso)"
-  },
-  "트루먼 쇼 (The Truman Show, 1998)": {
-    "en": "The Truman Show (1998)",
-    "zh": "楚门的世界 (The Truman Show, 1998)",
-    "ja": "トゥルーマン・ショー (1998)",
-    "es": "The Truman Show (1998)"
-  },
-  "피터 위어 감독 · 짐 캐리 주연": {
-    "en": "Directed by Peter Weir · Starring Jim Carrey",
-    "zh": "彼得·威尔 执导 · 金·凯瑞 主演",
-    "ja": "ピーター・ウィアー監督 · ジム・キャリー主演",
-    "es": "Dirigida por Peter Weir · Protagonizada por Jim Carrey"
-  },
-  "“혹시 못 만날지 모르니 미리 인사할게요. 굿 애프터눈, 굿 이브닝, 그리고 굿 나잇!”": {
-    "en": "“In case I don't see ya, good afternoon, good evening, and good night!”",
-    "zh": "“假如再也见不到你，祝你早安、午安、晚安！”",
-    "ja": "「もしもう会えなかったら、こんにちは、こんばんは、そしておやすみ！」",
-    "es": "“Por si no nos vemos luego: buenos días, buenas tardes y buenas noches.”"
-  },
-  "익숙한 알고리즘과 연출된 세계의 경계를 의심하고 스스로 문을 열고 걸어 나가는 용기를 상징합니다.": {
-    "en": "Symbolizes questioning the borders of curated algorithms and stepping bravely out the door on your own.",
-    "zh": "象征着质疑被算法与剧本编排的边界，并鼓起勇气亲手推门走出去。",
-    "ja": "慣れ親しんだアルゴリズムや演出された世界の境界を疑い、自ら扉を開けて歩き出す勇気を象徴します。",
-    "es": "Simboliza cuestionar los límites de un mundo guionizado y atreverse a cruzar la puerta por cuenta propia."
-  },
-  "Wikipedia / Paramount Pictures (Official Poster)": {
-    "en": "Wikipedia / Paramount Pictures (Official Poster)",
-    "zh": "Wikipedia / Paramount Pictures（官方海报）",
-    "ja": "Wikipedia / Paramount Pictures（公式ポスター）",
-    "es": "Wikipedia / Paramount Pictures (póster oficial)"
-  },
-  "몬스터 (MONSTER)": {
-    "en": "MONSTER",
-    "zh": "怪物 (MONSTER)",
-    "ja": "MONSTER（モンスター）",
-    "es": "MONSTER"
-  },
-  "우라사와 나오키 (Naoki Urasawa) 원작 · 쇼가쿠칸": {
-    "en": "Naoki Urasawa · Shogakukan",
-    "zh": "浦泽直树 原作 · 小学馆",
-    "ja": "浦沢直樹 原作 · 小学館",
-    "es": "Naoki Urasawa · Shogakukan"
-  },
-  "“사람의 목숨은 모두 평등하다. 오직 하나, 살아있는 한 누구나 다시 시작할 수 있는 무게는 같다.”": {
-    "en": "“All lives are equal. As long as you are alive, everyone carries the same chance to begin again.”",
-    "zh": "“所有生命都是平等的。只要活着，每个人重新开始的重量都一样。”",
-    "ja": "「人の命はすべて平等だ。生きている限り、誰にでもやり直せる重みは同じだ。」",
-    "es": "“Todas las vidas son iguales. Mientras sigas vivo, todos tienen la misma oportunidad de volver a empezar.”"
-  },
-  "한 번의 의사결정이 불러온 나비효과를 끝까지 책임지고 추적하는 서사가 직업 윤리와 연결됩니다.": {
-    "en": "Links professional ethics to tracing and taking responsibility for the ripple effects of a single decision.",
-    "zh": "将一次决策引发的蝴蝶效应追究到底并承担责任，直指职业伦理核心。",
-    "ja": "一度の意思決定が生んだバタフライ効果に最後まで責任を持って向き合う物語が職業倫理とつながります。",
-    "es": "Conecta la ética profesional con asumir y rastrear las consecuencias de una sola decisión."
-  },
-  "Wikipedia / Shogakukan (Vol. 1 Cover)": {
-    "en": "Wikipedia / Shogakukan (Vol. 1 Cover)",
-    "zh": "Wikipedia / 小学馆（第1卷封面）",
-    "ja": "Wikipedia / 小学館（第1巻表紙）",
-    "es": "Wikipedia / Shogakukan (portada vol. 1)"
-  },
-  "경복궁 근정전 (景福宮 勤政殿 · 국보 제223호)": {
-    "en": "Geunjeongjeon Hall, Gyeongbokgung Palace (National Treasure No. 223)",
-    "zh": "景福宫 勤政殿（韩国国宝第223号）",
-    "ja": "景福宮 勤政殿（韓国国宝第223号）",
-    "es": "Salón Geunjeongjeon, Palacio Gyeongbokgung (Tesoro Nacional n.º 223)"
-  },
-  "1395년 창건 · 1867년 중건 · 서울 종로구": {
-    "en": "Built 1395 · Rebuilt 1867 · Jongno-gu, Seoul",
-    "zh": "1395年创建 · 1867年重建 · 首尔钟路区",
-    "ja": "1395年創建 · 1867年再建 · ソウル鍾路区",
-    "es": "Construido en 1395 · Reconstruido en 1867 · Seúl"
-  },
-  "“천하의 일은 부지런하면 다스려진다(勤政)” — 조선의 정치가 시작되던 법전(法殿).": {
-    "en": "“With diligence, all affairs under heaven are governed (Geunjeong)” — the royal throne hall where Joseon statecraft began.",
-    "zh": "“天下之事，勤则治（勤政）”——朝鲜王朝政务开启的法殿。",
-    "ja": "「天下の事は勤勉であれば治まる（勤政）」— 朝鮮の政治が始まった法殿。",
-    "es": "“Con diligencia se gobiernan los asuntos bajo el cielo (Geunjeong)”: el salón del trono donde iniciaba el gobierno Joseon."
-  },
-  "월대·품계석·드므까지 건축 구조 하나하나에 질서, 방재, 소통의 철학이 촘촘히 설계된 공간입니다.": {
-    "en": "Every element—stone terrace, rank markers, bronze water jars—encodes order, fire safety, and communication.",
-    "zh": "从月台、品阶石到防火水缸，每一处建筑细节都体现了秩序、防灾与沟通哲学。",
-    "ja": "月台・品階石・防火用水器まで、建築構造の一つひとつに秩序・防災・対話の哲学が設計されています。",
-    "es": "Cada elemento arquitectónico codifica orden, prevención de incendios y comunicación."
-  },
-  "Creative Commons (Wikimedia Commons)": {
-    "en": "Creative Commons (Wikimedia Commons)",
-    "zh": "Creative Commons (Wikimedia Commons)",
-    "ja": "Creative Commons (Wikimedia Commons)",
-    "es": "Creative Commons (Wikimedia Commons)"
-  },
-  "슈톨렌 (Stollen · 독일 크리스마스 빵)": {
-    "en": "Stollen (German Christmas Bread)",
-    "zh": "史多伦 (Stollen · 德国圣诞面包)",
-    "ja": "シュトレン (Stollen · ドイツのクリスマス菓子パン)",
-    "es": "Stollen (Pan navideño alemán)"
-  },
-  "14세기 드레스덴 유래 · 숙성 발효 버터 과일 빵": {
-    "en": "14th-century Dresden origin · Aged fermented butter & dried-fruit loaf",
-    "zh": "14世纪德累斯顿起源 · 熟成发酵黄油果干面包",
-    "ja": "14世紀ドレスデン由来 · 熟成発酵バター・ドライフルーツパン",
-    "es": "Origen en Dresde, siglo XIV · Pan fermentado de mantequilla y frutos secos"
-  },
-  "대림절부터 하루 한 조각씩 잘라 먹으며 겨울을 기다리는 시간의 빵.": {
-    "en": "A bread of time, sliced once a day through Advent while waiting for winter to deepen.",
-    "zh": "从降临节起每天切一片，在等待冬日的过程中品味的“时间面包”。",
-    "ja": "アドベントから毎日少しずつ切り分け、冬を待ちながら味わう時間のパン。",
-    "es": "Un pan del tiempo, rebanado día a día durante el Adviento mientras avanza el invierno."
-  },
-  "설탕과 버터가 겉면을 밀봉해 시간이 갈수록 풍미가 깊어지는 ‘숙성과 인내’의 식문화입니다.": {
-    "en": "Sealed with sugar and butter so flavor deepens over time—a culinary metaphor for patience and maturation.",
-    "zh": "糖霜与黄油封住外皮，时间越久风味越醇厚，象征着熟成与耐心。",
-    "ja": "砂糖とバターが表面を包み、時間が経つほど風味が深まる「熟成と忍耐」の食文化です。",
-    "es": "Sellado con azúcar y mantequilla para madurar su sabor: una metáfora culinaria de la paciencia."
-  },
-  "오늘의 옛말·어원: 오롯이": {
-    "en": "Korean Word & Etymology: Orosi (오롯이)",
-    "zh": "今日古语·词源：오롯이 (Orosi)",
-    "ja": "今日の古語・語源：오롯이（オロシ）",
-    "es": "Etimología coreana del día: Orosi (오롯이)"
-  },
-  "순우리말 부사 · 중세국어 ‘오롯ᄒᆞ다(온전하다)’ 계열": {
-    "en": "Native Korean adverb · From Middle Korean ‘orot-hada’ (whole, intact)",
-    "zh": "固有韩语副词 · 源于中世韩语“오롯ᄒᆞ다（完整）”",
-    "ja": "固有韓国語副詞 · 中世韓国語「오롯ᄒᆞ다（完全である）」系",
-    "es": "Adverbio nativo coreano · Del coreano medio ‘orot-hada’ (íntegro)"
-  },
-  "“모자람이나 흠이 없이 온전하고 고요하게.”": {
-    "en": "“Wholly, completely, and serenely, without lack or blemish.”",
-    "zh": "“毫无缺憾、完整而宁静地。”",
-    "ja": "「欠けや曇りなく、完全に穏やかに。」",
-    "es": "“Íntegramente, con plenitud y serenidad, sin falta ni defecto.”"
-  },
-  "쪼개지고 분산되기 쉬운 주의력을 한곳에 온전히 모으는 태도를 순우리말로 단정하게 담아냅니다.": {
-    "en": "A crisp native word for gathering fragmented attention wholly into one place.",
-    "zh": "用简练的固有词表达将易分散的注意力完全聚拢于一处的态度。",
-    "ja": "散らばりやすい注意力を一つに静かに集める姿勢を端正に表す固有語です。",
-    "es": "Expresa con precisión la actitud de reunir la atención dispersa en un solo punto."
-  },
-  "Public Domain / 국립국어원 표준국어대사전 참고": {
-    "en": "Public Domain / National Institute of Korean Language ref.",
-    "zh": "公有领域 / 参考韩国国立国语院标准词典",
-    "ja": "パブリックドメイン / 国立国語院標準国語大辞典参照",
-    "es": "Dominio público / ref. Instituto Nacional de la Lengua Coreana"
-  },
-  "크리스마스 휴전 (Christmas Truce, 1914년 12월 24일 · 서부전선)": {
-    "en": "Christmas Truce (Dec 24, 1914 · Western Front)",
-    "zh": "圣诞休战 (Christmas Truce, 1914年12月24日 · 西线)",
-    "ja": "クリスマス休戦 (1914年12月24日 · 西部戦線)",
-    "es": "Tregua de Navidad (24 dic. 1914 · Frente Occidental)"
-  },
-  "제1차 세계대전 벨기에 이프르 인근 · 영국·프랑스·독일군": {
-    "en": "World War I, near Ypres, Belgium · British, French & German soldiers",
-    "zh": "一战比利时伊普尔附近 · 英法德士兵",
-    "ja": "第一次世界大戦ベルギー・イーペル付近 · 英仏独軍",
-    "es": "Primera Guerra Mundial, cerca de Ypres, Bélgica · Tropas británicas, francesas y alemanas"
-  },
-  "포화가 멎은 참호 사이 무인지대에서 병사들은 캐럴을 주고받고 축구를 하며 하루의 평화를 나눴습니다.": {
-    "en": "In no-man's-land between silent trenches, soldiers exchanged carols and played football for a single day of peace.",
-    "zh": "炮火停歇后的无人地带，士兵们互相唱起圣诞歌并踢起足球，共享了一天的和平。",
-    "ja": "砲火が止んだ無人地帯で、兵士たちはキャロルを交わしサッカーをして一日の平和を分かち合いました。",
-    "es": "En tierra de nadie, entre trincheras en silencio, los soldados intercambiaron villancicos y jugaron al fútbol un día de paz."
-  },
-  "갈등과 진영의 논리가 가장 극단적인 순간에도 인간다움과 공감이 먼저 움직일 수 있음을 기록한 날입니다.": {
-    "en": "Records that even at the extreme of conflict, humanity and empathy can still move first.",
-    "zh": "记录了即便在冲突与阵营逻辑最极端的时刻，人性与共情仍能先行一步。",
-    "ja": "対立と陣営の論理が極限に達した瞬間にも、人間らしさと共感が先に動き得ることを記録した日です。",
-    "es": "Demuestra que incluso en el extremo del conflicto, la humanidad y la empatía pueden dar el primer paso."
-  },
-  "Public Domain (1914 Illustrated London News)": {
-    "en": "Public Domain (1914 Illustrated London News)",
-    "zh": "公有领域 (1914 Illustrated London News)",
-    "ja": "パブリックドメイン (1914 Illustrated London News)",
-    "es": "Dominio público (1914 Illustrated London News)"
-  }
+  "keepOriginal": {},
+  "literaryKept": []
 }

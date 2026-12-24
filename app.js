@@ -1,4 +1,105 @@
-/* === Phase 5.63: Curation metadata i18n template helper (zero TDZ) === */
+/* === Phase 5.83: Dynamic ISO Mon-Sun Week Rollover Helper (zero TDZ, UTC-safe) === */
+function getIsoWeekRange567_(dateStr) {
+  var fallback = (typeof window !== 'undefined' && typeof window.getKstToday481_ === 'function')
+    ? window.getKstToday481_()
+    : new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  var raw = (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr).trim())) ? String(dateStr).trim() : fallback;
+  var p = raw.split('-');
+  var y = parseInt(p[0], 10);
+  var m = parseInt(p[1], 10);
+  var d = parseInt(p[2], 10);
+  var dt = new Date(Date.UTC(y, m - 1, d));
+  // Guard invalid dates
+  if (!isFinite(dt.getTime())) {
+    dt = new Date(Date.now() + 9 * 3600 * 1000);
+    dt = new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate()));
+  }
+  var dow = dt.getUTCDay(); // 0=Sun..6=Sat
+  var diffToMon = dow === 0 ? -6 : (1 - dow);
+  var mon = new Date(dt.getTime() + diffToMon * 86400000);
+  var sun = new Date(mon.getTime() + 6 * 86400000);
+  var prevMon = new Date(mon.getTime() - 7 * 86400000);
+  var prevSun = new Date(mon.getTime() - 1 * 86400000);
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var iso = function (x) { return x.getUTCFullYear() + '-' + pad(x.getUTCMonth() + 1) + '-' + pad(x.getUTCDate()); };
+  var md = function (x) { return pad(x.getUTCMonth() + 1) + '/' + pad(x.getUTCDate()); };
+  var start = iso(mon);
+  var end = iso(sun);
+  var prevStart = iso(prevMon);
+  var prevEnd = iso(prevSun);
+  var shortRangeKo = md(mon) + '(월)~' + md(sun) + '(일)';
+  var fullRangeKo = start + '(월)~' + md(sun) + '(일)';
+  var compactRange = md(mon) + '~' + md(sun);
+  var prevCompactRange = md(prevMon) + '~' + md(prevSun);
+  return {
+    inputDate: iso(dt),
+    start: start,
+    end: end,
+    prevStart: prevStart,
+    prevEnd: prevEnd,
+    monMd: md(mon),
+    sunMd: md(sun),
+    shortRangeKo: shortRangeKo,
+    fullRangeKo: fullRangeKo,
+    compactRange: compactRange,
+    prevCompactRange: prevCompactRange,
+    labelKo: '주간 ' + shortRangeKo
+  };
+}
+
+function formatRegionWeeklyHeader567_(dateStr, count, lang) {
+  var w = getIsoWeekRange567_(dateStr);
+  var n = Number(count || 0);
+  var l = String(lang || 'ko').toLowerCase();
+  if (l === 'en') {
+    return 'Weekly ' + w.monMd + '(Mon)–' + w.sunMd + '(Sun) Population (Nov 2026) ↔ Article Links (' + n + ')';
+  }
+  if (l === 'zh') {
+    return '每周 ' + w.monMd + '(周一)~' + w.sunMd + '(周日) 人口(2026年11月) ↔ 文章关联 (' + n + '条)';
+  }
+  if (l === 'zh-pinyin') {
+    return 'Měizhōu ' + w.monMd + '(Zhōuyī)~' + w.sunMd + '(Zhōurì) Rénkǒu(2026-11) ↔ Wénzhāng (' + n + ')';
+  }
+  if (l === 'ja') {
+    return '週間 ' + w.monMd + '(月)~' + w.sunMd + '(日) 人口(2026年11月) ↔ 記事連携 (' + n + '件)';
+  }
+  if (l === 'es') {
+    return 'Semanal ' + w.monMd + '(Lun)–' + w.sunMd + '(Dom) Población (nov. 2026) ↔ Artículos (' + n + ')';
+  }
+  return '주간 ' + w.shortRangeKo + ' 인구(2026년 11월) ↔ 기사 연결 (' + n + '건)';
+}
+
+function formatRegionPrevRefLabel567_(prevCompactRange, count, lang) {
+  var n = Number(count || 0);
+  var l = String(lang || 'ko').toLowerCase();
+  if (l === 'en') return 'Previous Week Reference (' + prevCompactRange + ') · ' + n + ' items';
+  if (l === 'zh') return '上周参考 (' + prevCompactRange + ') · ' + n + '条';
+  if (l === 'zh-pinyin') return 'Shàngzhōu cānkǎo (' + prevCompactRange + ') · ' + n;
+  if (l === 'ja') return '前週参考 (' + prevCompactRange + ') · ' + n + '件';
+  if (l === 'es') return 'Referencia semana anterior (' + prevCompactRange + ') · ' + n;
+  return '이전 주 참고 (' + prevCompactRange + ') · ' + n + '건';
+}
+
+/* === Phase 5.83: Honest Weather Automation Status Badge (30m trigger, zero fake '정상') === */
+function getWeatherAutoBadge566_(rawTs, nowMs) {
+  var ts = String(rawTs || '').trim();
+  if (!ts) {
+    try {
+      ts = String((typeof localStorage !== 'undefined' && (localStorage.getItem('pkos_last_wx_sync_566') || localStorage.getItem('pkos_weather_ts_484'))) || '').trim();
+    } catch (_) { ts = ''; }
+  }
+  if (!ts) return '30분 주기 · 확인 대기 (syncWeatherHourly463_)';
+  var parsed = Date.parse(ts);
+  if (!isFinite(parsed)) return '30분 주기 · 오프라인/형식 오류 (syncWeatherHourly463_)';
+  var ageMin = Math.max(0, Math.round(((nowMs || Date.now()) - parsed) / 60000));
+  var kst = new Date(parsed + 9 * 3600 * 1000);
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var kstLabel = pad(kst.getUTCHours()) + ':' + pad(kst.getUTCMinutes()) + ' KST';
+  var status = ageMin <= 45 ? '정상' : (ageMin <= 180 ? '지연(' + ageMin + '분)' : '갱신 필요');
+  return '30분 주기 · ' + status + ' · ' + kstLabel + ' (syncWeatherHourly463_)';
+}
+
+/* === Phase 5.83: Curation metadata i18n template helper (zero TDZ) === */
 function applyCurationMetaI18n563_(raw, lang) {
   var s = String(raw || '');
   if (!s || !lang || lang === 'ko') return s;
@@ -36,7 +137,7 @@ function applyCurationMetaI18n563_(raw, lang) {
   return s;
 }
 
-/* === Phase 5.63 HOTFIX: Hoisted top-level constants (zero TDZ crash during boot) === */
+/* === Phase 5.83 HOTFIX: Hoisted top-level constants (zero TDZ crash during boot) === */
 var PKOS_TOPIC_UNSPLASH_554_ = {
   finance: [
     'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=640&q=80',
@@ -118,7 +219,7 @@ var PKOS_OFFICIAL_DBS_558_ = [
   '금융감독원 및 글로벌 SEC EDGAR'
 ];
 var PKOS_FORBIDDEN_WORDS_558_ = ['깊이', '아낌없이', '단순히', '뜨거운', '세심하게', '중대한'];
-/* === End Phase 5.63 hoisted block === */
+/* === End Phase 5.83 hoisted block === */
 
 /* === Phase 5.48: Unified Web App URL Resolver (APPS_SCRIPT_WEBAPP_URL / WEB_APP_URL / webAppUrl + localStorage) === */
 function resolveWebAppUrl_() {
@@ -1445,7 +1546,7 @@ if (typeof window !== 'undefined') {
       <section class="subcard stack-sm" id="dailyGrammarSection418" style="margin-top:8px;">
         <div class="row-between" style="flex-wrap:wrap;gap:6px;">
           <div class="row-wrap" style="gap:6px;">
-            <span class="badge badge-dark">Phase 5.63 · 신규</span>
+            <span class="badge badge-dark">Phase 5.88 · 신규</span>
             <strong style="font-size:14.5px;color:var(--text-ink);">오늘의 기사 기초 문법 (${esc(d)} · 영·일·중·불·러 5개국어)</strong>
           </div>
           <span class="meta">그날 기사를 소재로 하루 1포인트 핵심 문법</span>
@@ -2966,7 +3067,7 @@ if (typeof window !== 'undefined') {
     const [y, m] = raw.split('-').map(Number);
     return `${prefix || '월간'} · ${y}년 ${m}월`;
   }
-  const WEEK_LABEL_DEC = formatWeeklyRangeLabel(PKOS_REF_DATE, '주간'); // dynamic weekly range
+  const WEEK_LABEL_DEC = getIsoWeekRange567_(PKOS_REF_DATE).labelKo; // dynamic ISO Mon-Sun weekly range
   const MONTH_LABEL_DEC = formatMonthlyLabel(PKOS_REF_DATE, '월간');    // 월간 · 2026년 12월
   const POP_STAT_MONTH_LABEL = '2026년 11월';
 
@@ -4977,7 +5078,7 @@ if (typeof window !== 'undefined') {
                 <span class="badge badge-gray">${esc(w.sourceLabel)}</span>
               </div>
               ${(() => {
-                const _curL563 = (typeof state !== 'undefined' && state && state.uiLang) ? String(state.uiLang) : 'ko';
+                const _curL563 = (typeof window !== 'undefined' && window.__PKOS_CURRENT_LANG_565) ? String(window.__PKOS_CURRENT_LANG_565) : ((typeof document !== 'undefined' && document.documentElement && document.documentElement.getAttribute('data-lang')) || 'ko');
                 const _ci563 = (w.i18n && (w.i18n[_curL563] || (_curL563 === 'zh-pinyin' && w.i18n.zh))) || null;
                 const _cTitle563 = (_ci563 && _ci563.title) ? _ci563.title : applyCurationMetaI18n563_(w.title, _curL563);
                 const _cMeta563 = (_ci563 && _ci563.meta) ? _ci563.meta : applyCurationMetaI18n563_(w.meta, _curL563);
@@ -4992,7 +5093,7 @@ if (typeof window !== 'undefined') {
               })()}
               ${(() => {
                 const sm = CURATION_SOURCE_META_359[w.kindKey] || { db: 'Wikimedia Commons', license: 'CC0 / PD', url: 'https://commons.wikimedia.org/', altUrl: '' };
-                const _licL563 = (typeof state !== 'undefined' && state && state.uiLang) ? String(state.uiLang) : 'ko'; const licText = ((w.i18n && w.i18n[_licL563] && w.i18n[_licL563].license) || applyCurationMetaI18n563_(w.license || sm.license, _licL563));
+                const _licL563 = (typeof window !== 'undefined' && window.__PKOS_CURRENT_LANG_565) ? String(window.__PKOS_CURRENT_LANG_565) : ((typeof document !== 'undefined' && document.documentElement && document.documentElement.getAttribute('data-lang')) || 'ko'); const licText = ((w.i18n && w.i18n[_licL563] && w.i18n[_licL563].license) || applyCurationMetaI18n563_(w.license || sm.license, _licL563));
                 return `<div class="dc-license-footer-359">
                   <span class="dc-lic-badge-359" title="라이선스 및 오픈 DB 메타">${esc(licText)}</span>
                   <a href="${esc(sm.url)}" target="_blank" rel="noopener noreferrer" class="dc-db-link-359">${esc(sm.db)} ↗</a>
@@ -6383,7 +6484,7 @@ if (typeof window !== 'undefined') {
           <select id="filterNewsPeriod" class="select" aria-label="아카이브 기간 선택">
             <option value="all" ${pScope === 'all' ? 'selected' : ''}>전체 기간 (${allArts.length}건)</option>
             <option value="daily" ${pScope === 'daily' ? 'selected' : ''}>일일 (${esc(state.selectedDate || new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10))})</option>
-            <option value="weekly" ${pScope === 'weekly' ? 'selected' : ''}>주간 (12/14~12/20)</option>
+            <option value="weekly" ${pScope === 'weekly' ? 'selected' : ''}>주간 (${getIsoWeekRange567_(state.selectedDate).compactRange})</option>
             <option value="monthly" ${pScope === 'monthly' ? 'selected' : ''}>월간 (2026년 12월)</option>
             <option value="q4" ${pScope === 'q4' ? 'selected' : ''}>분기 (2026 Q4)</option>
           </select>
@@ -6439,7 +6540,7 @@ if (typeof window !== 'undefined') {
         artId: it.id
       }));
     } else if (activeMode === 'weekly') {
-      heading = `주간 메가트렌드 A→B→C 묶음 (12/14 월~12/20 일)`;
+      heading = `주간 메가트렌드 A→B→C 묶음 (${getIsoWeekRange567_(state.selectedDate).shortRangeKo})`;
       subtitle = `이번 주간 누적 ${arts.length}건을 관통하는 교차 흐름(유통/럭셔리·AI·에너지·인구) 묶음입니다.`;
       const themes = [
         { tag: '주간 · 글로벌 패션/유통', kw: ['Inditex', 'LVMH', 'Kering', 'Gucci', '신세계', 'Fast Retailing'] },
@@ -6750,7 +6851,7 @@ if (typeof window !== 'undefined') {
         <div class="row-between">
           <div>
             ${cadenceBadge("daily")} ${cadenceBadge("weekly")} ${cadenceBadge("monthly")}
-        <h1 class="h2">시장 흐름 · 동향 리포트 (주간 12/14(월)~12/20(일) · 2026년 12월)</h1>
+        <h1 class="h2">시장 흐름 · 동향 리포트 (${getIsoWeekRange567_(state.selectedDate).labelKo} · 2026년 12월)</h1>
             <p class="meta">단순 키워드 개수가 아니라, 수신된 Gmail 브리핑 16통(원문 표기 744건, 대표 121건)을 바탕으로 국내외 시장 흐름과 분야 간 공통 방향성을 서술형으로 종합했습니다.</p>
           </div>
           <div class="seg-group">
@@ -7034,10 +7135,10 @@ if (typeof window !== 'undefined') {
       ${_opHeroHtml}
       <section class="card stack-sm">
         <div class="row-between" style="flex-wrap:wrap;gap:8px;">
-          ${cadenceBadge(cad === 'monthly' ? 'monthly' : (cad === 'daily' ? 'daily' : 'weekly'), cad === 'monthly' ? '2026년 12월 심층 10선' : (cad === 'daily' ? selDate + ' 일일 1선' : '12/14(월)~12/20(일) 10선'))}
+          ${cadenceBadge(cad === 'monthly' ? 'monthly' : (cad === 'daily' ? 'daily' : 'weekly'), cad === 'monthly' ? '2026년 12월 심층 10선' : (cad === 'daily' ? selDate + ' 일일 1선' : (getIsoWeekRange567_(selDate).shortRangeKo + ' 10선')))}
           <div class="row" style="gap:6px;flex-wrap:wrap;">
             <button type="button" class="btn btn-sm ${cad === 'daily' ? 'btn-primary' : ''}" data-op-cadence="daily">일일 1선 · ${esc(selDate.slice(5))}</button>
-            <button type="button" class="btn btn-sm ${cad === 'weekly' ? 'btn-primary' : ''}" data-op-cadence="weekly">주간 10선 · 12/14~12/20</button>
+            <button type="button" class="btn btn-sm ${cad === 'weekly' ? 'btn-primary' : ''}" data-op-cadence="weekly">주간 10선 · ${getIsoWeekRange567_(selDate).compactRange}</button>
             <button type="button" class="btn btn-sm ${cad === 'monthly' ? 'btn-primary' : ''}" data-op-cadence="monthly">월간 10선 · 2026년 12월</button>
           </div>
         </div>
@@ -7083,14 +7184,14 @@ if (typeof window !== 'undefined') {
       ${_hiHeroHtml}
       <section class="card stack-sm">
         <div class="row-between" style="flex-wrap:wrap;gap:8px;">
-          ${cadenceBadge(isMonthly ? 'monthly' : 'weekly', isMonthly ? '2026년 12월 심층 아카이브' : '12/14(월)~12/20(일) 사건·맥락')}
+          ${cadenceBadge(isMonthly ? 'monthly' : 'weekly', isMonthly ? '2026년 12월 심층 아카이브' : (getIsoWeekRange567_(selHistDate).shortRangeKo + ' 사건·맥락'))}
           <div class="row" style="gap:6px;">
             <button type="button" class="btn btn-sm ${state.historyCadence === 'daily' ? 'btn-primary' : ''}" data-hist-cadence="daily">일일 맥락 (12/15~12/22 · 8건)</button>
             <button type="button" class="btn btn-sm ${(!isMonthly && state.historyCadence !== 'daily') ? 'btn-primary' : ''}" data-hist-cadence="weekly">${esc(WEEK_LABEL_DEC)}</button>
             <button type="button" class="btn btn-sm ${isMonthly ? 'btn-primary' : ''}" data-hist-cadence="monthly">${esc(MONTH_LABEL_DEC)} (심층)</button>
           </div>
         </div>
-        <h1 class="h2">${isMonthly ? '역사·맥락 · 2026년 12월 장기 문명·제도 심층 종합' : '역사적 맥락(나비효과) · 주간 12/14(월)~12/20(일) 사건 연계'}</h1>
+        <h1 class="h2">${isMonthly ? '역사·맥락 · 2026년 12월 장기 문명·제도 심층 종합' : ('역사적 맥락(나비효과) · ' + getIsoWeekRange567_(selHistDate).labelKo + ' 사건 연계')}</h1>
         <p class="meta">${isMonthly
           ? '개별 기사를 넘어 수십~수백 년의 장기 제도·과학혁명·지리·신뢰 서사의 거시 순환을 국내외 역사 명저와 함께 조망합니다.'
           : '12/15~12/20 주요 뉴스가 어떤 역사적 사건 위에서 반복·변형되는지 인과와 추론을 분리하고 참고 역사 저서와 함께 정리했습니다.'}</p>
@@ -7393,7 +7494,7 @@ if (typeof window !== 'undefined') {
       return `<section class="card stack-sm" data-map-curriculum-mode="weekly">
         <div class="row-between" style="flex-wrap:wrap;gap:6px;">
           <div>
-            <span class="badge badge-green">주간 커리큘럼 · 12/14(월)~12/20(일)</span>
+            <span class="badge badge-green">주간 커리큘럼 · ${getIsoWeekRange567_(selDate).shortRangeKo}</span>
             <h2 class="h2" style="margin-top:6px;">이번 주 흐름 맞춤 도서 3권</h2>
           </div>
           <span class="badge badge-mint">주간 기사 ${scope.arts.length}건 연계</span>
@@ -11087,7 +11188,7 @@ if (typeof window !== 'undefined') {
     }
     if (mode === 'weekly') {
       return {
-        badge: '주간 모드 · 2026-12-14(월)~12-20(일)',
+        badge: '주간 모드 · ' + getIsoWeekRange567_(state.selectedDate).fullRangeKo,
         title: '표현력 훈련실 — 주간 7일 핵심 흐름 종합 브리핑',
         focus: '주간 메가트렌드 연결 말하기',
         prompt: `이번 주(${scope.label}) 수집된 ${pool.length}건 중 서로 다른 산업 기사 2건을 묶어 공통 동인과 차이점을 1분 스피치로 설명해 보세요.`,
@@ -11850,12 +11951,12 @@ if (typeof window !== 'undefined') {
     const headerBar = `
       <div class="row-between" style="flex-wrap:wrap;gap:8px;">
         <div>
-          <span class="badge badge-dark" data-pkos-ver-badge="530">v${window.PKOS_VERSION || '5.32'} · 일일 150장 / 주간 250장 (영어 +100 확장 · 12개 팟캐스트 연동)</span>
-          <h2 class="h2" style="margin-top:4px;">플래시카드 학습 덱 · ${mode === 'daily' ? esc(selDate) : (mode === 'weekly' ? '주간 12/14(월)~12/20(일) · 250장 확장 (영어 +100)' : '월간 2026년 12월 마스터')}</h2>
+          <span class="badge badge-dark" data-pkos-ver-badge="530">v${window.PKOS_VERSION || '5.32'} · 일일 150장 / 주간 250장 (영어 +100 확장 · 14개 팟캐스트 연동)</span>
+          <h2 class="h2" style="margin-top:4px;">플래시카드 학습 덱 · ${mode === 'daily' ? esc(selDate) : (mode === 'weekly' ? (getIsoWeekRange567_(selDate).labelKo + ' · 250장 확장 (영어 +100)') : '월간 2026년 12월 마스터')}</h2>
         </div>
         <div class="row" style="gap:5px;flex-wrap:wrap;">
           <button type="button" class="btn btn-sm ${mode === 'daily' ? 'btn-primary' : ''}" data-fc-period="daily">일일 (${esc(selDate.slice(5))})</button>
-          <button type="button" class="btn btn-sm ${mode === 'weekly' ? 'btn-primary' : ''}" data-fc-period="weekly">주간 12/14(월)~12/20(일)</button>
+          <button type="button" class="btn btn-sm ${mode === 'weekly' ? 'btn-primary' : ''}" data-fc-period="weekly">${getIsoWeekRange567_(selDate).labelKo}</button>
           <button type="button" class="btn btn-sm ${mode === 'monthly' ? 'btn-primary' : ''}" data-fc-period="monthly">월간 2026년 12월</button>
         </div>
       </div>
@@ -14729,29 +14830,12 @@ if (typeof window !== 'undefined') {
     });
     const maxPop = Math.max(...REGIONS_17_DATA.map(r => r.pop));
     const zones = ['all', '수도권', '영남권', '충청권', '호남·제주권', '강원권'];
-    return `<div class="stack fade-in">
-      <section class="card stack-sm">
-        <div class="row-between" style="flex-wrap:wrap;gap:8px;">
-          <span class="badge badge-green">Phase 3.22 · 지역·인구 ↔ 실제 기사 연결</span>
-          <div class="row" style="gap:6px;">
-            <button type="button" class="btn btn-sm ${!isMonthly ? 'btn-primary' : ''}" data-reg-cadence="weekly">${esc(WEEK_LABEL_DEC)}</button>
-            <button type="button" class="btn btn-sm ${isMonthly ? 'btn-primary' : ''}" data-reg-cadence="monthly">${esc(MONTH_LABEL_DEC)} (심층)</button>
-          </div>
-        </div>
-        <h1 class="h2">${isMonthly ? '지역·인구 · 월간(2026년 12월 종합 · 통계 기준 2026년 11월) 구조 심층' : '국내 시도별 인구(2026년 11월 통계) ↔ 주간 12/14(월)~12/20(일) 기사 연결'}</h1>
-        <p class="p">전국 총인구 <strong>51,064,455명</strong> · 24,521,268세대 (세대당 2.08명, 행정안전부 2026년 11월 16개 행 공식 표 기준 · <strong>전남광주통합특별시 3,151,534명</strong> 통합 집계). ${isMonthly ? '수도권 초집중·고령화·체류형 관광·청년 이동의 4대 장기 구조를 다르게 해석해 보기와 함께 조망합니다.' : '공식 인구 수치와 이번 주 실제 보도된 지역·산업·고용 기사를 직접 연결했습니다.'}</p>
-      </section>
-
-      ${renderPopOpenDb498_()}
-
-      ${!isMonthly ? `
-      <section class="card stack-sm">
-        <div class="row-between" style="flex-wrap:wrap;gap:6px;">
-          <h2 class="h3">주간 12/14(월)~12/20(일) 인구(2026년 11월) ↔ 기사 연결 (${REGION_WEEKLY_LINKS.length}건)</h2>
-          <span class="meta">출처 구분: <span class="verify-tag tag-fact">FACT</span><span class="verify-tag tag-interp">INTERPRETATION</span><span class="verify-tag tag-infer">INFERENCE</span></span>
-        </div>
-        <div class="stack-sm">
-          ${REGION_WEEKLY_LINKS.map(item => `<article class="region-link-card stack-sm" style="gap:6px;">
+    const regEdDate = (state && state.selectedDate) || (typeof PKOS_REF_DATE !== 'undefined' ? PKOS_REF_DATE : '2026-12-24');
+    const regWk = getIsoWeekRange567_(regEdDate);
+    const regLang = String(window.__PKOS_CURRENT_LANG_565 || (typeof currentLang !== 'undefined' ? currentLang : 'ko') || 'ko').toLowerCase();
+    const regCurLinks = REGION_WEEKLY_LINKS.filter(it => it && it.articleDate >= regWk.start && it.articleDate <= regWk.end);
+    const regPrevLinks = REGION_WEEKLY_LINKS.filter(it => it && it.articleDate >= regWk.prevStart && it.articleDate <= regWk.prevEnd);
+    const renderRegLinkCard567_ = item => `<article class="region-link-card stack-sm" style="gap:6px;">
             <div class="row-between" style="flex-wrap:wrap;gap:6px;">
               <div class="row" style="gap:6px;flex-wrap:wrap;">
                 <span class="badge badge-mint">${esc(item.zone)}</span>
@@ -14770,8 +14854,41 @@ if (typeof window !== 'undefined') {
                 ${item.altArticleId ? `<button type="button" class="btn btn-sm" data-open-detail="${esc(item.altArticleId)}">추가 기사 →</button>` : ''}
               </div>
             </div>
-          </article>`).join('')}
+          </article>`;
+    return `<div class="stack fade-in">
+      <section class="card stack-sm">
+        <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+          <span class="badge badge-green">Phase 3.22 · 지역·인구 ↔ 실제 기사 연결</span>
+          <div class="row" style="gap:6px;">
+            <button type="button" class="btn btn-sm ${!isMonthly ? 'btn-primary' : ''}" data-reg-cadence="weekly">${esc(WEEK_LABEL_DEC)}</button>
+            <button type="button" class="btn btn-sm ${isMonthly ? 'btn-primary' : ''}" data-reg-cadence="monthly">${esc(MONTH_LABEL_DEC)} (심층)</button>
+          </div>
         </div>
+        <h1 class="h2">${isMonthly ? '지역·인구 · 월간(2026년 12월 종합 · 통계 기준 2026년 11월) 구조 심층' : (regLang === 'en' ? `Regional Population (Nov 2026) ↔ Weekly ${regWk.monMd}(Mon)–${regWk.sunMd}(Sun) Links` : `국내 시도별 인구(2026년 11월 통계) ↔ ${regWk.labelKo} 기사 연결`)}</h1>
+        <p class="p">전국 총인구 <strong>51,064,455명</strong> · 24,521,268세대 (세대당 2.08명, 행정안전부 2026년 11월 16개 행 공식 표 기준 · <strong>전남광주통합특별시 3,151,534명</strong> 통합 집계). ${isMonthly ? '수도권 초집중·고령화·체류형 관광·청년 이동의 4대 장기 구조를 다르게 해석해 보기와 함께 조망합니다.' : '공식 인구 수치와 이번 주 실제 보도된 지역·산업·고용 기사를 직접 연결했습니다.'}</p>
+      </section>
+
+      ${renderPopOpenDb498_()}
+
+      ${!isMonthly ? `
+      <section class="card stack-sm" data-iso-week="${esc(regWk.start)}..${esc(regWk.end)}">
+        <div class="row-between" style="flex-wrap:wrap;gap:6px;">
+          <h2 class="h3">${esc(formatRegionWeeklyHeader567_(regEdDate, regCurLinks.length, regLang))}</h2>
+          <span class="meta">출처 구분: <span class="verify-tag tag-fact">FACT</span><span class="verify-tag tag-interp">INTERPRETATION</span><span class="verify-tag tag-infer">INFERENCE</span></span>
+        </div>
+        ${regCurLinks.length > 0
+          ? `<div class="stack-sm">${regCurLinks.map(renderRegLinkCard567_).join('')}</div>`
+          : `<div class="subcard" style="font-size:13px;color:var(--text-muted,#6f6257);">${regLang === 'en'
+              ? `No regional articles verified strictly within ${esc(regWk.start)}–${esc(regWk.end)} yet. Previous week (${esc(regWk.prevCompactRange)}) links are separated below so dates are never mixed.`
+              : `선택 주간(${esc(regWk.start)}~${esc(regWk.end)})에 확정 연결된 지역·인구 기사는 현재 0건입니다. 날짜 혼동을 막기 위해 지난주(${esc(regWk.prevCompactRange)}) 자료는 아래에 별도 참고 섹션으로 분리했습니다.`}</div>`
+        }
+        ${regCurLinks.length < 8 && regPrevLinks.length > 0 ? `
+        <details class="subcard stack-sm" style="margin-top:6px;gap:8px;" ${regCurLinks.length === 0 ? 'open' : ''}>
+          <summary style="cursor:pointer;font-weight:700;font-size:13px;">${esc(formatRegionPrevRefLabel567_(regWk.prevCompactRange, regPrevLinks.length, regLang))}</summary>
+          <div class="stack-sm" style="margin-top:8px;">
+            ${regPrevLinks.map(renderRegLinkCard567_).join('')}
+          </div>
+        </details>` : ''}
       </section>
       ` : `
       <section class="stack-sm">
@@ -20047,7 +20164,7 @@ function viewCrossIndustry() {
       <p class="p" style="max-width:560px;margin:0 auto;color:var(--text-sub);">다른 날짜·기간(예: 12월 기사)이 잘못 섞여 보이지 않도록 차단했습니다. <strong>분기 권장 트랙:</strong> ${esc(tr.theme)} — ${esc(tr.goal)}</p>
       <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px;">
         <button type="button" class="btn btn-sm btn-primary" data-gpb-mode="q4">4분기(Q4 · 219건) 보기</button>
-        <button type="button" class="btn btn-sm" data-gpb-mode="weekly">주간(12/14~12/20 · 219건)</button>
+        <button type="button" class="btn btn-sm" data-gpb-mode="weekly">주간(${getIsoWeekRange567_(state.selectedDate).compactRange})</button>
         <button type="button" class="btn btn-sm" data-nav="map">지식 지도 분기 트랙 →</button>
       </div>
     </section>`;
@@ -20101,7 +20218,7 @@ function viewCrossIndustry() {
         wikilinkTag: 'daily-brief',
       },
       weekly: {
-        badge: `주간 종합 · 12/14(월)~12/20(일)`,
+        badge: `주간 종합 · ${getIsoWeekRange567_(state.selectedDate).shortRangeKo}`,
         scopeDesc: `한 주간 수집 기사 총 ${arts.length}건(${dateSet.size}일치) 종합 패턴 반영`,
         lens: `주간 반복 산업·기업 시그널과 주간 추세 변화 중심의 종합 전략안`,
         noteId: '2026-W51',
@@ -20254,7 +20371,7 @@ function viewCrossIndustry() {
     return `<section class="card tools-dynamic-card" id="toolsDynamicBlock" data-tools-tab="${esc(tabId)}" data-tools-mode="${esc(info.mode)}" data-tools-date="${esc(info.selDate)}" aria-label="${esc(title)}">
       <div class="row-between" style="flex-wrap:wrap;gap:8px;align-items:center;">
         <div>
-          <span class="badge badge-green">기간 연동 동적 생성 · Phase 5.63</span>
+          <span class="badge badge-green">기간 연동 동적 생성 · Phase 5.88</span>
           <h2 class="h2" style="margin-top:4px;">${esc(title)}</h2>
           <p class="meta">${esc(info.meta.scopeDesc)} · ${esc(info.meta.lens)}</p>
         </div>
@@ -20394,7 +20511,7 @@ function viewCrossIndustry() {
         <button type="button" class="sc-close-btn" id="scCollapseBtn" aria-label="공부 가이드 접기">접기</button>
       </div>
       ${navBar}
-      <div class="sc-i18n-note-424" data-i18n-coach="1"><strong>🌐 Phase 5.43 · 12/24 검증 22건·영구 자동 큐레이션 &amp; 전일 10:30~당일 10:29:59 KST 롤링 발행일:</strong> OPIc 4개국어·언어 학습실·라이브 팟캐스트 12채널·유튜브 스크립트 풀 연동 <strong>예문 1:1 한국어 해석(ex1Ko/ex2Ko/ex3Ko)</strong> 학습 흐름 연동 + <strong>전일 10:30 ~ 당일 10:29:59 KST 롤링 발행일 기준</strong> 즉시 활성화 및 라이브 누적.</div>
+      <div class="sc-i18n-note-424" data-i18n-coach="1"><strong>🌐 Phase 5.88 · 12/24 검증 22건·영구 자동 큐레이션 &amp; 전일 10:30~당일 10:29:59 KST 롤링 발행일:</strong> OPIc 4개국어·언어 학습실·라이브 팟캐스트 14채널·유튜브 스크립트 풀 연동 <strong>예문 1:1 한국어 해석(ex1Ko/ex2Ko/ex3Ko)</strong> 학습 흐름 연동 + <strong>전일 10:30 ~ 당일 10:29:59 KST 롤링 발행일 기준</strong> 즉시 활성화 및 라이브 누적.</div>
       <div class="sc-block sc-principle-box">
         <div class="sc-section-badge">① 왜 · 무엇을 (핵심 원리)</div>
         ${principleHtml}
@@ -20595,10 +20712,26 @@ function viewCrossIndustry() {
   }
 
   function render() {
+    if (typeof window !== 'undefined' && state && state.selectedDate) {
+      window.__PKOS_SELECTED_DATE_568__ = String(state.selectedDate).slice(0, 10);
+    }
+    const _mainGuard568 = document.getElementById('appMain');
+    const _activePrim568 = (typeof window !== 'undefined' && window.__PKOS_ACTIVE_PRIMARY_TAB_568__) || (_mainGuard568 && _mainGuard568.getAttribute('data-active-tab')) || '';
+    if (/^opic(4|_en|_zh|_ja|_es)$/.test(String(_activePrim568))) {
+      // Phase 5.83 IRONCLAD GUARD: NEVER overwrite OPIc 4-lang view with books/weather/home during background or date re-renders!
+      if (typeof window.__PKOS_RENDER_OPIC_LANG_475__ === 'function') {
+        try { window.__PKOS_RENDER_OPIC_LANG_475__(_activePrim568 === 'opic4' ? 'opic_en' : _activePrim568); } catch (_e) {}
+      }
+      if (typeof forceShowOnlyOpicPanel554_ === 'function') {
+        try { forceShowOnlyOpicPanel554_(_activePrim568 === 'opic4' ? 'opic_en' : _activePrim568); } catch (_e) {}
+      }
+      return;
+    }
     if (typeof applyPhase375Enrichments === "function") applyPhase375Enrichments();
     syncShell();
     const main = document.getElementById('appMain');
     if (!main) return;
+    main.setAttribute('data-active-tab', String(state.activeTab || 'home'));
     const views = {
       home: viewHome, news: viewNews, detail: viewDetail, reports: viewReports,
       opinions: viewOpinions, history: viewHistory, expr: viewExpressions,
@@ -20690,7 +20823,7 @@ function viewCrossIndustry() {
 
   function bindGlobalEvents() {
     document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => {
-      state.activeTab = b.dataset.nav; saveState(); render(); try { if (window.scrollTo) window.scrollTo({ top: window.scrollY, behavior: 'instant' }); } catch (e) {};
+      window.__PKOS_ACTIVE_PRIMARY_TAB_568__ = b.dataset.nav; state.activeTab = b.dataset.nav; saveState(); render(); try { if (window.scrollTo) window.scrollTo({ top: window.scrollY, behavior: 'instant' }); } catch (e) {};
     }));
     document.querySelectorAll('[data-group]').forEach(b => b.addEventListener('click', () => {
       const grp = NAV_GROUPS.find(g => g.id === b.dataset.group);
@@ -20789,7 +20922,7 @@ function viewCrossIndustry() {
   function bindViewEvents() {
     const main = document.getElementById('appMain');
     if (!main) return;
-    main.querySelectorAll('[data-nav]').forEach(el => el.addEventListener('click', () => { state.activeTab = el.dataset.nav; saveState(); render(); window.scrollTo({top:0,behavior:'smooth'}); }));
+    main.querySelectorAll('[data-nav]').forEach(el => el.addEventListener('click', () => { window.__PKOS_ACTIVE_PRIMARY_TAB_568__ = el.dataset.nav; state.activeTab = el.dataset.nav; saveState(); render(); window.scrollTo({top:0,behavior:'smooth'}); }));
     main.querySelectorAll('[data-select-date]').forEach(el => el.addEventListener('click', () => { state.selectedDate = el.dataset.selectDate; saveState(); render(); }));
     main.querySelectorAll('details[data-cross-lens-details]').forEach(det => det.addEventListener('toggle', () => {
       const aid = det.getAttribute('data-cross-lens-details');
@@ -24141,12 +24274,12 @@ function viewCrossIndustry() {
       const rail = document.getElementById('leftStudyCoachRail');
       const prevRailScrollTop = rail ? rail.scrollTop : 0;
 
-      currentLang = nextLang;
+      currentLang = nextLang; window.__PKOS_CURRENT_LANG_565 = nextLang; try { document.documentElement.setAttribute('data-lang', nextLang); } catch (_) {}
       window.__PKOS_CURRENT_LANG__ = nextLang;
       saveLang(nextLang);
       document.documentElement.setAttribute('lang', nextLang === 'zh-pinyin' ? 'zh-Latn-pinyin' : nextLang);
       document.documentElement.setAttribute('data-ui-lang', nextLang);
-      document.title = String(DOC_TITLES[nextLang] || DOC_TITLES.ko || '').replace(/Phase\s*5\.\d+/g, 'Phase 5.63');
+      document.title = String(DOC_TITLES[nextLang] || DOC_TITLES.ko || '').replace(/Phase\s*5\.\d+/g, 'Phase 5.88');
       syncSwitcherButtons(nextLang);
       if (typeof window.__PKOS_SYNC_FLOAT_BTNS_440__ === 'function') {
         window.__PKOS_SYNC_FLOAT_BTNS_440__(nextLang);
@@ -25312,7 +25445,7 @@ function viewCrossIndustry() {
     return `<section class="card stack ff-hub-448" id="fluentForeverHub448">
       <div class="row-between" style="flex-wrap:wrap;gap:8px;">
         <div>
-          <span class="badge badge-mint">Phase 5.63 · Fluent Forever</span>
+          <span class="badge badge-mint">Phase 5.88 · Fluent Forever</span>
           <h2 class="h2" style="margin-top:6px;">소리 → 탈번역 이미지 → 빈칸 문법 → SRS & 66일 습관</h2>
         </div>
         <div class="row-wrap" style="gap:6px;">
@@ -27110,6 +27243,7 @@ function viewCrossIndustry() {
     perm: pkosSeededPerm551_,
     slice: pkosDisjointSlice551_
   };
+  window.pkosDisjointSlice551_ = pkosDisjointSlice551_;
 
   function hashDate461_(d) {
     return String(d || (window.getKstToday481_ ? window.getKstToday481_() : new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10))).split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) & 0xffff, 7);
@@ -27297,8 +27431,8 @@ function viewCrossIndustry() {
             <button type="button" class="opic-srs-btn-459 ${curS==='14d'?'is-selected':''}" data-o4-srs="${esc461_(c.id)}" data-o4-int="14d">쉬움 14일+</button>
           </div>
           <div style="text-align:right;font-size:13px;opacity:.9;" class="o4-syn-ant-461">
-            <div>동의어·유사어: ${esc461_(c.syn.join(', '))}</div>
-            <div>반의어: ${esc461_(c.ant.join(', '))}</div>
+            <div>동의어·유사어: ${Array.isArray(c.syn) && c.syn.length ? esc461_(c.syn.join(', ')) : '—'}</div>
+            <div>반의어: ${Array.isArray(c.ant) && c.ant.length ? esc461_(c.ant.join(', ')) : '—'}</div>
           </div>
         </article>`;
     }).join('');
@@ -27661,7 +27795,7 @@ function viewCrossIndustry() {
   // Integrated Automation Health Panel (#autoHealthPanel464)
   const HEALTH_ITEMS_464 = [
     ['Gmail 브리핑 수집', '30분 주기 (pollPendingBriefingEmails_)'],
-    ['날씨 · 대기질 (Open-Meteo)', '1시간 주기 (syncWeatherHourly463_)'],
+    ['날씨 · 대기질 (Open-Meteo · wttr 백업)', (typeof getWeatherAutoBadge566_ === 'function' ? getWeatherAutoBadge566_() : '30분 주기 (syncWeatherHourly463_)')],
     ['팟캐스트 RSS (NSQ · Rich Roll)', '6시간 주기 (syncPodcastsAuto463_)'],
     ['YouTube 공식 RSS (2채널)', '12시간 주기 (syncYoutubeFeedsAuto464_)'],
     ['Google News RSS (관심사)', '6시간 주기 (syncGoogleNewsRssAuto464_)'],
@@ -27670,25 +27804,43 @@ function viewCrossIndustry() {
     ['주간 추천 행사', '매주 월 06:00 KST (refreshWeeklyEventsMonday6am_)']
   ];
 
+  function getHealthRows567_() {
+    return HEALTH_ITEMS_464.map(it => {
+      const label = it[0];
+      const val = (label.indexOf('날씨') !== -1 && typeof getWeatherAutoBadge566_ === 'function')
+        ? getWeatherAutoBadge566_()
+        : it[1];
+      return [label, val];
+    });
+  }
   function toggleAutoHealthPanel464_(forceState) {
     let panel = document.getElementById('autoHealthPanel464');
     if (panel) {
       const nextHidden = typeof forceState === 'boolean' ? !forceState : !panel.hidden;
       panel.hidden = nextHidden;
+      if (!nextHidden) {
+        const tsNow = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+        const rows = getHealthRows567_();
+        const spans = panel.querySelectorAll('.ah464-row span:last-child');
+        rows.forEach((r, idx) => { if (spans[idx]) spans[idx].textContent = r[1]; });
+        const chk = panel.querySelector('#autoHealthCheckedAt567');
+        if (chk) chk.textContent = '동기화 확인: ' + tsNow;
+      }
       return;
     }
     panel = document.createElement('div');
     panel.id = 'autoHealthPanel464';
     panel.hidden = forceState === false;
     const nowStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    const rows = getHealthRows567_();
     panel.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <strong>자동화 상태판 (8대 외부 DB)</strong>
         <button type="button" class="ah464-btn" id="autoHealthClose464">닫기</button>
       </div>
-      <div>${HEALTH_ITEMS_464.map(it => `<div class="ah464-row"><span>${esc464_(it[0])}</span><span style="opacity:.82;font-size:13px;">정상 · ${esc464_(nowStr)}</span></div>`).join('')}</div>
-      <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <span style="opacity:.82;">캐시: CacheService 적용</span>
+      <div>${rows.map(it => `<div class="ah464-row"><span>${esc464_(it[0])}</span><span style="opacity:.86;font-size:12px;text-align:right;">${esc464_(it[1])}</span></div>`).join('')}</div>
+      <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="autoHealthCheckedAt567" style="opacity:.82;font-size:12px;">동기화 확인: ${esc464_(nowStr)}</span>
         <button type="button" class="ah464-btn" id="autoHealthRefresh464">지금 전체 새로고침</button>
       </div>
     `;
@@ -27698,7 +27850,11 @@ function viewCrossIndustry() {
       if (typeof window.__PKOS_RENDER_WX_PANEL_462__ === 'function') window.__PKOS_RENDER_WX_PANEL_462__();
       if (typeof window.__PKOS_RENDER_OPIC_TIPS_462__ === 'function') window.__PKOS_RENDER_OPIC_TIPS_462__();
       const ts = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-      panel.querySelectorAll('.ah464-row span:last-child').forEach(el => { el.textContent = '정상 · ' + ts; });
+      const freshRows = getHealthRows567_();
+      const spans = panel.querySelectorAll('.ah464-row span:last-child');
+      freshRows.forEach((r, idx) => { if (spans[idx]) spans[idx].textContent = r[1]; });
+      const chk = panel.querySelector('#autoHealthCheckedAt567');
+      if (chk) chk.textContent = '동기화 확인: ' + ts;
     });
   }
   window.__PKOS_TOGGLE_HEALTH_464__ = toggleAutoHealthPanel464_;
@@ -29618,10 +29774,12 @@ function viewCrossIndustry() {
     const opicBtn = document.getElementById('openOpic4TabBtn461');
 
     if (tab === 'opic4') {
+      window.__PKOS_ACTIVE_PRIMARY_TAB_568__ = 'opic4';
       closeAllDropdowns474_();
       if (window.__PKOS_OPEN_OPIC4_461__) window.__PKOS_OPEN_OPIC4_461__();
       const opicSec = document.getElementById('opic4Section461');
       if (main) {
+        main.setAttribute('data-active-tab', 'opic4');
         Array.from(main.children).forEach(ch => {
           if (ch.id === 'opic4Section461') {
             ch.hidden = false;
@@ -29630,6 +29788,7 @@ function viewCrossIndustry() {
           } else {
             ch.classList.add('pkos-hidden-by-tab-473');
             ch.hidden = true;
+            ch.style.display = 'none';
           }
         });
       }
@@ -29642,6 +29801,7 @@ function viewCrossIndustry() {
       renderDateDisjointPatternBank473_();
       applyUiLang473_();
     } else {
+      window.__PKOS_ACTIVE_PRIMARY_TAB_568__ = String(tab || 'home');
       const opicSec = document.getElementById('opic4Section461');
       if (opicSec) {
         opicSec.hidden = true;
@@ -29649,10 +29809,12 @@ function viewCrossIndustry() {
         opicSec.classList.add('pkos-hidden-by-tab-473');
       }
       if (main) {
+        main.setAttribute('data-active-tab', String(tab || 'home'));
         Array.from(main.children).forEach(ch => {
           if (ch.id !== 'opic4Section461' && ch.classList.contains('pkos-hidden-by-tab-473')) {
             ch.classList.remove('pkos-hidden-by-tab-473');
             ch.hidden = false;
+            ch.style.display = '';
           }
         });
       }
@@ -29671,7 +29833,11 @@ function viewCrossIndustry() {
     if (opicBtn) {
       e.preventDefault();
       e.stopPropagation();
-      applyPrimaryTab473_('opic4');
+      if (typeof window.__PKOS_SET_PRIMARY_TAB_473__ === 'function') {
+        window.__PKOS_SET_PRIMARY_TAB_473__('opic4');
+      } else {
+        applyPrimaryTab473_('opic4');
+      }
       return;
     }
 
@@ -29680,6 +29846,7 @@ function viewCrossIndustry() {
       const k = otherNav.getAttribute('data-ddnav');
       if (k && k !== 'opic4') {
         window.__PKOS_ACTIVE_PRIMARY_TAB_473__ = k;
+        window.__PKOS_ACTIVE_PRIMARY_TAB_568__ = k;
         window.__PKOS_ACTIVE_TAB_470__ = k;
         try { localStorage.setItem('pkos_active_tab_470', k); } catch (err) {}
         closeAllDropdowns474_();
@@ -29688,6 +29855,17 @@ function viewCrossIndustry() {
           opicSec.hidden = true;
           opicSec.style.display = 'none';
           opicSec.classList.add('pkos-hidden-by-tab-473');
+        }
+        const _mainExit569 = document.querySelector('main');
+        if (_mainExit569) {
+          _mainExit569.setAttribute('data-active-tab', k);
+          Array.from(_mainExit569.children).forEach(ch => {
+            if (ch.id !== 'opic4Section461' && ch.classList.contains('pkos-hidden-by-tab-473')) {
+              ch.classList.remove('pkos-hidden-by-tab-473');
+              ch.hidden = false;
+              ch.style.display = '';
+            }
+          });
         }
         syncNavActive474_(k);
       }
@@ -29947,6 +30125,7 @@ function viewCrossIndustry() {
   }
   window.__PKOS_APPLY_UI_LANG_473__ = applyUiLang473_;
 
+  if (typeof window !== 'undefined') window.PATTERN_POOL_473 = PATTERN_POOL_473;
   function renderDateDisjointPatternBank473_() {
     const sec = document.getElementById('opic4Section461');
     if (!sec) return;
@@ -30789,7 +30968,23 @@ function viewCrossIndustry() {
       "비음 n vs 설측음 l",
       "你",
       "里"
-    ]
+    ],
+    ["shì", "shí", "4성(이다) vs 2성(열)", "是", "十"],
+    ["fēi", "féi", "1성(날다) vs 2성(살찌다)", "飞", "肥"],
+    ["bā", "bà", "1성(여덟) vs 4성(아빠)", "八", "爸"],
+    ["dāo", "dǎo", "1성(칼) vs 3성(섬)", "刀", "岛"],
+    ["shuǐ", "shuì", "3성(물) vs 4성(자다)", "水", "睡"],
+    ["zhī", "zhǐ", "1성(알다) vs 3성(종이)", "知", "纸"],
+    ["bā", "bá", "1성(여덟) vs 2성(뽑다)", "八", "拔"],
+    ["jiào", "jiāo", "4성(부르다) vs 1성(가르치다)", "叫", "教"],
+    ["fēn", "fěn", "1성(나누다) vs 3성(가루)", "分", "粉"],
+    ["lái", "lèi", "2성(오다) vs 4성(피곤하다)", "来", "累"],
+    ["qù", "qǔ", "4성(가다) vs 3성(취하다)", "去", "取"],
+    ["cháng", "chǎng", "2성(길다) vs 3성(장소)", "长", "场"],
+    ["xīn", "xìn", "1성(새롭다) vs 4성(믿다)", "新", "信"],
+    ["duō", "duǒ", "1성(많다) vs 3성(숨다)", "多", "躲"],
+    ["yī", "yǐ", "1성(하나) vs 3성(이미)", "一", "已"],
+    ["wèn", "wěn", "4성(묻다) vs 3성(입맞추다)", "问", "吻"]
   ],
   "ja": [
     [
@@ -31011,7 +31206,23 @@ function viewCrossIndustry() {
       "きゃく",
       "かぎゃ",
       "요음(손님) vs 탁음 비교"
-    ]
+    ],
+    ["あめ (ame)", "あめ (amē)", "비(고저) vs 사탕(저고)", "雨 vs 飴"],
+    ["はし (hashi)", "はし (hāshi)", "젓가락 vs 다리(고저)", "箸 vs 橋"],
+    ["かき (kaki)", "かぎ (kagi)", "청음(감/굴) vs 탁음(열쇠)", "柿 vs 鍵"],
+    ["さけ (sake)", "かぜ (kaze)", "술 vs 바람(청탁 변별)", "酒 vs 風"],
+    ["くる (kuru)", "くう (kuu)", "오다 vs 먹다(장음)", "来る vs 食う"],
+    ["せき (seki)", "せきい (sekii)", "자리 vs 석위", "席 vs 席位"],
+    ["ここ (koko)", "ごご (gogo)", "청음(여기) vs 탁음(오후)", "此処 vs 午後"],
+    ["たて (tate)", "だて (date)", "세로 vs 멋(청탁)", "縦 vs 伊達"],
+    ["おと (oto)", "おっと (otto)", "일반음(소리) vs 촉음(남편)", "音 vs 夫"],
+    ["さか (saka)", "さが (saga)", "청음(언덕) vs 탁음(사가)", "坂 vs 佐賀"],
+    ["きく (kiku)", "きっく (kikku)", "듣다 vs 킥(촉음)", "聞く vs キック"],
+    ["へや (heya)", "べや (beya)", "방 vs 연탁 방", "部屋 vs ～部屋"],
+    ["うみ (umi)", "うみい (umii)", "바다 vs 장음 구분", "海 vs 海～"],
+    ["にわ (niwa)", "には (niwa)", "정원 vs 조사 には", "庭 vs には"],
+    ["よる (yoru)", "よるう (yoruu)", "밤/들르다 vs 장음 연습", "夜 vs 寄る～"],
+    ["かわ (kawa)", "がわ (gawa)", "강 vs 쪽(연탁)", "川 vs 側"]
   ],
   "es": [
     [
@@ -31173,7 +31384,39 @@ function viewCrossIndustry() {
       "foco",
       "poco",
       "마찰 f(전구) vs 폐쇄 p(조금)"
-    ]
+    ],
+    ["casa", "caza", "무성 s(집) vs θ/s(사냥)", "casa vs caza"],
+    ["toma", "dona", "청음 t(취하다) vs d(기부)", "toma vs dona"],
+    ["pala", "bala", "무성 p(삽) vs 유성 b(총알)", "pala vs bala"],
+    ["moro", "morro", "단일 r vs 진동 rr(언덕)", "moro vs morro"],
+    ["cero", "cerro", "단일 r(0) vs 진동 rr(언덕)", "cero vs cerro"],
+    ["para", "parra", "탄음 r(~위해) vs 진동 rr(포도덩굴)", "para vs parra"],
+    ["coral", "corral", "단일 r(산호) vs 진동 rr(우리)", "coral vs corral"],
+    ["vena", "pena", "유성 v/b(혈관) vs 무성 p(슬픔)", "vena vs pena"],
+    ["gota", "bota", "연구개 g(방울) vs 양순 b(장화)", "gota vs bota"],
+    ["cana", "caña", "비음 n(흰머리) vs ñ(사탕수수)", "cana vs caña"],
+    ["mono", "moño", "비음 n(원숭이) vs ñ(쪽진머리)", "mono vs moño"],
+    ["sona", "soña", "일반 n vs ñ(꿈꾸다 어간)", "sona vs soñar"],
+    ["bata", "pata", "유성 b(가운) vs 무성 p(발)", "bata vs pata"],
+    ["mula", "nula", "양순 비음 m(노새) vs 치경 비음 n(무효의)", "mula vs nula"],
+    ["vaso", "paso", "유성 v/b(컵) vs 무성 p(걸음)", "vaso vs paso"],
+    ["tía", "tío", "여성(이모) vs 남성(삼촌)", "tía vs tío"],
+    ["loma", "roma", "설측 l(언덕) vs 탄음 r(로마)", "loma vs roma"],
+    ["pelo", "pero", "설측 l(머리카락) vs 탄음 r(하지만)", "pelo vs pero"],
+    ["sola", "sora", "설측 l(혼자) vs 탄음 r 구분", "sola vs sora"],
+    ["alta", "arta", "설측 l(높은) vs 탄음 r 구분", "alta vs arta"],
+    ["cama", "gama", "무성 k(침대) vs 유성 g(범위)", "cama vs gama"],
+    ["coma", "goma", "무성 k(쉼표) vs 유성 g(고무)", "coma vs goma"],
+    ["tato", "dato", "무성 t vs 유성 d(데이터)", "tato vs dato"],
+    ["codo", "todo", "연구개 c(팔꿈치) vs 치경 t(모든)", "codo vs todo"],
+    ["mudo", "nudo", "양순 m(말없는) vs 치경 n(매듭)", "mudo vs nudo"],
+    ["rama", "llama", "진동 r(가지) vs ll(불꽃)", "rama vs llama"],
+    ["piso", "risa", "무성 p(바닥) vs 진동 r(웃음)", "piso vs risa"],
+    ["mira", "mirra", "단일 r(보다) vs 진동 rr(몰약)", "mira vs mirra"],
+    ["fama", "dama", "마찰 f(명성) vs 폐쇄 d(숙녀)", "fama vs dama"],
+    ["lodo", "modo", "설측 l(진흙) vs 비음 m(방식)", "lodo vs modo"],
+    ["canto", "cantó", "1음절(나는 노래) vs 2음절(노래했다)", "canto vs cantó"],
+    ["hablo", "habló", "1음절(나는 말함) vs 2음절(말했다)", "hablo vs habló"]
   ]
 };
 
@@ -33059,87 +33302,675 @@ function viewCrossIndustry() {
 };
 
   const PATTERNS_475 = {
-    en: [
-      ['오프너 · 기초', "Let's be real — here's the thing.", '솔직히 핵심만 말하자면 이래요.'],
-      ['필러 · 기초', 'You know what, let me think for a second.', '있잖아요, 잠깐만 생각해 볼게요.'],
-      ['롤플레이 · 중급', 'Can I ask you a couple of quick questions?', '간단한 질문 두어 개만 드려도 될까요?'],
-      ['일정 변경 · 중급', 'Something came up. Can I take a rain check?', '갑자기 일이 생겼는데 다음으로 미뤄도 될까요?'],
-      ['감정 묘사 · 중상급', 'It was way better than I expected!', '기대했던 것보다 훨씬 좋았어요!'],
-      ['대안 제시 · 중급', "I've got a couple of suggestions — how about Friday?", '몇 가지 대안이 있는데 금요일은 어때요?'],
-      ['과거 비교 · 중급', 'Back then it was totally different, honestly.', '솔직히 그땐 지금이랑 완전히 달랐어요.'],
-      ['습관 설명 · 기초', "Whenever I get the chance, I head to the park.", '시간 날 때마다 공원에 가는 편이에요.'],
-      ['문제 해결 · 중상급', 'At first I panicked, but I figured it out.', '처음엔 당황했는데 결국 해결했어요.'],
-      ['의견 전환 · 중급', "On the flip side, there's a downside too.", '반대로 단점도 분명히 있어요.'],
-      ['롤플레이 사과 · 중급', "My bad — I didn't realize it would take this long.", '제 실수예요, 이렇게 오래 걸릴 줄 몰랐어요.'],
-      ['마무리 · 기초', 'Long story short, it turned out great.', '길게 말할 것 없이 결과가 아주 좋았어요.'],
-      ['경험 시작 · 기초', 'The most memorable time was last winter.', '가장 기억에 남는 건 지난겨울이었어요.'],
-      ['디테일 추가 · 중상급', 'What really stood out to me was the vibe.', '특히 인상 깊었던 건 그 분위기였어요.'],
-      ['요청 · 중급', 'Would it be possible to swap this for another one?', '이걸 다른 걸로 바꿔 볼 수 있을까요?'],
-      ['예외 언급 · 중상급', 'Most days are calm, except when deadlines hit.', '보통은 조용한데 마감 때만 좀 바빠요.'],
-      ['강조 · 기초', "I can't recommend it enough.", '정말 아무리 추천해도 아깝지 않아요.'],
-      ['조건 제안 · 중급', "If it works for you, let's meet around noon.", '괜찮으시면 정오쯤에 만나요.']
+  "en": [
+    [
+      "오프너 · 기초",
+      "Let's be real — here's the thing.",
+      "솔직히 핵심만 말하자면 이래요."
     ],
-    zh: [
-      ['오프너 · 기초', '老实说，事情是这样的。', 'Lǎoshí shuō, shìqing shì zhèyàng de.', '솔직히 말하면 이런 상황이에요.'],
-      ['필러 · 기초', '你知道吗，让我想一下。', 'Nǐ zhīdào ma, ràng wǒ xiǎng yīxià.', '그거 아세요? 잠깐 생각해 볼게요.'],
-      ['롤플레이 · 중급', '我能先问你几个简单的问题吗？', 'Wǒ néng xiān wèn nǐ jǐ gè jiǎndān de wèntí ma?', '간단한 질문 몇 개 먼저 해도 될까요?'],
-      ['일정 변경 · 중급', '今天临时有点事，能改天再约吗？', 'Jīntiān línshí yǒudiǎn shì, néng gǎitiān zài yuē ma?', '오늘 갑자기 일이 생겼는데 다른 날로 미뤄도 될까요?'],
-      ['확신 표현 · 기초', '没问题，交给我吧。', 'Méi wèntí, jiāo gěi wǒ ba.', '문제없어요, 저한테 맡기세요.'],
-      ['추측 · 중상급', '说不定明天就会好起来。', 'Shuōbùdìng míngtiān jiù huì hǎo qǐlái.', '어쩌면 내일은 나아질지도 몰라요.'],
-      ['과거 비교 · 중급', '以前跟现在完全不一样。', 'Yǐqián gēn xiànzài wánquán bù yīyàng.', '예전이랑 지금은 완전히 달라요.'],
-      ['습관 설명 · 기초', '只要有空，我就会去跑步。', 'Zhǐyào yǒu kòng, wǒ jiù huì qù pǎobù.', '시간만 있으면 달리러 가요.'],
-      ['감정 묘사 · 중급', '比我想象的还要棒！', 'Bǐ wǒ xiǎngxiàng de hái yào bàng!', '상상했던 것보다 훨씬 멋졌어요!'],
-      ['대안 제시 · 중급', '不如我们周五下午见面吧。', 'Bùrú wǒmen zhōuwǔ xiàwǔ jiànmiàn ba.', '우리 금요일 오후에 만나는 게 어때요?'],
-      ['문제 해결 · 중상급', '刚开始有点慌，后来慢慢解决了。', 'Gāng kāishǐ yǒudiǎn huāng, hòulái mànmàn jiějué le.', '처음엔 좀 당황했지만 차차 해결했어요.'],
-      ['마무리 · 기초', '总之，那次经历很难忘。', 'Zǒngzhī, nà cì jīnglì hěn nánwàng.', '어쨌든 그 경험은 정말 잊기 어려워요.'],
-      ['경험 시작 · 기초', '最难忘的一次是去年冬天。', 'Zuì nánwàng de yī cì shì qùnián dōngtiān.', '가장 기억에 남는 건 작년 겨울이에요.'],
-      ['의견 전환 · 중급', '不过换个角度看也不错。', 'Bùguò huàn gè jiǎodù kàn yě bùcuò.', '그런데 다른 각도에서 보면 나쁘지 않아요.'],
-      ['사과 · 중급', '不好意思，让你久等了。', 'Bù hǎoyìsi, ràng nǐ jiǔ děng le.', '죄송해요, 오래 기다리셨죠.'],
-      ['추천 · 기초', '我强烈推荐你去试试。', 'Wǒ qiángliè tuījiàn nǐ qù shìshì.', '꼭 한 번 가 보시길 강추해요.'],
-      ['요청 · 중급', '这个可以帮我换一下吗？', 'Zhège kěyǐ bāng wǒ huàn yīxià ma?', '이걸 좀 바꿔 주실 수 있나요?'],
-      ['조건 제안 · 중급', '如果你方便的话，我们明天联系。', 'Rúguǒ nǐ fāngbiàn de huà, wǒmen míngtiān liánxì.', '괜찮으시면 내일 연락해요.']
+    [
+      "필러 · 기초",
+      "You know what, let me think for a second.",
+      "있잖아요, 잠깐만 생각해 볼게요."
     ],
-    ja: [
-      ['오프너 · 기초', '正直に言うと、こんな感じです。', 'しょうじきにいうと、こんなかんじです。', '솔직히 말하면 이런 느낌이에요.'],
-      ['필러 · 기초', 'まあ、ちょっと考えさせてください。', 'まあ、ちょっとかんがえさせてください。', '음, 잠깐 생각하게 해 주세요.'],
-      ['롤플레이 · 중급', 'それについて少し質問してもいいですか？', 'それについてすこししつもんしてもいいですか？', '그것에 대해 조금 질문해도 될까요?'],
-      ['일정 변경 · 중급', '今日ちょっと用事ができて、また今度にできますか？', 'きょうちょっとようじができて、またこんどにできますか？', '오늘 볼일이 생겨서 다음으로 미뤄도 될까요?'],
-      ['감정 묘사 · 중상급', '思ったよりずっと良かったです！', 'おもったよりずっとよかったです！', '생각했던 것보다 훨씬 좋았어요!'],
-      ['대안 제시 · 중급', '別の時間に変更できますか？', 'べつのじかんにへんこうできますか？', '다른 시간으로 변경할 수 있을까요?'],
-      ['과거 비교 · 중급', '昔と今では全然違いますね。', 'むかしといまではぜんぜんちがいますね。', '예전이랑 지금은 완전히 다르네요.'],
-      ['습관 설명 · 기초', '時間があるときはよく公園を歩きます。', 'じかんがあるときはよくこうえんをあるきます。', '시간 있을 땐 자주 공원을 걸어요.'],
-      ['문제 해결 · 중상급', '最初は焦りましたが、何とか解決しました。', 'さいしょはあせりましたが、なんとかかいけつしました。', '처음엔 조급했지만 어찌저찌 해결했어요.'],
-      ['마무리 · 기초', 'とにかく、とてもいい経験でした。', 'とにかく、とてもいいけいけんでした。', '어쨌든 아주 좋은 경험이었어요.'],
-      ['사과 · 중급', 'すみません、お待たせしました。', 'すみません、おまたせしました。', '죄송합니다, 오래 기다리셨죠.'],
-      ['의견 전환 · 중급', '一方で、少し大変なところもあります。', 'いっぽうで、すこしたいへんなところもあります。', '반면 조금 힘든 부분도 있어요.'],
-      ['경험 시작 · 기초', '一番印象に残っているのは去年の冬です。', 'いちばんいんしょうにのこっているのはきょねんのふゆです。', '가장 인상 깊은 건 작년 겨울이에요.'],
-      ['추천 · 기초', 'ぜひ一度行ってみてください。', 'ぜひいちどいってみてください。', '꼭 한 번 가 보세요.'],
-      ['요청 · 중급', '別のものに取り替えていただけますか？', 'べつのものにとりかえていただけますか？', '다른 것으로 바꿔 주실 수 있나요?'],
-      ['강조 · 중상급', '雰囲気が特に素晴らしかったです。', 'ふんいきがとくにすばらしかったです。', '분위기가 특히 훌륭했어요.'],
-      ['조건 제안 · 중급', 'もしよろしければ、正午ごろに会いましょう。', 'もしよろしければ、しょうごごろにあいましょう。', '괜찮으시면 정오쯤 만나요.'],
-      ['확신 · 기초', '大丈夫です、任せてください。', 'だいじょうぶです、まかせてください。', '괜찮아요, 저한테 맡겨 주세요.']
+    [
+      "롤플레이 · 중급",
+      "Can I ask you a couple of quick questions?",
+      "간단한 질문 두어 개만 드려도 될까요?"
     ],
-    es: [
-      ['오프너 · 기초', 'La verdad, la cosa es así.', '솔직히 말하면 상황은 이래요.'],
-      ['필러 · 기초', 'O sea, déjame pensarlo un segundo.', '그러니까, 잠깐만 생각해 볼게요.'],
-      ['롤플레이 · 중급', '¿Puedo hacerte un par de preguntas rápidas?', '간단한 질문 두어 개 해도 될까요?'],
-      ['일정 변경 · 중급', '¿Podemos dejarlo para otro día?', '다른 날로 미룰 수 있을까요?'],
-      ['감정 묘사 · 중상급', '¡Fue mucho mejor de lo que esperaba!', '기대한 것보다 훨씬 좋았어요!'],
-      ['대안 제시 · 중급', 'Tengo un par de ideas, ¿te parece el viernes?', '좋은 생각이 몇 가지 있는데 금요일 어때요?'],
-      ['과거 비교 · 중급', 'Antes era totalmente diferente, la verdad.', '솔직히 예전엔 완전히 달랐어요.'],
-      ['습관 설명 · 기초', 'Siempre que tengo tiempo, salgo a caminar.', '시간 있을 때마다 산책을 나가요.'],
-      ['문제 해결 · 중상급', 'Al principio me puse nervioso, pero lo resolví.', '처음엔 긴장했지만 결국 해결했어요.'],
-      ['의견 전환 · 중급', 'Por otro lado, también tiene sus desventajas.', '반면 단점도 있어요.'],
-      ['사과 · 중급', 'Perdón, no pensé que tardaría tanto.', '미안해요, 이렇게 오래 걸릴 줄 몰랐어요.'],
-      ['마무리 · 기초', 'En resumen, salió todo genial.', '요약하자면 다 아주 잘 풀렸어요.'],
-      ['경험 시작 · 기초', 'La vez que más recuerdo fue el invierno pasado.', '가장 기억에 남는 건 지난겨울이에요.'],
-      ['디테일 · 중상급', 'Lo que más me llamó la atención fue el ambiente.', '가장 눈에 띈 건 분위기였어요.'],
-      ['요청 · 중급', '¿Me lo podría cambiar por otro, por favor?', '이걸 다른 걸로 바꿔 주실 수 있나요?'],
-      ['추천 · 기초', 'Te lo recomiendo muchísimo.', '정말 강하게 추천해요.'],
-      ['조건 제안 · 중급', 'Si te va bien, quedamos al mediodía.', '괜찮으시면 정오에 만나요.'],
-      ['확신 · 기초', 'No te preocupes, yo me encargo.', '걱정 마세요, 제가 맡을게요.']
+    [
+      "일정 변경 · 중급",
+      "Something came up. Can I take a rain check?",
+      "갑자기 일이 생겼는데 다음으로 미뤄도 될까요?"
+    ],
+    [
+      "감정 묘사 · 중상급",
+      "It was way better than I expected!",
+      "기대했던 것보다 훨씬 좋았어요!"
+    ],
+    [
+      "대안 제시 · 중급",
+      "I've got a couple of suggestions — how about Friday?",
+      "몇 가지 대안이 있는데 금요일은 어때요?"
+    ],
+    [
+      "과거 비교 · 중급",
+      "Back then it was totally different, honestly.",
+      "솔직히 그땐 지금이랑 완전히 달랐어요."
+    ],
+    [
+      "습관 설명 · 기초",
+      "Whenever I get the chance, I head to the park.",
+      "시간 날 때마다 공원에 가는 편이에요."
+    ],
+    [
+      "문제 해결 · 중상급",
+      "At first I panicked, but I figured it out.",
+      "처음엔 당황했는데 결국 해결했어요."
+    ],
+    [
+      "의견 전환 · 중급",
+      "On the flip side, there's a downside too.",
+      "반대로 단점도 분명히 있어요."
+    ],
+    [
+      "롤플레이 사과 · 중급",
+      "My bad — I didn't realize it would take this long.",
+      "제 실수예요, 이렇게 오래 걸릴 줄 몰랐어요."
+    ],
+    [
+      "마무리 · 기초",
+      "Long story short, it turned out great.",
+      "길게 말할 것 없이 결과가 아주 좋았어요."
+    ],
+    [
+      "경험 시작 · 기초",
+      "The most memorable time was last winter.",
+      "가장 기억에 남는 건 지난겨울이었어요."
+    ],
+    [
+      "디테일 추가 · 중상급",
+      "What really stood out to me was the vibe.",
+      "특히 인상 깊었던 건 그 분위기였어요."
+    ],
+    [
+      "요청 · 중급",
+      "Would it be possible to swap this for another one?",
+      "이걸 다른 걸로 바꿔 볼 수 있을까요?"
+    ],
+    [
+      "예외 언급 · 중상급",
+      "Most days are calm, except when deadlines hit.",
+      "보통은 조용한데 마감 때만 좀 바빠요."
+    ],
+    [
+      "강조 · 기초",
+      "I can't recommend it enough.",
+      "정말 아무리 추천해도 아깝지 않아요."
+    ],
+    [
+      "조건 제안 · 중급",
+      "If it works for you, let's meet around noon.",
+      "괜찮으시면 정오쯤에 만나요."
+    ],
+    [
+      "의견 보강 · 중급",
+      "Just to build on that, timing matters a lot.",
+      "조금 더 덧붙이자면 타이밍이 정말 중요해요."
+    ],
+    [
+      "이해 확인 · 기초",
+      "Let me make sure I'm following you right.",
+      "제가 제대로 이해하고 있는지 확인해 볼게요."
+    ],
+    [
+      "우선순위 · 중급",
+      "First things first, let's sort out the budget.",
+      "우선순위를 따지면 예산부터 정리해야 해요."
+    ],
+    [
+      "유연 대응 · 중급",
+      "I'm totally open to whatever works best.",
+      "가장 잘 맞는 방향이라면 무엇이든 열려 있어요."
+    ],
+    [
+      "핵심 요약 · 중상급",
+      "When it comes down to it, consistency wins.",
+      "결국 핵심은 꾸준함이 이긴다는 거예요."
+    ],
+    [
+      "부담 완화 · 기초",
+      "No rush at all — take your time with it.",
+      "전혀 급하지 않으니 천천히 하셔도 돼요."
+    ],
+    [
+      "예상 밖 · 중급",
+      "I didn't see that coming, to be honest.",
+      "솔직히 그렇게 될 줄은 전혀 예상 못 했어요."
+    ],
+    [
+      "근거 제시 · 중상급",
+      "Based on my experience, smaller steps last longer.",
+      "제 경험상 작은 단계가 훨씬 오래 가요."
+    ],
+    [
+      "대화 복귀 · 중급",
+      "Anyway, getting back to your main question…",
+      "어쨌든 원래 질문으로 다시 돌아가자면요…"
+    ],
+    [
+      "공감 반응 · 기초",
+      "That makes complete sense when you put it that way.",
+      "그렇게 말씀하시니 정말 이해가 확 되네요."
+    ],
+    [
+      "거절 완곡 · 중상급",
+      "I'd love to help, but my plate is pretty full right now.",
+      "돕고 싶지만 지금은 일정이 꽤 꽉 차 있어요."
+    ],
+    [
+      "후속 약속 · 기초",
+      "I'll keep you posted as soon as I hear back.",
+      "답변을 받는 대로 바로 알려 드릴게요."
     ]
-  };
+  ],
+  "zh": [
+    [
+      "오프너 · 기초",
+      "老实说，事情是这样的。",
+      "Lǎoshí shuō, shìqing shì zhèyàng de.",
+      "솔직히 말하면 이런 상황이에요."
+    ],
+    [
+      "필러 · 기초",
+      "你知道吗，让我想一下。",
+      "Nǐ zhīdào ma, ràng wǒ xiǎng yīxià.",
+      "그거 아세요? 잠깐 생각해 볼게요."
+    ],
+    [
+      "롤플레이 · 중급",
+      "我能先问你几个简单的问题吗？",
+      "Wǒ néng xiān wèn nǐ jǐ gè jiǎndān de wèntí ma?",
+      "간단한 질문 몇 개 먼저 해도 될까요?"
+    ],
+    [
+      "일정 변경 · 중급",
+      "今天临时有点事，能改天再约吗？",
+      "Jīntiān línshí yǒudiǎn shì, néng gǎitiān zài yuē ma?",
+      "오늘 갑자기 일이 생겼는데 다른 날로 미뤄도 될까요?"
+    ],
+    [
+      "확신 표현 · 기초",
+      "没问题，交给我吧。",
+      "Méi wèntí, jiāo gěi wǒ ba.",
+      "문제없어요, 저한테 맡기세요."
+    ],
+    [
+      "추측 · 중상급",
+      "说不定明天就会好起来。",
+      "Shuōbùdìng míngtiān jiù huì hǎo qǐlái.",
+      "어쩌면 내일은 나아질지도 몰라요."
+    ],
+    [
+      "과거 비교 · 중급",
+      "以前跟现在完全不一样。",
+      "Yǐqián gēn xiànzài wánquán bù yīyàng.",
+      "예전이랑 지금은 완전히 달라요."
+    ],
+    [
+      "습관 설명 · 기초",
+      "只要有空，我就会去跑步。",
+      "Zhǐyào yǒu kòng, wǒ jiù huì qù pǎobù.",
+      "시간만 있으면 달리러 가요."
+    ],
+    [
+      "감정 묘사 · 중급",
+      "比我想象的还要棒！",
+      "Bǐ wǒ xiǎngxiàng de hái yào bàng!",
+      "상상했던 것보다 훨씬 멋졌어요!"
+    ],
+    [
+      "대안 제시 · 중급",
+      "不如我们周五下午见面吧。",
+      "Bùrú wǒmen zhōuwǔ xiàwǔ jiànmiàn ba.",
+      "우리 금요일 오후에 만나는 게 어때요?"
+    ],
+    [
+      "문제 해결 · 중상급",
+      "刚开始有点慌，后来慢慢解决了。",
+      "Gāng kāishǐ yǒudiǎn huāng, hòulái mànmàn jiějué le.",
+      "처음엔 좀 당황했지만 차차 해결했어요."
+    ],
+    [
+      "마무리 · 기초",
+      "总之，那次经历很难忘。",
+      "Zǒngzhī, nà cì jīnglì hěn nánwàng.",
+      "어쨌든 그 경험은 정말 잊기 어려워요."
+    ],
+    [
+      "경험 시작 · 기초",
+      "最难忘的一次是去年冬天。",
+      "Zuì nánwàng de yī cì shì qùnián dōngtiān.",
+      "가장 기억에 남는 건 작년 겨울이에요."
+    ],
+    [
+      "의견 전환 · 중급",
+      "不过换个角度看也不错。",
+      "Bùguò huàn gè jiǎodù kàn yě bùcuò.",
+      "그런데 다른 각도에서 보면 나쁘지 않아요."
+    ],
+    [
+      "사과 · 중급",
+      "不好意思，让你久等了。",
+      "Bù hǎoyìsi, ràng nǐ jiǔ děng le.",
+      "죄송해요, 오래 기다리셨죠."
+    ],
+    [
+      "추천 · 기초",
+      "我强烈推荐你去试试。",
+      "Wǒ qiángliè tuījiàn nǐ qù shìshì.",
+      "꼭 한 번 가 보시길 강추해요."
+    ],
+    [
+      "요청 · 중급",
+      "这个可以帮我换一下吗？",
+      "Zhège kěyǐ bāng wǒ huàn yīxià ma?",
+      "이걸 좀 바꿔 주실 수 있나요?"
+    ],
+    [
+      "조건 제안 · 중급",
+      "如果你方便的话，我们明天联系。",
+      "Rúguǒ nǐ fāngbiàn de huà, wǒmen míngtiān liánxì.",
+      "괜찮으시면 내일 연락해요."
+    ],
+    [
+      "의견 보강 · 중급",
+      "顺便补充一点，节奏也很重要。",
+      "Shùnbiàn bǔchōng yīdiǎn, jiézòu yě hěn zhòngyào.",
+      "덧붙이자면 리듬도 아주 중요해요."
+    ],
+    [
+      "이해 확인 · 기초",
+      "我确认一下，我理解得对吗？",
+      "Wǒ quèrèn yīxià, wǒ lǐjiě de duì ma?",
+      "제가 맞게 이해했는지 한 번 확인할게요."
+    ],
+    [
+      "우선순위 · 중급",
+      "我们先从最重要的事情开始吧。",
+      "Wǒmen xiān cóng zuì zhòngyào de shìqing kāishǐ ba.",
+      "가장 중요한 일부터 먼저 시작해요."
+    ],
+    [
+      "유연 대응 · 중급",
+      "怎么方便怎么来，我都行。",
+      "Zěnme fāngbiàn zěnme lái, wǒ dōu xíng.",
+      "편하신 대로 하세요, 전 다 괜찮아요."
+    ],
+    [
+      "핵심 요약 · 중상급",
+      "说到底，坚持才是最关键的。",
+      "Shuō dàodǐ, jiānchí cái shì zuì guānjiàn de.",
+      "결국 핵심은 꾸준함이 가장 중요하다는 거예요."
+    ],
+    [
+      "부담 완화 · 기초",
+      "不着急，你慢慢来就行。",
+      "Bù zháojí, nǐ mànmàn lái jiù xíng.",
+      "급하지 않으니 천천히 하시면 돼요."
+    ],
+    [
+      "예상 밖 · 중급",
+      "说真的，这完全出乎我的意料。",
+      "Shuō zhēn de, zhè wánquán chūhū wǒ de yìliào.",
+      "솔직히 이건 완전히 예상 밖이었어요."
+    ],
+    [
+      "근거 제시 · 중상급",
+      "照我的经验看，分步走更稳妥。",
+      "Zhào wǒ de jīngyàn kàn, fēnbù zǒu gèng wěntuǒ.",
+      "제 경험상 단계별로 가는 게 더 안정적이에요."
+    ],
+    [
+      "대화 복귀 · 중급",
+      "对了，我们说回刚才的话题。",
+      "Duìle, wǒmen shuō huí gāngcái de huàtí.",
+      "아 참, 방금 전 화제로 다시 돌아가 볼까요."
+    ],
+    [
+      "공감 반응 · 기초",
+      "你这么一说，我就完全明白了。",
+      "Nǐ zhème yī shuō, wǒ jiù wánquán míngbai le.",
+      "그렇게 말씀하시니 완전히 이해됐어요."
+    ],
+    [
+      "거절 완곡 · 중상급",
+      "我也很想帮忙，只是最近实在太忙了。",
+      "Wǒ yě hěn xiǎng bāngmáng, zhǐshì zuìjìn shízài tài máng le.",
+      "저도 돕고 싶지만 요즘 정말 너무 바쁘네요."
+    ],
+    [
+      "후속 약속 · 기초",
+      "一有消息，我马上告诉你。",
+      "Yī yǒu xiāoxi, wǒ mǎshàng gàosù nǐ.",
+      "소식 들어오는 대로 바로 알려 드릴게요."
+    ]
+  ],
+  "ja": [
+    [
+      "오프너 · 기초",
+      "正直に言うと、こんな感じです。",
+      "しょうじきにいうと、こんなかんじです。",
+      "솔직히 말하면 이런 느낌이에요."
+    ],
+    [
+      "필러 · 기초",
+      "まあ、ちょっと考えさせてください。",
+      "まあ、ちょっとかんがえさせてください。",
+      "음, 잠깐 생각하게 해 주세요."
+    ],
+    [
+      "롤플레이 · 중급",
+      "それについて少し質問してもいいですか？",
+      "それについてすこししつもんしてもいいですか？",
+      "그것에 대해 조금 질문해도 될까요?"
+    ],
+    [
+      "일정 변경 · 중급",
+      "今日ちょっと用事ができて、また今度にできますか？",
+      "きょうちょっとようじができて、またこんどにできますか？",
+      "오늘 볼일이 생겨서 다음으로 미뤄도 될까요?"
+    ],
+    [
+      "감정 묘사 · 중상급",
+      "思ったよりずっと良かったです！",
+      "おもったよりずっとよかったです！",
+      "생각했던 것보다 훨씬 좋았어요!"
+    ],
+    [
+      "대안 제시 · 중급",
+      "別の時間に変更できますか？",
+      "べつのじかんにへんこうできますか？",
+      "다른 시간으로 변경할 수 있을까요?"
+    ],
+    [
+      "과거 비교 · 중급",
+      "昔と今では全然違いますね。",
+      "むかしといまではぜんぜんちがいますね。",
+      "예전이랑 지금은 완전히 다르네요."
+    ],
+    [
+      "습관 설명 · 기초",
+      "時間があるときはよく公園を歩きます。",
+      "じかんがあるときはよくこうえんをあるきます。",
+      "시간 있을 땐 자주 공원을 걸어요."
+    ],
+    [
+      "문제 해결 · 중상급",
+      "最初は焦りましたが、何とか解決しました。",
+      "さいしょはあせりましたが、なんとかかいけつしました。",
+      "처음엔 조급했지만 어찌저찌 해결했어요."
+    ],
+    [
+      "마무리 · 기초",
+      "とにかく、とてもいい経験でした。",
+      "とにかく、とてもいいけいけんでした。",
+      "어쨌든 아주 좋은 경험이었어요."
+    ],
+    [
+      "사과 · 중급",
+      "すみません、お待たせしました。",
+      "すみません、おまたせしました。",
+      "죄송합니다, 오래 기다리셨죠."
+    ],
+    [
+      "의견 전환 · 중급",
+      "一方で、少し大変なところもあります。",
+      "いっぽうで、すこしたいへんなところもあります。",
+      "반면 조금 힘든 부분도 있어요."
+    ],
+    [
+      "경험 시작 · 기초",
+      "一番印象に残っているのは去年の冬です。",
+      "いちばんいんしょうにのこっているのはきょねんのふゆです。",
+      "가장 인상 깊은 건 작년 겨울이에요."
+    ],
+    [
+      "추천 · 기초",
+      "ぜひ一度行ってみてください。",
+      "ぜひいちどいってみてください。",
+      "꼭 한 번 가 보세요."
+    ],
+    [
+      "요청 · 중급",
+      "別のものに取り替えていただけますか？",
+      "べつのものにとりかえていただけますか？",
+      "다른 것으로 바꿔 주실 수 있나요?"
+    ],
+    [
+      "강조 · 중상급",
+      "雰囲気が特に素晴らしかったです。",
+      "ふんいきがとくにすばらしかったです。",
+      "분위기가 특히 훌륭했어요."
+    ],
+    [
+      "조건 제안 · 중급",
+      "もしよろしければ、正午ごろに会いましょう。",
+      "もしよろしければ、しょうごごろにあいましょう。",
+      "괜찮으시면 정오쯤 만나요."
+    ],
+    [
+      "확신 · 기초",
+      "大丈夫です、任せてください。",
+      "だいじょうぶです、まかせてください。",
+      "괜찮아요, 저한테 맡겨 주세요."
+    ],
+    [
+      "의견 보강 · 중급",
+      "ちなみに付け加えると、タイミングも大事です。",
+      "ちなみにつけくわえると、たいみんぐもだいじです。",
+      "덧붙이자면 타이밍도 정말 중요해요."
+    ],
+    [
+      "이해 확인 · 기초",
+      "念のため確認ですが、この認識で合っていますか？",
+      "ねんのためかくにんですが、このにんしきであっていますか？",
+      "혹시 몰라 확인하는데 이 이해가 맞나요?"
+    ],
+    [
+      "우선순위 · 중급",
+      "まずは優先順位の高いものから進めましょう。",
+      "まずはゆうせんじゅんいのたかいものからすすめましょう。",
+      "우선 순위가 높은 것부터 진행해요."
+    ],
+    [
+      "유연 대응 · 중급",
+      "やりやすい方法で進めて大丈夫です。",
+      "やりやすいほうほうですすめてだいじょうぶです。",
+      "하기 편한 방식으로 진행하셔도 괜찮아요."
+    ],
+    [
+      "핵심 요약 · 중상급",
+      "結局のところ、続けることが一番の近道です。",
+      "けっきょくのところ、つづけることがいちばんのちかみちです。",
+      "결국 꾸준함이 가장 빠른 지름길이에요."
+    ],
+    [
+      "부담 완화 · 기초",
+      "急ぎませんので、ゆっくりで大丈夫ですよ。",
+      "いそぎませんので、ゆっくりでだいじょうぶですよ。",
+      "급하지 않으니 천천히 하셔도 돼요."
+    ],
+    [
+      "예상 밖 · 중급",
+      "正直、これはまったく予想外でした。",
+      "しょうじき、これはまったくよそうがいでした。",
+      "솔직히 이건 전혀 예상 밖이었어요."
+    ],
+    [
+      "근거 제시 · 중상급",
+      "経験上、小さく始める方が長続きします。",
+      "けいけんじょう、ちいさくはじめるほうがながつづきします。",
+      "경험상 작게 시작하는 편이 오래가요."
+    ],
+    [
+      "대화 복귀 · 중급",
+      "それはさておき、先ほどの話に戻りますね。",
+      "それはさておき、さきほどのはなしにもどりますね。",
+      "그건 그렇고 아까 이야기로 돌아갈게요."
+    ],
+    [
+      "공감 반응 · 기초",
+      "そう言われると、すごく納得できます。",
+      "そういわれると、すごくなっとくできます。",
+      "그렇게 들으니 정말 확 납득이 돼요."
+    ],
+    [
+      "거절 완곡 · 중상급",
+      "ぜひ協力したいのですが、今週は手一杯です。",
+      "ぜひきょうりょくしたいのですが、こんしゅうはていっぱいです。",
+      "꼭 돕고 싶지만 이번 주는 손이 꽉 찼어요."
+    ],
+    [
+      "후속 약속 · 기초",
+      "分かり次第、すぐにご連絡します。",
+      "わかりしだい、すぐにごれんらくします。",
+      "확인되는 대로 바로 연락드릴게요."
+    ]
+  ],
+  "es": [
+    [
+      "오프너 · 기초",
+      "La verdad, la cosa es así.",
+      "솔직히 말하면 상황은 이래요."
+    ],
+    [
+      "필러 · 기초",
+      "O sea, déjame pensarlo un segundo.",
+      "그러니까, 잠깐만 생각해 볼게요."
+    ],
+    [
+      "롤플레이 · 중급",
+      "¿Puedo hacerte un par de preguntas rápidas?",
+      "간단한 질문 두어 개 해도 될까요?"
+    ],
+    [
+      "일정 변경 · 중급",
+      "¿Podemos dejarlo para otro día?",
+      "다른 날로 미룰 수 있을까요?"
+    ],
+    [
+      "감정 묘사 · 중상급",
+      "¡Fue mucho mejor de lo que esperaba!",
+      "기대한 것보다 훨씬 좋았어요!"
+    ],
+    [
+      "대안 제시 · 중급",
+      "Tengo un par de ideas, ¿te parece el viernes?",
+      "좋은 생각이 몇 가지 있는데 금요일 어때요?"
+    ],
+    [
+      "과거 비교 · 중급",
+      "Antes era totalmente diferente, la verdad.",
+      "솔직히 예전엔 완전히 달랐어요."
+    ],
+    [
+      "습관 설명 · 기초",
+      "Siempre que tengo tiempo, salgo a caminar.",
+      "시간 있을 때마다 산책을 나가요."
+    ],
+    [
+      "문제 해결 · 중상급",
+      "Al principio me puse nervioso, pero lo resolví.",
+      "처음엔 긴장했지만 결국 해결했어요."
+    ],
+    [
+      "의견 전환 · 중급",
+      "Por otro lado, también tiene sus desventajas.",
+      "반면 단점도 있어요."
+    ],
+    [
+      "사과 · 중급",
+      "Perdón, no pensé que tardaría tanto.",
+      "미안해요, 이렇게 오래 걸릴 줄 몰랐어요."
+    ],
+    [
+      "마무리 · 기초",
+      "En resumen, salió todo genial.",
+      "요약하자면 다 아주 잘 풀렸어요."
+    ],
+    [
+      "경험 시작 · 기초",
+      "La vez que más recuerdo fue el invierno pasado.",
+      "가장 기억에 남는 건 지난겨울이에요."
+    ],
+    [
+      "디테일 · 중상급",
+      "Lo que más me llamó la atención fue el ambiente.",
+      "가장 눈에 띈 건 분위기였어요."
+    ],
+    [
+      "요청 · 중급",
+      "¿Me lo podría cambiar por otro, por favor?",
+      "이걸 다른 걸로 바꿔 주실 수 있나요?"
+    ],
+    [
+      "추천 · 기초",
+      "Te lo recomiendo muchísimo.",
+      "정말 강하게 추천해요."
+    ],
+    [
+      "조건 제안 · 중급",
+      "Si te va bien, quedamos al mediodía.",
+      "괜찮으시면 정오에 만나요."
+    ],
+    [
+      "확신 · 기초",
+      "No te preocupes, yo me encargo.",
+      "걱정 마세요, 제가 맡을게요."
+    ],
+    [
+      "의견 보강 · 중급",
+      "Para sumar a eso, el momento también importa mucho.",
+      "덧붙이자면 타이밍도 정말 중요해요."
+    ],
+    [
+      "이해 확인 · 기초",
+      "Solo para confirmar, ¿te entendí bien?",
+      "확인차 묻는데 제가 제대로 이해한 거 맞나요?"
+    ],
+    [
+      "우선순위 · 중급",
+      "Primero lo primero, organicemos el presupuesto.",
+      "우선순위대로 예산부터 정리해요."
+    ],
+    [
+      "유연 대응 · 중급",
+      "Me parece bien lo que funcione mejor para ti.",
+      "가장 편한 방향이라면 다 좋아요."
+    ],
+    [
+      "핵심 요약 · 중상급",
+      "Al fin y al cabo, la constancia gana siempre.",
+      "결국 꾸준함이 늘 이겨요."
+    ],
+    [
+      "부담 완화 · 기초",
+      "Sin ninguna prisa, tómate tu tiempo.",
+      "전혀 급하지 않으니 천천히 하세요."
+    ],
+    [
+      "예상 밖 · 중급",
+      "Sinceramente, no me lo esperaba para nada.",
+      "솔직히 전혀 예상하지 못했어요."
+    ],
+    [
+      "근거 제시 · 중상급",
+      "Por experiencia, los pasos pequeños duran más.",
+      "경험상 작은 걸음이 훨씬 오래가요."
+    ],
+    [
+      "대화 복귀 · 중급",
+      "Volviendo a lo que me preguntabas antes…",
+      "아까 물어보신 내용으로 다시 돌아가면요…"
+    ],
+    [
+      "공감 반응 · 기초",
+      "Visto así, tiene todo el sentido del mundo.",
+      "그렇게 보니 정말 완전히 이해돼요."
+    ],
+    [
+      "거절 완곡 · 중상급",
+      "Me encantaría ayudar, pero ahora voy muy justo de tiempo.",
+      "돕고 싶지만 지금은 시간이 너무 빠듯해요."
+    ],
+    [
+      "후속 약속 · 기초",
+      "En cuanto sepa algo, te aviso enseguida.",
+      "소식을 듣는 대로 바로 알려 드릴게요."
+    ]
+  ]
+};
 
   const UI_I18N_475 = {
     ko: {
@@ -33409,7 +34240,12 @@ function viewCrossIndustry() {
 
     const dayNum = parseInt(String(selDate).replace(/-/g, ''), 10) || 20261222;
     const mpList = MINIMAL_PAIRS_475[lang];
-    const mpRotated = pkosDisjointSlice551_(mpList, selDate, 4, 'mp-' + lang);
+    const _slice569_ = (typeof pkosDisjointSlice551_ === 'function')
+      ? pkosDisjointSlice551_
+      : (window.PKOS_DISJOINT_CYCLE_551 && typeof window.PKOS_DISJOINT_CYCLE_551.slice === 'function')
+        ? window.PKOS_DISJOINT_CYCLE_551.slice
+        : (pool, _d, sz) => (Array.isArray(pool) ? pool.slice(0, sz || 1) : []);
+    const mpRotated = _slice569_(mpList, selDate, 4, 'mp-' + lang);
     const mpHtml = mpRotated.map(p => {
       if (lang === 'zh') {
         return `<div class="o475-mp-card" translate="no" data-i18n-skip="true">
@@ -33432,7 +34268,7 @@ function viewCrossIndustry() {
     }).join('');
 
     const clozeArr = CLOZE_475[lang];
-    const cloze = pkosDisjointSlice551_(clozeArr, selDate, 1, 'cloze-' + lang)[0];
+    const cloze = _slice569_(clozeArr, selDate, 1, 'cloze-' + lang)[0];
     const clozeHtml = `<div class="o475-cloze-box" data-o475-cloze-ans="${esc475_(cloze.ans)}" translate="no" data-i18n-skip="true">
       <div class="o475-cloze-q">${esc475_(cloze.q)}</div>
       <div class="o475-cloze-opts">${cloze.opts.map(o => `<button type="button" class="o475-cloze-opt" data-o475-opt="${esc475_(o)}">${esc475_(o)}</button>`).join('')}</div>
@@ -33441,8 +34277,9 @@ function viewCrossIndustry() {
 
     const _patBase551 = (PATTERNS_475[lang] || []).slice();
     const _patSeen551 = new Set(_patBase551.map(r => String(r[1] || '').trim().toLowerCase()));
-    if (Array.isArray(PATTERN_POOL_473)) {
-      for (const pRow of PATTERN_POOL_473) {
+    const _pool473_ = (typeof window !== 'undefined' && Array.isArray(window.PATTERN_POOL_473)) ? window.PATTERN_POOL_473 : [];
+    if (_pool473_.length) {
+      for (const pRow of _pool473_) {
         const badge = pRow[0] + ' · ' + pRow[1];
         if (lang === 'en') {
           const k = String(pRow[2] || '').trim().toLowerCase();
@@ -33459,7 +34296,7 @@ function viewCrossIndustry() {
         }
       }
     }
-    const _patSlice527 = pkosDisjointSlice551_(_patBase551, selDate, 6, 'pat475-' + lang);
+    const _patSlice527 = _slice569_(_patBase551, selDate, 6, 'pat475-' + lang);
     const patHtml = _patSlice527.map(p => {
       if (lang === 'zh' || lang === 'ja') {
         return `<div class="o475-pat-card" translate="no" data-i18n-skip="true">
@@ -33570,6 +34407,8 @@ function viewCrossIndustry() {
     </div>`;
 
     // Hide all sibling children in <main>
+    main.setAttribute('data-active-tab', String(tabId || 'opic_en'));
+    if (typeof window !== 'undefined') window.__PKOS_ACTIVE_PRIMARY_TAB_568__ = String(tabId || 'opic_en');
     Array.from(main.children).forEach(ch => {
       if (ch.id === 'opic4Section461') {
         ch.hidden = false;
@@ -33578,6 +34417,7 @@ function viewCrossIndustry() {
       } else {
         ch.classList.add('pkos-hidden-by-tab-473');
         ch.hidden = true;
+        ch.style.display = 'none';
       }
     });
 
@@ -34013,7 +34853,7 @@ function viewCrossIndustry() {
       coach.appendChild(badge);
     }
     const label = /^opic_/i.test(tab || '') ? tab.toUpperCase() + ' (고유 학습덱)' : (tab || 'home');
-    badge.textContent = 'Phase 5.43 · 현재 탭: ' + label;
+    badge.textContent = 'Phase 5.88 · 현재 탭: ' + label;
   }
 
   // Track active tab authoritatively
@@ -35747,7 +36587,7 @@ window.PKOS484_OPEN_APIS = {
       <div class="pkos529-sticky-deck-hdr">
       <div class="pkos485-head">
         <div>
-          <div class="pkos485-kicker">Phase 5.63 · Fluent Forever 반반복 스케줄러 · 연속일 #1 중복 0건</div>
+          <div class="pkos485-kicker">Phase 5.88 · Fluent Forever 반반복 스케줄러 · 연속일 #1 중복 0건</div>
           <strong class="pkos485-title">${esc485_(titlePrefix)} · <span class="pkos485-date-label">${dateStr}</span></strong>
           <div class="pkos485-sub">${filterSummary544} · <span class="pkos488-split-badge" data-ff-split="${meta488.newCount}/${meta488.reviewCount}/${meta488.previewCount}">신규 ${meta488.newCount} · 복습 ${meta488.reviewCount} · 예습 ${meta488.previewCount}${meta488.liveCount ? (' · 라이브 ' + meta488.liveCount) : ''}</span></div>
         </div>
@@ -36146,7 +36986,7 @@ window.PKOS484_OPEN_APIS = {
     const badge = document.getElementById('pkosCoachSyncBadge482');
     if (badge) {
       const label = /^opic_/i.test(tab || '') ? tab.toUpperCase() + ' (150/150)' : (tab || 'home');
-      badge.textContent = 'Phase 5.43 · 현재 탭: ' + label;
+      badge.textContent = 'Phase 5.88 · 현재 탭: ' + label;
     }
   }
 
@@ -36782,11 +37622,23 @@ window.PKOS484_OPEN_APIS = {
   }
 
   function filtered499() {
-    const base = PODCAST_LANG_PACK_499_.filter(it => {
+    const EN_SHOWS_568 = { nsq: 1, richroll: 1, espresso: 1 };
+    const ZH_SHOWS_568 = { wuliao: 1, zhankai: 1, afterschool: 1 };
+    let base = PODCAST_LANG_PACK_499_.filter(it => {
       if (state499.show !== 'all' && it.showKey !== state499.show) return false;
       if (state499.cat !== '전체' && it.category !== state499.cat) return false;
       return true;
     });
+    // Phase 5.83: Language/show integrity when viewing 'all'
+    if (state499.show === 'all' && base.length > 0) {
+      if (state499.lang === 'en') {
+        const enOnly = base.filter(it => EN_SHOWS_568[it.showKey]);
+        if (enOnly.length >= 3) base = enOnly;
+      } else if (state499.lang === 'zh') {
+        const zhOnly = base.filter(it => ZH_SHOWS_568[it.showKey]);
+        if (zhOnly.length >= 3) base = zhOnly;
+      }
+    }
     if (typeof window.__PKOS_ROTATE_BY_DATE_535__ === 'function') {
       const selDate = (typeof window.__PKOS_ACTIVE_DATE_535__ === 'function' ? window.__PKOS_ACTIVE_DATE_535__() : '2026-12-24');
       if (state499._lastDate548f && state499._lastDate548f !== selDate) {
@@ -36795,7 +37647,6 @@ window.PKOS484_OPEN_APIS = {
       }
       state499._lastDate548f = selDate;
       const rotated = window.__PKOS_ROTATE_BY_DATE_535__(base, selDate);
-      // When viewing all shows, take a distinct daily focus slice so dates differ meaningfully
       if (state499.show === 'all' && state499.cat === '전체' && rotated.length > 18) {
         return rotated.slice(0, 18);
       }
@@ -36854,8 +37705,8 @@ window.PKOS484_OPEN_APIS = {
       <div class="pkos499-wrap" data-p499-variant="${esc499(variant)}">
         <div class="pkos499-hdr">
           <div>
-            <span class="pkos499-eyebrow">Phase 5.43 · 팟캐스트 × Fluent Forever × 체득 루틴</span>
-            <h3 class="pkos499-title">🎙 12개 팟캐스트 표현 덱 <span class="pkos499-count">${list.length}장</span></h3>
+            <span class="pkos499-eyebrow">Phase 5.88 · 팟캐스트 × Fluent Forever × 체득 루틴</span>
+            <h3 class="pkos499-title">🎙 14개 팟캐스트 표현 덱 <span class="pkos499-count">${list.length}장</span></h3>
           </div>
           <div class="pkos499-langs">
             ${['en', 'zh', 'ja', 'es'].map(lg => `<button type="button" class="btn btn-sm ${state499.lang === lg ? 'btn-primary' : ''}" data-p499-lang="${lg}">${lg.toUpperCase()}</button>`).join('')}
@@ -36865,9 +37716,28 @@ window.PKOS484_OPEN_APIS = {
         ${typeof window.renderRoutineStrip500_ === 'function' ? window.renderRoutineStrip500_(state499.routineStep || (state499.cloze ? 3 : (!state499.showKo ? 2 : 1))) : ''}
         <div class="pkos499-filters">
           <div class="pkos499-chip-row" aria-label="팟캐스트 소스 필터">
-            ${[['all', '전체 (' + PODCAST_LANG_PACK_499_.length + ')'], ['nsq', '🎙 NSQ (7)'], ['richroll', '🎙 Rich Roll (7)'], ['wuliao', '🎙 无聊斋 (7)'], ['zhankai', '🎙 展开讲讲 (7)'], ['afterschool', '🎙 放学以后 (7)'], ['espresso', '🎙 Espresso (7)'], ['piachia', '🎙 파이아키아 (7)'], ['jidae', '🎙 지대넓얕 (7)'], ['economy', '🎙 손에 잡히는 경제 (7)']].map(([k, l]) =>
-              `<button type="button" class="pkos499-chip ${state499.show === k ? 'is-active' : ''}" data-p499-show="${k}">${l}</button>`
-            ).join('')}
+            ${(() => {
+              const _cnt568 = {};
+              PODCAST_LANG_PACK_499_.forEach(x => { if (x && x.showKey) _cnt568[x.showKey] = (_cnt568[x.showKey] || 0) + 1; });
+              const _shows568 = [
+                ['all', '전체 (' + PODCAST_LANG_PACK_499_.length + ')'],
+                ['nsq', '🎙 NSQ (' + (_cnt568.nsq || 0) + ')'],
+                ['richroll', '🎙 Rich Roll (' + (_cnt568.richroll || 0) + ')'],
+                ['wuliao', '🎙 无聊斋 (' + (_cnt568.wuliao || 0) + ')'],
+                ['zhankai', '🎙 展开讲讲 (' + (_cnt568.zhankai || 0) + ')'],
+                ['afterschool', '🎙 放学以后 (' + (_cnt568.afterschool || 0) + ')'],
+                ['espresso', '🎙 Espresso (' + (_cnt568.espresso || 0) + ')'],
+                ['piachia', '🎙 파이아키아 (' + (_cnt568.piachia || 0) + ')'],
+                ['jidae', '🎙 지대넓얕 (' + (_cnt568.jidae || 0) + ')'],
+                ['economy', '🎙 손에 잡히는 경제 (' + (_cnt568.economy || 0) + ')'],
+                ['zapzisa', '🎙 이강민의 잡지사 (' + (_cnt568.zapzisa || 0) + ')'],
+                ['sciencepeople', '🎙 과학하고 앉아있네 (' + (_cnt568.sciencepeople || 0) + ')'],
+                ['idwk', '🎙 그것은 알기 싫다 (' + (_cnt568.idwk || 0) + ')']
+              ];
+              return _shows568.map(([k, l]) =>
+                `<button type="button" class="pkos499-chip ${state499.show === k ? 'is-active' : ''}" data-p499-show="${k}">${l}</button>`
+              ).join('');
+            })()}
           </div>
           <div class="pkos499-chip-row" aria-label="팟캐스트 7대 유형 필터">
             ${CATS_499.map(c => `<button type="button" class="pkos499-chip ${state499.cat === c ? 'is-active' : ''}" data-p499-cat="${c}">${c}</button>`).join('')}
@@ -37527,7 +38397,7 @@ window.PKOS484_OPEN_APIS = {
 (function initPhase530_() {
   if (window.__PKOS_530_INIT__) return;
   window.__PKOS_530_INIT__ = true;
-  window.PKOS_VERSION = '5.63';
+  window.PKOS_VERSION = '5.88';
   if (window.PKOS) window.PKOS.version = '5.41';
   window.__PKOS_USER_MANUAL_DATE_530__ = false;
 
@@ -37822,7 +38692,7 @@ window.PKOS484_OPEN_APIS = {
 (function initPhase535_() {
   if (window.__PKOS_535_INIT__) return;
   window.__PKOS_535_INIT__ = true;
-  window.PKOS_VERSION = '5.63';
+  window.PKOS_VERSION = '5.88';
 
   // --- 1. Dynamic Top-10 Industry Index for 2026-12-23 & 2026-12-24+ ---
   const INDUSTRY_DEFS_535_ = [
@@ -37914,11 +38784,21 @@ window.PKOS484_OPEN_APIS = {
   }
   window.__PKOS_ACTIVE_DATE_535__ = function () {
     try {
-      if (typeof state !== 'undefined' && state && state.selectedDate) return String(state.selectedDate).slice(0, 10);
-      const act = document.querySelector('[data-date].is-active, .date-chip.active, #dailyDirectionSection396');
-      if (act) return (act.getAttribute('data-date') || act.getAttribute('data-direction-date') || '2026-12-23').slice(0, 10);
+      if (typeof window !== 'undefined' && window.__PKOS_SELECTED_DATE_568__ && /^\d{4}-\d{2}-\d{2}$/.test(window.__PKOS_SELECTED_DATE_568__)) {
+        return String(window.__PKOS_SELECTED_DATE_568__).slice(0, 10);
+      }
+      if (typeof state !== 'undefined' && state && state.selectedDate) {
+        return String(state.selectedDate).slice(0, 10);
+      }
+      const act = document.querySelector('[data-date].is-active, [data-fpd-date].active, [data-fpd-date].is-active, .date-chip.active, #dailyDirectionSection396');
+      if (act) {
+        const dv = act.getAttribute('data-fpd-date') || act.getAttribute('data-date') || act.getAttribute('data-direction-date') || '';
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dv)) return dv;
+      }
     } catch (_) {}
-    return '2026-12-23';
+    return (typeof window !== 'undefined' && typeof window.getKstToday481_ === 'function')
+      ? window.getKstToday481_()
+      : new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
   };
   /* === Phase 5.48f: Guaranteed Anti-Repetition Date Rotation (0 consecutive #1 dupes) === */
   window.__PKOS_ROTATE_BY_DATE_535__ = function (arr, dateStr) {
@@ -38191,7 +39071,7 @@ window.PKOS484_OPEN_APIS = {
 (function initPhase537_() {
   if (window.__PKOS_537_INIT__) return;
   window.__PKOS_537_INIT__ = true;
-  window.PKOS_VERSION = '5.63';
+  window.PKOS_VERSION = '5.88';
 
   // Enforce overflow-anchor: none on root & interactive containers so layout changes never trigger scroll anchoring jumps
   document.documentElement.style.overflowAnchor = 'none';
@@ -38243,7 +39123,7 @@ window.PKOS484_OPEN_APIS = {
 (function initPhase538UnifiedHub_() {
   if (window.__PKOS_PHASE_538_INIT__) return;
   window.__PKOS_PHASE_538_INIT__ = true;
-  window.PKOS_VERSION = '5.63';
+  window.PKOS_VERSION = '5.88';
 
   function esc538_(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -38670,8 +39550,8 @@ window.PKOS484_OPEN_APIS = {
       const walker = document.createTreeWalker(rail, NodeFilter.SHOW_TEXT, null);
       let node;
       while ((node = walker.nextNode())) {
-        if (/Phase 5\.(?:4[0-9]|5[0-9]|6[0-2])/.test(node.nodeValue)) {
-          node.nodeValue = node.nodeValue.replace(/Phase 5\.(?:4[0-9]|5[0-9])/g, 'Phase 5.63');
+        if (/Phase 5\.(?:4[0-9]|5[0-9]|6[0-5])/.test(node.nodeValue)) {
+          node.nodeValue = node.nodeValue.replace(/Phase 5\.(?:4[0-9]|5[0-9])/g, 'Phase 5.88');
         const _rc551 = document.getElementById('leftStudyCoachRail');
         if (_rc551 && !_rc551.querySelector('#pkos551RailLegend')) {
           const _lg = document.createElement('div');
@@ -38773,7 +39653,7 @@ window.PKOS484_OPEN_APIS = {
       : `<div style="font-size:12.5px;opacity:.85;margin-top:6px;">${esc545(modeNote || '정적/오프라인 모드입니다. Google Drive DROP_FOLDER_ID에 .txt/.srt/.vtt 원문 파일을 올리면 다음 2시간 트리거에서 4개 섹션(맥락 · 구어표현 · 품사단어 · OPIc질문)이 자동 추출됩니다.')}</div>`;
 
     box.innerHTML = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-      <strong style="font-size:14px;">Phase 5.63 · 4섹션 팟캐스트 → OPIc 자동 추출 DB</strong>
+      <strong style="font-size:14px;">Phase 5.88 · 4섹션 팟캐스트 → OPIc 자동 추출 DB</strong>
       <span class="pkos544-seen-badge is-seen">정직한 출처 표기 · 허위 대본 0건</span>
     </div>${body}`;
   }
@@ -38947,7 +39827,7 @@ window.PKOS484_OPEN_APIS = {
 })();
 
 
-/* === Phase 5.48: Canonical 12-Podcast Active Lineup (EN 3 · ZH 3 · KO 6; 듣똑라 removed) === */
+/* === Phase 5.48: Canonical 12-Podcast Active Lineup (EN 5 · ZH 3 · KO 6; 듣똑라 removed) === */
 window.PKOS_PODCAST_LINEUP_548 = [
   { key: 'nsq', lang: 'en', title: 'No Stupid Questions', feedType: 'audio_rss', rssUrl: 'https://feeds.simplecast.com/dfh_verV', playbackMode: 'audio' },
   { key: 'richroll', lang: 'en', title: 'The Rich Roll Podcast', feedType: 'audio_rss', rssUrl: 'https://feeds.megaphone.fm/the-rich-roll-podcast', playbackMode: 'audio' },
@@ -39014,7 +39894,7 @@ window.PKOS_PODCAST_LINEUP_548 = [
       ja: 'フラッシュカード学習デッキ',
       es: 'Mazo de tarjetas de estudio'
     }],
-    ['12개 팟캐스트 표현 덱', {
+    ['14개 팟캐스트 표현 덱', {
       en: '12-Podcast Expression Deck',
       zh: '12档播客表达卡组',
       'zh-pinyin': '12 dǎng bōkè biǎodá kǎzǔ',
@@ -39153,7 +40033,7 @@ window.PKOS_PODCAST_LINEUP_548 = [
     let node;
     while ((node = walker.nextNode())) {
       if (node.nodeValue && /Phase 5\.4[0-9]/.test(node.nodeValue)) {
-        node.nodeValue = node.nodeValue.replace(/Phase 5\.(?:4[0-9]|5[0-9])/g, 'Phase 5.63');
+        node.nodeValue = node.nodeValue.replace(/Phase 5\.(?:4[0-9]|5[0-9])/g, 'Phase 5.88');
       }
     }
   }
@@ -39539,7 +40419,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 // =========================================================================
 // Phase 5.54: Topic Unsplash Pool, Title i18n & OPIc 4개국어 Tab Switch Fix
 // =========================================================================
-// [Phase 5.63] PKOS_TOPIC_UNSPLASH_554_ hoisted to top of app.js (TDZ fix)
+// [Phase 5.83] PKOS_TOPIC_UNSPLASH_554_ hoisted to top of app.js (TDZ fix)
 
 function classifyTopicPool554_(art) {
   const hay = [art && art.category, art && art.title, art && art.coreSummary150].join(' ');
@@ -39617,9 +40497,12 @@ function forceCloseAllNavDropdowns554_() {
 
 function forceShowOnlyOpicPanel554_(normTab) {
   if (typeof document === 'undefined') return;
+  const _nt568 = String(normTab || 'opic_en');
+  if (typeof window !== 'undefined') window.__PKOS_ACTIVE_PRIMARY_TAB_568__ = _nt568;
   forceCloseAllNavDropdowns554_();
   const main = document.querySelector('main');
   if (main) {
+    main.setAttribute('data-active-tab', _nt568);
     Array.from(main.children).forEach(ch => {
       const isOpic = (ch.id === 'opic4Section461' || ch.id === 'opic4LangPanel475');
       if (isOpic) {
@@ -39650,8 +40533,10 @@ function forceShowOnlyOpicPanel554_(normTab) {
       if (isOpic) {
         forceShowOnlyOpicPanel554_(s === 'opic4' ? 'opic_en' : s);
       } else {
+        window.__PKOS_ACTIVE_PRIMARY_TAB_568__ = s || 'home';
         const main = document.querySelector('main');
         if (main) {
+          main.setAttribute('data-active-tab', s || 'home');
           Array.from(main.children).forEach(ch => {
             if (ch.id === 'opic4Section461' || ch.id === 'opic4LangPanel475') {
               ch.hidden = true;
@@ -39779,9 +40664,9 @@ if (typeof window !== 'undefined') {
 // =========================================================================
 // Phase 5.58: All-Industry Daily Career Prompt (~1,250자) & Rule Linter
 // =========================================================================
-// [Phase 5.63] PKOS_INDUSTRIES_558_ hoisted to top of app.js (TDZ fix)
+// [Phase 5.83] PKOS_INDUSTRIES_558_ hoisted to top of app.js (TDZ fix)
 
-// [Phase 5.63] PKOS_OFFICIAL_DBS_558_ hoisted to top of app.js (TDZ fix)
+// [Phase 5.83] PKOS_OFFICIAL_DBS_558_ hoisted to top of app.js (TDZ fix)
 
 function buildDailyCareerPrompt558_(info) {
   const selDate = String((info && info.selDate) || '2026-12-24');
@@ -39804,7 +40689,7 @@ function buildDailyCareerPrompt558_(info) {
   ];
 
   return [
-    '[기준: ' + badge + ' / ' + scopeDesc + ' · Phase 5.63]',
+    '[기준: ' + badge + ' / ' + scopeDesc + ' · Phase 5.88]',
     '역할: 당신은 특정 업종에 치우치지 않는 전 산업 채용·커리어 전략가다. 아래 당일 기사와 공식 공시·통계 DB를 근거로 사실·해석·추론을 구분해 분석하라.',
     '',
     '■ 1. 당일 근거 및 전 산업 순환 초점',
@@ -39837,7 +40722,7 @@ function buildDailyCareerPrompt558_(info) {
   ].join('\n');
 }
 
-// [Phase 5.63] PKOS_FORBIDDEN_WORDS_558_ hoisted to top of app.js (TDZ fix)
+// [Phase 5.83] PKOS_FORBIDDEN_WORDS_558_ hoisted to top of app.js (TDZ fix)
 
 function checkCoverLetterRules558_(rawText) {
   const txt = String(rawText || '').trim();
@@ -39898,3 +40783,2420 @@ if (typeof window !== 'undefined') {
     officialDbs: PKOS_OFFICIAL_DBS_558_
   };
 }
+
+
+/* === Phase 5.83: Unified Site-Wide 탈번역 ON/OFF (L1-Ban Immersion Mode) === */
+var PKOS_NO_L1_KEY_570_ = 'pkos_no_l1_570';
+var PKOS_NO_L1_LEGACY_KEYS_570_ = ['pkos_de_translate_448', 'pkos_o475_notrans_en', 'pkos_o475_notrans_zh', 'pkos_o475_notrans_ja', 'pkos_o475_notrans_es'];
+var PKOS_NO_L1_SELECTORS_570_ = [
+  '.o475-ko-hint',
+  '.o475-cloze-fb',
+  '.o4-exko-text-461',
+  '.opic4-card-461 .ff-ko-real',
+  '.ff-ko-meaning',
+  '.ff-ko-real',
+  '.ff-ko-hint',
+  '.pkos485-grid-ko',
+  '.pkos485-ko',
+  '.pod-meaning-ko',
+  '.pkos492-ex-ko-text',
+  '.pkos506-exko-row',
+  '.pkos552-exko-box',
+  '.ko-gloss',
+  '.ko-meaning',
+  '.meaning-ko',
+  '.trans-ko',
+  '[data-l1-ko]',
+  '[data-ko-gloss]',
+  '[data-ko-meaning]'
+];
+
+(function initNoL1Engine570_() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+  function readState_() {
+    try {
+      var v = localStorage.getItem(PKOS_NO_L1_KEY_570_);
+      if (v === '1' || v === '0') return v === '1';
+      return localStorage.getItem('pkos_de_translate_448') === '1';
+    } catch (_e) { return false; }
+  }
+
+  function writeState_(on) {
+    var flag = on ? '1' : '0';
+    try { localStorage.setItem(PKOS_NO_L1_KEY_570_, flag); } catch (_e) {}
+    for (var i = 0; i < PKOS_NO_L1_LEGACY_KEYS_570_.length; i++) {
+      try { localStorage.setItem(PKOS_NO_L1_LEGACY_KEYS_570_[i], flag); } catch (_e) {}
+    }
+    try {
+      if (window.state485 && typeof window.state485 === 'object') {
+        window.state485.noTrans = !!on;
+      }
+    } catch (_e) {}
+  }
+
+  function ensureBanner_() {
+    var b = document.getElementById('pkosNoL1Banner570');
+    if (b) return b;
+    if (!document.body) return null;
+    b = document.createElement('div');
+    b.id = 'pkosNoL1Banner570';
+    b.setAttribute('role', 'status');
+    b.setAttribute('aria-live', 'polite');
+    b.innerHTML = '<span>탈번역 ON · 가려진 뜻 클릭 시 1개만 확인</span><button type="button" data-no-l1-toggle="banner">OFF</button>';
+    document.body.appendChild(b);
+    return b;
+  }
+
+  function isExcluded_(el) {
+    if (!el || el.nodeType !== 1) return true;
+    var tag = el.tagName;
+    if (tag === 'BUTTON' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'OPTION' || tag === 'AUDIO' || tag === 'SCRIPT' || tag === 'STYLE') return true;
+    if (el.closest('#pkosNoL1Banner570, #navGroupPills418, #langSwitcher424, #flLangDock440')) return true;
+    return false;
+  }
+
+  function applyMasking_(on) {
+    var selector = PKOS_NO_L1_SELECTORS_570_.join(',');
+    var maskedCount = 0;
+    try {
+      var nodes = document.querySelectorAll(selector);
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes[i];
+        if (isExcluded_(el)) continue;
+        if (on) {
+          el.classList.add('pkos-l1-mask-570');
+          if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+          if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+          el.setAttribute('aria-label', el.classList.contains('is-peeked') ? '가려진 뜻 다시 숨기기' : '가려진 뜻 1개만 보기');
+          if (el.hasAttribute('hidden')) el.removeAttribute('hidden');
+          maskedCount++;
+        } else {
+          el.classList.remove('pkos-l1-mask-570', 'is-peeked');
+          if (el.getAttribute('aria-label') === '가려진 뜻 1개만 보기' || el.getAttribute('aria-label') === '가려진 뜻 다시 숨기기') {
+            el.removeAttribute('aria-label');
+          }
+        }
+      }
+    } catch (_e) {}
+    return maskedCount;
+  }
+
+  function syncButtons_(on) {
+    var dockBtn = document.getElementById('flDeTranslateBtn448');
+    if (dockBtn) {
+      dockBtn.textContent = on ? '탈번역 ON' : '탈번역 OFF';
+      dockBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      dockBtn.classList.toggle('is-active', on);
+    }
+    document.querySelectorAll('[data-ff-dt-toggle]').forEach(function (b) {
+      b.textContent = on ? '탈번역 집중 모드: ON (한국어 뜻 숨김)' : '탈번역 집중 모드: OFF (뜻 함께 보기)';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.classList.toggle('btn-primary', on);
+    });
+    var oBtn = document.getElementById('o475NoTransBtn');
+    if (oBtn) {
+      oBtn.classList.toggle('is-on', on);
+      oBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (/탈번역|No-Trans|去翻译|脱翻訳|Sin trad/i.test(oBtn.textContent || '')) {
+        oBtn.textContent = on ? '탈번역 ON (한국어 숨김)' : '탈번역 OFF';
+      }
+    }
+    var oShell = document.getElementById('o475Shell');
+    if (oShell) oShell.classList.toggle('no-trans', on);
+    document.querySelectorAll('[data-nt485]').forEach(function (b) {
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (/탈번역|No-Trans|去翻译|脱翻訳|Sin trad/i.test(b.textContent || '')) {
+        b.textContent = on ? '탈번역 ON' : '탈번역 OFF';
+      }
+    });
+  }
+
+  function apply_(forceState) {
+    var on = (typeof forceState === 'boolean') ? forceState : readState_();
+    try { document.documentElement.setAttribute('data-no-l1', on ? '1' : '0'); } catch (_e) {}
+    try {
+      if (document.body) {
+        document.body.classList.toggle('pkos-no-l1-570', on);
+        document.body.classList.toggle('ff-detranslate-on', on);
+      }
+    } catch (_e) {}
+    ensureBanner_();
+    syncButtons_(on);
+    var count = applyMasking_(on);
+    return { on: on, maskedCount: count };
+  }
+
+  function set_(next) {
+    var y = window.scrollY || 0;
+    writeState_(!!next);
+    var res = apply_(!!next);
+    try { if (typeof queueUserStateSync390 === 'function') queueUserStateSync390(); } catch (_e) {}
+    try { if ((window.scrollY || 0) !== y) window.scrollTo({ top: y, behavior: 'instant' }); } catch (_e) {}
+    return res;
+  }
+
+  function toggle_() {
+    return set_(!readState_());
+  }
+
+  // Click-to-peek per individual masked element + unified toggle delegation
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+
+    // Unified toggle triggers
+    var tog = t.closest('[data-no-l1-toggle], #o475NoTransBtn, [data-nt485]');
+    if (tog && tog.id !== 'flDeTranslateBtn448' && !tog.hasAttribute('data-ff-dt-toggle')) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      toggle_();
+      return;
+    }
+
+    // Per-element click-to-peek when 탈번역 ON
+    if (readState_()) {
+      var masked = t.closest('.pkos-l1-mask-570');
+      if (masked && !isExcluded_(masked)) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var peeked = masked.classList.toggle('is-peeked');
+        masked.setAttribute('aria-label', peeked ? '가려진 뜻 다시 숨기기' : '가려진 뜻 1개만 보기');
+      }
+    }
+  }, true);
+
+  // Keyboard support (Enter / Space) for click-to-peek
+  document.addEventListener('keydown', function (ev) {
+    if ((ev.key === 'Enter' || ev.key === ' ') && readState_()) {
+      var el = document.activeElement;
+      if (el && el.classList && el.classList.contains('pkos-l1-mask-570') && !isExcluded_(el)) {
+        ev.preventDefault();
+        var peeked = el.classList.toggle('is-peeked');
+        el.setAttribute('aria-label', peeked ? '가려진 뜻 다시 숨기기' : '가려진 뜻 1개만 보기');
+      }
+    }
+  });
+
+  // Override legacy toggle hook to unify ALL buttons
+  window.PKOS_TOGGLE_DETRANSLATE_448__ = function () {
+    return toggle_().on;
+  };
+
+  window.PKOS_NO_L1_570_ = {
+    isOn: readState_,
+    set: set_,
+    toggle: toggle_,
+    apply: apply_,
+    selectors: PKOS_NO_L1_SELECTORS_570_
+  };
+
+  // Lightweight debounced MutationObserver for dynamic tab/date renders
+  var rafId = 0;
+  function scheduleApply_() {
+    if (rafId) return;
+    rafId = requestAnimationFrame(function () {
+      rafId = 0;
+      if (readState_()) applyMasking_(true);
+      syncButtons_(readState_());
+    });
+  }
+  function boot_() {
+    apply_();
+    var target = document.getElementById('appMain') || document.querySelector('main') || document.body;
+    if (target && typeof MutationObserver === 'function') {
+      var mo = new MutationObserver(scheduleApply_);
+      mo.observe(target, { childList: true, subtree: true });
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot_);
+  } else {
+    boot_();
+  }
+})();
+
+
+/* === Phase 5.83: Multi-Language Grammar Explanation Engine (EN/ZH/JA/ES/KO) === */
+function detectLang571_(text, hint) {
+  var h = String(hint || '').toLowerCase();
+  if (/^(en|zh|ja|es|ko)$/.test(h)) return h;
+  if (h.indexOf('opic_en') === 0 || h.indexOf('en-') === 0) return 'en';
+  if (h.indexOf('opic_zh') === 0 || h.indexOf('zh-') === 0) return 'zh';
+  if (h.indexOf('opic_ja') === 0 || h.indexOf('ja-') === 0) return 'ja';
+  if (h.indexOf('opic_es') === 0 || h.indexOf('es-') === 0) return 'es';
+  if (h.indexOf('opic_ko') === 0 || h.indexOf('ko-') === 0) return 'ko';
+  var s = String(text || '');
+  if (/[\u3040-\u30ff]/.test(s)) return 'ja';
+  if (/[\uac00-\ud7af]/.test(s)) return 'ko';
+  if (/[\u4e00-\u9fff]/.test(s)) return 'zh';
+  if (/[áéíóúñ¿¡]/i.test(s) || /\b(el|la|los|las|ser|estar|por|para|que|con|una|uno)\b/i.test(s)) return 'es';
+  return 'en';
+}
+
+function getGrammarExternalLinks571_(phrase, lang) {
+  var raw = String(phrase || '').replace(/\[[^\]]*\]/g, '').replace(/[¿¡"“”'‘’()]+/g, '').trim();
+  var tokens = raw.split(/[\s,.;!?/·—]+/).filter(Boolean);
+  var qShort = tokens.slice(0, 5).join(' ') || raw;
+  var qOne = tokens[0] || raw;
+  var q = encodeURIComponent(qShort);
+  var qKoWord = encodeURIComponent(qOne);
+  var qFull = encodeURIComponent(raw.slice(0, 120));
+  if (lang === 'en') return [
+    { label: 'Cambridge', url: 'https://dictionary.cambridge.org/dictionary/english/' + q },
+    { label: 'Oxford', url: 'https://www.oxfordlearnersdictionaries.com/definition/english/' + q },
+    { label: 'Merriam-Webster', url: 'https://www.merriam-webster.com/dictionary/' + q },
+    { label: 'Longman', url: 'https://www.ldoceonline.com/dictionary/' + q },
+    { label: 'YouGlish EN', url: 'https://youglish.com/pronounce/' + q + '/english' },
+    { label: 'Reverso Context', url: 'https://context.reverso.net/translation/english-korean/' + qFull },
+    { label: 'Papago', url: 'https://papago.naver.com/?sk=en&tk=ko&st=' + qFull }
+  ];
+  if (lang === 'zh') return [
+    { label: 'MDBG', url: 'https://www.mdbg.net/chinese/dictionary?page=worddict&wdrst=0&wdqb=' + q },
+    { label: 'LINE Dict', url: 'https://dict.naver.com/linedict/zhendict/#/cnen/search?query=' + q },
+    { label: 'Pleco', url: 'https://www.pleco.com/' },
+    { label: 'YouGlish ZH', url: 'https://youglish.com/pronounce/' + q + '/chinese' },
+    { label: 'Reverso Context', url: 'https://context.reverso.net/translation/chinese-korean/' + qFull },
+    { label: 'Papago', url: 'https://papago.naver.com/?sk=zh-CN&tk=ko&st=' + qFull }
+  ];
+  if (lang === 'ja') return [
+    { label: 'Jisho', url: 'https://jisho.org/search/' + q },
+    { label: 'Weblio', url: 'https://www.weblio.jp/content/' + q },
+    { label: 'Takoboto', url: 'https://takoboto.jp/?q=' + q },
+    { label: 'Goo 사전', url: 'https://dictionary.goo.ne.jp/srch/all/' + q + '/m0u/' },
+    { label: 'YouGlish JA', url: 'https://youglish.com/pronounce/' + q + '/japanese' },
+    { label: 'Reverso Context', url: 'https://context.reverso.net/translation/japanese-korean/' + qFull },
+    { label: 'Papago', url: 'https://papago.naver.com/?sk=ja&tk=ko&st=' + qFull }
+  ];
+  if (lang === 'es') return [
+    { label: 'SpanishDict', url: 'https://www.spanishdict.com/translate/' + q },
+    { label: 'WordReference', url: 'https://www.wordreference.com/es/en/translation.asp?spen=' + q },
+    { label: 'RAE DLE', url: 'https://dle.rae.es/' + q },
+    { label: 'Naver ES', url: 'https://dict.naver.com/eskodict/#/search?query=' + q },
+    { label: 'Reverso Context', url: 'https://context.reverso.net/translation/spanish-korean/' + qFull },
+    { label: 'Papago', url: 'https://papago.naver.com/?sk=es&tk=ko&st=' + qFull }
+  ];
+  return [
+    { label: '표준국어대사전', url: 'https://stdict.korean.go.kr/main/main.do' },
+    { label: '네이버 국어사전', url: 'https://dict.naver.com/dict.search?query=' + q },
+    { label: '위키낱말사전', url: 'https://ko.wiktionary.org/wiki/' + qKoWord }
+  ];
+}
+
+function analyzeGrammar571_(text, langHint) {
+  var phrase = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+  var lang = detectLang571_(phrase, langHint);
+  var notes = [];
+  var lower = phrase.toLowerCase();
+
+  if (lang === 'en') {
+    notes.push('기본 어순: 영어는 S(주어)+V(동사)+O(목적어) 중심이며 핵심 결론·동사를 앞쪽에 배치합니다.');
+    if (/\b(am|is|are|was|were|be|been|being)\s+\w+(ed|en)\b/.test(lower)) notes.push('수동태 단서(be + p.p.): 행위의 대상이 주어로 올라와 결과·상태를 강조합니다.');
+    if (/\b(can|could|should|would|must|may|might|will|shall)\b/.test(lower)) notes.push('조동사(Modal): 화자의 가능·의무·추측·완곡한 요청 태도를 동사원형 앞에 덧붙입니다.');
+    if (/\bto\s+[a-z]{2,}\b/.test(lower)) notes.push('to부정사(to + V): 목적(~하기 위해), 명사적/형용사적 보충 역할을 문맥으로 구분하세요.');
+    if (/\b[a-z]{3,}ing\b/.test(lower)) notes.push('-ing 형태(동명사/분사): 진행상(be -ing), 명사화된 행위, 또는 수식 분사구인지 확인하세요.');
+    if (/\b(who|which|that|where|when|whose)\b/.test(lower)) notes.push('관계절/접속절: 선행 명사를 뒤에서 길게 꾸며 주는 후치 수식 구조입니다.');
+    if (/\b(if|unless|whether|even though|although|because|while)\b/.test(lower)) notes.push('조건·양보·인과 종속절: 주절과 종속절의 시제 호응(현재↔will, 과거↔would)을 확인하세요.');
+    if (/\b(have|has|had)\s+\w+(ed|en)\b/.test(lower)) notes.push('완료상(have + p.p.): 과거 사건이 현재(또는 기준 시점)까지 이어지는 경험·결과를 나타냅니다.');
+    if (/\b(a|an|the)\b/.test(lower)) notes.push('관사 함정(a/an/the): 한국어에 없는 구분입니다. 처음 언급·불특정은 a/an, 서로 아는 특정 대상은 the를 씁니다.');
+    if (/\b(in|on|at|to|for|with|from|by|of|out|up|down|off|over)\b/.test(lower)) notes.push('전치사·구동사: 동사 뜻만 보지 말고 바로 뒤 전치사/부사 덩어리째(청크) 이미지로 묶으세요.');
+    notes.push('한국어 화자 체크: 주어 생략과 시제/관사 누락이 잦으니, 주어+시제동사+관사를 한 호흡으로 말해 보세요.');
+  } else if (lang === 'zh') {
+    notes.push('기본 어순: 중국어는 [주어 + 시간 + 장소 + 동사 + 목적어] 순서로 시간·장소가 동사 앞에 옵니다.');
+    if (/把/.test(phrase)) notes.push('把자문: [A 把 B + 동사 + 결과]로 목적어 B를 어떻게 처치·변화시켰는지 강조합니다.');
+    if (/被|让|叫/.test(phrase)) notes.push('피동문(被): [대상 被 행위자 + 동사]로 당한 결과를 표현합니다.');
+    if (/是.*的/.test(phrase)) notes.push('是…的 강조구문: 이미 일어난 일의 시간·장소·방식·주체를 콕 집어 강조합니다.');
+    if (/[了过着]/.test(phrase)) notes.push('동태조사(了/过/着): 了(완료·변화), 过(과거 경험), 着(상태 지속)로 시점 대신 상(aspect)을 표현합니다.');
+    if (/[的得地]/.test(phrase)) notes.push('的·地·得 구분: 명사 앞=的, 동사 앞 부사어=地, 동사 뒤 정도보어=得.');
+    if (/[个位件次本条张家口只]/.test(phrase)) notes.push('양사(분류사): 수사/지시사(这·那)와 명사 사이에는 반드시 어울리는 양사가 들어갑니다.');
+    if (/[不没]/.test(phrase)) notes.push('부정어 구분: 습관·의지·현재 상태=不, 과거 동작의 미완료·소유 부정(有)=没.');
+    notes.push('성조 체크: 한자 뜻보다 병음·성조 리듬(1~4성·경성)을 먼저 소리 내어 2회 확인하세요.');
+  } else if (lang === 'ja') {
+    notes.push('기본 어순: 일본어는 한국어와 같은 SOV(주어-목적어-서술어) 어순으로 조사가 문장 역할을 결정합니다.');
+    if (/[はが]/.test(phrase)) notes.push('조사 は vs が: は는 문장의 화제(대조/배경), が는 새로운 정보·주체 강조에 씁니다.');
+    if (/[をにでへとからまでのも]/.test(phrase)) notes.push('격조사 포인트: を(목적어), に(도착/시점/존재), で(수단/동작 장소), へ(방향) 쓰임을 구분하세요.');
+    if (/です|ます|ません|ました/.test(phrase)) notes.push('정중체(です/ます): 일상 회화·비즈니스 기본 예의체입니다. 반말(보통체) 전환 연습도 병행하세요.');
+    if (/て|って|んで/.test(phrase)) notes.push('て형 연결: 동작 나열·이유·부대상황 또는 보조동사(~ている 진행, ~てみる 시도)로 확장됩니다.');
+    if (/ない|なかった|ず/.test(phrase)) notes.push('부정·미연형: 동사 활용형 뒤에 ない가 붙으며 정중 부정은 ません입니다.');
+    if (/れる|られる|せる|させる/.test(phrase)) notes.push('수동/가능/사역 단서: -(ら)れる(수동·가능·존경), -(さ)せる(사역) 문맥을 확인하세요.');
+    notes.push('활용 체크: 문장 끝 서술어(시제·긍정/부정·경어)를 끝까지 듣고 핵심 의미를 확정하세요.');
+  } else if (lang === 'es') {
+    notes.push('기본 어순: SVO 중심이며 주어 인칭에 따라 동사 어미가 변하므로 주어 대명사를 자주 생략합니다.');
+    if (/\b(ser|soy|eres|es|somos|son|era|fue)\b/i.test(phrase)) notes.push('ser 동사: 본질·직업·성격·시간·소속처럼 비교적 변하지 않는 속성에 씁니다.');
+    if (/\b(estar|estoy|estás|está|estamos|están|estaba|estuvo)\b/i.test(phrase)) notes.push('estar 동사: 위치·일시적 감정/상태·현재 진행(estar + -ndo)에 씁니다.');
+    if (/\b(por|para)\b/i.test(phrase)) notes.push('por vs para: por(원인·경로·교환·기간), para(목적·수신자·기한·방향).');
+    if (/\b(el|la|los|las|un|una|unos|unas)\b/i.test(phrase)) notes.push('성·수 일치: 관사·명사·형용사가 모두 남성/여성, 단수/복수로 짝을 맞춥니다.');
+    if (/\b(se|me|te|le|les|nos)\b/i.test(phrase)) notes.push('재귀·목적격 대명사(se/me/te/le): 동사 앞(또는 부정사·명령형 뒤)에 붙어 대상·재귀를 표시합니다.');
+    if (/[áéíóúñ]/i.test(phrase)) notes.push('강세·발음 부호: 악센트 기호(á/é/í/ó/ú) 음절을 확실히 강하게 밟아 읽으세요.');
+    notes.push('동사 변화 체크: 인칭 어미(-o/-as/-a/-amos/-an 등)와 시제(현재/점과거/선과거)를 먼저 확인하세요.');
+  } else {
+    notes.push('기본 어순: 한국어는 SOV(주어-목적어-서술어) 구조이며, 조사와 어미가 문법 기능을 결정합니다.');
+    if (/[은는이가]/.test(phrase)) notes.push('보조사·주격(은/는 vs 이/가): 은/는은 화제·대조, 이/가는 주체·신정보를 부각합니다.');
+    if (/[을를에에서로으로의]/.test(phrase)) notes.push('부사격·목적격 조사: 에(위치/도착/시점) vs 에서(동작 장소/출발), 으로(수단/방향) 구분을 점검하세요.');
+    if (/습니다|ㅂ니다|습니까/.test(phrase)) notes.push('문체(하십시오체): 공식 보고·발표·면접에 적합한 격식체입니다.');
+    else if (/해요|예요|이에요|어요|아요|세요/.test(phrase)) notes.push('문체(해요체): 일상 대화·친근한 설명에 적합한 비격식 높임체입니다.');
+    else if (/다\.?$|했다|한다|된다/.test(phrase)) notes.push('문체(해라체): 서면 기사·분석문·일기에서 쓰이는 객관적 평서체입니다.');
+    if (/히|리|기|이/.test(phrase) && /[었았됐졌혔렸겼]/.test(phrase)) notes.push('피동·사동 접미사 단서(-이/-히/-리/-기-): 행위 주체와 대상의 관계를 능동문으로 바꿔 점검하세요.');
+    if (/고\b|지만|아서|어서|때문에|면\b/.test(phrase)) notes.push('연결 어미: 대조(-지만), 나열(-고), 인과(-아서/-어서, -기 때문에), 조건(-면)의 논리 관계를 확인하세요.');
+  }
+
+  return {
+    ok: true,
+    lang: lang,
+    label: '규칙 기반 구조 분석',
+    phrase: phrase || '(문장을 선택하세요)',
+    notes: notes,
+    links: getGrammarExternalLinks571_(phrase || lang, lang)
+  };
+}
+
+(function initGrammarDrawer571_() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+  function esc_(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function ensureDrawer_() {
+    var bd = document.getElementById('pkosGrammarBackdrop571');
+    if (bd) return bd;
+    if (!document.body) return null;
+    bd = document.createElement('div');
+    bd.id = 'pkosGrammarBackdrop571';
+    bd.setAttribute('role', 'dialog');
+    bd.setAttribute('aria-modal', 'true');
+    bd.setAttribute('aria-label', '문법 구조 분석');
+    bd.innerHTML = '<div id="pkosGrammarDrawer571"></div>';
+    document.body.appendChild(bd);
+    bd.addEventListener('click', function (ev) {
+      if (ev.target === bd) closeDrawer_();
+    });
+    return bd;
+  }
+
+  function closeDrawer_() {
+    var bd = document.getElementById('pkosGrammarBackdrop571');
+    if (bd) bd.classList.remove('is-open');
+  }
+
+  function openDrawer_(phrase, langHint) {
+    var bd = ensureDrawer_();
+    var dr = document.getElementById('pkosGrammarDrawer571');
+    if (!bd || !dr) return null;
+    var res = analyzeGrammar571_(phrase, langHint);
+    var langMap = { en: 'EN 영어', zh: 'ZH 중국어', ja: 'JA 일본어', es: 'ES 스페인어', ko: 'KO 한국어' };
+    var notesHtml = res.notes.map(function (n) { return '<li>' + esc_(n) + '</li>'; }).join('');
+    var linksHtml = res.links.map(function (l) {
+      return '<a class="pg571-link" href="' + esc_(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc_(l.label) + ' ↗</a>';
+    }).join('');
+    dr.innerHTML =
+      '<div class="pg571-head">' +
+        '<div class="pg571-title"><span>문법 분석</span><span class="pg571-badge">' + esc_(langMap[res.lang] || res.lang.toUpperCase()) + '</span><span class="pg571-badge pg571-badge-rule">' + esc_(res.label) + '</span></div>' +
+        '<button type="button" class="pg571-close" id="pg571CloseBtn">닫기 ✕</button>' +
+      '</div>' +
+      '<div class="pg571-phrase">' + esc_(res.phrase) + '</div>' +
+      '<ul class="pg571-list">' + notesHtml + '</ul>' +
+      '<div style="margin:8px 0 10px 0;"><button type="button" class="pg571-link" id="pg573AiBtn">심층 문법 AI 분석 (Gemini)</button><div id="pg573AiOut" style="margin-top:6px;font-size:12.5px;line-height:1.5;opacity:.92;"></div></div>' +
+      '<div class="pg571-links-title">검증된 외부 사전 · 문법 DB 바로가기</div>' +
+      '<div class="pg571-links">' + linksHtml + '</div>';
+    bd.classList.add('is-open');
+    var cb = document.getElementById('pg571CloseBtn');
+    if (cb) cb.addEventListener('click', closeDrawer_);
+    var aiBtn = document.getElementById('pg573AiBtn');
+    var aiOut = document.getElementById('pg573AiOut');
+    if (aiBtn && aiOut) {
+      var cacheKey = 'pkos_grammar_ai_573';
+      aiBtn.addEventListener('click', function () {
+        var k = res.lang + '|' + res.phrase;
+        try {
+          var cache = JSON.parse(localStorage.getItem(cacheKey) || '{}');
+          if (cache && cache[k]) { aiOut.textContent = '[캐시] ' + cache[k]; return; }
+        } catch (_e) {}
+        var gasUrl = (window.PKOS_CONFIG && window.PKOS_CONFIG.APPS_SCRIPT_URL) || (typeof APPS_SCRIPT_URL !== 'undefined' && APPS_SCRIPT_URL) || '';
+        if (!gasUrl || !/^https?:/.test(String(gasUrl))) {
+          aiOut.textContent = '오프라인 상태입니다. config.js의 Apps Script URL이 연결되면 심층 AI 문법 분석을 제공합니다.';
+          return;
+        }
+        aiOut.textContent = '분석 중...';
+        var u = gasUrl + (gasUrl.indexOf('?') > -1 ? '&' : '?') + 'action=grammarExplain573&lang=' + encodeURIComponent(res.lang) + '&text=' + encodeURIComponent(res.phrase);
+        fetch(u).then(function (r) { return r.json(); }).then(function (d) {
+          if (d && d.ok && d.explanation) {
+            aiOut.textContent = d.explanation;
+            try {
+              var c2 = JSON.parse(localStorage.getItem(cacheKey) || '{}');
+              c2[k] = d.explanation;
+              localStorage.setItem(cacheKey, JSON.stringify(c2));
+            } catch (_e) {}
+          } else {
+            aiOut.textContent = (d && d.error) ? ('분석 안내: ' + d.error) : '현재 AI 분석을 불러오지 못했습니다. 위 규칙 기반 분석과 외부 DB를 이용해 주세요.';
+          }
+        }).catch(function () {
+          aiOut.textContent = '네트워크/서버에 연결할 수 없어 오프라인 규칙 기반 분석을 유지합니다.';
+        });
+      });
+    }
+    return res;
+  }
+
+  function injectChips_() {
+    var targets = document.querySelectorAll('.o475-pat-card, .o475-mp-card, .o475-cloze-box, .o475-card, .opic4-card-461, .pkos485-card, .pkos485-grid-card, .ff-card-448, .fc-card');
+    var shell = document.getElementById('o475Shell');
+    var shellLang = shell ? (shell.getAttribute('data-lang') || '') : '';
+    for (var i = 0; i < targets.length; i++) {
+      var card = targets[i];
+      if (card.querySelector('.pkos-gram-btn-571')) continue;
+      var txtEl = card.querySelector('.o475-pat-main, .o475-cloze-q, .o475-term, .pkos485-term, .pkos485-grid-term, strong, h3, h4') || card;
+      var raw = String(txtEl.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+      if (!raw || raw.length < 2) continue;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pkos-gram-btn-571';
+      btn.setAttribute('data-gram-phrase-571', raw);
+      btn.setAttribute('data-gram-lang-571', shellLang || detectLang571_(raw, window.__PKOS_ACTIVE_PRIMARY_TAB_568__ || ''));
+      btn.textContent = '문법';
+      btn.title = '탈번역 ON · 규칙 기반 문법 구조 분석 및 외부 DB 링크';
+      card.appendChild(btn);
+    }
+  }
+
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest && ev.target.closest('.pkos-gram-btn-571');
+    if (!btn) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    openDrawer_(btn.getAttribute('data-gram-phrase-571') || '', btn.getAttribute('data-gram-lang-571') || '');
+  }, true);
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') closeDrawer_();
+  });
+
+  window.PKOS_GRAMMAR_571_ = {
+    analyze: analyzeGrammar571_,
+    detectLang: detectLang571_,
+    getLinks: getGrammarExternalLinks571_,
+    open: openDrawer_,
+    close: closeDrawer_,
+    injectChips: injectChips_
+  };
+
+  var raf = 0;
+  function scheduleInject_() {
+    if (raf) return;
+    raf = requestAnimationFrame(function () {
+      raf = 0;
+      injectChips_();
+    });
+  }
+  function boot_() {
+    injectChips_();
+    var target = document.getElementById('appMain') || document.querySelector('main') || document.body;
+    if (target && typeof MutationObserver === 'function') {
+      var mo = new MutationObserver(scheduleInject_);
+      mo.observe(target, { childList: true, subtree: true });
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot_);
+  } else {
+    boot_();
+  }
+})();
+
+
+/* === Phase 5.83: Lightweight 4-Step Cross-Method Study Chips on Daily Curation Cards === */
+(function () {
+  var STORE_KEY = 'pkos_cur_4step_574';
+  var STEPS = [
+    { key: 's1', label: '① 이미지·소리', title: 'Fluent Forever 소리·이미지 앵커링 체크' },
+    { key: 's2', label: '② 문법 1개', title: '핵심 문법·구조 1개 파악 체크 (Phase 5.71 문법 서랍과 충돌 없음)' },
+    { key: 's3', label: '③ 2문장 요약', title: 'Active Recall + 파인만 2문장 요약 체크' },
+    { key: 's4', label: '④ 자기 연결', title: '나만의 경험·생각과 1줄 연결 메모' }
+  ];
+
+  function readStore_() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return {};
+      var parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch (_e) {
+      return {};
+    }
+  }
+
+  function writeStore_(data) {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(data || {}));
+      return true;
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  function getActiveDate_(card) {
+    if (card) {
+      var cd = card.getAttribute('data-edition-date');
+      if (cd && /^\d{4}-\d{2}-\d{2}$/.test(cd)) return cd;
+    }
+    try {
+      if (window.__PKOS_EDITION_DATE__ && /^\d{4}-\d{2}-\d{2}$/.test(String(window.__PKOS_EDITION_DATE__))) {
+        return String(window.__PKOS_EDITION_DATE__);
+      }
+      var activeBtn = document.querySelector('[data-date].active, [data-date].is-active, .day-btn.active, .date-btn.active');
+      if (activeBtn) {
+        var dd = activeBtn.getAttribute('data-date') || activeBtn.getAttribute('data-edition-date') || '';
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dd)) return dd;
+      }
+      var m = String(location.search || '').match(/[?&]date=(\d{4}-\d{2}-\d{2})/);
+      if (m) return m[1];
+    } catch (_e) {}
+    return '2026-12-24';
+  }
+
+  function hashKey575_(s) {
+    var str = String(s || '');
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return 'h575-' + (h >>> 0).toString(36);
+  }
+
+  function pruneStore575_(data, keepDate) {
+    try {
+      var keys = Object.keys(data || {}).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }).sort();
+      var MAX_DAYS = 365;
+      while (keys.length > MAX_DAYS) {
+        var oldest = keys.shift();
+        if (oldest && oldest !== keepDate) delete data[oldest];
+      }
+    } catch (_e) {}
+    return data;
+  }
+
+  function getCardId_(card, idx) {
+    var cid = (card && (card.getAttribute('data-curation-id') || card.getAttribute('data-card-id') || card.id)) || '';
+    if (cid) return String(cid);
+    var titleEl = card && card.querySelector('.curation-title, .dc-title, h3, h4');
+    var kind = (card && (card.getAttribute('data-curation-kind') || '')) || '';
+    var slot = (card && card.getAttribute('data-curation-slot')) || String(idx + 1);
+    var sig = (titleEl ? String(titleEl.textContent || '').trim().slice(0, 80) : '') + '|' + kind + '|' + slot;
+    return hashKey575_(sig);
+  }
+
+  function getEntry_(edDate, cardId) {
+    var store = readStore_();
+    var day = (store && store[edDate]) || {};
+    var e = day[cardId] || {};
+    return {
+      s1: !!e.s1,
+      s2: !!e.s2,
+      s3: !!e.s3,
+      s4: !!e.s4,
+      note: String(e.note || '')
+    };
+  }
+
+  function saveEntry_(edDate, cardId, patch) {
+    var store = readStore_();
+    if (!store[edDate] || typeof store[edDate] !== 'object') store[edDate] = {};
+    var cur = getEntry_(edDate, cardId);
+    for (var k in patch) {
+      if (Object.prototype.hasOwnProperty.call(patch, k)) cur[k] = patch[k];
+    }
+    store[edDate][cardId] = cur;
+    pruneStore575_(store, edDate);
+    writeStore_(store);
+    return cur;
+  }
+
+  function countDone_(entry) {
+    return (entry.s1 ? 1 : 0) + (entry.s2 ? 1 : 0) + (entry.s3 ? 1 : 0) + (entry.s4 ? 1 : 0);
+  }
+
+  function updateStripUI_(strip, entry) {
+    if (!strip) return;
+    var pills = strip.querySelectorAll('.cur4step-574-pill');
+    for (var i = 0; i < pills.length; i++) {
+      var k = pills[i].getAttribute('data-step-key');
+      var done = !!entry[k];
+      pills[i].classList.toggle('is-done', done);
+      pills[i].setAttribute('aria-pressed', done ? 'true' : 'false');
+    }
+    var n = countDone_(entry);
+    var prog = strip.querySelector('.cur4step-574-prog');
+    if (prog) {
+      prog.textContent = n + '/4';
+      prog.classList.toggle('is-full', n === 4);
+    }
+    var noteWrap = strip.querySelector('.cur4step-574-note-wrap');
+    if (noteWrap) {
+      noteWrap.classList.toggle('is-open', !!(entry.s4 || (entry.note && entry.note.trim())));
+    }
+    var inp = strip.querySelector('.cur4step-574-note');
+    if (inp && document.activeElement !== inp && inp.value !== entry.note) {
+      inp.value = entry.note || '';
+    }
+  }
+
+  function buildStrip_(edDate, cardId) {
+    var entry = getEntry_(edDate, cardId);
+    var wrap = document.createElement('div');
+    wrap.className = 'cur4step-574 no-l1-ignore';
+    wrap.setAttribute('data-cur4step-date', edDate);
+    wrap.setAttribute('data-cur4step-card', cardId);
+    wrap.setAttribute('data-no-l1-ignore', '1');
+
+    // Stop click/pointer propagation so 탈번역 click-to-peek & card navigation never collide
+    wrap.addEventListener('click', function (e) { e.stopPropagation(); });
+
+    var row = document.createElement('div');
+    row.className = 'cur4step-574-row';
+
+    STEPS.forEach(function (st) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cur4step-574-pill' + (entry[st.key] ? ' is-done' : '');
+      btn.setAttribute('data-step-key', st.key);
+      btn.setAttribute('aria-pressed', entry[st.key] ? 'true' : 'false');
+      btn.title = st.title;
+      btn.textContent = st.label;
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var cur = getEntry_(edDate, cardId);
+        var patch = {};
+        patch[st.key] = !cur[st.key];
+        var next = saveEntry_(edDate, cardId, patch);
+        updateStripUI_(wrap, next);
+        if (st.key === 's4' && next.s4) {
+          var ni = wrap.querySelector('.cur4step-574-note');
+          if (ni) {
+            try { ni.focus(); } catch (_err) {}
+          }
+        }
+      });
+      row.appendChild(btn);
+    });
+
+    var prog = document.createElement('span');
+    var doneCount = countDone_(entry);
+    prog.className = 'cur4step-574-prog' + (doneCount === 4 ? ' is-full' : '');
+    prog.textContent = doneCount + '/4';
+    prog.setAttribute('aria-label', '4단계 학습 진행률');
+    row.appendChild(prog);
+
+    wrap.appendChild(row);
+
+    var noteWrap = document.createElement('div');
+    noteWrap.className = 'cur4step-574-note-wrap' + ((entry.s4 || (entry.note && entry.note.trim())) ? ' is-open' : '');
+    var noteInput = document.createElement('input');
+    noteInput.type = 'text';
+    noteInput.className = 'cur4step-574-note';
+    noteInput.maxLength = 160;
+    noteInput.placeholder = '자기 연결 한 줄 메모 (자동 저장)';
+    noteInput.value = entry.note || '';
+    noteInput.setAttribute('aria-label', '자기 연결 한 줄 메모');
+    noteInput.addEventListener('click', function (e) { e.stopPropagation(); });
+    noteInput.addEventListener('keydown', function (e) { e.stopPropagation(); });
+    noteInput.addEventListener('input', function (e) {
+      e.stopPropagation();
+      var val = String(noteInput.value || '').slice(0, 160);
+      var next = saveEntry_(edDate, cardId, { note: val });
+      updateStripUI_(wrap, next);
+    });
+    noteWrap.appendChild(noteInput);
+    wrap.appendChild(noteWrap);
+
+    return wrap;
+  }
+
+  function inject_() {
+    var cards = document.querySelectorAll('.curation-card, .dc-card');
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var edDate = getActiveDate_(card);
+      var cardId = getCardId_(card, i);
+      var existing = card.querySelector('.cur4step-574');
+      if (existing) {
+        if (existing.getAttribute('data-cur4step-date') === edDate &&
+            existing.getAttribute('data-cur4step-card') === cardId) {
+          updateStripUI_(existing, getEntry_(edDate, cardId));
+          continue;
+        }
+        existing.parentNode.removeChild(existing);
+      }
+      var target = card.querySelector('.curation-body, .dc-body') || card;
+      target.appendChild(buildStrip_(edDate, cardId));
+    }
+  }
+
+  var _t = null;
+  function scheduleInject_() {
+    if (_t) return;
+    _t = setTimeout(function () {
+      _t = null;
+      inject_();
+    }, 90);
+  }
+
+  window.PKOS_CUR_4STEP_574_ = {
+    KEY: STORE_KEY,
+    inject: inject_,
+    getStore: readStore_,
+    getEntry: getEntry_,
+    getActiveDate: function () { return getActiveDate_(null); },
+    hashCardId: hashKey575_,
+    pruneStore: pruneStore575_,
+    setStep: function (edDate, cardId, stepKey, val) {
+      var patch = {};
+      patch[stepKey] = !!val;
+      var next = saveEntry_(edDate, cardId, patch);
+      inject_();
+      return next;
+    },
+    setNote: function (edDate, cardId, note) {
+      var next = saveEntry_(edDate, cardId, { note: String(note || '').slice(0, 160) });
+      inject_();
+      return next;
+    }
+  };
+
+  function boot_() {
+    inject_();
+    try {
+      var obs = new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++) {
+          var m = muts[i];
+          if (m.target && m.target.closest && m.target.closest('.cur4step-574')) continue;
+          scheduleInject_();
+          break;
+        }
+      });
+      if (document.body) {
+        obs.observe(document.body, { childList: true, subtree: true });
+      }
+      document.addEventListener('click', function (ev) {
+        var t = ev.target;
+        if (t && t.closest && t.closest('[data-date], .day-btn, .date-btn')) {
+          scheduleInject_();
+        }
+      }, true);
+    } catch (_e) {}
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot_);
+  } else {
+    boot_();
+  }
+})();
+
+
+/* === Phase 5.83: Locked User OPIc Survey (3 Base + 13 Chosen Topics) & Expanded Applied Surprise Bank === */
+(function () {
+  var STORE_KEY = 'pkos_opic_priority_topics_579';
+  var BASE_PROFILE = [
+    { label: '직업', value: '일 경험 없음' },
+    { label: '학생 여부', value: '아니오' },
+    { label: '거주', value: '가족과 함께 거주' }
+  ];
+  var ALL_TOPICS = [
+    { key: 'movies', label: '영화 보기', group: '여가' },
+    { key: 'theater', label: '공연 보기', group: '여가' },
+    { key: 'concert', label: '콘서트 보기', group: '여가' },
+    { key: 'park', label: '공원 가기', group: '여가' },
+    { key: 'coffee shop', label: '카페/커피전문점', group: '여가' },
+    { key: 'music', label: '음악 감상하기', group: '취미' },
+    { key: 'reading', label: '독서', group: '취미' },
+    { key: 'gym', label: '헬스', group: '운동' },
+    { key: 'jogging', label: '조깅', group: '운동' },
+    { key: 'walking', label: '걷기', group: '운동' },
+    { key: 'home vacation', label: '집에서 보내는 휴가', group: '휴가' },
+    { key: 'domestic travel', label: '국내여행', group: '휴가' },
+    { key: 'overseas travel', label: '해외여행', group: '휴가' },
+    { key: 'online banking', label: '온라인 뱅킹', group: '돌발' },
+    { key: 'recycling', label: '재활용', group: '돌발' },
+    { key: 'transportation', label: '교통', group: '돌발' },
+    { key: 'furniture', label: '가구/집수리', group: '돌발' },
+    { key: 'weather', label: '날씨', group: '돌발' },
+    { key: 'health', label: '건강/병원', group: '돌발' },
+    { key: 'holiday', label: '명절/휴일', group: '돌발' },
+    { key: 'tech', label: '스마트폰/기술', group: '돌발' },
+    { key: 'appointment', label: '약속 변경', group: '돌발' },
+    { key: 'refund', label: '쇼핑/환불', group: '돌발' },
+    { key: 'wifi', label: '인터넷/와이파이', group: '돌발' },
+    { key: 'dining out', label: '외식', group: '돌발' },
+    { key: 'neighbor', label: '이웃', group: '돌발' },
+    { key: 'fashion', label: '패션/계절 옷', group: '돌발' }
+  ];
+  // Exact 13 chosen user survey topics pinned ON by default
+  var DEFAULT_PINNED = [
+    'movies', 'theater', 'concert', 'park', 'coffee shop',
+    'music', 'reading',
+    'gym', 'jogging', 'walking',
+    'home vacation', 'domestic travel', 'overseas travel'
+  ];
+
+  var FRAME_DEFAULT = '도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리';
+  var FRAME_RP = '상황 설명 → 문제 디테일 → 대안 2가지 제시 → 확인·마무리';
+
+  // 4 languages × 20 AL-target questions = 80 total (13 chosen + 7 applied surprise per lang)
+  // Tailored strictly to: 일 경험 없음 · 학생 아님 · 가족과 함께 거주
+  var BANK = {
+    en: [
+      { id: 'op579-en-1', topic: 'movies', qtype: '과거 경험', surprise: false, q: "Tell me about a movie you watched recently with family or alone. What stood out about the plot, and how did you feel afterward?", frame: FRAME_DEFAULT },
+      { id: 'op579-en-2', topic: 'theater', qtype: '묘사', surprise: false, q: "Describe a theater or live play venue you like visiting — the seating, lighting, and atmosphere before the curtain goes up.", frame: FRAME_DEFAULT },
+      { id: 'op579-en-3', topic: 'concert', qtype: '과거 경험', surprise: false, q: "Recall the most memorable concert you attended. How did the live sound and crowd energy compare to listening at home?", frame: FRAME_DEFAULT },
+      { id: 'op579-en-4', topic: 'park', qtype: '묘사', surprise: false, q: "Describe a park near your home in detail. Who usually visits it, and what do you like doing there on a pleasant day?", frame: FRAME_DEFAULT },
+      { id: 'op579-en-5', topic: 'coffee shop', qtype: '비교·변화', surprise: false, q: "Describe your go-to coffee shop and compare it with a quiet corner at home with your family.", frame: FRAME_DEFAULT },
+      { id: 'op579-en-6', topic: 'music', qtype: '비교·변화', surprise: false, q: "How has the way you discover and listen to music changed compared to five years ago?", frame: FRAME_DEFAULT },
+      { id: 'op579-en-7', topic: 'reading', qtype: '루틴', surprise: false, q: "Explain your reading routine at home — where you sit, what genres you pick, and one book idea that stuck with you.", frame: FRAME_DEFAULT },
+      { id: 'op579-en-8', topic: 'gym', qtype: '루틴', surprise: false, q: "Walk me through your usual gym session from warming up to cooling down, including one machine or habit you prioritize.", frame: FRAME_DEFAULT },
+      { id: 'op579-en-9', topic: 'jogging', qtype: '과거 경험', surprise: false, q: "Tell me about a jogging session when the weather or your stamina surprised you, and how you adjusted your pace.", frame: FRAME_DEFAULT },
+      { id: 'op579-en-10', topic: 'walking', qtype: '루틴', surprise: false, q: "Describe your favorite walking route around your neighborhood and how walking clears your head.", frame: FRAME_DEFAULT },
+      { id: 'op579-en-11', topic: 'home vacation', qtype: '과거 경험', surprise: false, q: "Talk about a relaxing staycation you spent at home with your family. What made it feel like a real break?", frame: FRAME_DEFAULT },
+      { id: 'op579-en-12', topic: 'domestic travel', qtype: '과거 경험', surprise: false, q: "Describe a memorable domestic trip — how you traveled, one place you loved, and a small snag you handled.", frame: FRAME_DEFAULT },
+      { id: 'op579-en-13', topic: 'overseas travel', qtype: '비교·변화', surprise: false, q: "Compare overseas travel with domestic travel in terms of planning, food, and what surprises you most.", frame: FRAME_DEFAULT },
+      { id: 'op579-en-14', topic: 'online banking', qtype: '돌발질문', surprise: true, q: "Have you ever hit a sudden error while using online banking or a payment app at home? Explain how you solved it.", frame: FRAME_DEFAULT },
+      { id: 'op579-en-15', topic: 'recycling', qtype: '돌발질문', surprise: true, q: "Explain the recycling rules at your family home and describe a time sorting trash felt confusing.", frame: FRAME_DEFAULT },
+      { id: 'op579-en-16', topic: 'transportation', qtype: '돌발질문', surprise: true, q: "Tell me about an unexpected transit delay while heading to meet family or go to a park, and how you rerouted.", frame: FRAME_DEFAULT },
+      { id: 'op579-en-17', topic: 'furniture', qtype: '롤플레이', surprise: true, q: "A desk delivered to your family home is missing parts. Call customer service, explain the issue, and offer two solutions.", frame: FRAME_RP },
+      { id: 'op579-en-18', topic: 'weather', qtype: '돌발질문', surprise: true, q: "Describe how a sudden change in weather forced you to cancel outdoor plans (like walking or jogging) and what you did instead.", frame: FRAME_DEFAULT },
+      { id: 'op579-en-19', topic: 'health', qtype: '롤플레이', surprise: true, q: "Call a local clinic to reschedule your check-up appointment and ask two quick questions about preparation.", frame: FRAME_RP },
+      { id: 'op579-en-20', topic: 'holiday', qtype: '돌발질문', surprise: true, q: "How does your family usually celebrate a major holiday at home? Describe the food, traditions, and atmosphere.", frame: FRAME_DEFAULT },
+      {"id": "op581-en-21", "topic": "movies", "qtype": "비교·변화", "surprise": false, "q": "Compare watching a movie in a theater with streaming at home with your family. Which do you prefer for different genres?", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-en-22", "topic": "theater", "qtype": "과거 경험", "surprise": false, "q": "Tell me about a stage performance or musical that didn't go as expected, or a moment the cast handled smoothly.", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-en-23", "topic": "concert", "qtype": "롤플레이", "surprise": false, "q": "You want to buy two concert tickets for you and a family member, but the site shows unclear seating. Call the box office and ask three questions.", "frame": "상황 설명 → 문제 디테일 → 대안 2가지 제시 → 확인·마무리"},
+      {"id": "op581-en-24", "topic": "park", "qtype": "비교·변화", "surprise": false, "q": "How does your neighborhood park look different across seasons, and which season brings the best energy?", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-en-25", "topic": "coffee shop", "qtype": "롤플레이", "surprise": false, "q": "Your iced drink order at a cafe came out wrong. Politely explain the mistake to the barista and ask for a quick replacement.", "frame": "상황 설명 → 문제 디테일 → 대안 2가지 제시 → 확인·마무리"},
+      {"id": "op581-en-26", "topic": "music", "qtype": "과거 경험", "surprise": false, "q": "Describe a song or album that helped you get through a stressful week at home. What makes it special to you?", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-en-27", "topic": "reading", "qtype": "비교·변화", "surprise": false, "q": "Compare reading paper books with e-books or audiobooks. When do you switch formats?", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-en-28", "topic": "gym", "qtype": "과거 경험", "surprise": false, "q": "Talk about a time you wanted to skip the gym but went anyway. What kept you motivated?", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-en-29", "topic": "jogging", "qtype": "비교·변화", "surprise": false, "q": "How do jogging indoors on a treadmill and jogging outdoors compare in terms of breathing, scenery, and focus?", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-en-30", "topic": "walking", "qtype": "과거 경험", "surprise": false, "q": "Recall a walk when you stumbled upon a hidden alley, bakery, or view you had never noticed before.", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-en-31", "topic": "home vacation", "qtype": "루틴", "surprise": false, "q": "Outline your ideal two-day staycation schedule at home — meals, hobbies, and how you avoid feeling bored.", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-en-32", "topic": "domestic travel", "qtype": "롤플레이", "surprise": false, "q": "You planned a domestic trip with family, but heavy rain closed the outdoor attraction. Suggest two indoor alternatives.", "frame": "상황 설명 → 문제 디테일 → 대안 2가지 제시 → 확인·마무리"},
+      {"id": "op581-en-33", "topic": "overseas travel", "qtype": "과거 경험", "surprise": false, "q": "Share a cultural misunderstanding or small language barrier you experienced overseas and how you solved it.", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-en-34", "topic": "tech", "qtype": "돌발질문", "surprise": true, "q": "Describe a time your smartphone suddenly froze or ran out of storage right when you needed it. How did you cope?", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-en-35", "topic": "appointment", "qtype": "롤플레이", "surprise": true, "q": "You need to move a weekend dinner or haircut appointment by two hours. Call and offer polite options.", "frame": "상황 설명 → 문제 디테일 → 대안 2가지 제시 → 확인·마무리"},
+      {"id": "op581-en-36", "topic": "refund", "qtype": "롤플레이", "surprise": true, "q": "A jacket you bought online doesn't fit right. Contact the store to ask about a refund or size exchange.", "frame": "상황 설명 → 문제 디테일 → 대안 2가지 제시 → 확인·마무리"},
+      {"id": "op581-en-37", "topic": "wifi", "qtype": "돌발질문", "surprise": true, "q": "Tell me about an evening when your home Wi-Fi went down. What did you and your family do until it came back?", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-en-38", "topic": "dining out", "qtype": "묘사", "surprise": true, "q": "Describe a neighborhood restaurant your family loves going to — the food, seating, and what makes it welcoming.", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-en-39", "topic": "neighbor", "qtype": "과거 경험", "surprise": true, "q": "Tell me about a helpful or memorable interaction you had with a neighbor in your building or area.", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-en-40", "topic": "fashion", "qtype": "비교·변화", "surprise": true, "q": "How does your everyday outfit change across seasons, and what matters more to you: comfort or style?", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"}
+    ],
+    zh: [
+      { id: 'op579-zh-1', topic: 'movies', qtype: '과거 경험', surprise: false, q: "请讲一部你最近和家人或独自看过的电影，剧情哪里最打动你？", frame: FRAME_DEFAULT },
+      { id: 'op579-zh-2', topic: 'theater', qtype: '묘사', surprise: false, q: "请描述你喜欢去的剧场或演出厅：座位、灯光和开场前的氛围。", frame: FRAME_DEFAULT },
+      { id: 'op579-zh-3', topic: 'concert', qtype: '과거 경험', surprise: false, q: "回忆一次最难忘的演唱会，现场音效和气氛和在家听歌有什么不同？", frame: FRAME_DEFAULT },
+      { id: 'op579-zh-4', topic: 'park', qtype: '묘사', surprise: false, q: "请详细介绍你家附近的公园，平时谁常去，天气好时你喜欢在那里做什么？", frame: FRAME_DEFAULT },
+      { id: 'op579-zh-5', topic: 'coffee shop', qtype: '비교·변화', surprise: false, q: "请描述你常去的咖啡馆，并对比在家和家人一起喝咖啡的感觉。", frame: FRAME_DEFAULT },
+      { id: 'op579-zh-6', topic: 'music', qtype: '비교·변화', surprise: false, q: "和五年前相比，你发现和听音乐的方式有什么变化？", frame: FRAME_DEFAULT },
+      { id: 'op579-zh-7', topic: 'reading', qtype: '루틴', surprise: false, q: "你在家通常怎么阅读？喜欢坐在哪儿、看什么类型的书？", frame: FRAME_DEFAULT },
+      { id: 'op579-zh-8', topic: 'gym', qtype: '루틴', surprise: false, q: "请说说你去健身房的一般流程，从热身到放松会重点做哪些项目？", frame: FRAME_DEFAULT },
+      { id: 'op579-zh-9', topic: 'jogging', qtype: '과거 경험', surprise: false, q: "有没有一次慢跑时天气或体力让你感到意外？你当时怎么调整节奏？", frame: FRAME_DEFAULT },
+      { id: 'op579-zh-10', topic: 'walking', qtype: '루틴', surprise: false, q: "请描述你常走的散步路线，以及散步怎样帮助你放松心情。", frame: FRAME_DEFAULT },
+      { id: 'op579-zh-11', topic: 'home vacation', qtype: '과거 경험', surprise: false, q: "请讲一次和家人一起在家度过的假期，是什么让它感觉像真正的休息？", frame: FRAME_DEFAULT },
+      { id: 'op579-zh-12', topic: 'domestic travel', qtype: '과거 경험', surprise: false, q: "请分享一次难忘的国内旅行：怎么去的、最喜欢哪里、遇到过什么小插曲？", frame: FRAME_DEFAULT },
+      { id: 'op579-zh-13', topic: 'overseas travel', qtype: '비교·변화', surprise: false, q: "请从准备过程、饮食和文化惊喜三个方面比较国内旅行和出国旅行。", frame: FRAME_DEFAULT },
+      { id: 'op579-zh-14', topic: 'online banking', qtype: '돌발질문', surprise: true, q: "在家使用手机银行或支付软件时遇到过突然报错吗？你是怎么解决的？", frame: FRAME_DEFAULT },
+      { id: 'op579-zh-15', topic: 'recycling', qtype: '돌발질문', surprise: true, q: "请介绍你家的垃圾分类规则，并说说有没有觉得特别容易混淆的一次。", frame: FRAME_DEFAULT },
+      { id: 'op579-zh-16', topic: 'transportation', qtype: '돌발질문', surprise: true, q: "讲一次出门见家人或去公园时公共交通突然晚点的经历。", frame: FRAME_DEFAULT },
+      { id: 'op579-zh-17', topic: 'furniture', qtype: '롤플레이', surprise: true, q: "送到家里的书桌少了零件。请给客服打电话说明情况并提出两个解决方案。", frame: FRAME_RP },
+      { id: 'op579-zh-18', topic: 'weather', qtype: '돌발질문', surprise: true, q: "天气突然变化让你不得不取消散步或慢跑计划时，你改做了什么？", frame: FRAME_DEFAULT },
+      { id: 'op579-zh-19', topic: 'health', qtype: '롤플레이', surprise: true, q: "给附近诊所打电话更改体检预约时间，并顺便问两个注意事项。", frame: FRAME_RP },
+      { id: 'op579-zh-20', topic: 'holiday', qtype: '돌발질문', surprise: true, q: "你家过重要节日时通常有哪些食物、传统和氛围？", frame: FRAME_DEFAULT },
+      {"id": "op581-zh-21", "topic": "movies", "qtype": "비교·변화", "surprise": false, "q": "请比较去电影院看电影和在家和家人一起看流媒体的区别。", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-zh-22", "topic": "theater", "qtype": "과거 경험", "surprise": false, "q": "请讲一次看话剧或音乐剧时让你印象特别深刻的小插曲。", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-zh-23", "topic": "concert", "qtype": "롤플레이", "surprise": false, "q": "你想为自己和家人买两张演唱会门票，但座位信息不清楚。请打电话问三个问题。", "frame": "상황 설명 → 문제 디테일 → 대안 2가지 제시 → 확인·마무리"},
+      {"id": "op581-zh-24", "topic": "park", "qtype": "비교·변화", "surprise": false, "q": "你家附近的公园在不同季节有什么变化？你最喜欢哪个季节？", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-zh-25", "topic": "coffee shop", "qtype": "롤플레이", "surprise": false, "q": "在咖啡店点的冰饮做错了。请礼貌地向店员说明并请求重新制作。", "frame": "상황 설명 → 문제 디테일 → 대안 2가지 제시 → 확인·마무리"},
+      {"id": "op581-zh-26", "topic": "music", "qtype": "과거 경험", "surprise": false, "q": "有没有一首歌陪你度过紧张的一周？说说它为什么特别。", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-zh-27", "topic": "reading", "qtype": "비교·변화", "surprise": false, "q": "请比较纸质书和电子书/有声书，你平时什么时候会切换？", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-zh-28", "topic": "gym", "qtype": "과거 경험", "surprise": false, "q": "讲一次你本来不想去健身房但最终还是去了的经历。", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-zh-29", "topic": "jogging", "qtype": "비교·변화", "surprise": false, "q": "跑步机室内慢跑和户外慢跑在风景、呼吸和专注度上有什么不同？", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-zh-30", "topic": "walking", "qtype": "과거 경험", "surprise": false, "q": "有没有一次散步时偶然发现了一条以前没注意的小巷或风景？", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-zh-31", "topic": "home vacation", "qtype": "루틴", "surprise": false, "q": "请安排你理想中的两天居家假期日程，包括饮食、爱好和放松方式。", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-zh-32", "topic": "domestic travel", "qtype": "롤플레이", "surprise": false, "q": "和家人国内旅行时遇上大雨，户外景点关闭。请提出两个室内替代方案。", "frame": "상황 설명 → 문제 디테일 → 대안 2가지 제시 → 확인·마무리"},
+      {"id": "op581-zh-33", "topic": "overseas travel", "qtype": "과거 경험", "surprise": false, "q": "分享一次出国旅行时遇到的小语言障碍或文化误会，你是怎么化解的？", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-zh-34", "topic": "tech", "qtype": "돌발질문", "surprise": true, "q": "智能手机突然卡死或存储空间不足时，你是怎么处理的？", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-zh-35", "topic": "appointment", "qtype": "롤플레이", "surprise": true, "q": "你想把周末的聚餐或理发预约推迟两小时，请打电话提出合适的时间。", "frame": "상황 설명 → 문제 디테일 → 대안 2가지 제시 → 확인·마무리"},
+      {"id": "op581-zh-36", "topic": "refund", "qtype": "롤플레이", "surprise": true, "q": "网购的外套尺码不合适，请联系客服询问退货或换码流程。", "frame": "상황 설명 → 문제 디테일 → 대안 2가지 제시 → 확인·마무리"},
+      {"id": "op581-zh-37", "topic": "wifi", "qtype": "돌발질문", "surprise": true, "q": "讲一次家里Wi-Fi突然断掉的晚上，你和家人做了什么？", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-zh-38", "topic": "dining out", "qtype": "묘사", "surprise": true, "q": "请介绍一家家人常去的附近餐厅：菜品、座位和氛围有什么特别？", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-zh-39", "topic": "neighbor", "qtype": "과거 경험", "surprise": true, "q": "请分享一次和邻居之间印象深刻或互相帮忙的经历。", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-zh-40", "topic": "fashion", "qtype": "비교·변화", "surprise": true, "q": "你平时穿衣会怎么随季节变化？舒适和时尚哪个对你更重要？", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"}
+    ],
+    ja: [
+      { id: 'op579-ja-1', topic: 'movies', qtype: '과거 경험', surprise: false, q: "最近、家族と一緒にまたは一人で観た映画について、印象的な場面と感想を話してください。", frame: FRAME_DEFAULT },
+      { id: 'op579-ja-2', topic: 'theater', qtype: '묘사', surprise: false, q: "よく行く劇場や公演ホールの座席・照明・開演前の雰囲気を詳しく説明してください。", frame: FRAME_DEFAULT },
+      { id: 'op579-ja-3', topic: 'concert', qtype: '과거 경험', surprise: false, q: "一番記憶に残っているコンサートについて、家で聴く音楽との違いも含めて教えてください。", frame: FRAME_DEFAULT },
+      { id: 'op579-ja-4', topic: 'park', qtype: '묘사', surprise: false, q: "家の近くの公園を詳しく描写してください。どんな人が訪れ、あなたは何をして過ごしますか？", frame: FRAME_DEFAULT },
+      { id: 'op579-ja-5', topic: 'coffee shop', qtype: '비교·변화', surprise: false, q: "お気に入りのカフェと、家族と自宅で過ごすコーヒータイムの違いを比べてください。", frame: FRAME_DEFAULT },
+      { id: 'op579-ja-6', topic: 'music', qtype: '비교·변화', surprise: false, q: "5年前と比べて、音楽の聴き方や探し方はどう変わりましたか？", frame: FRAME_DEFAULT },
+      { id: 'op579-ja-7', topic: 'reading', qtype: '루틴', surprise: false, q: "家での読書ルーティン（場所・ジャンル・記憶に残った本）を教えてください。", frame: FRAME_DEFAULT },
+      { id: 'op579-ja-8', topic: 'gym', qtype: '루틴', surprise: false, q: "普段のジムでの流れをウォームアップからクールダウンまで説明してください。", frame: FRAME_DEFAULT },
+      { id: 'op579-ja-9', topic: 'jogging', qtype: '과거 경험', surprise: false, q: "ジョギング中に天気や体調で予想外のことがあった経験と対処法を話してください。", frame: FRAME_DEFAULT },
+      { id: 'op579-ja-10', topic: 'walking', qtype: '루틴', surprise: false, q: "お気に入りの散歩コースと、歩くと気分がどう変わるか教えてください。", frame: FRAME_DEFAULT },
+      { id: 'op579-ja-11', topic: 'home vacation', qtype: '과거 경험', surprise: false, q: "家族と家で過ごしたリラックスできる休暇について、良かった点を話してください。", frame: FRAME_DEFAULT },
+      { id: 'op579-ja-12', topic: 'domestic travel', qtype: '과거 경험', surprise: false, q: "思い出に残る国内旅行（移動手段・良かった場所・小さなトラブル）を教えてください。", frame: FRAME_DEFAULT },
+      { id: 'op579-ja-13', topic: 'overseas travel', qtype: '비교·변화', surprise: false, q: "国内旅行と海外旅行を準備・食事・驚きの面から比べてみてください。", frame: FRAME_DEFAULT },
+      { id: 'op579-ja-14', topic: 'online banking', qtype: '돌발질문', surprise: true, q: "家でネットバンキングや決済アプリが突然エラーになった経験と解決法を教えてください。", frame: FRAME_DEFAULT },
+      { id: 'op579-ja-15', topic: 'recycling', qtype: '돌발질문', surprise: true, q: "ご自宅のごみ分別ルールと、迷ったエピソードを話してください。", frame: FRAME_DEFAULT },
+      { id: 'op579-ja-16', topic: 'transportation', qtype: '돌발질문', surprise: true, q: "家族に会いに行く途中や公園へ向かう際に交通機関が遅延した経験を教えてください。", frame: FRAME_DEFAULT },
+      { id: 'op579-ja-17', topic: 'furniture', qtype: '롤플레이', surprise: true, q: "自宅に届いた机の部品が足りませんでした。サポートに電話し解決案を2つ提案してください。", frame: FRAME_RP },
+      { id: 'op579-ja-18', topic: 'weather', qtype: '돌발질문', surprise: true, q: "急な天候変化で散歩やジョギングを中止したとき、代わりに何をしましたか？", frame: FRAME_DEFAULT },
+      { id: 'op579-ja-19', topic: 'health', qtype: '롤플레이', surprise: true, q: "近所のクリニックに電話して予約日を変更し、準備事項を2つ質問してください。", frame: FRAME_RP },
+      { id: 'op579-ja-20', topic: 'holiday', qtype: '돌발질문', surprise: true, q: "ご家族は大きな祝日をどのように過ごしますか？料理や雰囲気を教えてください。", frame: FRAME_DEFAULT },
+      {"id": "op581-ja-21", "topic": "movies", "qtype": "비교·변화", "surprise": false, "q": "映画館で観る映画と、家族と家で配信を観る映画の違いを比べてください。", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-ja-22", "topic": "theater", "qtype": "과거 경험", "surprise": false, "q": "舞台やミュージカルで予想外の出来事や印象に残った場面があれば話してください。", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-ja-23", "topic": "concert", "qtype": "롤플레이", "surprise": false, "q": "家族と行くコンサートチケットを買いたいのですが座席が分かりにくいです。電話で3つ質問してください。", "frame": "상황 설명 → 문제 디테일 → 대안 2가지 제시 → 확인·마무리"},
+      {"id": "op581-ja-24", "topic": "park", "qtype": "비교·변화", "surprise": false, "q": "近所の公園は季節によってどう変わりますか？一番好きな季節とその理由を教えてください。", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-ja-25", "topic": "coffee shop", "qtype": "롤플레이", "surprise": false, "q": "カフェで注文したアイスドリンクが間違って届きました。丁寧に説明して作り直しをお願いしてください。", "frame": "상황 설명 → 문제 디테일 → 대안 2가지 제시 → 확인·마무리"},
+      {"id": "op581-ja-26", "topic": "music", "qtype": "과거 경험", "surprise": false, "q": "疲れた一週間を乗り切る助けになった曲やアルバムを紹介してください。", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-ja-27", "topic": "reading", "qtype": "비교·변화", "surprise": false, "q": "紙の本と電子書籍・オーディオブックをどう使い分けていますか？", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-ja-28", "topic": "gym", "qtype": "과거 경험", "surprise": false, "q": "気が乗らなかったけれど結局ジムに行った日のことを教えてください。", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-ja-29", "topic": "jogging", "qtype": "비교·변화", "surprise": false, "q": "トレッドミルと屋外ジョギングを景色・呼吸・集中力の面から比べてください。", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-ja-30", "topic": "walking", "qtype": "과거 경험", "surprise": false, "q": "散歩中に偶然見つけた素敵な路地や景色について話してください。", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-ja-31", "topic": "home vacation", "qtype": "루틴", "surprise": false, "q": "理想の2日間のお家休暇スケジュール（食事・趣味・リラックス法）を教えてください。", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-ja-32", "topic": "domestic travel", "qtype": "롤플레이", "surprise": false, "q": "家族との国内旅行で大雨になり屋外観光が中止に。室内の代替案を2つ提案してください。", "frame": "상황 설명 → 문제 디테일 → 대안 2가지 제시 → 확인·마무리"},
+      {"id": "op581-ja-33", "topic": "overseas travel", "qtype": "과거 경험", "surprise": false, "q": "海外旅行で経験した小さな言葉の壁や文化の違いと、その乗り越え方を話してください。", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-ja-34", "topic": "tech", "qtype": "돌발질문", "surprise": true, "q": "スマホが突然フリーズしたり容量不足になったとき、どう対処しましたか？", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-ja-35", "topic": "appointment", "qtype": "롤플레이", "surprise": true, "q": "週末の食事や美容院の予約を2時間ずらしたいです。電話で丁寧に代案を出してください。", "frame": "상황 설명 → 문제 디테일 → 대안 2가지 제시 → 확인·마무리"},
+      {"id": "op581-ja-36", "topic": "refund", "qtype": "롤플레이", "surprise": true, "q": "ネットで買った上着のサイズが合いません。返品か交換の方法を問い合わせてください。", "frame": "상황 설명 → 문제 디테일 → 대안 2가지 제시 → 확인·마무리"},
+      {"id": "op581-ja-37", "topic": "wifi", "qtype": "돌발질문", "surprise": true, "q": "夜に自宅のWi-Fiが急に止まったとき、家族とどう過ごしましたか？", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-ja-38", "topic": "dining out", "qtype": "묘사", "surprise": true, "q": "家族がよく行く近所のレストランについて、料理や雰囲気を詳しく説明してください。", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-ja-39", "topic": "neighbor", "qtype": "과거 경험", "surprise": true, "q": "ご近所さんと助け合ったり印象に残ったりした出来事を教えてください。", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-ja-40", "topic": "fashion", "qtype": "비교·변화", "surprise": true, "q": "季節によって普段の服装はどう変わりますか？快適さとおしゃれ、どちらを重視しますか？", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"}
+    ],
+    es: [
+      { id: 'op579-es-1', topic: 'movies', qtype: '과거 경험', surprise: false, q: "Cuéntame sobre una película que viste hace poco en familia o solo. ¿Qué te marcó más?", frame: FRAME_DEFAULT },
+      { id: 'op579-es-2', topic: 'theater', qtype: '묘사', surprise: false, q: "Describe un teatro o sala de espectáculos que te guste: los asientos, la luz y el ambiente previo.", frame: FRAME_DEFAULT },
+      { id: 'op579-es-3', topic: 'concert', qtype: '과거 경험', surprise: false, q: "Recuerda tu concierto más memorable y compáralo con escuchar música en casa.", frame: FRAME_DEFAULT },
+      { id: 'op579-es-4', topic: 'park', qtype: '묘사', surprise: false, q: "Describe un parque cerca de tu casa: quién suele ir y qué haces tú allí en un buen día.", frame: FRAME_DEFAULT },
+      { id: 'op579-es-5', topic: 'coffee shop', qtype: '비교·변화', surprise: false, q: "Describe tu cafetería favorita y compárala con tomar café en casa con tu familia.", frame: FRAME_DEFAULT },
+      { id: 'op579-es-6', topic: 'music', qtype: '비교·변화', surprise: false, q: "¿Cómo ha cambiado tu forma de descubrir y escuchar música en los últimos cinco años?", frame: FRAME_DEFAULT },
+      { id: 'op579-es-7', topic: 'reading', qtype: '루틴', surprise: false, q: "Explica tu rutina de lectura en casa: lugar, géneros y una idea que te quedaste.", frame: FRAME_DEFAULT },
+      { id: 'op579-es-8', topic: 'gym', qtype: '루틴', surprise: false, q: "Cuéntame tu rutina habitual en el gimnasio desde el calentamiento hasta el final.", frame: FRAME_DEFAULT },
+      { id: 'op579-es-9', topic: 'jogging', qtype: '과거 경험', surprise: false, q: "Habla de un día de trote en que el clima o tu energía te sorprendieron y cómo lo manejaste.", frame: FRAME_DEFAULT },
+      { id: 'op579-es-10', topic: 'walking', qtype: '루틴', surprise: false, q: "Describe tu ruta favorita para caminar por tu barrio y cómo te despeja la mente.", frame: FRAME_DEFAULT },
+      { id: 'op579-es-11', topic: 'home vacation', qtype: '과거 경험', surprise: false, q: "Cuéntame sobre unas vacaciones tranquilas en casa con tu familia. ¿Qué las hizo especiales?", frame: FRAME_DEFAULT },
+      { id: 'op579-es-12', topic: 'domestic travel', qtype: '과거 경험', surprise: false, q: "Relata un viaje nacional inolvidable: transporte, lugar favorito y un pequeño contratiempo.", frame: FRAME_DEFAULT },
+      { id: 'op579-es-13', topic: 'overseas travel', qtype: '비교·변화', surprise: false, q: "Compara viajar dentro del país con viajar al extranjero en preparación, comida y sorpresas.", frame: FRAME_DEFAULT },
+      { id: 'op579-es-14', topic: 'online banking', qtype: '돌발질문', surprise: true, q: "¿Alguna vez falló la banca en línea o una app de pagos en casa? ¿Cómo lo resolviste?", frame: FRAME_DEFAULT },
+      { id: 'op579-es-15', topic: 'recycling', qtype: '돌발질문', surprise: true, q: "Explica las reglas de reciclaje en tu casa familiar y cuándo te pareció confuso separar la basura.", frame: FRAME_DEFAULT },
+      { id: 'op579-es-16', topic: 'transportation', qtype: '돌발질문', surprise: true, q: "Cuenta un retraso inesperado en transporte camino al parque o a reunirte con tu familia.", frame: FRAME_DEFAULT },
+      { id: 'op579-es-17', topic: 'furniture', qtype: '롤플레이', surprise: true, q: "Llegó un escritorio a tu casa sin piezas. Llama a soporte, explica el problema y ofrece dos soluciones.", frame: FRAME_RP },
+      { id: 'op579-es-18', topic: 'weather', qtype: '돌발질문', surprise: true, q: "Describe cuando un cambio brusco del clima canceló tu paseo o trote y qué hiciste en su lugar.", frame: FRAME_DEFAULT },
+      { id: 'op579-es-19', topic: 'health', qtype: '롤플레이', surprise: true, q: "Llama a una clínica cercana para cambiar tu cita y haz dos preguntas sobre la preparación.", frame: FRAME_RP },
+      { id: 'op579-es-20', topic: 'holiday', qtype: '돌발질문', surprise: true, q: "¿Cómo celebra tu familia una festividad importante en casa? Habla de la comida y el ambiente.", frame: FRAME_DEFAULT },
+      {"id": "op581-es-21", "topic": "movies", "qtype": "비교·변화", "surprise": false, "q": "Compara ir al cine con ver películas en casa con tu familia según el género.", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-es-22", "topic": "theater", "qtype": "과거 경험", "surprise": false, "q": "Cuenta una obra de teatro o musical donde ocurrió algo inesperado que te llamó la atención.", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-es-23", "topic": "concert", "qtype": "롤플레이", "surprise": false, "q": "Quieres comprar dos entradas para un concierto con un familiar, pero los asientos no están claros. Haz tres preguntas.", "frame": "상황 설명 → 문제 디테일 → 대안 2가지 제시 → 확인·마무리"},
+      {"id": "op581-es-24", "topic": "park", "qtype": "비교·변화", "surprise": false, "q": "¿Cómo cambia tu parque cercano con las estaciones del año y cuál prefieres?", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-es-25", "topic": "coffee shop", "qtype": "롤플레이", "surprise": false, "q": "Tu bebida fría en la cafetería llegó mal preparada. Pide amablemente que la cambien.", "frame": "상황 설명 → 문제 디테일 → 대안 2가지 제시 → 확인·마무리"},
+      {"id": "op581-es-26", "topic": "music", "qtype": "과거 경험", "surprise": false, "q": "Habla de una canción o disco que te ayudó a superar una semana cansada en casa.", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-es-27", "topic": "reading", "qtype": "비교·변화", "surprise": false, "q": "Compara los libros en papel con los electrónicos o audiolibros. ¿Cuándo cambias de formato?", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-es-28", "topic": "gym", "qtype": "과거 경험", "surprise": false, "q": "Relata un día en que no tenías ganas de ir al gimnasio pero fuiste igual.", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-es-29", "topic": "jogging", "qtype": "비교·변화", "surprise": false, "q": "Compara trotar en cinta bajo techo con correr al aire libre en paisaje y concentración.", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-es-30", "topic": "walking", "qtype": "과거 경험", "surprise": false, "q": "Recuerda un paseo en que descubriste una callejuela o vista que nunca habías notado.", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-es-31", "topic": "home vacation", "qtype": "루틴", "surprise": false, "q": "Describe tu plan ideal de dos días de vacaciones en casa: comidas, pasatiempos y descanso.", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-es-32", "topic": "domestic travel", "qtype": "롤플레이", "surprise": false, "q": "Durante un viaje nacional en familia llueve fuerte y cierran la atracción. Propón dos planes bajo techo.", "frame": "상황 설명 → 문제 디테일 → 대안 2가지 제시 → 확인·마무리"},
+      {"id": "op581-es-33", "topic": "overseas travel", "qtype": "과거 경험", "surprise": false, "q": "Cuenta un malentendido cultural o barrera de idioma en un viaje al extranjero y cómo lo resolviste.", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-es-34", "topic": "tech", "qtype": "돌발질문", "surprise": true, "q": "¿Cómo resolviste cuando tu teléfono se bloqueó o se quedó sin espacio justo cuando lo necesitabas?", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-es-35", "topic": "appointment", "qtype": "롤플레이", "surprise": true, "q": "Necesitas mover una cita del fin de semana dos horas más tarde. Llama y ofrece opciones amables.", "frame": "상황 설명 → 문제 디테일 → 대안 2가지 제시 → 확인·마무리"},
+      {"id": "op581-es-36", "topic": "refund", "qtype": "롤플레이", "surprise": true, "q": "Una chaqueta que compraste en línea no te queda bien. Pregunta cómo devolverla o cambiar la talla.", "frame": "상황 설명 → 문제 디테일 → 대안 2가지 제시 → 확인·마무리"},
+      {"id": "op581-es-37", "topic": "wifi", "qtype": "돌발질문", "surprise": true, "q": "Cuenta una noche en que se cayó el Wi-Fi en casa y qué hiciste junto con tu familia.", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-es-38", "topic": "dining out", "qtype": "묘사", "surprise": true, "q": "Describe un restaurante del barrio que le encanta a tu familia: comida, ambiente y servicio.", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-es-39", "topic": "neighbor", "qtype": "과거 경험", "surprise": true, "q": "Relata una ocasión memorable en que un vecino te ayudó o conversaste con él.", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"},
+      {"id": "op581-es-40", "topic": "fashion", "qtype": "비교·변화", "surprise": true, "q": "¿Cómo cambia tu ropa diaria con cada estación? ¿Prefieres comodidad o estilo?", "frame": "도입(핵심 입장) → 핵심 디테일(구체 장면 2개) → 감정·느낌 → 마무리"}
+    ]
+  };
+
+  var _activeFilter = 'all';
+  var _drawerOpen = false;
+
+  function loadPinned_() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return DEFAULT_PINNED.slice();
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.filter(Boolean) : DEFAULT_PINNED.slice();
+    } catch (_e) {
+      return DEFAULT_PINNED.slice();
+    }
+  }
+
+  function savePinned_(arr) {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(arr || []));
+    } catch (_e) {}
+  }
+
+  function dayIdx_(dateStr) {
+    var m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return Math.floor(Date.now() / 86400000);
+    return Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000);
+  }
+
+  function getActiveLang_() {
+    var l = (window.__PKOS_CURRENT_LANG_565 || document.documentElement.getAttribute('data-lang') || 'en').toLowerCase();
+    if (l === 'zh-pinyin') l = 'zh';
+    return BANK[l] ? l : 'en';
+  }
+
+  function getActiveDate_() {
+    if (window.__PKOS_EDITION_DATE__ && /^\d{4}-\d{2}-\d{2}$/.test(String(window.__PKOS_EDITION_DATE__))) {
+      return String(window.__PKOS_EDITION_DATE__);
+    }
+    return '2026-12-24';
+  }
+
+  function getWeightedOrder_(lang, dateStr) {
+    var items = (BANK[lang] || BANK.en).slice();
+    var pinned = loadPinned_();
+    var prio = [];
+    var gen = [];
+    items.forEach(function (it) {
+      var isPinned = pinned.indexOf(it.topic) !== -1;
+      if (isPinned || it.surprise) prio.push(Object.assign({}, it, { isPinned: isPinned }));
+      else gen.push(Object.assign({}, it, { isPinned: false }));
+    });
+    var d = dayIdx_(dateStr);
+    function rot_(arr, step) {
+      if (!arr.length) return [];
+      var s = ((d * step) % arr.length + arr.length) % arr.length;
+      return arr.slice(s).concat(arr.slice(0, s));
+    }
+    var rP = rot_(prio, 3);
+    var rG = rot_(gen, 2);
+    // ~75% high-priority (3) : ~25% variety (1)
+    var out = [];
+    var pi = 0, gi = 0;
+    while (pi < rP.length || gi < rG.length) {
+      for (var k = 0; k < 3 && pi < rP.length; k++) out.push(rP[pi++]);
+      if (gi < rG.length) out.push(rG[gi++]);
+      else if (pi < rP.length) out.push(rP[pi++]);
+    }
+    return out;
+  }
+
+  function esc_(s) {
+    return String(s || '').replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function renderPanel_() {
+    var panel = document.getElementById('pkosOpicPriority578');
+    if (!panel) return;
+    var lang = getActiveLang_();
+    var dateStr = getActiveDate_();
+    var pinned = loadPinned_();
+    var ordered = getWeightedOrder_(lang, dateStr);
+    var filtered = ordered.filter(function (it) {
+      if (_activeFilter === 'priority') return it.isPinned || it.surprise;
+      if (_activeFilter === 'surprise') return it.surprise;
+      if (_activeFilter === 'nativefreq') return window.PKOS_NATIVE_FREQ_580_ && window.PKOS_NATIVE_FREQ_580_.isHighFreq(it.topic);
+      return true;
+    });
+    var starCount = ordered.filter(function (x) { return x.isPinned; }).length;
+    var surpCount = ordered.filter(function (x) { return x.surprise; }).length;
+
+    var baseHtml = BASE_PROFILE.map(function (b) {
+      return '<span class="pop578-badge pop578-badge-type">' + esc_(b.label) + ': ' + esc_(b.value) + '</span>';
+    }).join('');
+
+    var drawerHtml = ALL_TOPICS.map(function (t) {
+      var on = pinned.indexOf(t.key) !== -1;
+      return '<button type="button" class="pop578-topic-pill' + (on ? ' is-pinned' : '') + '" data-topic="' + esc_(t.key) + '">' + (on ? '★ ' : '') + esc_(t.label) + '</button>';
+    }).join('');
+
+    var cardsHtml = filtered.map(function (it) {
+      var badges = '';
+      if (it.isPinned) badges += '<span class="pop578-badge pop578-badge-star">★ 선택 주제 · 최우선</span>';
+      if (it.surprise) badges += '<span class="pop578-badge pop578-badge-surprise">⚡ 돌발질문 · 고중요</span>';
+      badges += '<span class="pop578-badge pop578-badge-type">' + esc_(it.qtype) + '</span>';
+      return '<div class="pop578-card" data-opic-id="' + esc_(it.id) + '" data-topic="' + esc_(it.topic) + '" data-surprise="' + (it.surprise ? '1' : '0') + '">' +
+        '<div class="pop578-badges">' + badges + '</div>' +
+        '<div class="pop578-q">' + esc_(it.q) + '</div>' +
+        '<div class="pop578-frame o475-ko-hint"><strong>답변 프레임:</strong> ' + esc_(it.frame) + '</div>' +
+      '</div>';
+    }).join('');
+
+    panel.innerHTML =
+      '<div class="pop578-hdr">' +
+        '<span class="pop578-title">OPIc 내 서베이 고정 (기본 3 · 선택 13) + 돌발질문 (' + lang.toUpperCase() + ')</span>' +
+        '<span class="pop578-meta">선택 ' + starCount + '건 · 돌발 ' + surpCount + '건 · 내장 출처 YT_OPIC_LINKS_485(19개) · PDF 없음</span>' +
+      '</div>' +
+      '<div class="pop578-badges" style="margin-bottom:7px;">' + baseHtml + '</div>' +
+      '<div class="pop578-chips">' +
+        '<button type="button" class="pop578-chip' + (_activeFilter === 'all' ? ' is-active' : '') + '" data-filter="all">전체 (' + ordered.length + ')</button>' +
+        '<button type="button" class="pop578-chip' + (_activeFilter === 'priority' ? ' is-active' : '') + '" data-filter="priority">★ 최우선(선택·돌발)</button>' +
+        '<button type="button" class="pop578-chip' + (_activeFilter === 'surprise' ? ' is-active' : '') + '" data-filter="surprise">⚡ 돌발질문만 (' + surpCount + ')</button>' +
+        '<button type="button" class="pop578-chip' + (_activeFilter === 'nativefreq' ? ' is-active' : '') + '" data-filter="nativefreq">🔥 원어민 빈출</button>' +
+        '<button type="button" class="pop578-chip' + (_drawerOpen ? ' is-active' : '') + '" data-action="toggle-drawer">선택 주제 설정 (' + pinned.length + ')</button>' +
+      '</div>' +
+      '<div class="pop578-topic-drawer' + (_drawerOpen ? ' is-open' : '') + '">' + drawerHtml + '</div>' +
+      '<div class="pop578-grid">' + cardsHtml + '</div>';
+
+    panel.querySelectorAll('.pop578-chip').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (btn.getAttribute('data-action') === 'toggle-drawer') {
+          _drawerOpen = !_drawerOpen;
+        } else {
+          _activeFilter = btn.getAttribute('data-filter') || 'all';
+        }
+        renderPanel_();
+      });
+    });
+    panel.querySelectorAll('.pop578-topic-pill').forEach(function (pill) {
+      pill.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var tk = pill.getAttribute('data-topic');
+        var cur = loadPinned_();
+        var idx = cur.indexOf(tk);
+        if (idx === -1) cur.push(tk);
+        else cur.splice(idx, 1);
+        savePinned_(cur);
+        renderPanel_();
+      });
+    });
+  }
+
+  function ensureMounted_() {
+    var existing = document.getElementById('pkosOpicPriority578');
+    if (existing) {
+      renderPanel_();
+      return existing;
+    }
+    var host = document.querySelector('.o475-shell, #opicSection, .opic-section') || document.querySelector('main') || document.body;
+    if (!host) return null;
+    var el = document.createElement('section');
+    el.id = 'pkosOpicPriority578';
+    el.className = 'pkos-opic-prio-578 no-l1-ignore';
+    el.setAttribute('data-no-l1-ignore', '1');
+    if (host.firstChild) host.insertBefore(el, host.firstChild);
+    else host.appendChild(el);
+    renderPanel_();
+    return el;
+  }
+
+  window.PKOS_OPIC_PRIORITY_578_ = {
+    KEY: STORE_KEY,
+    BASE_PROFILE: BASE_PROFILE,
+    DEFAULT_PINNED: DEFAULT_PINNED,
+    BANK: BANK,
+    ALL_TOPICS: ALL_TOPICS,
+    loadPinned: loadPinned_,
+    savePinned: savePinned_,
+    toggleTopic: function (topicKey) {
+      var cur = loadPinned_();
+      var idx = cur.indexOf(topicKey);
+      if (idx === -1) cur.push(topicKey);
+      else cur.splice(idx, 1);
+      savePinned_(cur);
+      renderPanel_();
+      return cur;
+    },
+    getWeightedOrder: getWeightedOrder_,
+    mount: ensureMounted_,
+    render: renderPanel_
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', ensureMounted_);
+  } else {
+    ensureMounted_();
+  }
+})();
+
+
+/* === Phase 5.83: Selective Native High-Frequency Badge (🔥 원어민 빈출) === */
+(function () {
+  // Selective high-frequency spoken/colloquial markers (intentionally NOT 100% of cards)
+  var HIGH_FREQ_RX = /^(coffee shop|movies|music|walking|online banking|transportation|weather|health)$|(필러|슬랭|오프너|rain check|long story short|make sure|take your time|keep you posted|let's be real|you know what|没问题|老实说|不好意思|总之|说到底|正直に|まあ|すみません|とにかく|結局|la verdad|o sea|perdón|en resumen|al fin y al cabo|no te preocupes|sin ninguna prisa)/i;
+
+  function isHighFreq_(text) {
+    return HIGH_FREQ_RX.test(String(text || ''));
+  }
+
+  function decorate_() {
+    var sel = '.pop578-card, .o475-pat-card, .o475-card, .ff-card-448';
+    var cards = document.querySelectorAll(sel);
+    var total = 0, tagged = 0;
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
+      total++;
+      var topicAttr = String(c.getAttribute('data-topic') || '').trim();
+      var titleEl = c.querySelector('.pop578-q, .o475-term, .o475-title');
+      var txt = topicAttr ? topicAttr : (titleEl ? titleEl.textContent : (c.textContent || ''));
+      var match = isHighFreq_(txt);
+      var existing = c.querySelector('.nf580-badge');
+      if (match) {
+        tagged++;
+        c.setAttribute('data-native-freq', '1');
+        if (!existing) {
+          var badge = document.createElement('span');
+          badge.className = 'nf580-badge no-l1-ignore';
+          badge.setAttribute('data-no-l1-ignore', '1');
+          badge.title = '원어민 일상·회화 빈출 표현';
+          badge.textContent = '🔥 원어민 빈출';
+          var row = c.querySelector('.pop578-badges, .o475-badges');
+          if (row) row.appendChild(badge);
+          else if (c.firstChild) c.insertBefore(badge, c.firstChild);
+          else c.appendChild(badge);
+        }
+      } else {
+        c.setAttribute('data-native-freq', '0');
+      }
+    }
+    return { total: total, tagged: tagged, ratioPct: total ? Math.round((tagged / total) * 100) : 0 };
+  }
+
+  var _t = null;
+  function sched_() {
+    if (_t) return;
+    _t = setTimeout(function () { _t = null; decorate_(); }, 120);
+  }
+
+  window.PKOS_NATIVE_FREQ_580_ = {
+    isHighFreq: isHighFreq_,
+    decorate: decorate_
+  };
+
+  function boot_() {
+    decorate_();
+    try {
+      var obs = new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++) {
+          if (muts[i].target && muts[i].target.closest && muts[i].target.closest('.nf580-badge')) continue;
+          sched_();
+          break;
+        }
+      });
+      if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+    } catch (_e) {}
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot_);
+  else boot_();
+})();
+
+
+/* === Phase 5.84: 14-Channel Podcast Hub + Article Bridge & Phrase-Level Links (EN 5 · ZH 3 · KO 6) === */
+(function () {
+  var CHANNELS = [
+    { key: 'nsq', lang: 'EN', label: 'NSQ', rss: 'https://feeds.simplecast.com/dfh_verV' },
+    { key: 'richroll', lang: 'EN', label: 'Rich Roll', rss: 'https://feeds.megaphone.fm/the-rich-roll-podcast' },
+    { key: 'espresso', lang: 'EN', label: 'Espresso', rss: 'https://rss.libsyn.com/shows/56803/destinations/212704.xml' },
+    { key: 'mattdavella', lang: 'EN', label: "Matt D'Avella", rss: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCJ24N4O0bP7LGLBDvye7oCA' },
+    { key: 'johnnyharris', lang: 'EN', label: 'Johnny Harris', rss: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCmGSJVG3mCRXVOP4yZrU1Dw' },
+    { key: 'wuliao', lang: 'ZH', label: '无聊斋', rss: 'https://feed.xyzfm.space/njwyhpcjqn9t' },
+    { key: 'zhankai', lang: 'ZH', label: '展开讲讲', rss: 'https://www.ximalaya.com/album/24672021.xml' },
+    { key: 'afterschool', lang: 'ZH', label: '放学以后', rss: 'https://anchor.fm/s/81d05f80/podcast/rss' },
+    { key: 'piachia', lang: 'KO', label: '파이아키아', rss: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCuKKkBSGK4e9fuaquWXorJg' },
+    { key: 'jidae', lang: 'KO', label: '지대넓얕', rss: 'https://feeds.feedburner.com/JDNYY' },
+    { key: 'economy', lang: 'KO', label: '손에 잡히는 경제', rss: 'https://minicast.imbc.com/PodCast/pod.aspx?code=1000671100000100000' },
+    { key: 'zapzisa', lang: 'KO', label: '이강민의 잡지사', rss: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC1PqFAlePcXy419VNXVOqCA' },
+    { key: 'sciencepeople', lang: 'KO', label: '과학하고 앉아있네', rss: 'https://anchor.fm/s/de2f3e54/podcast/rss' },
+    { key: 'idwk', lang: 'KO', label: '그것은 알기 싫다', rss: 'http://www.xsfm.co.kr/xml/idwk.xml' }
+  ];
+
+  // Deterministic keyword banks for honest Article-to-Channel matching (NO fabricated quotes/URLs)
+  var CHANNEL_THEME_KW = {
+    mattdavella: ['습관', '미니멀', '생산성', '자기관리', '스토리텔링', '번아웃', '루틴', '집중', '효율', '시간', '소비', '건강', '운동', '독서', 'habit', 'minimal', 'productivity', 'routine', 'burnout', 'focus', 'storytelling', 'career'],
+    johnnyharris: ['지정학', '무역', '관세', '공급망', '역사', '에너지', '인프라', '거시', '경제', '지도', '미국', '중국', '미중', 'eu', '유럽', '이란', '금리', '환율', '반도체', 'ai', 'geopolitics', 'trade', 'tariff', 'history', 'energy', 'infrastructure', 'macro', 'map', 'china', 'iran', 'global']
+  };
+
+  // 12 curated authentic study expressions (NO fabricated MM:SS timestamps or fake article URLs)
+  var CARDS = [
+    { id: 'md-583-1', ch: 'mattdavella', show: "Matt D'Avella", freq: true, phrase: 'pare things back', core: 'pare back', theme: '미니멀/효율', kw: ['미니멀', '단순', '효율', '줄이', '비용', '소비', 'minimal', 'reduce'], meaning: '불필요한 것을 덜어내고 핵심만 남기다', cue: '오늘 기사·루틴에서 군더더기를 줄이는 선택과 연결해 보세요.' },
+    { id: 'md-583-2', ch: 'mattdavella', show: "Matt D'Avella", freq: true, phrase: 'make it stick', core: 'make it stick', theme: '습관/생산성', kw: ['습관', '루틴', '지속', '생산성', '유지', '학습', 'habit', 'routine'], meaning: '습관·변화를 단기 결심이 아니라 오래 유지되게 만들다', cue: '작은 습관을 지속하는 4단계 학습·건강 루틴 설명에 바로 쓰세요.' },
+    { id: 'md-583-3', ch: 'mattdavella', show: "Matt D'Avella", freq: false, phrase: 'clear the mental clutter', core: 'mental clutter', theme: '번아웃/집중', kw: ['번아웃', '집중', '피로', '휴식', '디지털', '정리', 'focus', 'burnout'], meaning: '머릿속 잡념과 과잉 정보를 비워내다', cue: '집중력·디지털 미니멀리즘·산책 회복 경험 답변에 어울립니다.' },
+    { id: 'md-583-4', ch: 'mattdavella', show: "Matt D'Avella", freq: false, phrase: 'intentional living', core: 'intentional living', theme: '자기관리/소비', kw: ['소비', '가치', '자기관리', '설계', '시간', '선택', 'value', 'intentional'], meaning: '관성 대신 의도를 갖고 시간과 소비를 설계하는 삶', cue: '소비 절제·여가 선택 이유를 차분하게 설명할 때 유용합니다.' },
+    { id: 'md-583-5', ch: 'mattdavella', show: "Matt D'Avella", freq: true, phrase: 'start embarrassingly small', core: 'start small', theme: '습관/커리어 루틴', kw: ['시작', '습관', '루틴', '커리어', '채용', '취업', '운동', '독서', 'start', 'career'], meaning: '부담이 없을 만큼 아주 작은 단위로 시작하다', cue: '운동·독서·언어 학습을 시작한 계기를 말할 때 자연스럽습니다.' },
+    { id: 'md-583-6', ch: 'mattdavella', show: "Matt D'Avella", freq: false, phrase: 'dial it in', core: 'dial it in', theme: '생산성/스토리텔링', kw: ['조정', '최적화', '스케줄', '수면', '리듬', '완성', '생산성', '스토리텔링', 'optimize'], meaning: '리듬·세부 설정을 정교하게 다듬어 맞추다', cue: '수면·공부 스케줄 최적화 경험을 설명할 때 활용하세요.' },
+    { id: 'jh-583-1', ch: 'johnnyharris', show: 'Johnny Harris', freq: true, phrase: 'follow the money', core: 'follow the money', theme: '거시경제/자본', kw: ['금리', '자본', '대출', '투자', '금융', '거시', '경제', '돈', 'money', 'macro', 'market'], meaning: '사건 이면의 자금 흐름과 이해관계를 추적하다', cue: '오늘 경제·산업 뉴스에서 진짜 원인을 파고드는 핵심 표현입니다.' },
+    { id: 'jh-583-2', ch: 'johnnyharris', show: 'Johnny Harris', freq: true, phrase: 'zoom out for a second', core: 'zoom out', theme: '역사/맥락', kw: ['역사', '맥락', '전망', '장기', '트렌드', '거시', 'history', 'macro', 'context'], meaning: '잠시 한 걸음 물러서서 큰 그림을 보다', cue: '거시 지표·역사적 맥락 전환 시 스토리텔링 브리지로 딱 맞습니다.' },
+    { id: 'jh-583-3', ch: 'johnnyharris', show: 'Johnny Harris', freq: false, phrase: 'redraw the map', core: 'redraw the map', theme: '지정학/공급망', kw: ['지도', '지정학', '공급망', '무역', '관세', '미국', '중국', '미중', 'eu', '유럽', '이란', 'map', 'trade', 'china', 'iran'], meaning: '기존 판도나 권력·시장 지형을 새로 쓰다', cue: 'AI·공급망·지정학 재편 뉴스를 요약할 때 쓸 수 있습니다.' },
+    { id: 'jh-583-4', ch: 'johnnyharris', show: 'Johnny Harris', freq: true, phrase: "here's the twist", core: "here's the twist", theme: '스토리텔링/전환', kw: ['반전', '역설', '논란', '충돌', '전환', 'twist', 'paradox', 'shift'], meaning: '그런데 여기서 반전이 있습니다', cue: 'OPIc 과거 경험·돌발질문에서 청자의 집중을 끌어올립니다.' },
+    { id: 'jh-583-5', ch: 'johnnyharris', show: 'Johnny Harris', freq: false, phrase: 'connect the dots', core: 'connect the dots', theme: '지정학/에너지·인프라', kw: ['에너지', '인프라', '반도체', '연결', '데이터센터', '전력', 'ai', 'energy', 'infrastructure'], meaning: '흩어진 사실들을 연결해 전체 인과를 파악하다', cue: '여러 뉴스 조각을 하나의 통찰로 묶는 표현입니다.' },
+    { id: 'jh-583-6', ch: 'johnnyharris', show: 'Johnny Harris', freq: false, phrase: 'the ripple effect', core: 'ripple effect', theme: '글로벌 무역/파급', kw: ['무역', '관세', '파급', '연쇄', '환율', '물가', '공급망', 'global', 'trade', 'effect'], meaning: '한 번의 변화가 연쇄적으로 퍼지는 파급 효과', cue: '금리·정책·기술 변화가 일상에 미치는 영향을 설명할 때 좋습니다.' }
+  ];
+
+  var _activeCh = 'all';
+
+  function esc_(s) {
+    return String(s || '').replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function extractCorePhrase_(it) {
+    if (it && it.core) return String(it.core).trim();
+    var words = String((it && it.phrase) || '').trim().split(/\s+/).filter(Boolean);
+    return words.slice(0, 4).join(' ');
+  }
+
+  function collectBriefingTitles_() {
+    var titles = [];
+    var seen = {};
+    var selectors = '.news-title, .brief-title, .article-title, .card-title, .nl-title, [data-article-title], .news-card h3, .news-card h4, .brief-card h3';
+    var nodes;
+    try {
+      nodes = document.querySelectorAll(selectors);
+    } catch (e) {
+      return titles;
+    }
+    for (var i = 0; i < nodes.length && titles.length < 80; i++) {
+      var n = nodes[i];
+      if (!n || (n.closest && (n.closest('#pkosPodcast14Hub583') || n.closest('#pkosOpicPriority578') || n.closest('#leftStudyCoachRail')))) continue;
+      var txt = String(n.getAttribute('data-article-title') || n.textContent || '').replace(/\s+/g, ' ').trim();
+      if (txt.length < 10 || txt.length > 95) continue;
+      if (/^Phase\s*5\./i.test(txt)) continue;
+      if (seen[txt]) continue;
+      seen[txt] = 1;
+      titles.push(txt);
+    }
+    return titles;
+  }
+
+  function matchArticleForCard_(it, titles) {
+    var cardKw = (it.kw || []).concat(CHANNEL_THEME_KW[it.ch] || []);
+    var bestTitle = '';
+    var bestScore = 0;
+    var bestHits = [];
+    for (var i = 0; i < titles.length; i++) {
+      var t = titles[i];
+      var tl = t.toLowerCase();
+      var score = 0;
+      var hits = [];
+      for (var j = 0; j < cardKw.length; j++) {
+        var k = String(cardKw[j]).toLowerCase();
+        if (!k) continue;
+        if (tl.indexOf(k) !== -1) {
+          score += (j < (it.kw || []).length ? 2 : 1);
+          if (hits.length < 2 && hits.indexOf(cardKw[j]) === -1) hits.push(cardKw[j]);
+        }
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestTitle = t;
+        bestHits = hits;
+      }
+    }
+    if (bestScore >= 2 && bestTitle) {
+      var shortT = bestTitle.length > 42 ? bestTitle.slice(0, 42) + '…' : bestTitle;
+      return {
+        matched: true,
+        text: '오늘 기사 연결 · "' + shortT + '" (키워드: ' + bestHits.join('·') + ')',
+        keywords: bestHits,
+        articleTitle: bestTitle
+      };
+    }
+    return {
+      matched: false,
+      text: '테마 연계 · ' + (it.theme || (it.ch === 'mattdavella' ? '습관/생산성' : '지정학/거시경제')),
+      keywords: [],
+      articleTitle: ''
+    };
+  }
+
+  function buildPhraseLinks_(core) {
+    var enc = encodeURIComponent(core);
+    return {
+      core: core,
+      youglish: 'https://youglish.com/pronounce/' + enc + '/english',
+      youtubeCC: 'https://www.youtube.com/results?search_query=' + enc + '+cc',
+      readray: 'https://readray.ai/',
+      cambridge: 'https://dictionary.cambridge.org/dictionary/english/' + enc
+    };
+  }
+
+  function render_() {
+    var root = document.getElementById('pkosPodcast14Hub583');
+    if (!root) return;
+    var titles = collectBriefingTitles_();
+    var chips = '<button type="button" class="p14-chip' + (_activeCh === 'all' ? ' is-active' : '') + '" data-p14-ch="all">전체 14개 (EN 5 · ZH 3 · KO 6)</button>' +
+      CHANNELS.map(function (c) {
+        return '<button type="button" class="p14-chip' + (_activeCh === c.key ? ' is-active' : '') + '" data-p14-ch="' + c.key + '">' + c.lang + ' · ' + esc_(c.label) + '</button>';
+      }).join('');
+
+    var shown = CARDS.filter(function (x) { return _activeCh === 'all' || x.ch === _activeCh; });
+    var matchedCount = 0;
+    var cardsHtml = shown.length ? shown.map(function (it) {
+      var core = extractCorePhrase_(it);
+      var lnk = buildPhraseLinks_(core);
+      var bridge = matchArticleForCard_(it, titles);
+      if (bridge.matched) matchedCount++;
+      var nf = it.freq ? '<span class="nf580-badge no-l1-ignore">🔥 원어민 빈출</span>' : '';
+      return '<div class="p14-card" data-p14-id="' + it.id + '" data-p14-ch="' + it.ch + '" data-p14-core="' + esc_(core) + '">' +
+        '<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">' +
+          '<span class="pop578-badge pop578-badge-type">' + esc_(it.show) + '</span>' + nf +
+        '</div>' +
+        '<div class="p14-phrase">' + esc_(it.phrase) + '</div>' +
+        '<div class="p14-core-row">' +
+          '<span class="p14-core-tag">핵심구: ' + esc_(core) + '</span>' +
+        '</div>' +
+        '<div class="p14-meaning o475-ko-hint">' + esc_(it.meaning) + '</div>' +
+        '<div class="p14-bridge no-l1-ignore" data-p14-matched="' + (bridge.matched ? '1' : '0') + '">' + esc_(bridge.text) + '</div>' +
+        '<div class="p14-cue o475-ko-hint">' + esc_(it.cue) + '</div>' +
+        '<div class="p14-links">' +
+          '<a class="p14-link" href="' + lnk.youglish + '" target="_blank" rel="noopener noreferrer">YouGlish EN ↗</a>' +
+          '<a class="p14-link p14-link-yt" href="' + lnk.youtubeCC + '" target="_blank" rel="noopener noreferrer">YouTube CC ↗</a>' +
+          '<a class="p14-link p14-link-rr" href="' + lnk.readray + '" target="_blank" rel="noopener noreferrer">ReadRay.ai ↗</a>' +
+          '<a class="p14-link" href="' + lnk.cambridge + '" target="_blank" rel="noopener noreferrer">Cambridge ↗</a>' +
+          '<button type="button" class="p14-grammar-btn" data-p14-gram="' + esc_(it.phrase) + '">문법</button>' +
+        '</div>' +
+      '</div>';
+    }).join('') : '<div class="p14-meaning">이 채널의 실시간 에피소드는 기존 팟캐스트 섹션 및 Apps Script 자동 RSS 피드에서 확인됩니다.</div>';
+
+    root.innerHTML =
+      '<div class="p14-hdr">' +
+        '<span class="p14-title">14개 팟캐스트 허브 · EN 5 · ZH 3 · KO 6 (Phase 5.84 · 기사 브리지 + 핵심구 링크)</span>' +
+        '<span class="p14-meta">큐레이션 표현 12건 · 기사 매칭 ' + matchedCount + '/' + shown.length + ' · 듣똑라 제외</span>' +
+      '</div>' +
+      '<div class="p14-chips">' + chips + '</div>' +
+      '<div class="p14-grid">' + cardsHtml + '</div>';
+
+    root.querySelectorAll('.p14-chip').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        _activeCh = b.getAttribute('data-p14-ch') || 'all';
+        render_();
+      });
+    });
+    root.querySelectorAll('.p14-grammar-btn').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var phrase = b.getAttribute('data-p14-gram') || '';
+        if (window.PKOS_GRAMMAR_571_ && typeof window.PKOS_GRAMMAR_571_.open === 'function') {
+          window.PKOS_GRAMMAR_571_.open(phrase, 'en');
+        }
+      });
+    });
+  }
+
+  function mount_() {
+    var existing = document.getElementById('pkosPodcast14Hub583');
+    if (existing) { render_(); return existing; }
+    var host = document.getElementById('pkosOpicPriority578') || document.querySelector('main') || document.body;
+    if (!host) return null;
+    var el = document.createElement('section');
+    el.id = 'pkosPodcast14Hub583';
+    el.className = 'pkos-pod14-583 no-l1-ignore';
+    el.setAttribute('data-no-l1-ignore', '1');
+    if (host.parentNode && host.id === 'pkosOpicPriority578') {
+      host.parentNode.insertBefore(el, host.nextSibling);
+    } else {
+      host.appendChild(el);
+    }
+    render_();
+    return el;
+  }
+
+  window.PKOS_PODCAST_14_583_ = {
+    CHANNELS: CHANNELS,
+    CARDS: CARDS,
+    CHANNEL_THEME_KW: CHANNEL_THEME_KW,
+    extractCorePhrase: extractCorePhrase_,
+    buildPhraseLinks: buildPhraseLinks_,
+    collectBriefingTitles: collectBriefingTitles_,
+    matchArticleForCard: matchArticleForCard_,
+    mount: mount_,
+    render: render_,
+    refreshMatches: render_,
+    setChannel: function (ch) { _activeCh = ch || 'all'; render_(); }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount_);
+  else mount_();
+})();
+
+
+/* === Phase 5.85: OPIc AL Practical Speaking Loop (45~90s Timer + MediaRecorder + AL 4-Chip Rubric) === */
+(function () {
+  var STORE_KEY = 'pkos_opic_al_loop_585';
+  var PRESETS = [45, 60, 90];
+  var RUBRIC = [
+    { key: 'intro', label: '① 도입·입장' },
+    { key: 'detail', label: '② 과거·구체 디테일' },
+    { key: 'trans', label: '③ 비교·전환어' },
+    { key: 'close', label: '④ 감정·마무리' }
+  ];
+
+  // Runtime state per questionId (timer + local in-memory blob URL)
+  var _rt = {};
+
+  function loadAll_() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      var obj = raw ? JSON.parse(raw) : {};
+      return (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveAll_(obj) {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(obj));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function getChecks_(qid) {
+    var all = loadAll_();
+    var rec = all[qid];
+    if (!rec || typeof rec !== 'object') return {};
+    return rec;
+  }
+
+  function setCheck_(qid, key, val) {
+    var all = loadAll_();
+    var rec = (all[qid] && typeof all[qid] === 'object') ? all[qid] : {};
+    rec[key] = !!val;
+    all[qid] = rec;
+    saveAll_(all);
+    return rec;
+  }
+
+  function countChecks_(rec) {
+    var c = 0;
+    for (var i = 0; i < RUBRIC.length; i++) {
+      if (rec && rec[RUBRIC[i].key]) c++;
+    }
+    return c;
+  }
+
+  function fmtTime_(sec) {
+    var s = Math.max(0, Math.floor(sec));
+    var mm = Math.floor(s / 60);
+    var ss = s % 60;
+    return (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
+  }
+
+  function getRt_(qid) {
+    if (!_rt[qid]) {
+      _rt[qid] = {
+        total: 60,
+        rem: 60,
+        running: false,
+        timerId: null,
+        recorder: null,
+        stream: null,
+        chunks: [],
+        blobUrl: '',
+        recording: false,
+        status: '',
+        warn: false
+      };
+    }
+    return _rt[qid];
+  }
+
+  function revokeUrl_(rt) {
+    if (rt && rt.blobUrl) {
+      try { URL.revokeObjectURL(rt.blobUrl); } catch (e) {}
+      rt.blobUrl = '';
+    }
+  }
+
+  function stopTracks_(rt) {
+    if (rt && rt.stream && typeof rt.stream.getTracks === 'function') {
+      try {
+        rt.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+      } catch (e) {}
+    }
+    rt.stream = null;
+  }
+
+  function clearTimer_(rt) {
+    if (rt && rt.timerId) {
+      clearInterval(rt.timerId);
+      rt.timerId = null;
+    }
+    if (rt) rt.running = false;
+  }
+
+  function updateStripDOM_(strip, qid) {
+    if (!strip) return;
+    var rt = getRt_(qid);
+    var checks = getChecks_(qid);
+    var score = countChecks_(checks);
+
+    var timeEl = strip.querySelector('.oal585-time');
+    if (timeEl) {
+      timeEl.textContent = rt.rem <= 0 ? '시간 종료' : fmtTime_(rt.rem);
+      timeEl.classList.toggle('is-timeup', rt.rem <= 0);
+    }
+    var bar = strip.querySelector('.oal585-prog-bar');
+    if (bar) {
+      var pct = rt.total > 0 ? Math.min(100, Math.max(0, ((rt.total - rt.rem) / rt.total) * 100)) : 0;
+      bar.style.width = pct.toFixed(1) + '%';
+      bar.classList.toggle('is-timeup', rt.rem <= 0);
+    }
+    strip.querySelectorAll('.oal585-preset').forEach(function (b) {
+      b.classList.toggle('is-active', Number(b.getAttribute('data-sec')) === rt.total);
+    });
+    var startBtn = strip.querySelector('.oal585-start');
+    if (startBtn) {
+      startBtn.textContent = rt.running ? '일시정지' : (rt.rem < rt.total && rt.rem > 0 ? '재개' : '시작');
+      startBtn.classList.toggle('is-active', rt.running);
+    }
+    var recBtn = strip.querySelector('.oal585-btn-rec');
+    if (recBtn) {
+      recBtn.textContent = rt.recording ? '■ 중지' : '● 녹음';
+      recBtn.classList.toggle('is-recording', rt.recording);
+    }
+    var playBtn = strip.querySelector('.oal585-btn-play');
+    if (playBtn) {
+      playBtn.disabled = !rt.blobUrl || rt.recording;
+    }
+    var statusEl = strip.querySelector('.oal585-status');
+    if (statusEl) {
+      statusEl.textContent = rt.status || '';
+      statusEl.style.display = rt.status ? 'block' : 'none';
+      statusEl.classList.toggle('is-warn', !!rt.warn);
+    }
+    var audioEl = strip.querySelector('.oal585-audio');
+    if (audioEl) {
+      if (rt.blobUrl) {
+        if (audioEl.src !== rt.blobUrl) audioEl.src = rt.blobUrl;
+        audioEl.style.display = 'block';
+      } else {
+        audioEl.style.display = 'none';
+      }
+    }
+    strip.querySelectorAll('.oal585-chip').forEach(function (ch) {
+      var k = ch.getAttribute('data-rubric');
+      var on = !!checks[k];
+      ch.classList.toggle('is-checked', on);
+      ch.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var scoreEl = strip.querySelector('.oal585-score');
+    if (scoreEl) {
+      scoreEl.textContent = score + '/4';
+      scoreEl.classList.toggle('is-done', score === 4);
+    }
+  }
+
+  function startTimer_(strip, qid) {
+    var rt = getRt_(qid);
+    if (rt.running) {
+      clearTimer_(rt);
+      updateStripDOM_(strip, qid);
+      return;
+    }
+    if (rt.rem <= 0) rt.rem = rt.total;
+    rt.running = true;
+    rt.status = '';
+    rt.warn = false;
+    clearTimer_(rt);
+    rt.running = true;
+    rt.timerId = setInterval(function () {
+      rt.rem = Math.max(0, rt.rem - 1);
+      if (rt.rem <= 0) {
+        clearTimer_(rt);
+        rt.status = '목표 시간(' + rt.total + '초) 완료 · 마무리 문장까지 자연스럽게 정리해 보세요.';
+        rt.warn = false;
+      }
+      var live = document.querySelector('.opic-al-loop-585[data-opic-id="' + qid + '"]');
+      if (live) updateStripDOM_(live, qid);
+      else clearTimer_(rt);
+    }, 1000);
+    updateStripDOM_(strip, qid);
+  }
+
+  function resetTimer_(strip, qid) {
+    var rt = getRt_(qid);
+    clearTimer_(rt);
+    rt.rem = rt.total;
+    rt.status = '';
+    rt.warn = false;
+    updateStripDOM_(strip, qid);
+  }
+
+  function toggleRecord_(strip, qid) {
+    var rt = getRt_(qid);
+    if (rt.recording && rt.recorder) {
+      try { rt.recorder.stop(); } catch (e) {}
+      rt.recording = false;
+      updateStripDOM_(strip, qid);
+      return;
+    }
+    if (typeof window.MediaRecorder === 'undefined' || !navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+      rt.status = '이 환경에서는 브라우저 녹음(MediaRecorder)을 지원하지 않습니다. 타이머·체크리스트로 연습하세요.';
+      rt.warn = true;
+      updateStripDOM_(strip, qid);
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      revokeUrl_(rt);
+      rt.chunks = [];
+      rt.stream = stream;
+      var rec = new window.MediaRecorder(stream);
+      rt.recorder = rec;
+      rt.recording = true;
+      rt.status = '로컬 메모리에서 녹음 중 (서버 업로드 없음)…';
+      rt.warn = false;
+      rec.ondataavailable = function (ev) {
+        if (ev && ev.data && ev.data.size > 0) rt.chunks.push(ev.data);
+      };
+      rec.onstop = function () {
+        stopTracks_(rt);
+        rt.recording = false;
+        if (rt.chunks.length > 0) {
+          var blob = new Blob(rt.chunks, { type: rec.mimeType || 'audio/webm' });
+          revokeUrl_(rt);
+          rt.blobUrl = URL.createObjectURL(blob);
+          rt.status = '녹음 완료 (브라우저 메모리 임시 저장 · 외부 전송 없음).';
+          rt.warn = false;
+        } else {
+          rt.status = '녹음된 오디오 데이터가 없습니다.';
+          rt.warn = true;
+        }
+        var live = document.querySelector('.opic-al-loop-585[data-opic-id="' + qid + '"]');
+        if (live) updateStripDOM_(live, qid);
+      };
+      rec.start();
+      updateStripDOM_(strip, qid);
+    }).catch(function () {
+      rt.recording = false;
+      stopTracks_(rt);
+      rt.status = '마이크 권한이 없거나 장치가 감지되지 않아 녹음을 시작할 수 없습니다. 타이머·체크리스트로 계속 연습하세요.';
+      rt.warn = true;
+      var live = document.querySelector('.opic-al-loop-585[data-opic-id="' + qid + '"]');
+      if (live) updateStripDOM_(live, qid);
+    });
+  }
+
+  function buildStrip_(qid) {
+    var strip = document.createElement('div');
+    strip.className = 'opic-al-loop-585 no-l1-ignore';
+    strip.setAttribute('data-opic-id', qid);
+    strip.setAttribute('data-no-l1-ignore', '1');
+
+    var presetsHtml = PRESETS.map(function (s) {
+      return '<button type="button" class="oal585-btn oal585-preset" data-sec="' + s + '">' + s + 's</button>';
+    }).join('');
+    var rubricHtml = RUBRIC.map(function (r) {
+      return '<button type="button" class="oal585-chip" data-rubric="' + r.key + '" aria-pressed="false">' + r.label + '</button>';
+    }).join('');
+
+    strip.innerHTML =
+      '<div class="oal585-row">' +
+        presetsHtml +
+        '<span class="oal585-time">01:00</span>' +
+        '<button type="button" class="oal585-btn oal585-start">시작</button>' +
+        '<button type="button" class="oal585-btn oal585-reset">초기화</button>' +
+        '<button type="button" class="oal585-btn oal585-btn-rec">● 녹음</button>' +
+        '<button type="button" class="oal585-btn oal585-btn-play" disabled>▶ 재생</button>' +
+      '</div>' +
+      '<div class="oal585-prog"><div class="oal585-prog-bar"></div></div>' +
+      '<div class="oal585-status" style="display:none;"></div>' +
+      '<audio class="oal585-audio" controls preload="metadata" style="display:none;"></audio>' +
+      '<div class="oal585-row">' +
+        rubricHtml +
+        '<span class="oal585-score">0/4</span>' +
+      '</div>';
+
+    // Stop propagation everywhere so card reveal / 탈번역 / grammar drawer never collide
+    strip.addEventListener('click', function (e) { e.stopPropagation(); });
+
+    strip.querySelectorAll('.oal585-preset').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var sec = Number(b.getAttribute('data-sec')) || 60;
+        var rt = getRt_(qid);
+        clearTimer_(rt);
+        rt.total = sec;
+        rt.rem = sec;
+        rt.status = '';
+        rt.warn = false;
+        updateStripDOM_(strip, qid);
+      });
+    });
+    strip.querySelector('.oal585-start').addEventListener('click', function (e) {
+      e.stopPropagation();
+      startTimer_(strip, qid);
+    });
+    strip.querySelector('.oal585-reset').addEventListener('click', function (e) {
+      e.stopPropagation();
+      resetTimer_(strip, qid);
+    });
+    strip.querySelector('.oal585-btn-rec').addEventListener('click', function (e) {
+      e.stopPropagation();
+      toggleRecord_(strip, qid);
+    });
+    strip.querySelector('.oal585-btn-play').addEventListener('click', function (e) {
+      e.stopPropagation();
+      var audioEl = strip.querySelector('.oal585-audio');
+      if (audioEl && audioEl.src) {
+        try { audioEl.currentTime = 0; audioEl.play(); } catch (err) {}
+      }
+    });
+    strip.querySelectorAll('.oal585-chip').forEach(function (ch) {
+      ch.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var k = ch.getAttribute('data-rubric');
+        var cur = getChecks_(qid);
+        setCheck_(qid, k, !cur[k]);
+        updateStripDOM_(strip, qid);
+      });
+    });
+
+    updateStripDOM_(strip, qid);
+    return strip;
+  }
+
+  function injectAll_() {
+    var cards = document.querySelectorAll('#pkosOpicPriority578 .pop578-card[data-opic-id]');
+    var added = 0;
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      if (card.querySelector('.opic-al-loop-585')) continue;
+      var qid = card.getAttribute('data-opic-id');
+      if (!qid) continue;
+      card.appendChild(buildStrip_(qid));
+      added++;
+    }
+    return added;
+  }
+
+  var _raf = 0;
+  function schedule_() {
+    if (_raf) return;
+    _raf = requestAnimationFrame(function () {
+      _raf = 0;
+      injectAll_();
+    });
+  }
+
+  function boot_() {
+    injectAll_();
+    var target = document.getElementById('pkosOpicPriority578') || document.body;
+    if (target && typeof MutationObserver === 'function') {
+      var mo = new MutationObserver(schedule_);
+      mo.observe(target, { childList: true, subtree: true });
+    }
+  }
+
+  window.PKOS_OPIC_AL_LOOP_585_ = {
+    KEY: STORE_KEY,
+    PRESETS: PRESETS,
+    RUBRIC: RUBRIC,
+    injectAll: injectAll_,
+    loadAll: loadAll_,
+    getChecks: getChecks_,
+    setCheck: setCheck_,
+    getState: getRt_
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot_);
+  else boot_();
+})();
+
+
+/* === Phase 5.86: Weakness-Driven SRS (SM-2 Lite: D+1/D+3/D+7) + Cross-Device Sync === */
+(function () {
+  var SRS_KEY = 'pkos_srs_586';
+  var META_KEY = 'pkos_sync_meta_586';
+  var BUCKETS = [
+    'pkos_cur_4step_574',
+    'pkos_opic_priority_topics_579',
+    'pkos_opic_al_loop_585',
+    'pkos_srs_586'
+  ];
+  var INTERVAL_DAYS = { 1: 1, 2: 3, 3: 7 };
+  var STAGE_LABELS = { 1: 'D+1', 2: 'D+3', 3: 'D+7', 4: '졸업' };
+
+  function safeParse_(raw, fallback) {
+    try {
+      var v = raw ? JSON.parse(raw) : fallback;
+      return (v === null || v === undefined) ? fallback : v;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function loadBucket_(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return null;
+      return safeParse_(raw, null);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveBucket_(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+      touchMeta_(key);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function loadMeta_() {
+    try {
+      var m = safeParse_(localStorage.getItem(META_KEY), {});
+      return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function touchMeta_(key) {
+    try {
+      var m = loadMeta_();
+      m[key] = Date.now();
+      localStorage.setItem(META_KEY, JSON.stringify(m));
+    } catch (e) {}
+  }
+
+  function esc_(s) {
+    return String(s || '').replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function getTodayISO_() {
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function addDaysISO_(baseIso, days) {
+    var p = String(baseIso || getTodayISO_()).split('-').map(Number);
+    var dt = new Date(Date.UTC(p[0], (p[1] || 1) - 1, (p[2] || 1) + days));
+    return dt.toISOString().slice(0, 10);
+  }
+
+  // --- SRS Engine ---
+  function loadSrs_() {
+    var v = loadBucket_(SRS_KEY);
+    return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  }
+
+  function saveSrs_(map) {
+    return saveBucket_(SRS_KEY, map);
+  }
+
+  function addSrsItem_(opts) {
+    if (!opts || !opts.id) return null;
+    var map = loadSrs_();
+    var id = String(opts.id);
+    if (!map[id]) {
+      map[id] = {
+        id: id,
+        label: String(opts.label || id),
+        source: String(opts.source || 'manual'),
+        reason: String(opts.reason || '직접 추가'),
+        stage: 1,
+        due: getTodayISO_(),
+        updatedAt: Date.now()
+      };
+      saveSrs_(map);
+    }
+    return map[id];
+  }
+
+  function reviewSrs_(id, outcome) {
+    var map = loadSrs_();
+    var it = map[id];
+    if (!it) return null;
+    var today = getTodayISO_();
+    if (outcome === 'again') {
+      it.stage = 1;
+      it.due = addDaysISO_(today, INTERVAL_DAYS[1]);
+    } else {
+      var nextStage = Math.min(4, (Number(it.stage) || 1) + 1);
+      it.stage = nextStage;
+      if (nextStage >= 4) {
+        it.due = '';
+      } else {
+        it.due = addDaysISO_(today, INTERVAL_DAYS[nextStage] || 3);
+      }
+    }
+    it.updatedAt = Date.now();
+    map[id] = it;
+    saveSrs_(map);
+    renderSrsPanel_();
+    return it;
+  }
+
+  function scanWeakItems_() {
+    var map = loadSrs_();
+    var changed = false;
+    var today = getTodayISO_();
+
+    // 1. Scan 4-step curation chips (incomplete < 4/4 or memo present)
+    var cur = loadBucket_('pkos_cur_4step_574');
+    if (cur && typeof cur === 'object') {
+      Object.keys(cur).forEach(function (k) {
+        var r = cur[k];
+        if (!r || typeof r !== 'object') return;
+        var done = (r.s1 ? 1 : 0) + (r.s2 ? 1 : 0) + (r.s3 ? 1 : 0) + (r.s4 ? 1 : 0);
+        var hasMemo = String(r.memo || '').trim().length > 0;
+        var sid = 'cur:' + k;
+        if ((done < 4 || hasMemo) && !map[sid]) {
+          map[sid] = {
+            id: sid,
+            label: '큐레이션 ' + k,
+            source: '4step',
+            reason: hasMemo ? '자기연결 메모' : ('미완료 ' + done + '/4'),
+            stage: 1,
+            due: today,
+            updatedAt: Date.now()
+          };
+          changed = true;
+        }
+      });
+    }
+
+    // 2. Scan OPIc AL speaking loop (< 4/4)
+    var al = loadBucket_('pkos_opic_al_loop_585');
+    if (al && typeof al === 'object') {
+      Object.keys(al).forEach(function (qid) {
+        var r = al[qid];
+        if (!r || typeof r !== 'object') return;
+        var done = (r.intro ? 1 : 0) + (r.detail ? 1 : 0) + (r.trans ? 1 : 0) + (r.close ? 1 : 0);
+        var sid = 'opic:' + qid;
+        if (done > 0 && done < 4 && !map[sid]) {
+          map[sid] = {
+            id: sid,
+            label: 'OPIc ' + qid,
+            source: 'opic-al',
+            reason: 'AL 루브릭 ' + done + '/4',
+            stage: 1,
+            due: today,
+            updatedAt: Date.now()
+          };
+          changed = true;
+        }
+      });
+    }
+
+    if (changed) saveSrs_(map);
+    return map;
+  }
+
+  function getActiveItems_() {
+    var map = loadSrs_();
+    return Object.keys(map).map(function (k) { return map[k]; })
+      .filter(function (it) { return it && (Number(it.stage) || 1) < 4; })
+      .sort(function (a, b) { return (a.stage - b.stage) || String(a.due).localeCompare(String(b.due)); });
+  }
+
+  function renderSrsPanel_() {
+    var el = document.getElementById('pkosSrsPanel586');
+    if (!el) return;
+    var items = getActiveItems_();
+    var all = loadSrs_();
+    var gradCount = Object.keys(all).filter(function (k) { return (Number(all[k].stage) || 1) >= 4; }).length;
+    var rows = items.length ? items.slice(0, 8).map(function (it) {
+      var stLabel = STAGE_LABELS[it.stage] || 'D+1';
+      return '<div class="ps586-item" data-srs-id="' + esc_(it.id) + '">' +
+        '<div style="min-width:0;flex:1 1 160px;">' +
+          '<div class="ps586-item-lbl">' + esc_(it.label) + ' <span class="ps586-stage">' + stLabel + '</span></div>' +
+          '<div class="ps586-item-meta">' + esc_(it.reason) + ' · 다음 복습: ' + esc_(it.due || '오늘') + '</div>' +
+        '</div>' +
+        '<div class="ps586-row">' +
+          '<button type="button" class="ps586-btn ps586-btn-ok" data-srs-act="ok" data-srs-id="' + esc_(it.id) + '">알겠음 (+단계)</button>' +
+          '<button type="button" class="ps586-btn ps586-btn-again" data-srs-act="again" data-srs-id="' + esc_(it.id) + '">다시 보기 (D+1)</button>' +
+        '</div>' +
+      '</div>';
+    }).join('') : '<div class="ps586-item-meta">대기 중인 약점 복습 항목이 없습니다. 4단계 칩·OPIc 체크 미완료 또는 직접 추가로 쌓입니다.</div>';
+
+    el.innerHTML =
+      '<div class="ps586-hdr">' +
+        '<span class="ps586-title">오늘의 약점 복습 (' + items.length + '건 · SM-2 Lite: D+1 → D+3 → D+7)</span>' +
+        '<span class="ps586-pill is-ok">졸업 ' + gradCount + '건</span>' +
+      '</div>' +
+      '<div class="ps586-row">' +
+        '<button type="button" class="ps586-btn ps586-btn-primary" data-srs-scan="1">약점 자동 스캔</button>' +
+      '</div>' +
+      '<div class="ps586-list">' + rows + '</div>';
+
+    el.querySelectorAll('[data-srs-act]').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        reviewSrs_(b.getAttribute('data-srs-id'), b.getAttribute('data-srs-act'));
+      });
+    });
+    var scanBtn = el.querySelector('[data-srs-scan]');
+    if (scanBtn) {
+      scanBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        scanWeakItems_();
+        renderSrsPanel_();
+      });
+    }
+  }
+
+  // --- Cross-Device Sync Engine ---
+  function getWebAppUrl_() {
+    var u = (window.PKOS_CONFIG && window.PKOS_CONFIG.APPS_SCRIPT_WEBAPP_URL) || window.APPS_SCRIPT_WEBAPP_URL || '';
+    u = String(u || '').trim();
+    return /^https:\/\//.test(u) ? u : '';
+  }
+
+  var _syncStatus = getWebAppUrl_() ? '동기화 대기' : '오프라인 / 로컬 저장 모드';
+  var _syncMsg = '';
+
+  function exportJson_() {
+    var meta = loadMeta_();
+    var buckets = {};
+    BUCKETS.forEach(function (k) {
+      buckets[k] = {
+        payload: loadBucket_(k),
+        updatedAt: Number(meta[k]) || Date.now()
+      };
+    });
+    return JSON.stringify({
+      version: window.PKOS_VERSION || '5.86',
+      exportedAt: new Date().toISOString(),
+      buckets: buckets
+    }, null, 2);
+  }
+
+  function importJson_(rawText) {
+    try {
+      var parsed = JSON.parse(String(rawText || ''));
+      if (!parsed || typeof parsed !== 'object' || !parsed.buckets || typeof parsed.buckets !== 'object') {
+        return { ok: false, error: '유효하지 않은 백업 JSON 형식입니다.' };
+      }
+      var imported = [];
+      BUCKETS.forEach(function (k) {
+        var entry = parsed.buckets[k];
+        if (!entry || typeof entry !== 'object') return;
+        if (entry.payload !== null && entry.payload !== undefined) {
+          saveBucket_(k, entry.payload);
+          imported.push(k);
+        }
+      });
+      renderSrsPanel_();
+      _syncMsg = 'JSON 가져오기 완료 (' + imported.length + '개 버킷)';
+      renderSyncBar_();
+      return { ok: true, importedBuckets: imported };
+    } catch (e) {
+      _syncMsg = 'JSON 파싱 실패: 형식을 확인하세요.';
+      renderSyncBar_();
+      return { ok: false, error: String(e && e.message ? e.message : e) };
+    }
+  }
+
+  function syncNow_() {
+    var url = getWebAppUrl_();
+    if (!url) {
+      _syncStatus = '오프라인 / 로컬 저장 모드';
+      _syncMsg = 'Apps Script URL 미설정(config.js 없음) — JSON 내보내기/가져오기를 사용하세요.';
+      renderSyncBar_();
+      return Promise.resolve({ ok: false, offline: true, message: _syncMsg });
+    }
+    var meta = loadMeta_();
+    var payloadBuckets = {};
+    BUCKETS.forEach(function (k) {
+      var p = loadBucket_(k);
+      if (p !== null) payloadBuckets[k] = { payload: p, updatedAt: Number(meta[k]) || Date.now() };
+    });
+    _syncStatus = '동기화 중…';
+    renderSyncBar_();
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'userState586Sync',
+        deviceId: 'web-' + (navigator.platform || 'client'),
+        buckets: payloadBuckets
+      })
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      if (data && data.ok && data.buckets) {
+        BUCKETS.forEach(function (k) {
+          var b = data.buckets[k];
+          if (b && b.payload !== null && b.payload !== undefined) {
+            var localTs = Number(loadMeta_()[k]) || 0;
+            if ((Number(b.updatedAt) || 0) >= localTs) {
+              saveBucket_(k, b.payload);
+            }
+          }
+        });
+        _syncStatus = 'Sheets 동기화 완료';
+        _syncMsg = 'PKOS_UserState_586 병합 완료';
+      } else {
+        _syncStatus = '오프라인 / 로컬 저장 모드';
+        _syncMsg = (data && data.error) ? String(data.error) : '응답 오류';
+      }
+      renderSrsPanel_();
+      renderSyncBar_();
+      return data;
+    }).catch(function () {
+      _syncStatus = '오프라인 / 로컬 저장 모드';
+      _syncMsg = '네트워크/CORS 제한으로 로컬 저장 모드로 유지합니다.';
+      renderSyncBar_();
+      return { ok: false, offline: true };
+    });
+  }
+
+  function renderSyncBar_() {
+    var el = document.getElementById('pkosSyncBar586');
+    if (!el) return;
+    var online = !!getWebAppUrl_();
+    el.innerHTML =
+      '<div class="ps586-hdr">' +
+        '<span class="ps586-title">기기 간 동기화 · 백업 (4버킷)</span>' +
+        '<span class="ps586-pill' + (online && _syncStatus.indexOf('완료') !== -1 ? ' is-ok' : '') + '">' + esc_(_syncStatus) + '</span>' +
+      '</div>' +
+      '<div class="ps586-row">' +
+        '<button type="button" class="ps586-btn ps586-btn-primary" data-sync-act="sync">동기화</button>' +
+        '<button type="button" class="ps586-btn" data-sync-act="export">내보내기(JSON)</button>' +
+        '<button type="button" class="ps586-btn" data-sync-act="import">가져오기(JSON)</button>' +
+        '<input type="file" accept=".json,application/json" style="display:none;" class="ps586-file" />' +
+      '</div>' +
+      (_syncMsg ? '<div class="ps586-msg">' + esc_(_syncMsg) + '</div>' : '');
+
+    el.querySelector('[data-sync-act="sync"]').addEventListener('click', function (e) {
+      e.stopPropagation();
+      syncNow_();
+    });
+    el.querySelector('[data-sync-act="export"]').addEventListener('click', function (e) {
+      e.stopPropagation();
+      try {
+        var json = exportJson_();
+        var blob = new Blob([json], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'pkos-state-backup-' + getTodayISO_() + '.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (err) {} }, 1000);
+        _syncMsg = 'JSON 백업 파일 생성 완료';
+        renderSyncBar_();
+      } catch (err) {
+        _syncMsg = '내보내기 실패';
+        renderSyncBar_();
+      }
+    });
+    var fileInput = el.querySelector('.ps586-file');
+    el.querySelector('[data-sync-act="import"]').addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (fileInput) fileInput.click();
+    });
+    if (fileInput) {
+      fileInput.addEventListener('change', function () {
+        var f = fileInput.files && fileInput.files[0];
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function () { importJson_(reader.result); };
+        reader.readAsText(f);
+      });
+    }
+  }
+
+  function mount_() {
+    // 1. Sync bar inside #leftStudyCoachRail (fallback to body)
+    var syncBar = document.getElementById('pkosSyncBar586');
+    if (!syncBar) {
+      var rail = document.getElementById('leftStudyCoachRail') || document.getElementById('pkosPodcast14Hub583') || document.querySelector('main') || document.body;
+      syncBar = document.createElement('div');
+      syncBar.id = 'pkosSyncBar586';
+      syncBar.className = 'pkos-sync-586 no-l1-ignore';
+      syncBar.setAttribute('data-no-l1-ignore', '1');
+      rail.appendChild(syncBar);
+    }
+    renderSyncBar_();
+
+    // 2. SRS panel below #pkosPodcast14Hub583 (or inside main)
+    var srsEl = document.getElementById('pkosSrsPanel586');
+    if (!srsEl) {
+      var pod = document.getElementById('pkosPodcast14Hub583') || document.getElementById('pkosOpicPriority578') || document.querySelector('main') || document.body;
+      srsEl = document.createElement('section');
+      srsEl.id = 'pkosSrsPanel586';
+      srsEl.className = 'pkos-srs-586 no-l1-ignore';
+      srsEl.setAttribute('data-no-l1-ignore', '1');
+      if (pod && pod.parentNode && (pod.id === 'pkosPodcast14Hub583' || pod.id === 'pkosOpicPriority578')) {
+        pod.parentNode.insertBefore(srsEl, pod.nextSibling);
+      } else {
+        pod.appendChild(srsEl);
+      }
+    }
+    renderSrsPanel_();
+  }
+
+  window.PKOS_SRS_586_ = {
+    KEY: SRS_KEY,
+    INTERVAL_DAYS: INTERVAL_DAYS,
+    addItem: addSrsItem_,
+    review: reviewSrs_,
+    scanWeakItems: scanWeakItems_,
+    getAll: loadSrs_,
+    getActive: getActiveItems_,
+    render: renderSrsPanel_
+  };
+
+  window.PKOS_SYNC_586_ = {
+    BUCKETS: BUCKETS,
+    exportJson: exportJson_,
+    importJson: importJson_,
+    syncNow: syncNow_,
+    mount: mount_,
+    render: function () { renderSyncBar_(); renderSrsPanel_(); }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount_);
+  else mount_();
+})();
+
+
+/* === Phase 5.88: Compact System Health Card (#pkosHealth587) === */
+(function () {
+  function esc_(s) {
+    return String(s || '').replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function getMode_() {
+    var u = (window.PKOS_CONFIG && window.PKOS_CONFIG.APPS_SCRIPT_WEBAPP_URL) || window.APPS_SCRIPT_WEBAPP_URL || '';
+    return /^https:\/\//.test(String(u || '').trim()) ? 'Sheets 연동 가능' : '로컬 점검 모드';
+  }
+  function render_() {
+    var el = document.getElementById('pkosHealth587');
+    if (!el) return;
+    var mode = getMode_();
+    var chCount = (window.PKOS_PODCAST_14_583_ && Array.isArray(window.PKOS_PODCAST_14_583_.CHANNELS)) ? window.PKOS_PODCAST_14_583_.CHANNELS.length : 14;
+    var srsActive = (window.PKOS_SRS_586_ && typeof window.PKOS_SRS_586_.getActive === 'function') ? window.PKOS_SRS_586_.getActive().length : 0;
+    el.innerHTML =
+      '<div class="ph587-hdr">' +
+        '<span class="ph587-title">시스템 헬스 · Phase ' + esc_(window.PKOS_VERSION || '5.88') + '</span>' +
+        '<span class="ph587-pill">' + esc_(mode) + '</span>' +
+      '</div>' +
+      '<div class="ph587-meta">' + chCount + '채널 (EN 5 · ZH 3 · KO 6) · 6불변 · 복습 대기 ' + srsActive + '건 · 주간 리포트는 Apps Script <code>runWeeklyHealthReport587_()</code></div>';
+  }
+  function mount_() {
+    var el = document.getElementById('pkosHealth587');
+    if (!el) {
+      var rail = document.getElementById('leftStudyCoachRail') || document.getElementById('pkosSyncBar586') || document.querySelector('main') || document.body;
+      el = document.createElement('div');
+      el.id = 'pkosHealth587';
+      el.className = 'pkos-health-587 no-l1-ignore';
+      el.setAttribute('data-no-l1-ignore', '1');
+      rail.appendChild(el);
+    }
+    render_();
+  }
+  window.PKOS_HEALTH_587_ = { mount: mount_, render: render_ };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount_);
+  else mount_();
+})();

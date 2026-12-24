@@ -1158,6 +1158,16 @@ function doGet(e) {
   if (params.action === 'youtubePool') {
     return jsonResponse_(handleGetYoutubePool517_(params));
   }
+  // Phase 5.73: Hybrid live AI deep grammar analysis (gemini-2.5-flash-lite)
+  if (params.action === 'grammarExplain573') {
+    return jsonResponse_(handleGrammarExplain573_(params));
+  }
+  if (params.action === 'userState586Get') {
+    return jsonResponse_(handleUserState586Get_(params));
+  }
+  if (params.action === 'healthReport587Get') {
+    return jsonResponse_(handleHealthReport587Get_());
+  }
   // Phase 5.37: MasteryState backup/restore read
   // Phase 5.52: Read-only live accumulated pool endpoint
   if (params.action === 'liveFreshPool552') {
@@ -1461,6 +1471,7 @@ function doPost(e) {
     }
     // Phase 3.52: Unified search AI mode (Gemini live query; GEMINI_API_KEY read strictly from Script Properties)
     if (body.action === 'aiSearch465') { return jsonResponse_(aiSearch465_(body.query || body.q || '', body.context || '')); }
+    if (body.action === 'userState586Sync') { return jsonResponse_(handleUserState586Sync_(body)); }
     if (body.action === 'askGemini') {
       return jsonResponse_(handleAskGemini_(body));
     }
@@ -7948,11 +7959,13 @@ const PKOS_PODCAST_FEEDS_535_ = [
   { key: 'zapzisa', type: 'yt_atom', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC1PqFAlePcXy419VNXVOqCA' },
   { key: 'economy', type: 'rss', url: 'https://minicast.imbc.com/PodCast/pod.aspx?code=1000671100000100000' },
   { key: 'sciencepeople', type: 'rss', url: 'https://anchor.fm/s/de2f3e54/podcast/rss' },
-  { key: 'idwk', type: 'rss', url: 'http://www.xsfm.co.kr/xml/idwk.xml' }
+  { key: 'idwk', type: 'rss', url: 'http://www.xsfm.co.kr/xml/idwk.xml' },
+  { key: 'mattdavella', type: 'yt_atom', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCJ24N4O0bP7LGLBDvye7oCA' },
+  { key: 'johnnyharris', type: 'yt_atom', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCmGSJVG3mCRXVOP4yZrU1Dw' }
 ];
 
 function dedupAndCapEpisodes535_(existing, incoming, cap) {
-  const maxItems = cap || 50;
+  const maxItems = cap || 100;
   const seen = {};
   const merged = [];
   const list = (incoming || []).concat(existing || []);
@@ -8334,7 +8347,7 @@ function syncPodcastsAuto535_(opts) {
             sourceType: ep.sourceType || 'rss_shownotes'
           };
         });
-        let merged = dedupAndCapEpisodes535_(prev, compactIncoming, 50);
+        let merged = dedupAndCapEpisodes535_(prev, compactIncoming, 100);
         let serialized = JSON.stringify(merged);
         while (merged.length > 5 && utf8Bytes538_(serialized) > PKOS_PROP_SAFE_BYTES_538_) {
           merged = merged.slice(0, merged.length - 1);
@@ -10002,4 +10015,349 @@ function buildCurationI18nBundle563_(item) {
     Logger.log('[Phase 5.63 buildCurationI18nBundle563_] ' + e);
   }
   return { ok: false, reason: 'fallback_needed', i18n: null };
+}
+
+
+/**
+ * Phase 5.73: On-demand deep grammar explanation via Gemini (callGeminiWithSelfHeal439_).
+ * Primary model: gemini-2.5-flash-lite (zero deprecated 3.5/3.6/3.8 models).
+ */
+function handleGrammarExplain573_(params) {
+  var p = params || {};
+  var lang = String(p.lang || 'en').toLowerCase().trim();
+  var text = String(p.text || p.phrase || '').trim().slice(0, 240);
+  if (!text) {
+    return { ok: false, error: 'missing_text', lang: lang, text: '' };
+  }
+  try {
+    if (typeof callGeminiWithSelfHeal439_ !== 'function') {
+      return { ok: false, error: 'gemini_helper_unavailable', lang: lang, text: text };
+    }
+    var prompt =
+      'You are a concise multilingual grammar coach for a Korean learner. ' +
+      'Target language: ' + lang.toUpperCase() + '. ' +
+      'Expression: "' + text + '". ' +
+      'Explain in Korean (3-5 crisp lines, plain text, no markdown tables): ' +
+      '1) 품사/문장 구조 (structure), 2) 핵심 문법 포인트 (grammar nuance), ' +
+      '3) 자주 틀리는 점 또는 비슷한 표현 1개, 4) 짧은 응용 예문 1개.';
+    var res = callGeminiWithSelfHeal439_(prompt, { maxOutputTokens: 500, temperature: 0.2 });
+    var raw = String((res && (res.text || res.answer)) || '').trim();
+    if (!raw) {
+      return { ok: false, error: 'empty_gemini_response', lang: lang, text: text };
+    }
+    return {
+      ok: true,
+      lang: lang,
+      text: text,
+      model: String((res && res.model) || 'gemini-2.5-flash-lite'),
+      explanation: raw
+    };
+  } catch (e) {
+    Logger.log('[Phase 5.73 handleGrammarExplain573_] ' + e);
+    return { ok: false, error: String(e), lang: lang, text: text };
+  }
+}
+
+
+/**
+ * Phase 5.73: Optional YouTube Data API v3 fast-path (requires Script Property YOUTUBE_API_KEY).
+ * Fetches up to 50 uploads per poll when configured; cleanly falls back when no key is set.
+ */
+function fetchYoutubePlaylistViaApi573_(channelId, maxResults) {
+  try {
+    var apiKey = String(PropertiesService.getScriptProperties().getProperty('YOUTUBE_API_KEY') || '').trim();
+    if (!apiKey) return { ok: false, reason: 'no_key', items: [] };
+    var ch = String(channelId || '').trim();
+    if (!/^UC[a-zA-Z0-9_-]{20,}$/.test(ch)) {
+      return { ok: false, reason: 'invalid_channel_id', items: [] };
+    }
+    var uploadsId = 'UU' + ch.slice(2);
+    var limit = Math.max(1, Math.min(50, Number(maxResults) || 50));
+    var url = 'https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails' +
+      '&playlistId=' + encodeURIComponent(uploadsId) +
+      '&maxResults=' + limit +
+      '&key=' + encodeURIComponent(apiKey);
+    var resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+    var code = resp.getResponseCode();
+    if (code !== 200) {
+      return { ok: false, reason: 'http_' + code, items: [] };
+    }
+    var data = JSON.parse(resp.getContentText() || '{}');
+    var items = (data.items || []).map(function (it) {
+      var sn = it.snippet || {};
+      var vid = (it.contentDetails && it.contentDetails.videoId) || (sn.resourceId && sn.resourceId.videoId) || '';
+      return {
+        id: vid,
+        title: String(sn.title || ''),
+        publishedAt: String(sn.publishedAt || ''),
+        channelTitle: String(sn.channelTitle || ''),
+        url: vid ? ('https://www.youtube.com/watch?v=' + vid) : ''
+      };
+    }).filter(function (x) { return !!x.id; });
+    return { ok: true, channelId: ch, count: items.length, items: items };
+  } catch (e) {
+    Logger.log('[Phase 5.73 fetchYoutubePlaylistViaApi573_] ' + e);
+    return { ok: false, reason: String(e), items: [] };
+  }
+}
+
+
+/**
+ * Phase 5.73: Honest external dictionary/grammar DB HTTP health probe (run manually from Apps Script).
+ * Logs real HTTP status codes with muteHttpExceptions: true.
+ */
+function verifyDictLinks573_() {
+  var targets = [
+    { name: 'Cambridge EN', url: 'https://dictionary.cambridge.org/dictionary/english/read%20between%20the%20lines' },
+    { name: 'Merriam-Webster EN', url: 'https://www.merriam-webster.com/dictionary/read%20between%20the%20lines' },
+    { name: 'MDBG ZH', url: 'https://www.mdbg.net/chinese/dictionary?page=worddict&wdrst=0&wdqb=%E4%BD%A0%E5%A5%BD' },
+    { name: 'Jisho JA', url: 'https://jisho.org/search/%E9%A3%9F%E3%81%B9%E3%81%A6%E3%81%84%E3%82%8B' },
+    { name: 'SpanishDict ES', url: 'https://www.spanishdict.com/translate/como%20estas' },
+    { name: 'Naver KO', url: 'https://ko.dict.naver.com/#/search?query=%EB%82%98%EB%B9%84%ED%9A%A8%EA%B3%BC' },
+    { name: 'Wiktionary KO', url: 'https://ko.wiktionary.org/wiki/%ED%95%9C%EA%B5%AD%EC%96%B4' }
+  ];
+  var results = targets.map(function (t) {
+    try {
+      var r = UrlFetchApp.fetch(t.url, { muteHttpExceptions: true, followRedirects: true });
+      var c = r.getResponseCode();
+      return { name: t.name, status: c, ok: c >= 200 && c < 400, url: t.url };
+    } catch (e) {
+      return { name: t.name, status: 0, ok: false, error: String(e), url: t.url };
+    }
+  });
+  Logger.log('[Phase 5.73 verifyDictLinks573_] ' + JSON.stringify(results));
+  return results;
+}
+
+
+/* === Phase 5.86: Cross-Device User State Sync (PKOS_UserState_586) === */
+var PKOS_USERSTATE_SHEET_586_ = 'PKOS_UserState_586';
+var PKOS_USERSTATE_BUCKETS_586_ = [
+  'pkos_cur_4step_574',
+  'pkos_opic_priority_topics_579',
+  'pkos_opic_al_loop_585',
+  'pkos_srs_586'
+];
+
+function getOrCreateUserState586Sheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(PKOS_USERSTATE_SHEET_586_);
+  if (!sh) {
+    sh = ss.insertSheet(PKOS_USERSTATE_SHEET_586_);
+    sh.appendRow(['bucket', 'payload_json', 'updated_at', 'device_id']);
+  }
+  return sh;
+}
+
+function readUserState586Map_(sh) {
+  var out = {};
+  var vals = sh.getDataRange().getValues();
+  for (var i = 1; i < vals.length; i++) {
+    var b = String(vals[i][0] || '').trim();
+    if (!b || PKOS_USERSTATE_BUCKETS_586_.indexOf(b) === -1) continue;
+    var parsed = null;
+    try { parsed = JSON.parse(String(vals[i][1] || 'null')); } catch (e) { parsed = null; }
+    out[b] = {
+      rowIndex: i + 1,
+      payload: parsed,
+      updatedAt: Number(vals[i][2]) || 0,
+      deviceId: String(vals[i][3] || '')
+    };
+  }
+  return out;
+}
+
+function handleUserState586Get_(params) {
+  try {
+    var sh = getOrCreateUserState586Sheet_();
+    var map = readUserState586Map_(sh);
+    var buckets = {};
+    PKOS_USERSTATE_BUCKETS_586_.forEach(function (k) {
+      if (map[k]) {
+        buckets[k] = {
+          payload: map[k].payload,
+          updatedAt: map[k].updatedAt,
+          deviceId: map[k].deviceId
+        };
+      }
+    });
+    return {
+      ok: true,
+      sheet: PKOS_USERSTATE_SHEET_586_,
+      buckets: buckets,
+      syncedAt: Date.now()
+    };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+}
+
+function handleUserState586Sync_(body) {
+  try {
+    var sh = getOrCreateUserState586Sheet_();
+    var map = readUserState586Map_(sh);
+    var incoming = (body && body.buckets && typeof body.buckets === 'object') ? body.buckets : {};
+    var deviceId = String((body && body.deviceId) || 'web');
+    var updated = [];
+
+    PKOS_USERSTATE_BUCKETS_586_.forEach(function (k) {
+      var inc = incoming[k];
+      if (!inc || typeof inc !== 'object') return;
+      var incTs = Number(inc.updatedAt) || 0;
+      var incJson = JSON.stringify(inc.payload === undefined ? null : inc.payload);
+      if (incJson.length > 48000) return;
+      var cur = map[k];
+      if (!cur) {
+        sh.appendRow([k, incJson, incTs, deviceId]);
+        map[k] = { payload: inc.payload, updatedAt: incTs, deviceId: deviceId };
+        updated.push(k);
+      } else if (incTs >= cur.updatedAt) {
+        sh.getRange(cur.rowIndex, 2, 1, 3).setValues([[incJson, incTs, deviceId]]);
+        map[k].payload = inc.payload;
+        map[k].updatedAt = incTs;
+        map[k].deviceId = deviceId;
+        updated.push(k);
+      }
+    });
+
+    var merged = {};
+    PKOS_USERSTATE_BUCKETS_586_.forEach(function (k) {
+      if (map[k]) {
+        merged[k] = {
+          payload: map[k].payload,
+          updatedAt: map[k].updatedAt,
+          deviceId: map[k].deviceId
+        };
+      }
+    });
+
+    return {
+      ok: true,
+      sheet: PKOS_USERSTATE_SHEET_586_,
+      updated: updated,
+      buckets: merged,
+      syncedAt: Date.now()
+    };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+}
+
+
+/* === Phase 5.87: Weekly Health Report & Opt-In Trigger Helper === */
+var PKOS_HEALTH_PROP_587_ = 'PKOS_HEALTH_REPORT_587_';
+
+function runWeeklyHealthReport587_() {
+  var report = {
+    version: '5.88',
+    generatedAt: new Date().toISOString(),
+    triggers: { total: 0, duplicates: 0, expected: 12, names: [] },
+    feeds: { total: 0, en: 0, zh: 0, ko: 0, hasDttok: false },
+    sheets: { userState586: false },
+    lastSync: {},
+    dictCheck: { ok: false, summary: 'skipped' }
+  };
+
+  try {
+    var trigs = ScriptApp.getProjectTriggers();
+    report.triggers.total = trigs.length;
+    var seen = {};
+    var dups = 0;
+    for (var i = 0; i < trigs.length; i++) {
+      var fn = String(trigs[i].getHandlerFunction() || '');
+      report.triggers.names.push(fn);
+      if (seen[fn]) dups++;
+      seen[fn] = (seen[fn] || 0) + 1;
+    }
+    report.triggers.duplicates = dups;
+  } catch (e) {
+    report.triggers.error = String(e && e.message ? e.message : e);
+  }
+
+  try {
+    var feeds = (typeof PKOS_PODCAST_FEEDS_535_ !== 'undefined' && Array.isArray(PKOS_PODCAST_FEEDS_535_)) ? PKOS_PODCAST_FEEDS_535_ : [];
+    var FEED_LANG_MAP_588_ = {
+      nsq: 'EN', richroll: 'EN', espresso: 'EN', mattdavella: 'EN', johnnyharris: 'EN',
+      afterschool: 'ZH', wuliao: 'ZH', zhankai: 'ZH',
+      jidae: 'KO', piachia: 'KO', zapzisa: 'KO', economy: 'KO', sciencepeople: 'KO', idwk: 'KO'
+    };
+    report.feeds.total = feeds.length;
+    for (var j = 0; j < feeds.length; j++) {
+      var f = feeds[j] || {};
+      var key = String(f.key || '').toLowerCase();
+      var lang = String(f.lang || FEED_LANG_MAP_588_[key] || '').toUpperCase();
+      var label = String(f.label || '');
+      if (key.indexOf('dttok') !== -1 || label.indexOf('듣똑라') !== -1) report.feeds.hasDttok = true;
+      if (lang === 'EN') report.feeds.en++;
+      else if (lang === 'ZH') report.feeds.zh++;
+      else if (lang === 'KO') report.feeds.ko++;
+    }
+  } catch (e) {
+    report.feeds.error = String(e && e.message ? e.message : e);
+  }
+
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sh = ss.getSheetByName('PKOS_UserState_586');
+    report.sheets.userState586 = !!sh;
+    if (sh) {
+      var vals = sh.getDataRange().getValues();
+      for (var r = 1; r < vals.length; r++) {
+        var b = String(vals[r][0] || '').trim();
+        if (b) report.lastSync[b] = Number(vals[r][2]) || 0;
+      }
+    }
+  } catch (e) {
+    report.sheets.error = String(e && e.message ? e.message : e);
+  }
+
+  try {
+    if (typeof verifyDictLinks573_ === 'function') {
+      var res = verifyDictLinks573_();
+      report.dictCheck = { ok: true, summary: res };
+    } else {
+      report.dictCheck = { ok: false, summary: 'verifyDictLinks573_ not found' };
+    }
+  } catch (e) {
+    report.dictCheck = { ok: false, summary: String(e && e.message ? e.message : e) };
+  }
+
+  try {
+    PropertiesService.getScriptProperties().setProperty(PKOS_HEALTH_PROP_587_, JSON.stringify(report));
+  } catch (e) {}
+
+  try {
+    Logger.log('[Phase 5.87 Weekly Health Report]\n' + JSON.stringify(report, null, 2));
+  } catch (e) {}
+
+  return report;
+}
+
+function handleHealthReport587Get_() {
+  try {
+    var raw = PropertiesService.getScriptProperties().getProperty(PKOS_HEALTH_PROP_587_);
+    if (!raw) {
+      return { ok: true, cached: false, message: 'No cached report yet. Run runWeeklyHealthReport587_() once in Apps Script.' };
+    }
+    return { ok: true, cached: true, report: JSON.parse(raw) };
+  } catch (e) {
+    return { ok: false, error: String(e && e.message ? e.message : e) };
+  }
+}
+
+// Opt-in ONLY: creates a single weekly Sunday 09:00 KST trigger if not already present.
+function installWeeklyHealthTrigger587_() {
+  var fn = 'runWeeklyHealthReport587_';
+  var trigs = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < trigs.length; i++) {
+    if (trigs[i].getHandlerFunction() === fn) {
+      return { ok: true, created: false, message: 'Trigger already exists for ' + fn };
+    }
+  }
+  ScriptApp.newTrigger(fn)
+    .timeBased()
+    .onWeekDay(ScriptApp.WeekDay.SUNDAY)
+    .atHour(9)
+    .create();
+  return { ok: true, created: true, message: 'Installed weekly Sunday 09:00 trigger for ' + fn };
 }

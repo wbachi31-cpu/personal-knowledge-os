@@ -1,332 +1,409 @@
 {
-  "모나리자 (Mona Lisa, 1503~1519)": {
-    "en": "Mona Lisa (1503–1519)",
-    "zh": "蒙娜丽莎 (Mona Lisa, 1503–1519)",
-    "ja": "モナ・リザ (1503–1519)",
-    "es": "La Gioconda (Mona Lisa, 1503–1519)"
+  "schemaVersion": "4.33",
+  "chunkId": "pack-curation-2026-12-23",
+  "generatedAt": "2026-12-24T19:58:00+09:00",
+  "tone": "articulate 10-year-old native speaker",
+  "languages": [
+    "en",
+    "zh",
+    "zh-pinyin",
+    "ja",
+    "es"
+  ],
+  "curationCardCount": 12,
+  "grammarDateCount": 1,
+  "directionHeroDateCount": 1,
+  "directionTop10DateCount": 1,
+  "exactCount": 55,
+  "zhPinyinCount": 55,
+  "keepOriginalCount": 0,
+  "exact": {
+    "모나리자 (Mona Lisa, 1503~1519)": {
+      "en": "Mona Lisa (1503–1519)",
+      "zh": "蒙娜丽莎 (Mona Lisa, 1503–1519)",
+      "zh-pinyin": "蒙娜丽莎 (Mona Lisa, 1503–1519)",
+      "ja": "モナ・リザ (1503–1519)",
+      "es": "La Gioconda (Mona Lisa, 1503–1519)"
+    },
+    "레오나르도 다 빈치 (Leonardo da Vinci) · 파리 루브르 박물관 소장": {
+      "en": "Leonardo da Vinci · Louvre Museum, Paris",
+      "zh": "列奥纳多·达·芬奇 · 巴黎卢浮宫藏",
+      "zh-pinyin": "列奥纳多·达·芬奇 · 巴黎卢浮宫藏",
+      "ja": "レオナルド・ダ・ヴィンチ · パリ・ルーヴル美術館所蔵",
+      "es": "Leonardo da Vinci · Museo del Louvre, París"
+    },
+    "“단순함은 궁극의 정교함이다. (Simplicity is the ultimate sophistication.)”": {
+      "en": "“Simplicity is the ultimate sophistication.”",
+      "zh": "“简单是终极的精致。”",
+      "zh-pinyin": "“简单是终极的精致。”",
+      "ja": "「単純さは究極の洗練である。」",
+      "es": "“La simplicidad es la máxima sofisticación.”"
+    },
+    "윤곽선을 부드럽게 흐리는 스푸마토(sfumato) 기법이 보는 각도에 따라 미소의 감정을 달리 느끼게 합니다.": {
+      "en": "Sfumato softly blurs contours so the smile shifts emotionally with every angle.",
+      "zh": "渐隐法（sfumato）柔和模糊轮廓，使微笑随视角呈现不同情感。",
+      "zh-pinyin": "渐隐法（sfumato）柔和模糊轮廓，使微笑随视角呈现不同情感。",
+      "ja": "スフマート技法が輪郭をぼかし、見る角度で微笑みの表情が変化します。",
+      "es": "La técnica del sfumato difumina los contornos haciendo que la sonrisa cambie según el ángulo."
+    },
+    "Public Domain (텍스트·메타데이터 큐레이션)": {
+      "en": "Public Domain (text & metadata curation)",
+      "zh": "公有领域（文本与元数据精选）",
+      "zh-pinyin": "公有领域（文本与元数据精选）",
+      "ja": "パブリックドメイン（テキスト・メタデータ編集）",
+      "es": "Dominio público (texto y metadatos)"
+    },
+    "탱크 맨 (Tank Man, 1989년 6월 5일)": {
+      "en": "Tank Man (June 5, 1989)",
+      "zh": "坦克人 (Tank Man, 1989年6月5日)",
+      "zh-pinyin": "坦克人 (Tank Man, 1989年6月5日)",
+      "ja": "タンクマン (1989年6月5日)",
+      "es": "El hombre del tanque (5 de junio de 1989)"
+    },
+    "제프 와이드너 (Jeff Widener · AP) · 베이징 창안제": {
+      "en": "Jeff Widener (AP) · Chang'an Avenue, Beijing",
+      "zh": "杰夫·怀德纳 (AP) · 北京长安街",
+      "zh-pinyin": "杰夫·怀德纳 (AP) · 北京长安街",
+      "ja": "ジェフ・ワイドナー (AP) · 北京長安街",
+      "es": "Jeff Widener (AP) · Avenida Chang'an, Pekín"
+    },
+    "장갑차 행렬 앞에 홀로 선 한 사람의 정적이 20세기 가장 강렬한 보도사진 중 하나로 남았습니다.": {
+      "en": "The stillness of one person standing before a column of tanks remains one of the 20th century's defining news photographs.",
+      "zh": "独自站在坦克队列前的身影，成为20世纪最具冲击力的新闻摄影之一。",
+      "zh-pinyin": "独自站在坦克队列前的身影，成为20世纪最具冲击力的新闻摄影之一。",
+      "ja": "戦車の列の前にひとり立つ静寂は、20世紀を代表する報道写真の一つとして残りました。",
+      "es": "La quietud de una persona frente a una columna de tanques sigue siendo una de las fotos más icónicas del siglo XX."
+    },
+    "거대한 권력과 개인의 용기 사이의 대비가 1프레임 안에 응축되어 오늘날까지 시민의식의 상징으로 인용됩니다.": {
+      "en": "Compresses the contrast between vast power and individual courage into a single frame.",
+      "zh": "将庞大权力与个体勇气的对比浓缩在单一画面之中。",
+      "zh-pinyin": "将庞大权力与个体勇气的对比浓缩在单一画面之中。",
+      "ja": "巨大な権力と個人の勇気の対比が1フレームに凝縮されています。",
+      "es": "Condensa el contraste entre el poder inmenso y el valor individual en un solo encuadre."
+    },
+    "Editorial Reference (원문 출처 참조)": {
+      "en": "Editorial Reference (original source)",
+      "zh": "编辑参考（原始来源）",
+      "zh-pinyin": "编辑参考（原始来源）",
+      "ja": "編集参照（原出典）",
+      "es": "Referencia editorial (fuente original)"
+    },
+    "If— (만약 · 퍼블릭 도메인)": {
+      "en": "If— (Public Domain)",
+      "zh": "如果—— (If—, 公有领域)",
+      "zh-pinyin": "如果—— (If—, 公有领域)",
+      "ja": "もし（If—, パブリックドメイン）",
+      "es": "Si… (If—, Dominio público)"
+    },
+    "러디어드 키플링 (Rudyard Kipling) · 1910년 발표": {
+      "en": "Rudyard Kipling · Published 1910",
+      "zh": "鲁德亚德·吉卜林 · 1910年发表",
+      "zh-pinyin": "鲁德亚德·吉卜林 · 1910年发表",
+      "ja": "ラドヤード・キップリング · 1910年発表",
+      "es": "Rudyard Kipling · Publicado en 1910"
+    },
+    "“If you can keep your head when all about you / Are losing theirs and blaming it on you...” — 주변 모두가 흔들릴 때 평정심을 지킬 수 있다면.": {
+      "en": "“If you can keep your head when all about you / Are losing theirs and blaming it on you…”",
+      "zh": "“如果周围的人都失去理智并责怪于你，你仍能保持冷静……”",
+      "zh-pinyin": "“如果周围的人都失去理智并责怪于你，你仍能保持冷静……”",
+      "ja": "「周囲のすべてが冷静さを失い、あなたを責めても、頭を冷やしていられるなら…」",
+      "es": "“Si puedes mantener la calma cuando todos a tu alrededor la pierden y te culpan…”"
+    },
+    "위기와 평가의 소음 속에서 자기 기준을 잃지 않는 태도를 32행으로 압축한 고전 영시입니다.": {
+      "en": "A 32-line classic distilling how to hold your own standard amid crisis and blame.",
+      "zh": "以32行凝练表达在危机与指责中守住自我标准的经典英诗。",
+      "zh-pinyin": "以32行凝练表达在危机与指责中守住自我标准的经典英诗。",
+      "ja": "危機や評価のノイズの中で自分の基準を失わない姿勢を32行に凝縮した名詩です。",
+      "es": "Un clásico de 32 versos que condensa cómo mantener el propio criterio en medio de la crisis."
+    },
+    "Public Domain": {
+      "en": "Public Domain",
+      "zh": "公有领域",
+      "zh-pinyin": "公有领域",
+      "ja": "パブリックドメイン",
+      "es": "Dominio público"
+    },
+    "트랜지스터 최초 시연 (Transistor, 1947년 12월 23일 · 벨 연구소)": {
+      "en": "First Transistor Demonstration (Dec 23, 1947 · Bell Labs)",
+      "zh": "晶体管首次演示 (1947年12月23日 · 贝尔实验室)",
+      "zh-pinyin": "晶体管首次演示 (1947年12月23日 · 贝尔实验室)",
+      "ja": "トランジスタ初実演 (1947年12月23日 · ベル研究所)",
+      "es": "Primera demostración del transistor (23 dic. 1947 · Bell Labs)"
+    },
+    "존 바딘 · 월터 브래튼 · 윌리엄 쇼클리 (미국 뉴저지 머리힐)": {
+      "en": "John Bardeen · Walter Brattain · William Shockley (Murray Hill, NJ)",
+      "zh": "约翰·巴丁 · 沃尔特·布拉顿 · 威廉·肖克利（美国新泽西）",
+      "zh-pinyin": "约翰·巴丁 · 沃尔特·布拉顿 · 威廉·肖克利（美国新泽西）",
+      "ja": "バーディーン · ブラッテン · ショックレー（米ニュージャージー）",
+      "es": "John Bardeen · Walter Brattain · William Shockley (Nueva Jersey)"
+    },
+    "진공관의 시대를 끝내고 반도체·스마트폰·AI 데이터센터로 이어지는 디지털 문명의 스위치를 켠 날입니다.": {
+      "en": "The day vacuum tubes gave way to the digital civilization of semiconductors, smartphones, and AI data centers.",
+      "zh": "终结真空管时代、开启半导体与AI数据中心数字文明开关的日子。",
+      "zh-pinyin": "终结真空管时代、开启半导体与AI数据中心数字文明开关的日子。",
+      "ja": "真空管の時代を終わらせ、半導体・スマホ・AIデータセンターへと続くスイッチを入れた日。",
+      "es": "El día en que los tubos de vacío dieron paso a los semiconductores, los teléfonos inteligentes y los centros de datos de IA."
+    },
+    "12월 23일은 현대 전자공학과 AI 반도체 산업의 출발점이 된 트랜지스터가 처음 공개 시연된 역사적 날짜입니다.": {
+      "en": "Marks the historic origin of modern electronics and AI semiconductor industries.",
+      "zh": "现代电子工程与AI半导体产业的起点。",
+      "zh-pinyin": "现代电子工程与AI半导体产业的起点。",
+      "ja": "現代電子工学とAI半導体産業の出発点となった歴史的な日付です。",
+      "es": "Marca el origen histórico de la electrónica moderna y la industria de semiconductores."
+    },
+    "Historical Reference (1956 노벨 물리학상)": {
+      "en": "Historical Reference (1956 Nobel Prize in Physics)",
+      "zh": "历史参考（1956年诺贝尔物理学奖）",
+      "zh-pinyin": "历史参考（1956年诺贝尔物理学奖）",
+      "ja": "歴史参照（1956年ノーベル物理学賞）",
+      "es": "Referencia histórica (Premio Nobel de Física 1956)"
+    },
+    "리처드 파인만 (Richard Feynman)": {
+      "en": "Richard Feynman",
+      "zh": "理查德·费曼 (Richard Feynman)",
+      "zh-pinyin": "理查德·费曼 (Richard Feynman)",
+      "ja": "リチャード・ファインマン",
+      "es": "Richard Feynman"
+    },
+    "미국 이론물리학자 · 1965년 노벨 물리학상": {
+      "en": "American Theoretical Physicist · 1965 Nobel Prize in Physics",
+      "zh": "美国理论物理学家 · 1965年诺贝尔物理学奖",
+      "zh-pinyin": "美国理论物理学家 · 1965年诺贝尔物理学奖",
+      "ja": "アメリカの理論物理学者 · 1965年ノーベル物理学賞",
+      "es": "Físico teórico estadounidense · Premio Nobel de Física 1965"
+    },
+    "“첫 번째 원칙은 스스로를 속이지 않는 것이며, 가장 속이기 쉬운 사람은 바로 자기 자신이다.”": {
+      "en": "“The first principle is that you must not fool yourself — and you are the easiest person to fool.”",
+      "zh": "“第一条原则是不要欺骗自己——而你自己是最容易被欺骗的人。”",
+      "zh-pinyin": "“第一条原则是不要欺骗自己——而你自己是最容易被欺骗的人。”",
+      "ja": "「第一の原則は自分を欺かないこと。そして最も欺きやすいのは自分自身だ。」",
+      "es": "“El primer principio es no engañarte a ti mismo, y tú eres la persona más fácil de engañar.”"
+    },
+    "복잡한 정보와 AI 요약이 넘칠수록 ‘내가 정말 이해했는가’를 검증하는 태도가 핵심 경쟁력이 됩니다.": {
+      "en": "As AI summaries proliferate, verifying whether you truly understand becomes a decisive edge.",
+      "zh": "AI摘要越泛滥，检验自己是否真正理解的能力越关键。",
+      "zh-pinyin": "AI摘要越泛滥，检验自己是否真正理解的能力越关键。",
+      "ja": "AI要約があふれるほど『本当に理解したか』を検証する姿勢が競争力になります。",
+      "es": "Ante la abundancia de resúmenes de IA, comprobar la comprensión real es una ventaja decisiva."
+    },
+    "Public Quotation": {
+      "en": "Public Quotation",
+      "zh": "公开名言",
+      "zh-pinyin": "公开名言",
+      "ja": "公開名言",
+      "es": "Cita pública"
+    },
+    "마리 퀴리 (Marie Curie)": {
+      "en": "Marie Curie",
+      "zh": "居里夫人 (Marie Curie)",
+      "zh-pinyin": "居里夫人 (Marie Curie)",
+      "ja": "マリ・キュリー (Marie Curie)",
+      "es": "Marie Curie"
+    },
+    "폴란드·프랑스 물리학자·화학자 · 노벨상 2회 수상": {
+      "en": "Polish-French Physicist & Chemist · Two-time Nobel Laureate",
+      "zh": "波兰裔法国物理学家、化学家 · 两次诺贝尔奖得主",
+      "zh-pinyin": "波兰裔法国物理学家、化学家 · 两次诺贝尔奖得主",
+      "ja": "ポーランド・フランスの物理学者・化学者 · ノーベル賞2回受賞",
+      "es": "Física y química polaco-francesa · Dos premios Nobel"
+    },
+    "“삶에서 두려워할 것은 아무것도 없다. 오직 이해해야 할 것만 있을 뿐이다.”": {
+      "en": "“Nothing in life is to be feared, it is only to be understood.”",
+      "zh": "“生活中没有什么可怕的东西，只有需要去理解的东西。”",
+      "zh-pinyin": "“生活中没有什么可怕的东西，只有需要去理解的东西。”",
+      "ja": "「人生で恐れるべきものは何もない。ただ理解すべきことがあるだけだ。」",
+      "es": "“Nada en la vida debe ser temido, solo comprendido.”"
+    },
+    "불확실한 기술 전환과 진로 변화 앞에서 두려움 대신 학습과 탐구로 방향을 잡게 해 주는 문장입니다.": {
+      "en": "Invites meeting technological shifts and uncertainty with study and inquiry instead of fear.",
+      "zh": "在技术变革与不确定性面前，用学习与探究取代恐惧。",
+      "zh-pinyin": "在技术变革与不确定性面前，用学习与探究取代恐惧。",
+      "ja": "不確実な技術変化の前で、恐れではなく学びと探究で方向を定める言葉です。",
+      "es": "Invita a afrontar los cambios tecnológicos y la incertidumbre con estudio en lugar de miedo."
+    },
+    "인셉션 (Inception, 2010)": {
+      "en": "Inception (2010)",
+      "zh": "盗梦空间 (Inception, 2010)",
+      "zh-pinyin": "盗梦空间 (Inception, 2010)",
+      "ja": "インセプション (2010)",
+      "es": "Origen (Inception, 2010)"
+    },
+    "크리스토퍼 놀란 감독 · 레오나르도 디카프리오 주연": {
+      "en": "Directed by Christopher Nolan · Starring Leonardo DiCaprio",
+      "zh": "克里斯托弗·诺兰 执导 · 莱昂纳多·迪卡普里奥 主演",
+      "zh-pinyin": "克里斯托弗·诺兰 执导 · 莱昂纳多·迪卡普里奥 主演",
+      "ja": "クリストファー・ノーラン監督 · レオナルド・ディカプリオ主演",
+      "es": "Dirigida por Christopher Nolan · Protagonizada por Leonardo DiCaprio"
+    },
+    "“가장 회복력 있는 기생충은 무엇인가? 박테리아? 바이러스? 아니, 하나의 아이디어다.”": {
+      "en": "“What is the most resilient parasite? Bacteria? A virus? No—an idea.”",
+      "zh": "“最具韧性的寄生虫是什么？细菌？病毒？不——是一个念头。”",
+      "zh-pinyin": "“最具韧性的寄生虫是什么？细菌？病毒？不——是一个念头。”",
+      "ja": "「最も強靭な寄生虫とは？細菌？ウイルス？いや、一つのアイデアだ。」",
+      "es": "“¿Cuál es el parásito más resistente? ¿Una bacteria? ¿Un virus? No: una idea.”"
+    },
+    "한 번 깊이 심긴 생각과 프레임이 사람의 선택과 행동을 오래 좌우한다는 통찰을 담고 있습니다.": {
+      "en": "Highlights how a single deeply planted frame shapes choices and behavior for years.",
+      "zh": "揭示一旦深植的思想与框架如何长久左右选择与行动。",
+      "zh-pinyin": "揭示一旦深植的思想与框架如何长久左右选择与行动。",
+      "ja": "一度深く植え付けられた思考の枠組みが選択と行動を長く左右する洞察を描いています。",
+      "es": "Muestra cómo una sola idea profundamente arraigada moldea decisiones durante años."
+    },
+    "Wikipedia / Warner Bros. (Official Poster)": {
+      "en": "Wikipedia / Warner Bros. (Official Poster)",
+      "zh": "Wikipedia / Warner Bros.（官方海报）",
+      "zh-pinyin": "Wikipedia / Warner Bros.（官方海报）",
+      "ja": "Wikipedia / Warner Bros.（公式ポスター）",
+      "es": "Wikipedia / Warner Bros. (póster oficial)"
+    },
+    "데스노트 (Death Note)": {
+      "en": "Death Note",
+      "zh": "死亡笔记 (Death Note)",
+      "zh-pinyin": "死亡笔记 (Death Note)",
+      "ja": "DEATH NOTE（デスノート）",
+      "es": "Death Note"
+    },
+    "오바 쓰구미 · 오바타 다케시 원작": {
+      "en": "Tsugumi Ohba · Takeshi Obata",
+      "zh": "大场鸫 · 小畑健 原作",
+      "zh-pinyin": "大场鸫 · 小畑健 原作",
+      "ja": "大場つぐみ · 小畑健 原作",
+      "es": "Tsugumi Ohba · Takeshi Obata"
+    },
+    "“정의는 반드시 이긴다”가 아니라 “이긴 자가 정의가 되는가, 아니면 규칙을 지키는 자가 정의인가”를 묻는 심리전.": {
+      "en": "A psychological duel asking whether justice belongs to whoever wins—or whoever keeps the rules.",
+      "zh": "不仅问“正义必胜”，更追问“胜者即正义，还是守规则者即正义”的心理战。",
+      "zh-pinyin": "不仅问“正义必胜”，更追问“胜者即正义，还是守规则者即正义”的心理战。",
+      "ja": "「正義は必ず勝つ」ではなく「勝った者が正義なのか、ルールを守る者が正義なのか」を問う心理戦。",
+      "es": "Un duelo psicológico que pregunta si la justicia pertenece a quien gana o a quien respeta las reglas."
+    },
+    "데이터·추론·반증으로 상대를 추적하는 서사가 논리적 사고와 문제 분해 훈련과 맞닿아 있습니다.": {
+      "en": "Tracking an opponent through evidence, deduction, and falsification mirrors structured problem-solving.",
+      "zh": "以数据、推理与反证追踪对手的叙事，契合逻辑思维与问题拆解训练。",
+      "zh-pinyin": "以数据、推理与反证追踪对手的叙事，契合逻辑思维与问题拆解训练。",
+      "ja": "データ・推論・反証で相手を追う展開が論理的思考訓練につながります。",
+      "es": "La deducción basada en pruebas refleja el pensamiento analítico y la descomposición de problemas."
+    },
+    "Wikipedia / Shueisha (Vol. 1 Cover)": {
+      "en": "Wikipedia / Shueisha (Vol. 1 Cover)",
+      "zh": "Wikipedia / 集英社（第1卷封面）",
+      "zh-pinyin": "Wikipedia / 集英社（第1卷封面）",
+      "ja": "Wikipedia / 集英社（第1巻表紙）",
+      "es": "Wikipedia / Shueisha (portada vol. 1)"
+    },
+    "직지심체요절 (直指心體要節 · 1377년)": {
+      "en": "Jikji (1377)",
+      "zh": "直指心体要节 (1377年)",
+      "zh-pinyin": "直指心体要节 (1377年)",
+      "ja": "直指心体要節 (1377年)",
+      "es": "Jikji (1377)"
+    },
+    "고려 우왕 3년 · 청주 흥덕사 간행 · 유네스코 세계기록유산": {
+      "en": "Goryeo Dynasty · Printed at Heungdeoksa Temple, Cheongju · UNESCO Memory of the World",
+      "zh": "高丽王朝 · 清州兴德寺刊行 · 联合国教科文组织世界记忆遗产",
+      "zh-pinyin": "高丽王朝 · 清州兴德寺刊行 · 联合国教科文组织世界记忆遗产",
+      "ja": "高麗時代 · 清州興徳寺刊行 · ユネスコ世界の記憶",
+      "es": "Dinastía Goryeo · Templo Heungdeoksa, Cheongju · Memoria del Mundo UNESCO"
+    },
+    "현존하는 세계 가장 오래된 금속활자 인쇄본으로, 구텐베르크 성서보다 78년 앞선 기록 문화의 이정표입니다.": {
+      "en": "The world's oldest surviving book printed with movable metal type, 78 years before the Gutenberg Bible.",
+      "zh": "现存世界最古老的金属活字印刷本，比古腾堡圣经早78年。",
+      "zh-pinyin": "现存世界最古老的金属活字印刷本，比古腾堡圣经早78年。",
+      "ja": "現存する世界最古の金属活字印刷本で、グーテンベルク聖書より78年先立つ記録文化の金字塔です。",
+      "es": "El libro impreso con tipos móviles de metal más antiguo que se conserva, 78 años antes de la Biblia de Gutenberg."
+    },
+    "Public Historical Record": {
+      "en": "Public Historical Record",
+      "zh": "公开历史记录",
+      "zh-pinyin": "公开历史记录",
+      "ja": "公開歴史記録",
+      "es": "Registro histórico público"
+    },
+    "동지 팥죽 (Dongji Patjuk · 冬至 팥죽)": {
+      "en": "Dongji Patjuk (Winter Solstice Red Bean Porridge)",
+      "zh": "冬至红豆粥 (Dongji Patjuk)",
+      "zh-pinyin": "冬至红豆粥 (Dongji Patjuk)",
+      "ja": "冬至の小豆粥（パッチュク）",
+      "es": "Dongji Patjuk (Gachas de judía roja del solsticio)"
+    },
+    "한국 절기 음식 · 일년 중 밤이 가장 긴 날의 나눔 문화": {
+      "en": "Korean seasonal tradition · Sharing warmth on the longest night of the year",
+      "zh": "韩国节气饮食 · 一年中黑夜最长之日的分享文化",
+      "zh-pinyin": "韩国节气饮食 · 一年中黑夜最长之日的分享文化",
+      "ja": "韓国の節気料理 · 一年で最も夜が長い日の分かち合い文化",
+      "es": "Tradición estacional coreana · Compartir calor en la noche más larga del año"
+    },
+    "붉은 팥이 액운을 물리친다고 믿었던 세시풍속에서 출발해, 오늘날엔 새해의 건강과 온기를 나누는 겨울 별미로 이어집니다.": {
+      "en": "Born from folk beliefs that red beans ward off misfortune, now a cozy winter dish shared for good health.",
+      "zh": "源于红豆驱邪的岁时风俗，如今化作祈愿新年健康与温暖的冬日佳肴。",
+      "zh-pinyin": "源于红豆驱邪的岁时风俗，如今化作祈愿新年健康与温暖的冬日佳肴。",
+      "ja": "赤い小豆が厄を払うという風習から生まれ、今では新年の健康と温もりを分かち合う冬の味覚です。",
+      "es": "Nacido de la creencia de que la judía roja aleja la mala suerte, hoy es un plato invernal para desear salud."
+    },
+    "Cultural Reference": {
+      "en": "Cultural Reference",
+      "zh": "文化参考",
+      "zh-pinyin": "文化参考",
+      "ja": "文化参照",
+      "es": "Referencia cultural"
+    },
+    "오늘의 옛말·어원: 가늠": {
+      "en": "Korean Word & Etymology: Ganeum (가늠)",
+      "zh": "今日古语·词源：가늠 (Ganeum)",
+      "zh-pinyin": "今日古语·词源：가늠 (Ganeum)",
+      "ja": "今日の古語・語源：가늠（カヌム）",
+      "es": "Etimología coreana del día: Ganeum (가늠)"
+    },
+    "명사 · 순우리말 · 목표·방향·수준을 헤아려 잡는 감각": {
+      "en": "Native Korean noun · Sense of gauging direction, goal, or level",
+      "zh": "固有韩语名词 · 衡量目标、方向与水准的感觉",
+      "zh-pinyin": "固有韩语名词 · 衡量目标、方向与水准的感觉",
+      "ja": "固有韓国語名詞 · 目標・方向・水準を測り取る感覚",
+      "es": "Sustantivo nativo coreano · Sentido de estimar rumbo o nivel"
+    },
+    "“어떤 일의 목적이나 목표에 맞도록 방향·수준을 어림하여 잡음”을 뜻하는 순우리말입니다.": {
+      "en": "A native Korean word meaning to estimate direction or standard toward a target.",
+      "zh": "意为“对照目的或目标估算方向与水平”的固有韩语词。",
+      "zh-pinyin": "意为“对照目的或目标估算方向与水平”的固有韩语词。",
+      "ja": "「ある事の目的や目標に合わせて方向・水準を見積もること」を意味する固有語です。",
+      "es": "Palabra nativa que significa calcular la dirección o el nivel adecuado para un objetivo."
+    },
+    "Public Language Reference": {
+      "en": "Public Language Reference",
+      "zh": "公开语言参考",
+      "zh-pinyin": "公开语言参考",
+      "ja": "公開言語参照",
+      "es": "Referencia lingüística pública"
+    },
+    "미국 연방준비법 서명·제정 (Federal Reserve Act, 1913년 12월 23일)": {
+      "en": "Federal Reserve Act Signed (Dec 23, 1913)",
+      "zh": "美国联邦储备法签署 (1913年12月23日)",
+      "zh-pinyin": "美国联邦储备法签署 (1913年12月23日)",
+      "ja": "米連邦準備法署名・制定 (1913年12月23日)",
+      "es": "Firma de la Ley de la Reserva Federal (23 dic. 1913)"
+    },
+    "우드로 윌슨 대통령 서명 · 워싱턴 D.C.": {
+      "en": "Signed by President Woodrow Wilson · Washington, D.C.",
+      "zh": "伍德罗·威尔逊总统签署 · 华盛顿特区",
+      "zh-pinyin": "伍德罗·威尔逊总统签署 · 华盛顿特区",
+      "ja": "ウッドロウ・ウィルソン大統領署名 · ワシントンD.C.",
+      "es": "Firmada por el presidente Woodrow Wilson · Washington, D.C."
+    },
+    "연쇄 금융공황에 대응해 현대 중앙은행 시스템인 연방준비제도(Fed)를 출범시킨 결정적 날짜입니다.": {
+      "en": "The decisive date launching the modern U.S. central banking system (the Fed) after recurring financial panics.",
+      "zh": "为应对接连金融恐慌、正式确立现代中央银行体系（美联储）的决定性日子。",
+      "zh-pinyin": "为应对接连金融恐慌、正式确立现代中央银行体系（美联储）的决定性日子。",
+      "ja": "連鎖する金融恐慌を受け、現代の中央銀行制度（FRB）を発足させた決定的な日付です。",
+      "es": "La fecha decisiva que lanzó el sistema moderno de banca central estadounidense (la Fed)."
+    },
+    "Public Domain Historical Record": {
+      "en": "Public Domain Historical Record",
+      "zh": "公有领域历史记录",
+      "zh-pinyin": "公有领域历史记录",
+      "ja": "パブリックドメイン歴史記録",
+      "es": "Registro histórico de dominio público"
+    }
   },
-  "레오나르도 다 빈치 (Leonardo da Vinci) · 파리 루브르 박물관 소장": {
-    "en": "Leonardo da Vinci · Louvre Museum, Paris",
-    "zh": "列奥纳多·达·芬奇 · 巴黎卢浮宫藏",
-    "ja": "レオナルド・ダ・ヴィンチ · パリ・ルーヴル美術館所蔵",
-    "es": "Leonardo da Vinci · Museo del Louvre, París"
-  },
-  "“단순함은 궁극의 정교함이다. (Simplicity is the ultimate sophistication.)”": {
-    "en": "“Simplicity is the ultimate sophistication.”",
-    "zh": "“简单是终极的精致。”",
-    "ja": "「単純さは究極の洗練である。」",
-    "es": "“La simplicidad es la máxima sofisticación.”"
-  },
-  "윤곽선을 부드럽게 흐리는 스푸마토(sfumato) 기법이 보는 각도에 따라 미소의 감정을 달리 느끼게 합니다.": {
-    "en": "Sfumato softly blurs contours so the smile shifts emotionally with every angle.",
-    "zh": "渐隐法（sfumato）柔和模糊轮廓，使微笑随视角呈现不同情感。",
-    "ja": "スフマート技法が輪郭をぼかし、見る角度で微笑みの表情が変化します。",
-    "es": "La técnica del sfumato difumina los contornos haciendo que la sonrisa cambie según el ángulo."
-  },
-  "Public Domain (텍스트·메타데이터 큐레이션)": {
-    "en": "Public Domain (text & metadata curation)",
-    "zh": "公有领域（文本与元数据精选）",
-    "ja": "パブリックドメイン（テキスト・メタデータ編集）",
-    "es": "Dominio público (texto y metadatos)"
-  },
-  "탱크 맨 (Tank Man, 1989년 6월 5일)": {
-    "en": "Tank Man (June 5, 1989)",
-    "zh": "坦克人 (Tank Man, 1989年6月5日)",
-    "ja": "タンクマン (1989年6月5日)",
-    "es": "El hombre del tanque (5 de junio de 1989)"
-  },
-  "제프 와이드너 (Jeff Widener · AP) · 베이징 창안제": {
-    "en": "Jeff Widener (AP) · Chang'an Avenue, Beijing",
-    "zh": "杰夫·怀德纳 (AP) · 北京长安街",
-    "ja": "ジェフ・ワイドナー (AP) · 北京長安街",
-    "es": "Jeff Widener (AP) · Avenida Chang'an, Pekín"
-  },
-  "장갑차 행렬 앞에 홀로 선 한 사람의 정적이 20세기 가장 강렬한 보도사진 중 하나로 남았습니다.": {
-    "en": "The stillness of one person standing before a column of tanks remains one of the 20th century's defining news photographs.",
-    "zh": "独自站在坦克队列前的身影，成为20世纪最具冲击力的新闻摄影之一。",
-    "ja": "戦車の列の前にひとり立つ静寂は、20世紀を代表する報道写真の一つとして残りました。",
-    "es": "La quietud de una persona frente a una columna de tanques sigue siendo una de las fotos más icónicas del siglo XX."
-  },
-  "거대한 권력과 개인의 용기 사이의 대비가 1프레임 안에 응축되어 오늘날까지 시민의식의 상징으로 인용됩니다.": {
-    "en": "Compresses the contrast between vast power and individual courage into a single frame.",
-    "zh": "将庞大权力与个体勇气的对比浓缩在单一画面之中。",
-    "ja": "巨大な権力と個人の勇気の対比が1フレームに凝縮されています。",
-    "es": "Condensa el contraste entre el poder inmenso y el valor individual en un solo encuadre."
-  },
-  "Editorial Reference (원문 출처 참조)": {
-    "en": "Editorial Reference (original source)",
-    "zh": "编辑参考（原始来源）",
-    "ja": "編集参照（原出典）",
-    "es": "Referencia editorial (fuente original)"
-  },
-  "If— (만약 · 퍼블릭 도메인)": {
-    "en": "If— (Public Domain)",
-    "zh": "如果—— (If—, 公有领域)",
-    "ja": "もし（If—, パブリックドメイン）",
-    "es": "Si… (If—, Dominio público)"
-  },
-  "러디어드 키플링 (Rudyard Kipling) · 1910년 발표": {
-    "en": "Rudyard Kipling · Published 1910",
-    "zh": "鲁德亚德·吉卜林 · 1910年发表",
-    "ja": "ラドヤード・キップリング · 1910年発表",
-    "es": "Rudyard Kipling · Publicado en 1910"
-  },
-  "“If you can keep your head when all about you / Are losing theirs and blaming it on you...” — 주변 모두가 흔들릴 때 평정심을 지킬 수 있다면.": {
-    "en": "“If you can keep your head when all about you / Are losing theirs and blaming it on you…”",
-    "zh": "“如果周围的人都失去理智并责怪于你，你仍能保持冷静……”",
-    "ja": "「周囲のすべてが冷静さを失い、あなたを責めても、頭を冷やしていられるなら…」",
-    "es": "“Si puedes mantener la calma cuando todos a tu alrededor la pierden y te culpan…”"
-  },
-  "위기와 평가의 소음 속에서 자기 기준을 잃지 않는 태도를 32행으로 압축한 고전 영시입니다.": {
-    "en": "A 32-line classic distilling how to hold your own standard amid crisis and blame.",
-    "zh": "以32行凝练表达在危机与指责中守住自我标准的经典英诗。",
-    "ja": "危機や評価のノイズの中で自分の基準を失わない姿勢を32行に凝縮した名詩です。",
-    "es": "Un clásico de 32 versos que condensa cómo mantener el propio criterio en medio de la crisis."
-  },
-  "Public Domain": {
-    "en": "Public Domain",
-    "zh": "公有领域",
-    "ja": "パブリックドメイン",
-    "es": "Dominio público"
-  },
-  "트랜지스터 최초 시연 (Transistor, 1947년 12월 23일 · 벨 연구소)": {
-    "en": "First Transistor Demonstration (Dec 23, 1947 · Bell Labs)",
-    "zh": "晶体管首次演示 (1947年12月23日 · 贝尔实验室)",
-    "ja": "トランジスタ初実演 (1947年12月23日 · ベル研究所)",
-    "es": "Primera demostración del transistor (23 dic. 1947 · Bell Labs)"
-  },
-  "존 바딘 · 월터 브래튼 · 윌리엄 쇼클리 (미국 뉴저지 머리힐)": {
-    "en": "John Bardeen · Walter Brattain · William Shockley (Murray Hill, NJ)",
-    "zh": "约翰·巴丁 · 沃尔特·布拉顿 · 威廉·肖克利（美国新泽西）",
-    "ja": "バーディーン · ブラッテン · ショックレー（米ニュージャージー）",
-    "es": "John Bardeen · Walter Brattain · William Shockley (Nueva Jersey)"
-  },
-  "진공관의 시대를 끝내고 반도체·스마트폰·AI 데이터센터로 이어지는 디지털 문명의 스위치를 켠 날입니다.": {
-    "en": "The day vacuum tubes gave way to the digital civilization of semiconductors, smartphones, and AI data centers.",
-    "zh": "终结真空管时代、开启半导体与AI数据中心数字文明开关的日子。",
-    "ja": "真空管の時代を終わらせ、半導体・スマホ・AIデータセンターへと続くスイッチを入れた日。",
-    "es": "El día en que los tubos de vacío dieron paso a los semiconductores, los teléfonos inteligentes y los centros de datos de IA."
-  },
-  "12월 23일은 현대 전자공학과 AI 반도체 산업의 출발점이 된 트랜지스터가 처음 공개 시연된 역사적 날짜입니다.": {
-    "en": "Marks the historic origin of modern electronics and AI semiconductor industries.",
-    "zh": "现代电子工程与AI半导体产业的起点。",
-    "ja": "現代電子工学とAI半導体産業の出発点となった歴史的な日付です。",
-    "es": "Marca el origen histórico de la electrónica moderna y la industria de semiconductores."
-  },
-  "Historical Reference (1956 노벨 물리학상)": {
-    "en": "Historical Reference (1956 Nobel Prize in Physics)",
-    "zh": "历史参考（1956年诺贝尔物理学奖）",
-    "ja": "歴史参照（1956年ノーベル物理学賞）",
-    "es": "Referencia histórica (Premio Nobel de Física 1956)"
-  },
-  "리처드 파인만 (Richard Feynman)": {
-    "en": "Richard Feynman",
-    "zh": "理查德·费曼 (Richard Feynman)",
-    "ja": "リチャード・ファインマン",
-    "es": "Richard Feynman"
-  },
-  "미국 이론물리학자 · 1965년 노벨 물리학상": {
-    "en": "American Theoretical Physicist · 1965 Nobel Prize in Physics",
-    "zh": "美国理论物理学家 · 1965年诺贝尔物理学奖",
-    "ja": "アメリカの理論物理学者 · 1965年ノーベル物理学賞",
-    "es": "Físico teórico estadounidense · Premio Nobel de Física 1965"
-  },
-  "“첫 번째 원칙은 스스로를 속이지 않는 것이며, 가장 속이기 쉬운 사람은 바로 자기 자신이다.”": {
-    "en": "“The first principle is that you must not fool yourself — and you are the easiest person to fool.”",
-    "zh": "“第一条原则是不要欺骗自己——而你自己是最容易被欺骗的人。”",
-    "ja": "「第一の原則は自分を欺かないこと。そして最も欺きやすいのは自分自身だ。」",
-    "es": "“El primer principio es no engañarte a ti mismo, y tú eres la persona más fácil de engañar.”"
-  },
-  "복잡한 정보와 AI 요약이 넘칠수록 ‘내가 정말 이해했는가’를 검증하는 태도가 핵심 경쟁력이 됩니다.": {
-    "en": "As AI summaries proliferate, verifying whether you truly understand becomes a decisive edge.",
-    "zh": "AI摘要越泛滥，检验自己是否真正理解的能力越关键。",
-    "ja": "AI要約があふれるほど『本当に理解したか』を検証する姿勢が競争力になります。",
-    "es": "Ante la abundancia de resúmenes de IA, comprobar la comprensión real es una ventaja decisiva."
-  },
-  "Public Quotation": {
-    "en": "Public Quotation",
-    "zh": "公开名言",
-    "ja": "公開名言",
-    "es": "Cita pública"
-  },
-  "마리 퀴리 (Marie Curie)": {
-    "en": "Marie Curie",
-    "zh": "居里夫人 (Marie Curie)",
-    "ja": "マリ・キュリー (Marie Curie)",
-    "es": "Marie Curie"
-  },
-  "폴란드·프랑스 물리학자·화학자 · 노벨상 2회 수상": {
-    "en": "Polish-French Physicist & Chemist · Two-time Nobel Laureate",
-    "zh": "波兰裔法国物理学家、化学家 · 两次诺贝尔奖得主",
-    "ja": "ポーランド・フランスの物理学者・化学者 · ノーベル賞2回受賞",
-    "es": "Física y química polaco-francesa · Dos premios Nobel"
-  },
-  "“삶에서 두려워할 것은 아무것도 없다. 오직 이해해야 할 것만 있을 뿐이다.”": {
-    "en": "“Nothing in life is to be feared, it is only to be understood.”",
-    "zh": "“生活中没有什么可怕的东西，只有需要去理解的东西。”",
-    "ja": "「人生で恐れるべきものは何もない。ただ理解すべきことがあるだけだ。」",
-    "es": "“Nada en la vida debe ser temido, solo comprendido.”"
-  },
-  "불확실한 기술 전환과 진로 변화 앞에서 두려움 대신 학습과 탐구로 방향을 잡게 해 주는 문장입니다.": {
-    "en": "Invites meeting technological shifts and uncertainty with study and inquiry instead of fear.",
-    "zh": "在技术变革与不确定性面前，用学习与探究取代恐惧。",
-    "ja": "不確実な技術変化の前で、恐れではなく学びと探究で方向を定める言葉です。",
-    "es": "Invita a afrontar los cambios tecnológicos y la incertidumbre con estudio en lugar de miedo."
-  },
-  "인셉션 (Inception, 2010)": {
-    "en": "Inception (2010)",
-    "zh": "盗梦空间 (Inception, 2010)",
-    "ja": "インセプション (2010)",
-    "es": "Origen (Inception, 2010)"
-  },
-  "크리스토퍼 놀란 감독 · 레오나르도 디카프리오 주연": {
-    "en": "Directed by Christopher Nolan · Starring Leonardo DiCaprio",
-    "zh": "克里斯托弗·诺兰 执导 · 莱昂纳多·迪卡普里奥 主演",
-    "ja": "クリストファー・ノーラン監督 · レオナルド・ディカプリオ主演",
-    "es": "Dirigida por Christopher Nolan · Protagonizada por Leonardo DiCaprio"
-  },
-  "“가장 회복력 있는 기생충은 무엇인가? 박테리아? 바이러스? 아니, 하나의 아이디어다.”": {
-    "en": "“What is the most resilient parasite? Bacteria? A virus? No—an idea.”",
-    "zh": "“最具韧性的寄生虫是什么？细菌？病毒？不——是一个念头。”",
-    "ja": "「最も強靭な寄生虫とは？細菌？ウイルス？いや、一つのアイデアだ。」",
-    "es": "“¿Cuál es el parásito más resistente? ¿Una bacteria? ¿Un virus? No: una idea.”"
-  },
-  "한 번 깊이 심긴 생각과 프레임이 사람의 선택과 행동을 오래 좌우한다는 통찰을 담고 있습니다.": {
-    "en": "Highlights how a single deeply planted frame shapes choices and behavior for years.",
-    "zh": "揭示一旦深植的思想与框架如何长久左右选择与行动。",
-    "ja": "一度深く植え付けられた思考の枠組みが選択と行動を長く左右する洞察を描いています。",
-    "es": "Muestra cómo una sola idea profundamente arraigada moldea decisiones durante años."
-  },
-  "Wikipedia / Warner Bros. (Official Poster)": {
-    "en": "Wikipedia / Warner Bros. (Official Poster)",
-    "zh": "Wikipedia / Warner Bros.（官方海报）",
-    "ja": "Wikipedia / Warner Bros.（公式ポスター）",
-    "es": "Wikipedia / Warner Bros. (póster oficial)"
-  },
-  "데스노트 (Death Note)": {
-    "en": "Death Note",
-    "zh": "死亡笔记 (Death Note)",
-    "ja": "DEATH NOTE（デスノート）",
-    "es": "Death Note"
-  },
-  "오바 쓰구미 · 오바타 다케시 원작": {
-    "en": "Tsugumi Ohba · Takeshi Obata",
-    "zh": "大场鸫 · 小畑健 原作",
-    "ja": "大場つぐみ · 小畑健 原作",
-    "es": "Tsugumi Ohba · Takeshi Obata"
-  },
-  "“정의는 반드시 이긴다”가 아니라 “이긴 자가 정의가 되는가, 아니면 규칙을 지키는 자가 정의인가”를 묻는 심리전.": {
-    "en": "A psychological duel asking whether justice belongs to whoever wins—or whoever keeps the rules.",
-    "zh": "不仅问“正义必胜”，更追问“胜者即正义，还是守规则者即正义”的心理战。",
-    "ja": "「正義は必ず勝つ」ではなく「勝った者が正義なのか、ルールを守る者が正義なのか」を問う心理戦。",
-    "es": "Un duelo psicológico que pregunta si la justicia pertenece a quien gana o a quien respeta las reglas."
-  },
-  "데이터·추론·반증으로 상대를 추적하는 서사가 논리적 사고와 문제 분해 훈련과 맞닿아 있습니다.": {
-    "en": "Tracking an opponent through evidence, deduction, and falsification mirrors structured problem-solving.",
-    "zh": "以数据、推理与反证追踪对手的叙事，契合逻辑思维与问题拆解训练。",
-    "ja": "データ・推論・反証で相手を追う展開が論理的思考訓練につながります。",
-    "es": "La deducción basada en pruebas refleja el pensamiento analítico y la descomposición de problemas."
-  },
-  "Wikipedia / Shueisha (Vol. 1 Cover)": {
-    "en": "Wikipedia / Shueisha (Vol. 1 Cover)",
-    "zh": "Wikipedia / 集英社（第1卷封面）",
-    "ja": "Wikipedia / 集英社（第1巻表紙）",
-    "es": "Wikipedia / Shueisha (portada vol. 1)"
-  },
-  "직지심체요절 (直指心體要節 · 1377년)": {
-    "en": "Jikji (1377)",
-    "zh": "直指心体要节 (1377年)",
-    "ja": "直指心体要節 (1377年)",
-    "es": "Jikji (1377)"
-  },
-  "고려 우왕 3년 · 청주 흥덕사 간행 · 유네스코 세계기록유산": {
-    "en": "Goryeo Dynasty · Printed at Heungdeoksa Temple, Cheongju · UNESCO Memory of the World",
-    "zh": "高丽王朝 · 清州兴德寺刊行 · 联合国教科文组织世界记忆遗产",
-    "ja": "高麗時代 · 清州興徳寺刊行 · ユネスコ世界の記憶",
-    "es": "Dinastía Goryeo · Templo Heungdeoksa, Cheongju · Memoria del Mundo UNESCO"
-  },
-  "현존하는 세계 가장 오래된 금속활자 인쇄본으로, 구텐베르크 성서보다 78년 앞선 기록 문화의 이정표입니다.": {
-    "en": "The world's oldest surviving book printed with movable metal type, 78 years before the Gutenberg Bible.",
-    "zh": "现存世界最古老的金属活字印刷本，比古腾堡圣经早78年。",
-    "ja": "現存する世界最古の金属活字印刷本で、グーテンベルク聖書より78年先立つ記録文化の金字塔です。",
-    "es": "El libro impreso con tipos móviles de metal más antiguo que se conserva, 78 años antes de la Biblia de Gutenberg."
-  },
-  "Public Historical Record": {
-    "en": "Public Historical Record",
-    "zh": "公开历史记录",
-    "ja": "公開歴史記録",
-    "es": "Registro histórico público"
-  },
-  "동지 팥죽 (Dongji Patjuk · 冬至 팥죽)": {
-    "en": "Dongji Patjuk (Winter Solstice Red Bean Porridge)",
-    "zh": "冬至红豆粥 (Dongji Patjuk)",
-    "ja": "冬至の小豆粥（パッチュク）",
-    "es": "Dongji Patjuk (Gachas de judía roja del solsticio)"
-  },
-  "한국 절기 음식 · 일년 중 밤이 가장 긴 날의 나눔 문화": {
-    "en": "Korean seasonal tradition · Sharing warmth on the longest night of the year",
-    "zh": "韩国节气饮食 · 一年中黑夜最长之日的分享文化",
-    "ja": "韓国の節気料理 · 一年で最も夜が長い日の分かち合い文化",
-    "es": "Tradición estacional coreana · Compartir calor en la noche más larga del año"
-  },
-  "붉은 팥이 액운을 물리친다고 믿었던 세시풍속에서 출발해, 오늘날엔 새해의 건강과 온기를 나누는 겨울 별미로 이어집니다.": {
-    "en": "Born from folk beliefs that red beans ward off misfortune, now a cozy winter dish shared for good health.",
-    "zh": "源于红豆驱邪的岁时风俗，如今化作祈愿新年健康与温暖的冬日佳肴。",
-    "ja": "赤い小豆が厄を払うという風習から生まれ、今では新年の健康と温もりを分かち合う冬の味覚です。",
-    "es": "Nacido de la creencia de que la judía roja aleja la mala suerte, hoy es un plato invernal para desear salud."
-  },
-  "Cultural Reference": {
-    "en": "Cultural Reference",
-    "zh": "文化参考",
-    "ja": "文化参照",
-    "es": "Referencia cultural"
-  },
-  "오늘의 옛말·어원: 가늠": {
-    "en": "Korean Word & Etymology: Ganeum (가늠)",
-    "zh": "今日古语·词源：가늠 (Ganeum)",
-    "ja": "今日の古語・語源：가늠（カヌム）",
-    "es": "Etimología coreana del día: Ganeum (가늠)"
-  },
-  "명사 · 순우리말 · 목표·방향·수준을 헤아려 잡는 감각": {
-    "en": "Native Korean noun · Sense of gauging direction, goal, or level",
-    "zh": "固有韩语名词 · 衡量目标、方向与水准的感觉",
-    "ja": "固有韓国語名詞 · 目標・方向・水準を測り取る感覚",
-    "es": "Sustantivo nativo coreano · Sentido de estimar rumbo o nivel"
-  },
-  "“어떤 일의 목적이나 목표에 맞도록 방향·수준을 어림하여 잡음”을 뜻하는 순우리말입니다.": {
-    "en": "A native Korean word meaning to estimate direction or standard toward a target.",
-    "zh": "意为“对照目的或目标估算方向与水平”的固有韩语词。",
-    "ja": "「ある事の目的や目標に合わせて方向・水準を見積もること」を意味する固有語です。",
-    "es": "Palabra nativa que significa calcular la dirección o el nivel adecuado para un objetivo."
-  },
-  "Public Language Reference": {
-    "en": "Public Language Reference",
-    "zh": "公开语言参考",
-    "ja": "公開言語参照",
-    "es": "Referencia lingüística pública"
-  },
-  "미국 연방준비법 서명·제정 (Federal Reserve Act, 1913년 12월 23일)": {
-    "en": "Federal Reserve Act Signed (Dec 23, 1913)",
-    "zh": "美国联邦储备法签署 (1913年12月23日)",
-    "ja": "米連邦準備法署名・制定 (1913年12月23日)",
-    "es": "Firma de la Ley de la Reserva Federal (23 dic. 1913)"
-  },
-  "우드로 윌슨 대통령 서명 · 워싱턴 D.C.": {
-    "en": "Signed by President Woodrow Wilson · Washington, D.C.",
-    "zh": "伍德罗·威尔逊总统签署 · 华盛顿特区",
-    "ja": "ウッドロウ・ウィルソン大統領署名 · ワシントンD.C.",
-    "es": "Firmada por el presidente Woodrow Wilson · Washington, D.C."
-  },
-  "연쇄 금융공황에 대응해 현대 중앙은행 시스템인 연방준비제도(Fed)를 출범시킨 결정적 날짜입니다.": {
-    "en": "The decisive date launching the modern U.S. central banking system (the Fed) after recurring financial panics.",
-    "zh": "为应对接连金融恐慌、正式确立现代中央银行体系（美联储）的决定性日子。",
-    "ja": "連鎖する金融恐慌を受け、現代の中央銀行制度（FRB）を発足させた決定的な日付です。",
-    "es": "La fecha decisiva que lanzó el sistema moderno de banca central estadounidense (la Fed)."
-  },
-  "Public Domain Historical Record": {
-    "en": "Public Domain Historical Record",
-    "zh": "公有领域历史记录",
-    "ja": "パブリックドメイン歴史記録",
-    "es": "Registro histórico de dominio público"
-  }
+  "keepOriginal": {},
+  "literaryKept": []
 }

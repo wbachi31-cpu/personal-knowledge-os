@@ -13,7 +13,7 @@
       "tabs": [
         "*"
       ],
-      "bytes": 190046
+      "bytes": 193912
     },
     {
       "id": "articles-2026-12-15-16",
@@ -300,7 +300,7 @@
       "tabs": [
         "*"
       ],
-      "bytes": 96786
+      "bytes": 110187
     },
     {
       "id": "articles-2026-12-22",
@@ -340,7 +340,15 @@
       "scope": "curation",
       "date": "2026-12-23",
       "tabs": [
-        "briefing"
+        "home",
+        "news",
+        "detail",
+        "blog",
+        "brunch"
+      ],
+      "bytes": 26804,
+      "dates": [
+        "2026-12-23"
       ]
     },
     {
@@ -349,7 +357,15 @@
       "scope": "curation",
       "date": "2026-12-24",
       "tabs": [
-        "briefing"
+        "home",
+        "news",
+        "detail",
+        "blog",
+        "brunch"
+      ],
+      "bytes": 31429,
+      "dates": [
+        "2026-12-24"
       ]
     }
   ],

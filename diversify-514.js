@@ -1307,6 +1307,67 @@
         front: '행간을 읽다', meaning: '드러난 문장 너머의 숨은 의도와 사회 구조를 통찰하다',
         domain: '심층 시사·사회 비평', tone: '날카롭고 문학적인 비유', bestFor: '뉴스 이면·심도 분석',
         sourceKind: 'builtin_db', adaptedFrom: 'ko', sourceDate: '2026.12.24'
-      }
+      },
+      {"id": "zp-573-2", "showKey": "zapzisa", "showBadge": "🎙 이강민의 잡지사", "category": "단어", "front": "시대를 관통하다", "meaning": "역사와 현재를 잇는 공통 흐름을 꿰뚫어 보다", "sourceNote": "curated_study_expression", "en": {"term": "cut across eras"}, "zh": {"term": "跨越时代"}, "ja": {"term": "時代を貫く"}, "es": {"term": "atravesar épocas"}},
+      {"id": "zp-573-3", "showKey": "zapzisa", "showBadge": "🎙 이강민의 잡지사", "category": "숙어", "front": "뒷이야기를 파헤치다", "meaning": "표면 사실 뒤에 숨은 비화와 맥락을 취재하듯 살피다", "sourceNote": "curated_study_expression", "en": {"term": "dig into the backstory"}, "zh": {"term": "深挖幕后故事"}, "ja": {"term": "裏話を掘り下げる"}, "es": {"term": "indagar en el trasfondo"}},
+      {"id": "zp-573-4", "showKey": "zapzisa", "showBadge": "🎙 이강민의 잡지사", "category": "표현", "front": "눈높이를 맞추다", "meaning": "복잡한 지식을 듣는 사람이 이해하기 쉽게 풀어내다", "sourceNote": "curated_study_expression", "en": {"term": "meet readers halfway"}, "zh": {"term": "贴近听众视角"}, "ja": {"term": "目線を合わせる"}, "es": {"term": "ponerse al nivel del oyente"}},
+      {"id": "zp-573-5", "showKey": "zapzisa", "showBadge": "🎙 이강민의 잡지사", "category": "질문", "front": "왜 지금 다시 주목받는가", "meaning": "과거의 인물이나 사건이 현재에 소환된 이유를 묻다", "sourceNote": "curated_study_expression", "en": {"term": "why it resonates today"}, "zh": {"term": "为何如今再度引发共鸣"}, "ja": {"term": "なぜ今再び注目されるのか"}, "es": {"term": "por qué vuelve a resonar hoy"}},
+      {"id": "zp-573-6", "showKey": "zapzisa", "showBadge": "🎙 이강민의 잡지사", "category": "문장", "front": "사소한 기록이 큰 역사를 만든다", "meaning": "일상적 단서가 시대 해석의 열쇠가 됨을 말하다", "sourceNote": "curated_study_expression", "en": {"term": "small notes shape history"}, "zh": {"term": "细微记录塑造大历史"}, "ja": {"term": "些細な記録が歴史を作る"}, "es": {"term": "las notas pequeñas forman la historia"}},
+      {"id": "zp-573-7", "showKey": "zapzisa", "showBadge": "🎙 이강민의 잡지사", "category": "필러", "front": "한 걸음 물러서서 보면", "meaning": "거리두기로 전체 윤곽을 객관화할 때 쓰는 전환구", "sourceNote": "curated_study_expression", "en": {"term": "stepping back a bit"}, "zh": {"term": "退一步来看"}, "ja": {"term": "一歩引いて見ると"}, "es": {"term": "dando un paso atrás"}},
+      {"id": "sp-573-2", "showKey": "sciencepeople", "showBadge": "🎙 과학하고 앉아있네", "category": "단어", "front": "반증 가능성", "meaning": "실험과 관찰로 틀릴 수 있음을 열어 두는 과학의 조건", "sourceNote": "curated_study_expression", "en": {"term": "falsifiability in science"}, "zh": {"term": "科学的可证伪性"}, "ja": {"term": "反証可能性"}, "es": {"term": "falsabilidad científica"}},
+      {"id": "sp-573-3", "showKey": "sciencepeople", "showBadge": "🎙 과학하고 앉아있네", "category": "숙어", "front": "상관관계를 인과로 착각하다", "meaning": "함께 변하는 현상을 원인과 결과로 성급히 단정하다", "sourceNote": "curated_study_expression", "en": {"term": "confuse correlation with causation"}, "zh": {"term": "把相关误当作因果"}, "ja": {"term": "相関と因果を混同する"}, "es": {"term": "confundir correlación con causalidad"}},
+      {"id": "sp-573-4", "showKey": "sciencepeople", "showBadge": "🎙 과학하고 앉아있네", "category": "표현", "front": "관측 오차를 보정하다", "meaning": "측정 장치나 환경의 편차를 계산해 결과를 다듬다", "sourceNote": "curated_study_expression", "en": {"term": "correct for measurement bias"}, "zh": {"term": "校正观测误差"}, "ja": {"term": "観測誤差を補正する"}, "es": {"term": "corregir el sesgo de medición"}},
+      {"id": "sp-573-5", "showKey": "sciencepeople", "showBadge": "🎙 과학하고 앉아있네", "category": "질문", "front": "이론과 실험이 어긋나면", "meaning": "예측과 실제 데이터가 다를 때 과학이 나아가는 길", "sourceNote": "curated_study_expression", "en": {"term": "when theory meets anomaly"}, "zh": {"term": "理论与实验相悖时"}, "ja": {"term": "理論と実験が食い違うと"}, "es": {"term": "cuando la teoría choca con los datos"}},
+      {"id": "sp-573-6", "showKey": "sciencepeople", "showBadge": "🎙 과학하고 앉아있네", "category": "문장", "front": "우주는 직관대로 움직이지 않는다", "meaning": "인간의 일상 감각을 벗어나는 양자·우주 현상", "sourceNote": "curated_study_expression", "en": {"term": "the cosmos defies intuition"}, "zh": {"term": "宇宙并不按直觉运转"}, "ja": {"term": "宇宙は直感通りに動かない"}, "es": {"term": "el cosmos desafía la intuición"}},
+      {"id": "sp-573-7", "showKey": "sciencepeople", "showBadge": "🎙 과학하고 앉아있네", "category": "필러", "front": "쉽게 비유하자면", "meaning": "난해한 원리를 일상 사물에 빗대 설명하는 연결구", "sourceNote": "curated_study_expression", "en": {"term": "to put it simply"}, "zh": {"term": "打个简单的比方"}, "ja": {"term": "簡単に例えると"}, "es": {"term": "para ponerlo en simple"}},
+      {"id": "iw-573-2", "showKey": "idwk", "showBadge": "🎙 그것은 알기 싫다", "category": "단어", "front": "이해관계를 추적하다", "meaning": "쟁점 뒤에 놓인 비용과 이익의 주체를 확인하다", "sourceNote": "curated_study_expression", "en": {"term": "follow the incentives"}, "zh": {"term": "追踪利益驱动"}, "ja": {"term": "利害関係を追う"}, "es": {"term": "seguir los incentivos"}},
+      {"id": "iw-573-3", "showKey": "idwk", "showBadge": "🎙 그것은 알기 싫다", "category": "표현", "front": "프레임을 벗겨 내다", "meaning": "특정 관점으로 포장된 언어에서 사실만 추려 내다", "sourceNote": "curated_study_expression", "en": {"term": "strip away the framing"}, "zh": {"term": "剥离预设框架"}, "ja": {"term": "フレームを剥がす"}, "es": {"term": "quitar el encuadre"}},
+      {"id": "iw-573-4", "showKey": "idwk", "showBadge": "🎙 그것은 알기 싫다", "category": "문장", "front": "단순한 구호가 현실을 덮는다", "meaning": "복잡한 사회 문제를 짧은 슬로건으로 축소하는 경계", "sourceNote": "curated_study_expression", "en": {"term": "slogans blur complex reality"}, "zh": {"term": "口号掩盖复杂现实"}, "ja": {"term": "スローガンが現実を覆う"}, "es": {"term": "los lemas ocultan la realidad"}},
+      {"id": "iw-573-5", "showKey": "idwk", "showBadge": "🎙 그것은 알기 싫다", "category": "질문", "front": "누가 침묵을 선택하는가", "meaning": "공론장에서 빠진 목소리와 구조적 이유를 묻다", "sourceNote": "curated_study_expression", "en": {"term": "whose voice is missing"}, "zh": {"term": "谁的声音被缺席了"}, "ja": {"term": "誰の声が抜け落ちているか"}, "es": {"term": "qué voz falta en el debate"}},
+      {"id": "iw-573-6", "showKey": "idwk", "showBadge": "🎙 그것은 알기 싫다", "category": "표현", "front": "제도적 관성을 점검하다", "meaning": "오래된 규칙이 현실과 어긋난 채 유지되는 이유 분석", "sourceNote": "curated_study_expression", "en": {"term": "challenge institutional inertia"}, "zh": {"term": "审视制度惯性"}, "ja": {"term": "制度的慣性を見直す"}, "es": {"term": "cuestionar la inercia institucional"}},
+      {"id": "iw-573-7", "showKey": "idwk", "showBadge": "🎙 그것은 알기 싫다", "category": "필러", "front": "핵심만 짚고 넘어가면", "meaning": "긴 배경 설명을 압축해 요점으로 진입하는 전환구", "sourceNote": "curated_study_expression", "en": {"term": "to cut to the core"}, "zh": {"term": "直切核心来说"}, "ja": {"term": "要点だけ押さえると"}, "es": {"term": "yendo al núcleo del asunto"}}
     );
   }
+
+
+/* === Phase 5.75: Honest Provenance Normalizer for ALL PKOS_KO_PODCASTS_514_ Flashcards === */
+(function () {
+  var PKOS_KO_PROVENANCE_575_ = true;
+  if (!Array.isArray(window.PKOS_KO_PODCASTS_514_)) return;
+  var SHOW_NAMES = {
+    piachia: '파이아키아',
+    jidae: '지대넓얕',
+    economy: '손에 잡히는 경제',
+    zapzisa: '이강민의 잡지사',
+    sciencepeople: '과학하고 앉아있네',
+    idwk: '그것은 알기 싫다'
+  };
+  for (var i = 0; i < window.PKOS_KO_PODCASTS_514_.length; i++) {
+    var item = window.PKOS_KO_PODCASTS_514_[i];
+    if (!item || typeof item !== 'object') continue;
+    var showName = SHOW_NAMES[item.showKey] || String(item.showBadge || '팟캐스트').replace(/^🎙\s*/, '').trim();
+    if (!item.sourceNote) item.sourceNote = 'curated_study_expression';
+    if (!item.sourceKind) item.sourceKind = 'builtin_db';
+    if (!item.sourceLabel) {
+      item.sourceLabel = showName + ' · 학습용 큐레이션 표현';
+    }
+    var koTerm576 = String(item.front || (item.ko && (item.ko.keyPhrase || item.ko.term)) || '').replace(/\([^)]*\)/g, '').trim();
+    if (!item.sourceUrl && koTerm576) {
+      item.sourceUrl = 'https://ko.dict.naver.com/#/search?query=' + encodeURIComponent(koTerm576);
+    }
+    if (!item.dictUrls) {
+      var du = {};
+      if (koTerm576) du.ko = 'https://ko.dict.naver.com/#/search?query=' + encodeURIComponent(koTerm576);
+      var enT = item.en && (item.en.term || item.en.expr || '');
+      if (enT) du.en = 'https://dictionary.cambridge.org/dictionary/english/' + encodeURIComponent(String(enT).trim());
+      var zhT = item.zh && (item.zh.term || item.zh.expr || '');
+      if (zhT) du.zh = 'https://www.mdbg.net/chinese/dictionary?page=worddict&wdrst=0&wdqb=' + encodeURIComponent(String(zhT).trim());
+      var jaT = item.ja && (item.ja.term || item.ja.expr || '');
+      if (jaT) du.ja = 'https://jisho.org/search/' + encodeURIComponent(String(jaT).trim());
+      var esT = item.es && (item.es.term || item.es.expr || '');
+      if (esT) du.es = 'https://www.spanishdict.com/translate/' + encodeURIComponent(String(esT).trim());
+      item.dictUrls = du;
+    }
+  }
+  window.PKOS_KO_PROVENANCE_575_ = { ok: true, count: window.PKOS_KO_PODCASTS_514_.length };
+})();

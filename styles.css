@@ -18057,3 +18057,241 @@ html[data-theme="espresso-dark"] .pkos552-exko-box {
 html[data-theme="espresso-dark"] .pkos552-ant-line {
   color: #e6d5c3;
 }
+
+
+/* ===== Phase 5.53: In-App History Nav, Real Summary Box & Provenance Badges ===== */
+.nav-hist-553 {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.nav-hist-btn-553 {
+  appearance: none;
+  border: 1px solid #d1c7b8;
+  background: #ffffff;
+  color: #2c241b;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 6px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+}
+.nav-hist-btn-553:hover:not(:disabled) {
+  background: #f5efe6;
+  border-color: #8b6f4e;
+}
+.nav-hist-btn-553:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+html[data-theme="espresso-dark"] .nav-hist-btn-553 {
+  background: #2b231d;
+  border-color: #5b4b3e;
+  color: #f4ece3;
+}
+html[data-theme="espresso-dark"] .nav-hist-btn-553:hover:not(:disabled) {
+  background: #3a2f27;
+  border-color: #c8a27a;
+}
+@media (max-width: 640px) {
+  .nav-hist-btn-553 {
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+}
+
+.core-summary-150-372 .sum553-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.sum553-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #e6f6ec;
+  color: #0b5d34;
+  border: 1px solid #8fd3ad;
+}
+.core-summary-150-372.is-limited-553 {
+  background: #f8f5ef;
+  border-left-color: #7a6a58;
+  color: #3d332a;
+}
+.sum553-limited-note {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #4a3f35;
+}
+html[data-theme="espresso-dark"] .core-summary-150-372 {
+  background: #1d2b24;
+  border-left-color: #34d399;
+  color: #ecf7f0;
+}
+html[data-theme="espresso-dark"] .sum553-pill {
+  background: #143626;
+  color: #a7f3d0;
+  border-color: #2f7d58;
+}
+html[data-theme="espresso-dark"] .core-summary-150-372.is-limited-553 {
+  background: #2b2520;
+  border-left-color: #b7a38e;
+  color: #efe7de;
+}
+html[data-theme="espresso-dark"] .sum553-limited-note {
+  color: #e4d8ca;
+}
+
+.url-kind-badge-375.is-gnews {
+  background: #eef2f6;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+html[data-theme="espresso-dark"] .url-kind-badge-375.is-gnews {
+  background: #252c36;
+  color: #e2e8f0;
+  border-color: #475569;
+}
+
+
+/* ===== Phase 5.54: Title Origin Chip & Book List Guard ===== */
+.title-orig-chip-554 {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #f1ede6;
+  color: #4b4035;
+  border: 1px solid #d5cbc0;
+  vertical-align: middle;
+}
+html[data-theme="espresso-dark"] .title-orig-chip-554 {
+  background: #332a22;
+  color: #e8ddd1;
+  border-color: #635345;
+}
+
+
+/* ===== Phase 5.55: Scroll Stability & Sticky-Header Anchor Clearance ===== */
+html, body {
+  overflow-anchor: auto;
+}
+[id^="target-"], .subcard[id], main section[id] {
+  scroll-margin-top: 88px;
+}
+.site-header {
+  z-index: 60;
+}
+#navGroupPills418 .nav-dropdown-panel {
+  z-index: 120;
+}
+
+
+/* ===== Phase 5.58: WCAG AAA Badge Palette, Zero-Clip Career Prompts & Linter ===== */
+.pkos551-badge-live-new {
+  background: #e6f4ea !important;
+  color: #135d33 !important;
+  border: 1px solid #8ccca4 !important;
+}
+.pkos551-badge-cycle-new {
+  background: #e8eefc !important;
+  color: #14327a !important;
+  border: 1px solid #a9bff4 !important;
+}
+.pkos551-badge-srs-review {
+  background: #fff4e0 !important;
+  color: #7a4100 !important;
+  border: 1px solid #f2c97d !important;
+}
+.pkos551-badge-prior-repeat {
+  background: #f3e8ff !important;
+  color: #4c1d95 !important;
+  border: 1px solid #cbb2f5 !important;
+}
+html[data-theme="espresso-dark"] .pkos551-badge-live-new {
+  background: #143828 !important;
+  color: #a7f3d0 !important;
+  border: 1px solid #2f855a !important;
+}
+html[data-theme="espresso-dark"] .pkos551-badge-cycle-new {
+  background: #1a2c54 !important;
+  color: #bfdbfe !important;
+  border: 1px solid #4f7bd9 !important;
+}
+html[data-theme="espresso-dark"] .pkos551-badge-srs-review {
+  background: #3d2809 !important;
+  color: #fde68a !important;
+  border: 1px solid #b47412 !important;
+}
+html[data-theme="espresso-dark"] .pkos551-badge-prior-repeat {
+  background: #2f1a4d !important;
+  color: #e9d5ff !important;
+  border: 1px solid #7c4fd1 !important;
+}
+
+/* Fix horizontal clipping on dark/light career prompt boxes (image_219308.png) */
+.td-code-block,
+pre.career-prompt-pre,
+textarea.career-prompt-box,
+#careerPromptOutput,
+#careerPromptBox,
+[data-tools-body="careerPrompt"] {
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
+  overflow-x: hidden !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  line-height: 1.62 !important;
+}
+
+.cl-lint-558 {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #d7cec2;
+  background: #faf7f2;
+  color: #2b241d;
+}
+html[data-theme="espresso-dark"] .cl-lint-558 {
+  border-color: #55473b;
+  background: #241e19;
+  color: #f3ece4;
+}
+.cl-lint-558 .cl-lint-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.cl-lint-558 .cl-lint-ok {
+  color: #135d33;
+  font-weight: 700;
+  font-size: 12.5px;
+}
+html[data-theme="espresso-dark"] .cl-lint-558 .cl-lint-ok {
+  color: #86efac;
+}
+.cl-lint-558 .cl-lint-warn {
+  color: #9a3412;
+  font-weight: 700;
+  font-size: 12.5px;
+}
+html[data-theme="espresso-dark"] .cl-lint-558 .cl-lint-warn {
+  color: #fdba74;
+}

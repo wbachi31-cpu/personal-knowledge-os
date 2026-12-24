@@ -1323,7 +1323,7 @@ if (typeof window !== 'undefined') {
       <section class="subcard stack-sm" id="dailyGrammarSection418" style="margin-top:8px;">
         <div class="row-between" style="flex-wrap:wrap;gap:6px;">
           <div class="row-wrap" style="gap:6px;">
-            <span class="badge badge-dark">Phase 5.48 · 신규</span>
+            <span class="badge badge-dark">Phase 5.60 · 신규</span>
             <strong style="font-size:14.5px;color:var(--text-ink);">오늘의 기사 기초 문법 (${esc(d)} · 영·일·중·불·러 5개국어)</strong>
           </div>
           <span class="meta">그날 기사를 소재로 하루 1포인트 핵심 문법</span>
@@ -5957,11 +5957,18 @@ if (typeof window !== 'undefined') {
       });
     }
 
-    // 2. Real related articles from the 268-article archive (shared company OR >=2 shared keywords)
+    // 2. Real related articles (Phase 5.53: strict self-exclusion by ID, codeId & normalized title + KST date)
     const related = [];
+    const seenRelTitles = new Set();
+    const selfNormTitle = (typeof normTitle553_ === 'function') ? normTitle553_(art.title) : String(art.title || '').trim().toLowerCase();
+    const selfCode = String(art.codeId || '').trim();
     const compSet = new Set(companies);
     for (const cand of all) {
       if (!cand || cand.id === art.id) continue;
+      if (selfCode && cand.codeId && String(cand.codeId).trim() === selfCode) continue;
+      const candNorm = (typeof normTitle553_ === 'function') ? normTitle553_(cand.title) : String(cand.title || '').trim().toLowerCase();
+      if (selfNormTitle && candNorm && candNorm === selfNormTitle) continue;
+      if (candNorm && seenRelTitles.has(candNorm)) continue;
       const sharedComps = (cand.companies || []).filter(c => compSet.has(c));
       const candTokens = extractCoreTokens376(cand);
       const sharedKws = candTokens.filter(t => tokenSet.has(t.toLowerCase()));
@@ -5971,11 +5978,12 @@ if (typeof window !== 'undefined') {
       const overlapParts = [];
       if (sharedComps.length) overlapParts.push(...sharedComps.slice(0, 2));
       if (sharedKws.length) overlapParts.push(...sharedKws.slice(0, 2));
+      if (candNorm) seenRelTitles.add(candNorm);
       related.push({
         id: cand.id,
         codeId: cand.codeId || '',
         title: cand.title || '',
-        date: cand.archiveDate || '',
+        date: (typeof formatKstDate553_ === 'function') ? formatKstDate553_(cand.archiveDate || cand.date || '') : (cand.archiveDate || ''),
         score,
         overlap: Array.from(new Set(overlapParts)).join(', ')
       });
@@ -6056,12 +6064,14 @@ if (typeof window !== 'undefined') {
         }
         if (p.star) a.star = p.star;
       }
-      // Ensure every article has an explicit urlKind and starBasis
-      if (!a.urlKind) {
+      // Ensure every article has an explicit, honest urlKind (Phase 5.53: never label Google News RSS as direct)
+      {
         const u = String(a.url || '');
         if (/news\.google\.com\/rss/i.test(u)) a.urlKind = 'google_news';
-        else if (/^https?:\/\//i.test(u) && !/search\.naver\.com|google\.com\/search/i.test(u)) a.urlKind = 'direct';
-        else a.urlKind = 'google_news';
+        else if (!a.urlKind) {
+          if (/^https?:\/\//i.test(u) && !/search\.naver\.com|google\.com\/search/i.test(u)) a.urlKind = 'direct';
+          else a.urlKind = 'google_news';
+        }
       }
       if (!a.starBasis) {
         a.starBasis = (a.urlKind === 'direct' || a.urlKind === 'alternative') ? 'gmail_and_web' : 'gmail_rss_summary';
@@ -6080,10 +6090,14 @@ if (typeof window !== 'undefined') {
   }
 
   function renderUrlKindBadge375(a) {
+    const u = String((a && a.url) || '');
+    if (/news\.google\.com\/rss/i.test(u)) {
+      return '<span class="url-kind-badge-375 is-gnews">Google News 경유</span>';
+    }
     const k = a && a.urlKind;
     if (k === 'direct') return '<span class="url-kind-badge-375 is-direct">원문 직접 연결</span>';
     if (k === 'alternative') return '<span class="url-kind-badge-375 is-alt">동일 이슈 대체 기사</span>';
-    return '<span class="url-kind-badge-375 is-rss">Gmail RSS 링크</span>';
+    return '<span class="url-kind-badge-375 is-gnews">Google News 경유</span>';
   }
 
   function getDcFallbackPalette375(cat, codeId) {
@@ -6099,22 +6113,28 @@ if (typeof window !== 'undefined') {
   }
 
   function renderNewsThumb375(a) {
-    const imgUrl = (a && (a.imageUrl || a.ogImage || a.og_image) || '').trim();
-    const hasHttp = /^https?:\/\//i.test(imgUrl);
+    const rawImg = (a && (a.imageUrl || a.ogImage || a.og_image) || '').trim();
+    const pair = (typeof getTopicThumbPair554_ === 'function')
+      ? getTopicThumbPair554_(a)
+      : { primary: rawImg, backup: rawImg, source: 'Unsplash' };
+    const useOwn = /^https?:\/\//i.test(rawImg) && !/출처 미기재|placeholder/i.test(rawImg);
+    const imgUrl = useOwn ? rawImg : pair.primary;
+    const backupUrl = (pair.backup && pair.backup !== imgUrl) ? pair.backup : pair.primary;
     const titleTxt = String((a && a.title) || '뉴스레터 기사');
-    const srcLabel = (a && (a.imageSourceLabel || a.sourceDisplay || a.source)) || '시각 이미지';
-    const svgFb = `<div class="dc-media-fallback" style="width:100%;height:100%;padding:0;background:transparent;${hasHttp ? 'display:none;' : 'display:block;'}">${renderTextFreeSvgFallback376(a)}</div>`;
-    const imgHtml = hasHttp
-      ? `<img class="news-thumb-img-375 pkos-zoomable" role="button" tabindex="0" loading="lazy" referrerpolicy="no-referrer"
+    let srcLabel = useOwn
+      ? ((a && (a.imageSourceLabel || a.sourceDisplay || a.source)) || '')
+      : 'Unsplash';
+    if (!srcLabel || /출처 미기재|시각 이미지|에디토리얼 카드/i.test(srcLabel)) srcLabel = 'Unsplash';
+    const onerrJs = `if(!this.dataset.fb554){this.dataset.fb554='1';this.src='${backupUrl.replace(/'/g, '')}';var sl=this.closest('.news-thumb-col-375')?.querySelector('.news-thumb-source-375');if(sl)sl.textContent='Source: Unsplash';}else{this.style.opacity='0.9';}`;
+    const imgHtml = `<img class="news-thumb-img-375 pkos-zoomable" role="button" tabindex="0" loading="lazy" decoding="async" referrerpolicy="no-referrer"
           src="${esc(imgUrl)}" alt="${esc(titleTxt)}"
           data-lightbox-src="${esc(imgUrl)}"
           data-lightbox-title="${esc(titleTxt)}"
           data-lightbox-desc="${esc((a.coreSummary150 || a.essenceSummary || '') + ' · Source: ' + srcLabel)}"
           data-lightbox-url="${esc(a.url || '')}"
-          onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='block';" />`
-      : '';
+          onerror="${onerrJs}" />`;
     return `<div class="news-thumb-col-375">
-      <div class="news-thumb-frame-375">${imgHtml}${svgFb}</div>
+      <div class="news-thumb-frame-375">${imgHtml}</div>
       <div class="news-thumb-source-375" title="Source: ${esc(srcLabel)}">Source: ${esc(srcLabel)}</div>
     </div>`;
   }
@@ -6420,7 +6440,7 @@ if (typeof window !== 'undefined') {
             <section class="subcard stack-sm"><h2 class="h3">육하원칙 (5W1H)</h2><div class="p" style="font-size:13px;">${a.w5h1 ? `<div><strong>누가:</strong> ${esc(getI18nW5H1_428(a, 'who', a.w5h1.who || '—'))}</div><div><strong>언제:</strong> ${esc(getI18nW5H1_428(a, 'when', a.w5h1.when || a.date || '—'))}</div><div><strong>어디서:</strong> ${esc(getI18nW5H1_428(a, 'where', a.w5h1.where || '—'))}</div><div><strong>무엇을:</strong> ${esc(getI18nW5H1_428(a, 'what', a.w5h1.what || a.title || '—'))}</div><div><strong>왜:</strong> ${esc(getI18nW5H1_428(a, 'why', a.w5h1.why || '—'))}</div><div><strong>어떻게:</strong> ${esc(getI18nW5H1_428(a, 'how', a.w5h1.how || '—'))}</div>` : `<div><strong>일시:</strong> ${esc(a.date || '—')}</div><div><strong>출처:</strong> ${esc(a.source || '—')}</div><div><strong>핵심:</strong> ${esc(getI18nText428(a, 'summary', a.summary || a.title || '—'))}</div><div class="meta">상세 육하원칙은 원문 기사에서 확인하세요.</div>`}</div></section>
             <section class="subcard stack-sm"><h2 class="h3">STAR 분석</h2>${a.star && a.star.applicable ? `<div class="p" style="font-size:13px;"><div><strong>S:</strong> ${esc(getI18nStar428(a, 'S', a.star.S))}</div><div><strong>T:</strong> ${esc(getI18nStar428(a, 'T', a.star.T))}</div><div><strong>A:</strong> ${esc(getI18nStar428(a, 'A', a.star.A))}</div><div><strong>R:</strong> ${esc(getI18nStar428(a, 'R', a.star.R))}</div></div>` : `<p class="p" style="font-size:13px;">${esc((a.star&&a.star.note)||'재해석 필요')}</p>`}</section>
           </div>
-          <section class="subcard stack-sm"><h2 class="h3">핵심 요약 (${getI18nText428(a, 'summary', a.coreSummary150 || a.essenceSummary || '').length}자)</h2><p class="p" style="font-size:13px;">${esc(getI18nText428(a, 'summary', a.coreSummary150 || a.essenceSummary || ''))}</p>${renderStarBox372(a)}</section>
+          <section class="subcard stack-sm">${(typeof renderCoreSummaryBox553_ === 'function') ? renderCoreSummaryBox553_(a, getI18nText428(a, 'summary', a.coreSummary150 || a.essenceSummary || '')) : `<h2 class="h3">핵심 요약</h2><p class="p" style="font-size:13px;">${esc(getI18nText428(a, 'summary', a.coreSummary150 || a.essenceSummary || ''))}</p>`}${renderStarBox372(a)}</section>
           <section class="subcard stack-sm"><h2 class="h3">나에게 중요한 이유 &amp; 반론</h2><p class="p">${esc(myWhy)}</p><p class="meta"><strong>반론:</strong> ${esc(a.counterargument || '원문 및 추가 자료를 통한 다각도 검증 권장')}</p></section>
         ` : `<section class="subcard"><p class="p"><strong>중요한 이유:</strong> ${esc(myWhy)}</p></section>`}
       </article>
@@ -12705,7 +12725,7 @@ if (typeof window !== 'undefined') {
         </div>
         <p class="p" style="font-size:13.5px;margin:4px 0 0;" data-lens-question="1"><strong>렌즈 질문 (${esc(getTabCategoryMeta389(r.activeTab).label)}):</strong> ${esc(buildContextualLensQuestion395(r.book, r.angle, r.activeTab))}</p>
         <p class="meta" style="margin:2px 0 0;color:var(--text-ink);" data-lens-action="1"><strong>실전 적용 (${esc(getTabCategoryMeta389(r.activeTab).label)} · ${modeLabel}):</strong> ${esc(modeTip)}</p>
-        <p class="lens-footnote-397" data-lens-footnote="1"><strong>※ 쉬운 풀이 · ${esc(r.angle.label)}:</strong> ${esc(getLensEasyGlossary397(r.book, r.angle, r.angleIdx))}</p>
+        ${(() => { const _fg = String(getLensEasyGlossary397(r.book, r.angle, r.angleIdx) || '').trim(); return _fg ? `<p class="lens-footnote-397" data-lens-footnote="1"><strong>※ 쉬운 풀이 · ${esc(r.angle.label)}:</strong> ${esc(_fg)}</p>` : ''; })()}
       </aside>`;
   }
 
@@ -12889,7 +12909,7 @@ if (typeof window !== 'undefined') {
     const activeTab = state.bookGuideTab388 === 'blog' ? 'blog' : 'brunch';
     const draftText = buildReviewDraftText388(book, activeTab);
     const angleRows = (book.angles || []).map((a, i) =>
-      `<li><strong>${i+1}. ${esc(a.label)}</strong> — ${esc(a.question)}</li>`
+      `<li><strong>${esc(String(a.label || '').replace(/^\d+\.\s*/, ''))}</strong> — ${esc(a.question)}</li>`
     ).join('');
     return `<div class="bt-guide-panel-388" data-bt-guide-panel="${esc(book.id)}">
       <div class="bt-guide-section-388">
@@ -13064,7 +13084,7 @@ if (typeof window !== 'undefined') {
             const blogHref = safeExternalUrl388(t.blogUrl);
             const isGuideOpen = state.openBookGuideId388 === b.id;
             const angleList = (b.angles || []).map((a, i) =>
-              `<li><strong>${i+1}. ${esc(a.label)}</strong> — <span class="meta">${esc(a.frame)}</span></li>`
+              `<li><strong>${esc(String(a.label || '').replace(/^\d+\.\s*/, ''))}</strong> — <span class="meta">${esc(a.frame)}</span></li>`
             ).join('');
             const _bc399 = BOOK_COVERS_399[String(b.num)] || null;
             const _bcHtml399 = _bc399
@@ -13460,7 +13480,7 @@ if (typeof window !== 'undefined') {
             </div>
           </div>
 
-            <div class="lens-card-footnote-397"><strong>※ 쉬운 풀이:</strong> ${esc(getLensEasyGlossary397(b, (b.angles && b.angles[0]), 0))}</div>
+            ${(() => { const _fg2 = String(getLensEasyGlossary397(b, (b.angles && b.angles[0]), 0) || '').trim(); return _fg2 ? `<div class="lens-card-footnote-397"><strong>※ 쉬운 풀이:</strong> ${esc(_fg2)}</div>` : ''; })()}
           </article>`; }).join('')}
       </div>
     </section>`;
@@ -16816,6 +16836,10 @@ if (typeof window !== 'undefined') {
 
   function renderLinkStatusBadge(art) {
     const st = classifyLinkStatus(art);
+    const u = String((art && art.url) || '');
+    if (st.key === 'rss_redirect' && /news\.google\.com\/rss/i.test(u)) {
+      return `<span class="link-status-badge ${st.cls}" title="마지막 점검: ${esc(st.checked)} (원문 자동 추적 대기)">점검일 · ${esc(st.checked)}</span>`;
+    }
     return `<span class="link-status-badge ${st.cls}" title="마지막 점검: ${esc(st.checked)} (Apps Script 자동 점검 지원)">${esc(st.label)} · ${esc(st.checked)}</span>`;
   }
 
@@ -18435,15 +18459,20 @@ if (typeof window !== 'undefined') {
 
   function renderRichArticleRow(a) {
     const isDom = a.region === 'domestic';
-    const urlLabel = a.urlKind === 'direct'
-      ? '원문 바로가기 ↗'
-      : (a.urlKind === 'alternative' ? '동일 이슈 기사 보기 ↗' : 'Gmail RSS 열기 ↗');
-    const _dispTitle428 = getI18nText428(a, 'title', a.title);
+    const _isGNews553 = /news\.google\.com\/rss/i.test(String(a.url || ''));
+    const urlLabel = _isGNews553
+      ? 'Google News 열기 ↗'
+      : (a.urlKind === 'direct' ? '원문 바로가기 ↗' : (a.urlKind === 'alternative' ? '동일 이슈 기사 보기 ↗' : 'Google News 열기 ↗'));
+    const _tObj554 = (typeof getArticleDisplayTitle554_ === 'function')
+      ? getArticleDisplayTitle554_(a)
+      : { text: getI18nText428(a, 'title', a.title), origKo: false };
+    const _dispTitle428 = _tObj554.text;
+    const _origChip554 = _tObj554.origKo ? ' <span class="title-orig-chip-554">원문: KO</span>' : '';
     const core150 = getI18nText428(a, 'summary', a.coreSummary150 || a.essenceSummary || a.title);
     const hasUrl = !!(a.url && /^https?:\/\//i.test(a.url));
-    const titleHtml = hasUrl
+    const titleHtml = (hasUrl
       ? `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" class="art-title-link-372">${esc(_dispTitle428)} <span class="art-title-ext-372" aria-hidden="true">↗</span></a>`
-      : esc(_dispTitle428);
+      : esc(_dispTitle428)) + _origChip554;
     const nar = getI18nText428(a, 'analysis', a.narrativeSummary || core150);
     return `<article data-art-date="${esc(a.archiveDate || '')}" class="subcard stack-sm" id="target-${esc(a.id)}">
       <div class="news-card-layout-375">
@@ -18461,10 +18490,7 @@ if (typeof window !== 'undefined') {
             <span class="meta mono">${esc(a.codeId || '')}</span>
           </div>
           <h3 class="h3">${titleHtml}</h3>
-          <div class="core-summary-150-372">
-            <strong class="nar-label">핵심 요약 (${core150.length}자)</strong>
-            <div>${esc(core150)}</div>
-          </div>
+          ${(typeof renderCoreSummaryBox553_ === 'function') ? renderCoreSummaryBox553_(a, core150) : `<div class="core-summary-150-372"><strong class="nar-label">핵심 요약 (${core150.length}자)</strong><div>${esc(core150)}</div></div>`}
         </div>
       </div>
       ${renderStarBox372(a)}
@@ -18882,7 +18908,14 @@ function viewCrossIndustry() {
       '1. 위 **6대 공식 근거**(특히 최근 **신년사 키워드, 인사·조직개편 이유 및 신임·이동 임원의 출신 배경, ESG·사업 리스크**)와 내 보유 경험을 교차 분석해, 지금 바로 연결되는 **현재 직무 3~5개**를 추천하고 연결 근거를 설명해 주세요.',
       '2. AI·데이터·오프라인 경험화·규제/ESG 흐름 속에서 앞으로 비중이 커지거나 새로 생겨날 **미래·융합 직무 2~3개**를 제안해 주세요.',
       '3. 각 직무별로 **당장 부족한 역량 1~2개**, **4~8주 안에 만들 수 있는 작은 포트폴리오/실습 결과물**, 그리고 **공개 자료 확인 필요([UNCERTAIN]) 항목을 스스로 보강하는 조사 방법**을 제시해 주세요.',
-      '4. 면접에서 "공백기 동안 무엇을 준비했고 왜 우리 회사의 지금 방향과 맞는가?"라는 질문에 과장 없이 설득력 있게 답하는 1분 답변 구조를 제안해 주세요.'
+      '4. 면접에서 "공백기 동안 무엇을 준비했고 왜 우리 회사의 지금 방향과 맞는가?"라는 질문에 과장 없이 설득력 있게 답하는 1분 답변 구조를 제안해 주세요.',
+      '',
+      '## 4. 공식 자료 확인 & 작성 원칙 (필수)',
+      '- 공식 DB 교차 확인: DART 전자공시시스템, 기업 IR·사업보고서·ESG 보고서, 한국은행 ECOS, 통계청 KOSIS, KRX, 산업통상자원부·KOTRA·대한상공회의소, 금융감독원, SEC EDGAR',
+      '- 지원동기(두괄식 택1): A안(직무포부/핵심 역량→왜 이 회사→왜 나) 또는 B안(회사 선택 기준→왜 이 회사→왜 나)',
+      '- 입사 후 포부: 직무적 목표 → 실행 계획 → 왜 내가 적합한가 (평가 축: 역량·경험·성과기여)',
+      '- 절대 금지: 수동태(~되어지다, ~발휘가 될 것입니다, ~에 의해), 무의미한 부사/형용사(깊이·아낌없이·단순히·뜨거운·세심하게·중대한), 상투적 클리셰(000에서 ~~를 발휘한 경험을 통해...)',
+      '- 최종 점검 3질문: 1) 그들이 듣고 싶은 이야기를 하는가? 2) 한 눈에 역량이 보이는가? 3) 나의 이야기를 하고 있는가?'
     ].join('\n');
   }
 
@@ -20014,19 +20047,10 @@ function viewCrossIndustry() {
 
     if (tabId === 'careerPrompt') {
       title = `채용·방향성 프롬프트 (${info.meta.badge})`;
-      const promptText = [
-        `[기준 기간: ${info.meta.badge} / ${info.meta.scopeDesc}]`,
-        `나는 호텔·관광·패션·럭셔리·데이터 기반 전략 직무를 준비하는 실무형 분석가다.`,
-        `아래 ${info.meta.lens}의 핵심 기사를 근거로:`,
-        `- 상위 관심 축: ${catSummary}`,
-        `- 주목 기업/키워드: ${compSummary}`,
-        `- 근거 기사: ${topTitles}`,
-        `1) 이 시그널이 채용 공고·직무 역량 요구에 미치는 영향 3가지`,
-        `2) 면접/자소서에서 수치와 연결해 말할 수 있는 30초 답변 초안`,
-        `3) 오늘 당장 포트폴리오에 보완할 검증 질문 2개를 작성해 줘.`
-      ].join('\n');
-      bodyHtml = `<pre class="td-code-block" data-tools-body="careerPrompt">${esc(promptText)}</pre>`;
-      rationale = `${info.meta.scopeDesc} 기준으로 비중이 가장 높은 ${catSummary} 흐름과 실제 핵심 헤드라인을 프롬프트 지시문에 직접 반영했습니다.`;
+      const promptText = buildDailyCareerPrompt558_(info);
+      bodyHtml = `<pre class="td-code-block career-prompt-pre" data-tools-body="careerPrompt">${esc(promptText)}</pre>
+        ${renderCoverLetterLinter558_()}`;
+      rationale = `${info.meta.scopeDesc} 실제 기사(${info.total}건)와 전 산업 14개 섹터 순환, 공식 공시·통계 DB(DART·ECOS·KOSIS·KRX·SEC EDGAR), 그리고 자소서 작성 금지어·구조 규칙을 통합했습니다.`;
     } else if (tabId === 'contextGen') {
       title = `AI 컨텍스트 JSON 요약 (${info.meta.badge})`;
       const ctxObj = {
@@ -20099,7 +20123,7 @@ function viewCrossIndustry() {
     return `<section class="card tools-dynamic-card" id="toolsDynamicBlock" data-tools-tab="${esc(tabId)}" data-tools-mode="${esc(info.mode)}" data-tools-date="${esc(info.selDate)}" aria-label="${esc(title)}">
       <div class="row-between" style="flex-wrap:wrap;gap:8px;align-items:center;">
         <div>
-          <span class="badge badge-green">기간 연동 동적 생성 · Phase 3.51</span>
+          <span class="badge badge-green">기간 연동 동적 생성 · Phase 5.60</span>
           <h2 class="h2" style="margin-top:4px;">${esc(title)}</h2>
           <p class="meta">${esc(info.meta.scopeDesc)} · ${esc(info.meta.lens)}</p>
         </div>
@@ -20482,7 +20506,7 @@ function viewCrossIndustry() {
         ? `<div class="read-progress-wrap" aria-label="심층 읽기 진행률"><span class="meta" style="font-weight:700;">읽기 진행률</span><div class="read-progress-bar"><div class="read-progress-fill" id="readProgressFill"></div></div><span class="meta" id="readProgressPct">0%</span></div>
            <section class="card stack-sm" style="margin-top:12px;">
              <div class="row-between"><span class="badge badge-blue">심층 18항목 · 전 기사 기본</span><a href="${esc(da.url)}" target="_blank" rel="noopener" class="btn btn-sm btn-primary">${da.urlKind === 'direct' ? '원문 바로가기 ↗' : '출처 검색 보기 ↗'}</a></div>
-             <div class="core-summary-150-372"><strong class="nar-label">핵심 요약 (${(da.coreSummary150||da.essenceSummary||'').length}자)</strong><div>${esc(da.coreSummary150 || da.essenceSummary || '')}</div></div>${renderStarBox372(da)}
+             ${(typeof renderCoreSummaryBox553_ === 'function') ? renderCoreSummaryBox553_(da, da.coreSummary150 || da.essenceSummary || '') : `<div class="core-summary-150-372"><strong class="nar-label">핵심 요약 (${(da.coreSummary150||da.essenceSummary||'').length}자)</strong><div>${esc(da.coreSummary150 || da.essenceSummary || '')}</div></div>`}${renderStarBox372(da)}
              ${renderFootnotesForText(da.title + ' ' + da.narrativeSummary)}
            </section>`
         : '';
@@ -25138,30 +25162,30 @@ function viewCrossIndustry() {
     window.__PKOS_FF_DATE_448__ = selDate || (window.getKstToday481_ ? window.getKstToday481_() : new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10));
     const activeIsland = (function () { try { return localStorage.getItem(FF_ISLAND_KEY_448) || '전체'; } catch (e) { return '전체'; } })();
     const on = isDeTranslateOn448_();
-    const due = getFfDueCount448_();
     const memNotes = readJsonLs448_(FF_MEM_KEY_448, {});
     const srs = readJsonLs448_(FF_SRS_KEY_448, {});
-    const mp = FF_MINIMAL_PAIRS_448[_ffMpIdx % FF_MINIMAL_PAIRS_448.length];
+    if (window.__PKOS_FF_MP_DATE_557__ !== selDate) {
+      window.__PKOS_FF_MP_DATE_557__ = selDate;
+      _ffMpIdx = 0;
+    }
+    const mp = getFfActiveMp557_(selDate, _ffMpIdx);
     const _ffSrc468 = (window.__PKOS_GET_FF_CARDS_468__ ? window.__PKOS_GET_FF_CARDS_468__(selDate) : ((window.__PKOS_FF_CARDS_BY_DATE_456__ && window.__PKOS_FF_CARDS_BY_DATE_456__[selDate]) || FF_CARDS_448));
     const cards = _ffSrc468.filter(function (c) { return activeIsland === '전체' || c.island === activeIsland; });
+    const _cnt557 = getFfModeCounts557_(cards, srs, selDate);
 
-    const dgSrc448 = window.__PKOS_DAILY_GRAMMAR_448__ || (typeof DAILY_GRAMMAR_418 === 'object' ? DAILY_GRAMMAR_418 : {});
-    const dgList = (dgSrc448 && dgSrc448[selDate])
-      ? dgSrc448[selDate]
-      : ((dgSrc448 && dgSrc448['2026-12-22']) || []);
-    const enG = dgList.find(function (x) { return x.lang === 'en'; }) || dgList[0];
-    const gWords = enG ? String(enG.example || '').split(/\s+/) : [];
-    const clozeWord = gWords.length > 3 ? gWords[2].replace(/[^A-Za-z-]/g, '') : (gWords[0] || 'key');
-    const clozePrompt = enG ? String(enG.example || '').replace(clozeWord, '____') : 'As AI grows, ____ matters more.';
+    const _cz557 = getFfDailyCloze557_(selDate);
+    const clozeWord = _cz557.ans;
+    const clozePrompt = _cz557.q;
+    const clozeHint = _cz557.hint;
 
     return `<section class="card stack ff-hub-448" id="fluentForeverHub448">
       <div class="row-between" style="flex-wrap:wrap;gap:8px;">
         <div>
-          <span class="badge badge-mint">Phase 4.84 · Fluent Forever</span>
+          <span class="badge badge-mint">Phase 5.60 · Fluent Forever</span>
           <h2 class="h2" style="margin-top:6px;">소리 → 탈번역 이미지 → 빈칸 문법 → SRS & 66일 습관</h2>
         </div>
         <div class="row-wrap" style="gap:6px;">
-          <span class="badge badge-amber" id="ffDueBadge448">오늘 복습 ${due}장</span>
+          <span class="badge badge-amber" id="ffDueBadge448">예습 ${_cnt557.preview}장 · 복습 ${_cnt557.review}장</span>
           <button type="button" class="btn btn-sm ${on ? 'btn-primary' : ''}" data-ff-dt-toggle="1" aria-pressed="${on ? 'true' : 'false'}">${on ? '탈번역 집중 모드: ON (한국어 뜻 숨김)' : '탈번역 집중 모드: OFF (뜻 함께 보기)'}</button>
         </div>
       </div>
@@ -25188,7 +25212,7 @@ function viewCrossIndustry() {
             <input type="text" class="input" id="ffClozeInput448" placeholder="빈칸 단어 입력" style="max-width:190px;min-width:0;" />
             <button type="button" class="btn btn-primary btn-sm" id="ffClozeCheckBtn448" data-ff-answer="${esc(clozeWord)}">정답 확인</button>
           </div>
-          <div class="meta" id="ffClozeResult448">${enG ? esc((enG.rules && enG.rules[0]) || '') : ''}</div>
+          <div class="meta" id="ffClozeResult448">${esc(clozeHint)}</div>
         </div>
       </div>
 
@@ -25206,7 +25230,7 @@ function viewCrossIndustry() {
           const rec = srs[c.id];
           const _cls552 = (window.PKOS_STUDY_MODE_551 && typeof window.PKOS_STUDY_MODE_551.classify === 'function')
             ? window.PKOS_STUDY_MODE_551.classify('ff:' + c.term, (window.__PKOS_SELECTED_DATE_456__ || ''), { isLive: Boolean(c.isLive), pubDate: c.createdDate || '', srsInterval: rec && rec.interval ? rec.interval + 'd' : '' })
-            : { label: rec && rec.interval ? ('복습 · SRS (D+' + rec.interval + ')') : '예습 · 상시 풀 (첫 차례)', cls: rec && rec.interval ? 'pkos551-badge-srs-review' : 'pkos551-badge-cycle-new', reason: '' };
+            : { label: rec && rec.interval ? ('복습 · D+' + rec.interval + ')') : '첫 학습 · 기본 DB', cls: rec && rec.interval ? 'pkos551-badge-srs-review' : 'pkos551-badge-cycle-new', reason: '' };
           const dueTxt = _cls552.label;
           return `<article class="subcard ff-card-448" data-ff-card="${esc(c.id)}">
             <div class="ff-img-wrap-448">
@@ -25266,7 +25290,8 @@ function viewCrossIndustry() {
         return;
       }
       if (t.closest('#ffMpPlayBtn448')) {
-        const mp = FF_MINIMAL_PAIRS_448[_ffMpIdx % FF_MINIMAL_PAIRS_448.length];
+        const _curD557 = window.__PKOS_FF_DATE_448__ || (window.getKstToday481_ ? window.getKstToday481_() : new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10));
+        const mp = getFfActiveMp557_(_curD557, _ffMpIdx);
         _ffMpTarget = Math.random() < 0.5 ? 'a' : 'b';
         const ok = speakFf448_(_ffMpTarget === 'a' ? mp.a : mp.b, mp.lang);
         const r = document.getElementById('ffMpResult448');
@@ -25274,13 +25299,15 @@ function viewCrossIndustry() {
         return;
       }
       if (t.closest('#ffMpNextBtn448')) {
-        _ffMpIdx = (_ffMpIdx + 1) % FF_MINIMAL_PAIRS_448.length;
+        const _mpLen557 = (typeof MINIMAL_PAIRS_475 !== 'undefined' && Array.isArray(MINIMAL_PAIRS_475.en) && MINIMAL_PAIRS_475.en.length) ? MINIMAL_PAIRS_475.en.length : FF_MINIMAL_PAIRS_448.length;
+        _ffMpIdx = (_ffMpIdx + 1) % _mpLen557;
         const _h448 = document.getElementById('fluentForeverHub448'); if (_h448) _h448.outerHTML = window.PKOS_RENDER_FF_HUB_448__(window.__PKOS_FF_DATE_448__ || (window.getKstToday481_ ? window.getKstToday481_() : new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10)));
         return;
       }
       const mpGuess = t.closest('[data-ff-mp-guess]');
       if (mpGuess) {
-        const mp = FF_MINIMAL_PAIRS_448[_ffMpIdx % FF_MINIMAL_PAIRS_448.length];
+        const _curD557 = window.__PKOS_FF_DATE_448__ || (window.getKstToday481_ ? window.getKstToday481_() : new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10));
+        const mp = getFfActiveMp557_(_curD557, _ffMpIdx);
         const g = mpGuess.getAttribute('data-ff-mp-guess');
         const r = document.getElementById('ffMpResult448');
         const hit = g === _ffMpTarget;
@@ -25305,7 +25332,12 @@ function viewCrossIndustry() {
         const lbl = document.querySelector('[data-ff-due-lbl="' + cid + '"]');
         if (lbl) lbl.textContent = rec.interval + '일 후';
         const badge = document.getElementById('ffDueBadge448');
-        if (badge) badge.textContent = '오늘 복습 ' + getFfDueCount448_() + '장';
+        if (badge) {
+          const _d557 = window.__PKOS_FF_DATE_448__ || (window.getKstToday481_ ? window.getKstToday481_() : new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10));
+          const _src557 = (window.__PKOS_GET_FF_CARDS_468__ ? window.__PKOS_GET_FF_CARDS_468__(_d557) : FF_CARDS_448) || [];
+          const _c557 = getFfModeCounts557_(_src557, readJsonLs448_(FF_SRS_KEY_448, {}), _d557);
+          badge.textContent = '예습 ' + _c557.preview + '장 · 복습 ' + _c557.review + '장';
+        }
         return;
       }
       if (t.closest('#ffCorrectBtn448')) {
@@ -29811,7 +29843,7 @@ function viewCrossIndustry() {
       _patKeys551.push(_pk);
       const _st = (typeof pkosClassify551_ === 'function')
         ? pkosClassify551_(_pk, selDate, {})
-        : { bucket: 'preview', kind: 'cycle-new', cls: 'pkos551-badge-cycle-new', label: '예습 · 상시 풀 (첫 차례)', reason: String(selDate).slice(5).replace('-', '/') + ' 순환 배정' };
+        : { bucket: 'preview', kind: 'cycle-new', cls: 'pkos551-badge-cycle-new', label: '첫 학습 · 기본 DB', reason: String(selDate).slice(5).replace('-', '/') + ' 순환 배정' };
       if (_st.kind === 'srs-review') _pSrs551++;
       else if (_st.kind === 'prior-repeat') _pRep551++;
       else _pPre551++;
@@ -33123,7 +33155,7 @@ function viewCrossIndustry() {
         bucket: 'review',
         kind: 'srs-review',
         cls: 'pkos551-badge-srs-review',
-        label: '복습 · SRS (D+' + iv + ')',
+        label: '복습 · D+' + iv + ')',
         reason: pkosMmDd551_(saved) + ' 학습 → D+' + iv + ' 복습 예정'
       };
     }
@@ -33134,7 +33166,7 @@ function viewCrossIndustry() {
         bucket: 'preview',
         kind: 'live-new',
         cls: 'pkos551-badge-live-new',
-        label: '예습 · 신규 (라이브)',
+        label: '신규 · 최신 기사',
         reason: pkosMmDd551_(o.pubDate) + ' 신규 수집'
       };
     }
@@ -33148,7 +33180,7 @@ function viewCrossIndustry() {
         bucket: 'review',
         kind: 'prior-repeat',
         cls: 'pkos551-badge-prior-repeat',
-        label: '재등장 · 이전 노출 ' + pkosMmDd551_(prev),
+        label: '재학습 · ' + pkosMmDd551_(prev),
         reason: '이전 순환 노출 · SRS 미등록'
       };
     }
@@ -33158,7 +33190,7 @@ function viewCrossIndustry() {
       bucket: 'preview',
       kind: 'cycle-new',
       cls: 'pkos551-badge-cycle-new',
-      label: '예습 · 상시 풀 (첫 차례)',
+      label: '첫 학습 · 기본 DB',
       reason: pkosMmDd551_(vd) + ' 순환 배정'
     };
   }
@@ -33389,9 +33421,9 @@ function viewCrossIndustry() {
           <span class="o475-progress">${doneCount} / ${cards.length}</span>
         </div>
       </div>
-      <div class="o475-panel"><h3 class="o475-panel-title">${esc475_(ui.mpTitle)} <span class="pkos551-badge-cycle-new pkos551-inline-chip">예습 · 상시 풀 (${esc475_(selDate.slice(5).replace("-","/"))} 순환 배정)</span></h3><div class="o475-mp-grid">${mpHtml}</div></div>
-      <div class="o475-panel"><h3 class="o475-panel-title">${esc475_(ui.clozeTitle)} <span class="pkos551-badge-cycle-new pkos551-inline-chip">예습 · 상시 풀 (${esc475_(selDate.slice(5).replace("-","/"))} 순환 배정)</span></h3>${clozeHtml}</div>
-      <div class="o475-panel"><h3 class="o475-panel-title">${esc475_(ui.patTitle)} <span class="pkos551-badge-cycle-new pkos551-inline-chip">예습 · 상시 풀 (${esc475_(selDate.slice(5).replace("-","/"))} 순환 배정)</span></h3><div class="o475-pat-grid">${patHtml}</div></div>
+      <div class="o475-panel"><h3 class="o475-panel-title">${esc475_(ui.mpTitle)} <span class="pkos551-badge-cycle-new pkos551-inline-chip">첫 학습 · 기본 DB (${esc475_(selDate.slice(5).replace("-","/"))} 순환 배정)</span></h3><div class="o475-mp-grid">${mpHtml}</div></div>
+      <div class="o475-panel"><h3 class="o475-panel-title">${esc475_(ui.clozeTitle)} <span class="pkos551-badge-cycle-new pkos551-inline-chip">첫 학습 · 기본 DB (${esc475_(selDate.slice(5).replace("-","/"))} 순환 배정)</span></h3>${clozeHtml}</div>
+      <div class="o475-panel"><h3 class="o475-panel-title">${esc475_(ui.patTitle)} <span class="pkos551-badge-cycle-new pkos551-inline-chip">첫 학습 · 기본 DB (${esc475_(selDate.slice(5).replace("-","/"))} 순환 배정)</span></h3><div class="o475-pat-grid">${patHtml}</div></div>
       <div class="o475-panel">
         <div class="pkos551-panel-head">
           <h3 class="o475-panel-title">${esc475_(ui.deckTitle)}</h3>
@@ -35584,7 +35616,7 @@ window.PKOS484_OPEN_APIS = {
       <div class="pkos529-sticky-deck-hdr">
       <div class="pkos485-head">
         <div>
-          <div class="pkos485-kicker">Phase 5.48 · Fluent Forever 반반복 스케줄러 · 연속일 #1 중복 0건</div>
+          <div class="pkos485-kicker">Phase 5.60 · Fluent Forever 반반복 스케줄러 · 연속일 #1 중복 0건</div>
           <strong class="pkos485-title">${esc485_(titlePrefix)} · <span class="pkos485-date-label">${dateStr}</span></strong>
           <div class="pkos485-sub">${filterSummary544} · <span class="pkos488-split-badge" data-ff-split="${meta488.newCount}/${meta488.reviewCount}/${meta488.previewCount}">신규 ${meta488.newCount} · 복습 ${meta488.reviewCount} · 예습 ${meta488.previewCount}${meta488.liveCount ? (' · 라이브 ' + meta488.liveCount) : ''}</span></div>
         </div>
@@ -37364,7 +37396,7 @@ window.PKOS484_OPEN_APIS = {
 (function initPhase530_() {
   if (window.__PKOS_530_INIT__) return;
   window.__PKOS_530_INIT__ = true;
-  window.PKOS_VERSION = '5.48';
+  window.PKOS_VERSION = '5.60';
   if (window.PKOS) window.PKOS.version = '5.41';
   window.__PKOS_USER_MANUAL_DATE_530__ = false;
 
@@ -37659,7 +37691,7 @@ window.PKOS484_OPEN_APIS = {
 (function initPhase535_() {
   if (window.__PKOS_535_INIT__) return;
   window.__PKOS_535_INIT__ = true;
-  window.PKOS_VERSION = '5.48';
+  window.PKOS_VERSION = '5.60';
 
   // --- 1. Dynamic Top-10 Industry Index for 2026-12-23 & 2026-12-24+ ---
   const INDUSTRY_DEFS_535_ = [
@@ -38028,7 +38060,7 @@ window.PKOS484_OPEN_APIS = {
 (function initPhase537_() {
   if (window.__PKOS_537_INIT__) return;
   window.__PKOS_537_INIT__ = true;
-  window.PKOS_VERSION = '5.48';
+  window.PKOS_VERSION = '5.60';
 
   // Enforce overflow-anchor: none on root & interactive containers so layout changes never trigger scroll anchoring jumps
   document.documentElement.style.overflowAnchor = 'none';
@@ -38080,7 +38112,7 @@ window.PKOS484_OPEN_APIS = {
 (function initPhase538UnifiedHub_() {
   if (window.__PKOS_PHASE_538_INIT__) return;
   window.__PKOS_PHASE_538_INIT__ = true;
-  window.PKOS_VERSION = '5.48';
+  window.PKOS_VERSION = '5.60';
 
   function esc538_(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -38507,14 +38539,14 @@ window.PKOS484_OPEN_APIS = {
       const walker = document.createTreeWalker(rail, NodeFilter.SHOW_TEXT, null);
       let node;
       while ((node = walker.nextNode())) {
-        if (/Phase 5\.4[0-9]/.test(node.nodeValue)) {
-          node.nodeValue = node.nodeValue.replace(/Phase 5\.(?:4[0-9]|5[01])/g, 'Phase 5.52');
+        if (/Phase 5\.(?:4[0-9]|5[0-9])/.test(node.nodeValue)) {
+          node.nodeValue = node.nodeValue.replace(/Phase 5\.(?:4[0-9]|5[0-9])/g, 'Phase 5.60');
         const _rc551 = document.getElementById('leftStudyCoachRail');
         if (_rc551 && !_rc551.querySelector('#pkos551RailLegend')) {
           const _lg = document.createElement('div');
           _lg.id = 'pkos551RailLegend';
           _lg.className = 'pkos551-rail-legend';
-          _lg.textContent = '배지 구분: 예습(신규·순환 첫 차례) / 복습(SRS D+N) / 재등장(이전 노출·미등록)';
+          _lg.textContent = '배지 구분: 첫 학습 · 기본 DB / 신규 · 최신 기사 / 복습 · D+N / 재학습 · MM/DD';
           _rc551.appendChild(_lg);
         }
         }
@@ -38610,7 +38642,7 @@ window.PKOS484_OPEN_APIS = {
       : `<div style="font-size:12.5px;opacity:.85;margin-top:6px;">${esc545(modeNote || '정적/오프라인 모드입니다. Google Drive DROP_FOLDER_ID에 .txt/.srt/.vtt 원문 파일을 올리면 다음 2시간 트리거에서 4개 섹션(맥락 · 구어표현 · 품사단어 · OPIc질문)이 자동 추출됩니다.')}</div>`;
 
     box.innerHTML = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-      <strong style="font-size:14px;">Phase 5.48 · 4섹션 팟캐스트 → OPIc 자동 추출 DB</strong>
+      <strong style="font-size:14px;">Phase 5.60 · 4섹션 팟캐스트 → OPIc 자동 추출 DB</strong>
       <span class="pkos544-seen-badge is-seen">정직한 출처 표기 · 허위 대본 0건</span>
     </div>${body}`;
   }
@@ -38990,7 +39022,7 @@ window.PKOS_PODCAST_LINEUP_548 = [
     let node;
     while ((node = walker.nextNode())) {
       if (node.nodeValue && /Phase 5\.4[0-9]/.test(node.nodeValue)) {
-        node.nodeValue = node.nodeValue.replace(/Phase 5\.(?:4[0-9]|5[01])/g, 'Phase 5.52');
+        node.nodeValue = node.nodeValue.replace(/Phase 5\.(?:4[0-9]|5[0-9])/g, 'Phase 5.60');
       }
     }
   }
@@ -39058,3 +39090,757 @@ window.PKOS_PODCAST_LINEUP_548 = [
   setTimeout(() => { syncRailVersion549_(); }, 1800);
   window.PKOS_ROUTINE_549 = { get: getRoutineState549_, mark: markStep549_, render: renderRoutineBar549_, polish: applyHeadingPolish549_ };
 })();
+
+
+// =========================================================================
+// Phase 5.53: Real Summary Honesty, KST Date, Norm Title & In-App History
+// =========================================================================
+function normTitle553_(raw) {
+  let s = String(raw || '').trim();
+  // Strip leading [Source] tag and trailing " - Source" publisher suffix
+  s = s.replace(/^\[[^\]]{1,40}\]\s*/, '');
+  s = s.replace(/\s+-\s+[^-]{1,40}$/, '');
+  return s.toLowerCase().replace(/[^가-힣a-z0-9]/g, '');
+}
+
+function formatKstDate553_(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const isoM = s.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?Z$/i);
+  if (isoM) {
+    const dt = new Date(s);
+    if (!isNaN(dt.getTime())) {
+      const kst = new Date(dt.getTime() + 9 * 60 * 60 * 1000);
+      const y = kst.getUTCFullYear();
+      const m = String(kst.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(kst.getUTCDate()).padStart(2, '0');
+      return y + '-' + m + '-' + d;
+    }
+  }
+  const ymd = s.match(/(\d{4}-\d{2}-\d{2})/);
+  return ymd ? ymd[1] : s;
+}
+
+function isGoogleNewsUrl553_(url) {
+  return /news\.google\.com\/rss/i.test(String(url || ''));
+}
+
+function isHeadlineEcho553_(art, text) {
+  const t = String(text || '').trim();
+  if (!t) return true;
+  if (art && art.summaryStatus === 'ACCESS_LIMITED') return true;
+  const nt = normTitle553_(t);
+  const na = normTitle553_(art && art.title);
+  if (na && nt && (nt === na || (t.length < 110 && nt.indexOf(na) !== -1 && nt.length <= na.length + 18))) {
+    return true;
+  }
+  return false;
+}
+
+function renderCoreSummaryBox553_(a, rawText) {
+  const txt = String(rawText || '').trim();
+  const isLimited = (a && a.summaryStatus === 'ACCESS_LIMITED') || isHeadlineEcho553_(a, txt);
+  const escapeFn = (typeof esc === 'function') ? esc : (v) => String(v || '').replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
+  if (isLimited) {
+    const isGNews = isGoogleNewsUrl553_(a && a.url);
+    const note = (a && a.summaryStatus === 'ACCESS_LIMITED')
+      ? '원문 본문 접근 제한 (제목·요약 확인만 가능)'
+      : (isGNews ? '원문 본문 접근 제한 (Google News 경유 · 제목 확인만 가능)' : '원문 본문 기반 요약 생성 대기 중 (제목만 제공됨)');
+    return `<div class="core-summary-150-372 is-limited-553">
+      <div class="sum553-head"><strong class="nar-label">핵심 요약</strong></div>
+      <div class="sum553-limited-note">${escapeFn(note)}</div>
+    </div>`;
+  }
+  const verified = (a && a.summaryStatus === 'VERIFIED_BODY') || txt.length >= 200;
+  const pill = verified ? '<span class="sum553-pill">원문 본문 기반</span>' : '';
+  return `<div class="core-summary-150-372">
+    <div class="sum553-head"><strong class="nar-label">핵심 요약 (${txt.length}자)</strong>${pill}</div>
+    <div>${escapeFn(txt)}</div>
+  </div>`;
+}
+
+// Non-blocking fetch of verified >=200-char summaries from Apps Script
+function applyEnrichedSummariesItems555_(items) {
+  if (!Array.isArray(items) || !items.length) return false;
+  const byCode = {};
+  items.forEach(it => { if (it && it.codeId) byCode[it.codeId] = it; });
+  let changed = false;
+  if (typeof data !== 'undefined' && Array.isArray(data.articles)) {
+    const titleCache = (() => { try { return JSON.parse(localStorage.getItem('pkos_title_cache_554') || '{}'); } catch (_e) { return {}; } })();
+    let titleCacheDirty = false;
+    data.articles.forEach(a => {
+      const hit = byCode[a.codeId];
+      if (!hit) return;
+      if (hit.summaryStatus && a.summaryStatus !== hit.summaryStatus) { a.summaryStatus = hit.summaryStatus; changed = true; }
+      if (hit.summaryKo && hit.summaryKo.length >= 180 && a.coreSummary150 !== hit.summaryKo) {
+        a.coreSummary150 = hit.summaryKo;
+        a.essenceSummary = hit.summaryKo;
+        changed = true;
+      }
+      ['en', 'zh', 'ja', 'es'].forEach(lg => {
+        const cap = lg.charAt(0).toUpperCase() + lg.slice(1);
+        const val = String(hit['title' + cap] || '').trim();
+        if (val) {
+          a.i18n = a.i18n || {};
+          a.i18n[lg] = a.i18n[lg] || {};
+          if (a.i18n[lg].title !== val) { a.i18n[lg].title = val; changed = true; }
+          if (titleCache[a.codeId + '|' + lg] !== val) { titleCache[a.codeId + '|' + lg] = val; titleCacheDirty = true; }
+        }
+      });
+      if (hit.resolvedUrl && /^https?:\/\//i.test(hit.resolvedUrl) && !isGoogleNewsUrl553_(hit.resolvedUrl) && a.url !== hit.resolvedUrl) {
+        a.url = hit.resolvedUrl;
+        a.urlKind = 'direct';
+        changed = true;
+      }
+    });
+    if (titleCacheDirty) {
+      try { localStorage.setItem('pkos_title_cache_554', JSON.stringify(titleCache)); } catch (_ce) {}
+    }
+  }
+  return changed;
+}
+
+function fetchEnrichedSummaries553_() {
+  try {
+    // Hydrate cached enriched summaries immediately (offline-safe, zero network)
+    try {
+      const cached = JSON.parse(localStorage.getItem('pkos_enriched_sum_cache_555') || 'null');
+      if (Array.isArray(cached) && cached.length) {
+        if (applyEnrichedSummariesItems555_(cached) && typeof render === 'function') render();
+      }
+    } catch (_hc) {}
+
+    // Resolve GAS Web App URL consistently via resolveWebAppUrl_() when available
+    const url = String(
+      (typeof resolveWebAppUrl_ === 'function' ? resolveWebAppUrl_() : '') ||
+      (window.PKOS_CONFIG && (window.PKOS_CONFIG.gasWebAppUrl || window.PKOS_CONFIG.appsScriptUrl)) ||
+      (typeof CONFIG !== 'undefined' && (CONFIG.WEB_APP_URL || CONFIG.GAS_WEB_APP_URL)) ||
+      ''
+    ).trim();
+    if (!url || !/^https?:\/\//i.test(url)) return;
+    const sep = url.indexOf('?') === -1 ? '?' : '&';
+    const ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_ae) {} }, 8000) : null;
+    fetch(url + sep + 'action=enrichedSummaries553&limit=200', { method: 'GET', mode: 'cors', signal: ctrl ? ctrl.signal : undefined })
+      .then(r => r.ok ? r.json() : null)
+      .then(json => {
+        if (timer) clearTimeout(timer);
+        if (!json || !json.ok || !Array.isArray(json.items) || !json.items.length) return;
+        try { localStorage.setItem('pkos_enriched_sum_cache_555', JSON.stringify(json.items)); } catch (_se) {}
+        if (applyEnrichedSummariesItems555_(json.items) && typeof render === 'function') render();
+      })
+      .catch(() => { if (timer) clearTimeout(timer); });
+  } catch (_e) {}
+}
+
+// In-App Back / Forward Navigation Stack (Zero Reload · Audio Uninterrupted)
+window.PKOS_NAV_HISTORY_553 = (function () {
+  const MAX_DEPTH = 60;
+  let stack = [];
+  let idx = -1;
+  let restoring = false;
+
+  function snapKey(s) {
+    return [s.tab || '', s.date || '', s.category || '', s.lang || '', s.detailId || ''].join('|');
+  }
+
+  function capture(override) {
+    const st = (typeof state !== 'undefined' && state) ? state : {};
+    const entry = {
+      tab: String((override && override.tab !== undefined) ? override.tab : (st.activeTab || 'home')),
+      date: String((override && override.date !== undefined) ? override.date : (st.selectedDate || '')),
+      category: String((override && override.category !== undefined) ? override.category : (st.selectedCategory || st.newsCategory || '')),
+      lang: String((override && override.lang !== undefined) ? override.lang : (st.uiLang || st.activeLang || (typeof document !== 'undefined' && document.documentElement.getAttribute('data-lang')) || 'ko')),
+      detailId: String((override && override.detailId !== undefined) ? override.detailId : (st.selectedArticleId || '')),
+      scrollY: (typeof window !== 'undefined') ? (window.scrollY || window.pageYOffset || 0) : 0,
+      ts: Date.now()
+    };
+    entry.key = snapKey(entry);
+    return entry;
+  }
+
+  function updateButtons() {
+    if (typeof document === 'undefined') return;
+    const bBtn = document.getElementById('pkosNavBack553');
+    const fBtn = document.getElementById('pkosNavFwd553');
+    if (bBtn) bBtn.disabled = !(idx > 0);
+    if (fBtn) fBtn.disabled = !(idx >= 0 && idx < stack.length - 1);
+  }
+
+  function push(override, skipBrowserPush) {
+    if (restoring) return false;
+    const entry = capture(override);
+    if (idx >= 0 && stack[idx] && stack[idx].key === entry.key) {
+      stack[idx].scrollY = entry.scrollY;
+      updateButtons();
+      return false;
+    }
+    if (idx >= 0 && stack[idx]) {
+      stack[idx].scrollY = (typeof window !== 'undefined') ? (window.scrollY || window.pageYOffset || stack[idx].scrollY) : stack[idx].scrollY;
+    }
+    if (idx < stack.length - 1) {
+      stack = stack.slice(0, idx + 1);
+    }
+    stack.push(entry);
+    if (stack.length > MAX_DEPTH) {
+      stack.shift();
+    } else {
+      idx++;
+    }
+    updateButtons();
+    if (!skipBrowserPush && typeof history !== 'undefined' && history.pushState) {
+      try {
+        history.pushState({ pkosNav553: idx }, '', location.href);
+      } catch (_he) {}
+    }
+    return true;
+  }
+
+  function applyEntry(entry) {
+    if (!entry) return;
+    restoring = true;
+    try {
+      if (typeof state !== 'undefined' && state) {
+        if (entry.tab) state.activeTab = entry.tab;
+        if (entry.date) state.selectedDate = entry.date;
+        if ('selectedCategory' in state && entry.category !== undefined) state.selectedCategory = entry.category;
+        if ('newsCategory' in state && entry.category !== undefined) state.newsCategory = entry.category;
+        if (entry.detailId) state.selectedArticleId = entry.detailId;
+        if (entry.lang && 'uiLang' in state) state.uiLang = entry.lang;
+      }
+      if (typeof saveState === 'function') saveState();
+      if (typeof render === 'function') render();
+      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        requestAnimationFrame(() => {
+          try { window.scrollTo({ top: entry.scrollY || 0, behavior: 'auto' }); } catch (_se) { window.scrollTo(0, entry.scrollY || 0); }
+        });
+      }
+    } finally {
+      restoring = false;
+      updateButtons();
+    }
+  }
+
+  function back() {
+    if (idx <= 0) return null;
+    if (stack[idx] && typeof window !== 'undefined') stack[idx].scrollY = window.scrollY || window.pageYOffset || 0;
+    idx--;
+    const entry = stack[idx];
+    applyEntry(entry);
+    return entry;
+  }
+
+  function forward() {
+    if (idx >= stack.length - 1) return null;
+    if (stack[idx] && typeof window !== 'undefined') stack[idx].scrollY = window.scrollY || window.pageYOffset || 0;
+    idx++;
+    const entry = stack[idx];
+    applyEntry(entry);
+    return entry;
+  }
+
+  function getStatus() {
+    return { index: idx, length: stack.length, canBack: idx > 0, canForward: idx < stack.length - 1, current: stack[idx] || null };
+  }
+
+  function reset() {
+    stack = [];
+    idx = -1;
+    updateButtons();
+  }
+
+  function init() {
+    if (typeof document === 'undefined') return;
+    if (stack.length === 0) push(null, true);
+    const bBtn = document.getElementById('pkosNavBack553');
+    const fBtn = document.getElementById('pkosNavFwd553');
+    if (bBtn && !bBtn.dataset.bound553) {
+      bBtn.dataset.bound553 = '1';
+      bBtn.addEventListener('click', (e) => { e.preventDefault(); back(); });
+    }
+    if (fBtn && !fBtn.dataset.bound553) {
+      fBtn.dataset.bound553 = '1';
+      fBtn.addEventListener('click', (e) => { e.preventDefault(); forward(); });
+    }
+    if (!window._pkosNav553Keys) {
+      window._pkosNav553Keys = true;
+      document.addEventListener('keydown', (e) => {
+        if (!e.altKey || e.ctrlKey || e.metaKey) return;
+        const tgt = e.target;
+        if (tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.tagName === 'SELECT' || tgt.isContentEditable)) return;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); back(); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); forward(); }
+      });
+      // Record state transitions safely on user clicks without page reload
+      document.addEventListener('click', (e) => {
+        const el = e.target && e.target.closest && e.target.closest('[data-nav], [data-open-detail], [data-date], [data-lang], [data-cat], [data-dir-cat-filter]');
+        if (!el) return;
+        setTimeout(() => push(null, false), 0);
+      });
+      // Safe popstate integration (keeps audio playing, never reloads)
+      window.addEventListener('popstate', (ev) => {
+        if (ev.state && typeof ev.state.pkosNav553 === 'number') {
+          const targetIdx = ev.state.pkosNav553;
+          if (targetIdx >= 0 && targetIdx < stack.length && targetIdx !== idx) {
+            idx = targetIdx;
+            applyEntry(stack[idx]);
+          }
+        }
+      });
+    }
+    updateButtons();
+  }
+
+  return { init, push, back, forward, getStatus, reset, MAX_DEPTH };
+})();
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  const _boot553 = () => {
+    try { window.PKOS_NAV_HISTORY_553.init(); } catch (_e) {}
+    try { fetchEnrichedSummaries553_(); } catch (_e) {}
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _boot553);
+  else setTimeout(_boot553, 80);
+}
+
+
+// =========================================================================
+// Phase 5.54: Topic Unsplash Pool, Title i18n & OPIc 4개국어 Tab Switch Fix
+// =========================================================================
+const PKOS_TOPIC_UNSPLASH_554_ = {
+  finance: [
+    'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1579532537598-459ecdaf39cc?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=640&q=80'
+  ],
+  macro: [
+    'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=640&q=80'
+  ],
+  ai: [
+    'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=640&q=80'
+  ],
+  retail: [
+    'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=640&q=80'
+  ],
+  bio: [
+    'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=640&q=80'
+  ],
+  energy: [
+    'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1466611653911-95081537e5b7?auto=format&fit=crop&w=640&q=80'
+  ],
+  auto: [
+    'https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=640&q=80'
+  ],
+  policy: [
+    'https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=640&q=80'
+  ],
+  culture: [
+    'https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=640&q=80'
+  ],
+  logistics: [
+    'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=640&q=80'
+  ],
+  space: [
+    'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1454789548928-9efd52dc4031?auto=format&fit=crop&w=640&q=80'
+  ],
+  general: [
+    'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1495020689067-958852a7765e?auto=format&fit=crop&w=640&q=80',
+    'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=640&q=80'
+  ]
+};
+
+function classifyTopicPool554_(art) {
+  const hay = [art && art.category, art && art.title, art && art.coreSummary150].join(' ');
+  if (/(증시|주가|코스피|나스닥|환율|금리|주식|채권|금융|은행|보험|VC|PE|투자)/i.test(hay)) return 'finance';
+  if (/(거시|소비심리|물가|GDP|경제|통화정책|수출|무역|재정|인플레)/i.test(hay)) return 'macro';
+  if (/(AI|반도체|클라우드|LLM|GPU|로봇|소프트웨어|사이버|보안|데이터센터|칩)/i.test(hay)) return 'ai';
+  if (/(백화점|마트|이커머스|편의점|소비|리테일|패션|뷰티|럭셔리|식품|외식)/i.test(hay)) return 'retail';
+  if (/(바이오|제약|헬스케어|임상|병원|의료|신약|백신)/i.test(hay)) return 'bio';
+  if (/(에너지|배터리|태양광|풍력|원전|탄소|기후|친환경|수소)/i.test(hay)) return 'energy';
+  if (/(자동차|자율주행|전기차|모빌리티|현대차|테슬라|UAM|항공)/i.test(hay)) return 'auto';
+  if (/(우주|위성|과학|물리|양자|천문)/i.test(hay)) return 'space';
+  if (/(물류|조선|해운|건설|부동산|프롭테크|공급망)/i.test(hay)) return 'logistics';
+  if (/(규제|정책|정부|법안|관세|외교|지정학|국회|선거)/i.test(hay)) return 'policy';
+  if (/(영화|음악|콘텐츠|게임|엔터|미디어|스포츠|문화|웹툰)/i.test(hay)) return 'culture';
+  return 'general';
+}
+
+function getTopicThumbPair554_(art) {
+  const bucket = classifyTopicPool554_(art);
+  const pool = PKOS_TOPIC_UNSPLASH_554_[bucket] || PKOS_TOPIC_UNSPLASH_554_.general;
+  const seed = String((art && (art.codeId || art.id || art.title)) || 'pkos');
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  const idx = h % pool.length;
+  const nextIdx = (idx + 1) % pool.length;
+  return { primary: pool[idx], backup: pool[nextIdx], bucket: bucket, source: 'Unsplash' };
+}
+
+function getArticleDisplayTitle554_(art, explicitLang) {
+  const rawKo = String((art && art.title) || '');
+  const lang = String(explicitLang || (typeof getActiveUiLang428 === 'function' ? getActiveUiLang428() : 'ko')).toLowerCase();
+  if (!art || lang === 'ko' || lang === 'kr') return { text: rawKo, origKo: false };
+  // Tier 1: art.i18n[lang].title
+  if (art.i18n && art.i18n[lang] && art.i18n[lang].title && String(art.i18n[lang].title).trim()) {
+    return { text: String(art.i18n[lang].title).trim(), origKo: false };
+  }
+  // Tier 2: direct fields (title_en / titleEn / zh-pinyin -> zh fallback)
+  const keys = lang === 'zh-pinyin'
+    ? ['title_zh_pinyin', 'titleZhPinyin', 'title_zh', 'titleZh']
+    : ['title_' + lang, 'title' + lang.charAt(0).toUpperCase() + lang.slice(1)];
+  for (const k of keys) {
+    if (art[k] && String(art[k]).trim()) return { text: String(art[k]).trim(), origKo: false };
+  }
+  // Tier 3: localStorage cache (from EnrichedSummaries553/554)
+  try {
+    if (typeof localStorage !== 'undefined' && art.codeId) {
+      const cm = JSON.parse(localStorage.getItem('pkos_title_cache_554') || '{}');
+      const lk = lang === 'zh-pinyin' ? (cm[art.codeId + '|zh-pinyin'] || cm[art.codeId + '|zh']) : cm[art.codeId + '|' + lang];
+      if (lk && String(lk).trim()) return { text: String(lk).trim(), origKo: false };
+    }
+  } catch (_e) {}
+  // Tier 4: honest zh fallback for zh-pinyin i18n
+  if (lang === 'zh-pinyin' && art.i18n && art.i18n.zh && art.i18n.zh.title) {
+    return { text: String(art.i18n.zh.title).trim(), origKo: false };
+  }
+  // Honest offline untranslated fallback
+  return { text: rawKo, origKo: true };
+}
+
+// Phase 5.54 Authoritative OPIc 4개국어 Dropdown & Tab Switch Guarantee
+function forceCloseAllNavDropdowns554_() {
+  if (typeof document === 'undefined') return;
+  document.querySelectorAll('#navGroupPills418 .nav-group-item').forEach(it => {
+    it.classList.remove('is-open');
+    delete it.dataset.pinned476;
+    const gb = it.querySelector('.nav-group-btn');
+    if (gb) gb.setAttribute('aria-expanded', 'false');
+  });
+  document.querySelectorAll('#navGroupPills418 .nav-dropdown-panel').forEach(p => {
+    p.classList.remove('open', 'is-open');
+    p.style.display = 'none';
+    setTimeout(() => { if (!p.closest('.nav-group-item.is-open')) p.style.display = ''; }, 180);
+  });
+}
+
+function forceShowOnlyOpicPanel554_(normTab) {
+  if (typeof document === 'undefined') return;
+  forceCloseAllNavDropdowns554_();
+  const main = document.querySelector('main');
+  if (main) {
+    Array.from(main.children).forEach(ch => {
+      const isOpic = (ch.id === 'opic4Section461' || ch.id === 'opic4LangPanel475');
+      if (isOpic) {
+        ch.hidden = false;
+        ch.style.display = '';
+        ch.classList.remove('pkos-hidden-by-tab-473');
+      } else {
+        ch.hidden = true;
+        ch.style.display = 'none';
+        ch.classList.add('pkos-hidden-by-tab-473');
+      }
+    });
+  }
+  if (typeof window !== 'undefined' && window.PKOS_NAV_HISTORY_553) {
+    window.PKOS_NAV_HISTORY_553.push({ tab: normTab }, false);
+  }
+}
+
+(function wrapOpicTabSwitch554_() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const _orig = window.__PKOS_SET_PRIMARY_TAB_473__;
+  if (typeof _orig === 'function' && !_orig._wrapped554) {
+    const _wrapped = function (tab) {
+      const s = String(tab || '');
+      const isOpic = /^opic(4|_en|_zh|_ja|_es)$/.test(s);
+      forceCloseAllNavDropdowns554_();
+      const res = _orig.call(this, tab);
+      if (isOpic) {
+        forceShowOnlyOpicPanel554_(s === 'opic4' ? 'opic_en' : s);
+      } else {
+        const main = document.querySelector('main');
+        if (main) {
+          Array.from(main.children).forEach(ch => {
+            if (ch.id === 'opic4Section461' || ch.id === 'opic4LangPanel475') {
+              ch.hidden = true;
+              ch.style.display = 'none';
+              ch.classList.add('pkos-hidden-by-tab-473');
+            } else if (ch.classList.contains('pkos-hidden-by-tab-473')) {
+              ch.classList.remove('pkos-hidden-by-tab-473');
+              ch.hidden = false;
+              ch.style.display = '';
+            }
+          });
+        }
+      }
+      return res;
+    };
+    _wrapped._wrapped554 = true;
+    window.__PKOS_SET_PRIMARY_TAB_473__ = _wrapped;
+  }
+})();
+
+// Phase 5.55: Single idempotent Escape + outside-click closer for sticky nav dropdowns
+if (typeof window !== 'undefined' && typeof document !== 'undefined' && !window._pkosDdClose555) {
+  window._pkosDdClose555 = true;
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      forceCloseAllNavDropdowns554_();
+      if (document.body && document.body.style && document.body.style.overflow === 'hidden') {
+        const hasOpenModal = document.querySelector('.modal.is-open, .lightbox.is-open, [role="dialog"]:not([hidden])');
+        if (!hasOpenModal) document.body.style.overflow = '';
+      }
+    }
+  });
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    if (!t.closest('#navGroupPills418')) {
+      if (document.querySelector('#navGroupPills418 .nav-group-item.is-open')) {
+        forceCloseAllNavDropdowns554_();
+      }
+    }
+  });
+}
+
+
+// =========================================================================
+// Phase 5.57: Fluent Forever Warmup -> PKOS_DISJOINT_CYCLE_551 (64 MP / 60 Cloze)
+// =========================================================================
+function epochDay557_(dateStr) {
+  const s = String(dateStr || '').trim();
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return Math.floor(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86400000);
+  return Math.floor(Date.now() / 86400000);
+}
+
+function getFfActiveMp557_(dateStr, stepOffset) {
+  const off = Math.max(0, Number(stepOffset || 0));
+  const pool = (typeof MINIMAL_PAIRS_475 !== 'undefined' && MINIMAL_PAIRS_475 && Array.isArray(MINIMAL_PAIRS_475.en) && MINIMAL_PAIRS_475.en.length)
+    ? MINIMAL_PAIRS_475.en
+    : null;
+  if (pool) {
+    const startIdx = ((epochDay557_(dateStr) * 7) % pool.length + pool.length) % pool.length;
+    const item = pool[(startIdx + off) % pool.length];
+    return {
+      a: String(item[0] || 'ship'),
+      b: String(item[1] || 'sheep'),
+      label: String(item[2] || 'EN'),
+      tip: String(item[2] || '발음 대비를 주의 깊게 듣고 골라 보세요.'),
+      lang: 'en-US'
+    };
+  }
+  if (typeof FF_MINIMAL_PAIRS_448 !== 'undefined' && Array.isArray(FF_MINIMAL_PAIRS_448) && FF_MINIMAL_PAIRS_448.length) {
+    const startIdx = ((epochDay557_(dateStr)) % FF_MINIMAL_PAIRS_448.length + FF_MINIMAL_PAIRS_448.length) % FF_MINIMAL_PAIRS_448.length;
+    return FF_MINIMAL_PAIRS_448[(startIdx + off) % FF_MINIMAL_PAIRS_448.length];
+  }
+  return { a: 'ship', b: 'sheep', label: '짧은 /ɪ/ vs 긴 /iː/', tip: '모음 길이를 구분해 보세요.', lang: 'en-US' };
+}
+
+function getFfDailyCloze557_(dateStr) {
+  const pool = (typeof CLOZE_475 !== 'undefined' && CLOZE_475 && Array.isArray(CLOZE_475.en) && CLOZE_475.en.length)
+    ? CLOZE_475.en
+    : null;
+  if (pool) {
+    const idx = ((epochDay557_(dateStr) * 11) % pool.length + pool.length) % pool.length;
+    const item = pool[idx];
+    return {
+      q: String(item.q || '').replace('___', '____'),
+      ans: String(item.ans || 'key'),
+      hint: String(item.hint || ''),
+      opts: Array.isArray(item.opts) ? item.opts : []
+    };
+  }
+  return { q: 'Can I take a rain ____ on dinner tonight?', ans: 'check', hint: '일정을 다음으로 미루는 구어 표현', opts: ['check','time','note','plan'] };
+}
+
+function getFfModeCounts557_(cards, srs, dateStr) {
+  let preview = 0, review = 0;
+  const list = Array.isArray(cards) ? cards : [];
+  for (let i = 0; i < list.length; i++) {
+    const c = list[i];
+    const rec = srs && c && srs[c.id];
+    const hasSrs = Boolean(rec && rec.interval);
+    if (typeof window !== 'undefined' && window.PKOS_STUDY_MODE_551 && typeof window.PKOS_STUDY_MODE_551.classify === 'function') {
+      const cls = window.PKOS_STUDY_MODE_551.classify('ff:' + (c.term || c.id), dateStr, { isLive: Boolean(c.isLive), pubDate: c.createdDate || '', srsInterval: hasSrs ? rec.interval + 'd' : '' });
+      if (cls && cls.bucket === 'review') review++;
+      else preview++;
+    } else if (hasSrs) {
+      review++;
+    } else {
+      preview++;
+    }
+  }
+  return { preview: preview, review: review };
+}
+
+if (typeof window !== 'undefined') {
+  window.PKOS_FF_DAILY_557_ = {
+    epochDay: epochDay557_,
+    getActiveMp: getFfActiveMp557_,
+    getDailyCloze: getFfDailyCloze557_,
+    getModeCounts: getFfModeCounts557_
+  };
+}
+
+
+// =========================================================================
+// Phase 5.58: All-Industry Daily Career Prompt (~1,250자) & Rule Linter
+// =========================================================================
+const PKOS_INDUSTRIES_558_ = [
+  'AI·반도체·클라우드', '백화점·마트·이커머스', '패션·뷰티·럭셔리',
+  '호텔·리조트·관광·항공', '식품·외식·F&B', '금융·증권·보험·VC/PE',
+  '자동차·모빌리티·배터리', '방산·조선·중공업·에너지', 'IT·플랫폼·SW',
+  '바이오·제약·헬스케어', '게임·엔터·IP·콘텐츠', '교육·HR·노동·정책',
+  '건설·부동산·프롭테크', '물류·공급망'
+];
+
+const PKOS_OFFICIAL_DBS_558_ = [
+  'DART 전자공시시스템(dart.fss.or.kr)',
+  '각 기업 IR·사업보고서·지속가능경영(ESG) 보고서',
+  '한국은행 ECOS 경제통계시스템',
+  '통계청 KOSIS 국가통계포털',
+  'KRX 정보데이터시스템(data.krx.co.kr)',
+  '산업통상자원부·KOTRA·대한상공회의소',
+  '금융감독원 및 글로벌 SEC EDGAR'
+];
+
+function buildDailyCareerPrompt558_(info) {
+  const selDate = String((info && info.selDate) || '2026-12-24');
+  const badge = String((info && info.meta && info.meta.badge) || ('일일 분석 · ' + selDate));
+  const scopeDesc = String((info && info.meta && info.meta.scopeDesc) || (selDate + ' 기준'));
+  const topCats = (info && Array.isArray(info.topCats)) ? info.topCats.map(function (x) { return x[0] + '(' + x[1] + '건)'; }).join(' · ') : '전 산업 균형 분석';
+  const topComps = (info && Array.isArray(info.topComps) && info.topComps.length) ? info.topComps.slice(0, 5).join(', ') : '당일 핵심 기업';
+  const topArts = (info && Array.isArray(info.evidenceArts) && info.evidenceArts.length)
+    ? info.evidenceArts.slice(0, 3).map(function (a) { return '「' + a.title + '」(' + a.archiveDate + ')'; }).join(', ')
+    : selDate + ' 주요 뉴스 헤드라인';
+
+  // Rotate 3 focus industries deterministically by date so all 14 sectors cycle evenly
+  const dMatch = selDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const dayNum = dMatch ? Math.floor(Date.UTC(Number(dMatch[1]), Number(dMatch[2]) - 1, Number(dMatch[3])) / 86400000) : 0;
+  const n = PKOS_INDUSTRIES_558_.length;
+  const rotIndustries = [
+    PKOS_INDUSTRIES_558_[((dayNum * 3) % n + n) % n],
+    PKOS_INDUSTRIES_558_[((dayNum * 3 + 1) % n + n) % n],
+    PKOS_INDUSTRIES_558_[((dayNum * 3 + 2) % n + n) % n]
+  ];
+
+  return [
+    '[기준: ' + badge + ' / ' + scopeDesc + ' · Phase 5.60]',
+    '역할: 당신은 특정 업종에 치우치지 않는 전 산업 채용·커리어 전략가다. 아래 당일 기사와 공식 공시·통계 DB를 근거로 사실·해석·추론을 구분해 분석하라.',
+    '',
+    '■ 1. 당일 근거 및 전 산업 순환 초점',
+    '- 오늘의 순환 산업(14개 균형 프레임): ' + rotIndustries.join(' / '),
+    '- 전체 대상 섹터: ' + PKOS_INDUSTRIES_558_.join(', '),
+    '- 당일 비중 상위 축: ' + topCats,
+    '- 주목 기업·키워드: ' + topComps,
+    '- 근거 기사: ' + topArts,
+    '',
+    '■ 2. 공식 자료 교차 검증 (6대 공식 축)',
+    '- 인재상·비전·ESG 보고서·사업보고서·신년사·인사/조직개편 공시를 반드시 확인하라.',
+    '- 참고 DB: ' + PKOS_OFFICIAL_DBS_558_.join(' · '),
+    '',
+    '■ 3. 자기소개서·면접 작성 구조 (평가 축: 역량·경험·성과기여)',
+    '- 지원동기(두괄식 택1):',
+    '  · A안: 직무포부 또는 핵심 역량 → 왜 이 회사인가? → 왜 내가 적합한가?',
+    '  · B안: 회사 선택의 기준 → 왜 이 회사인가? → 왜 내가 적합한가?',
+    '- 입사 후 포부: 직무적 목표 → 목표를 이루기 위한 실행 계획 → 왜 내가 적합한가',
+    '',
+    '■ 4. 절대 금지 문체·표현',
+    '- 수동태 금지(~되어지다, ~발휘가 될 것입니다, ~에 의해 등) → 능동형·행동 중심으로 작성',
+    '- 무의미한 부사·형용사 금지: 깊이, 아낌없이, 단순히, 뜨거운, 세심하게, 중대한',
+    '- 클리셰 금지: "000에서 ~~를 발휘한 경험을 통해 기른 역량은 **직무를 수행하는 데 발휘가 될 것입니다"',
+    '',
+    '■ 5. 출력 요청 (최종 3대 핵심 질문 자가 점검 포함)',
+    '1) 당일 시그널이 위 순환 산업의 채용 공고·직무 역량 요구에 주는 변화 3가지',
+    '2) 지원동기(A/B안 중 1개)와 입사 후 포부 초안 각 1편 (수치·행동·성과 중심)',
+    '3) 오늘 바로 보강할 포트폴리오 검증 질문 2개',
+    '4) 마무리 점검: ① 그들이 듣고 싶은 이야기를 하는가? ② 한 눈에 역량이 보이는가? ③ 나의 이야기를 하고 있는가?'
+  ].join('\n');
+}
+
+const PKOS_FORBIDDEN_WORDS_558_ = ['깊이', '아낌없이', '단순히', '뜨거운', '세심하게', '중대한'];
+
+function checkCoverLetterRules558_(rawText) {
+  const txt = String(rawText || '').trim();
+  const hits = [];
+  if (!txt) return { ok: true, count: 0, hits: [], message: '초안을 붙여 넣으면 금지어·수동태·클리셰를 즉시 점검합니다.' };
+
+  PKOS_FORBIDDEN_WORDS_558_.forEach(function (w) {
+    if (txt.indexOf(w) !== -1) hits.push({ type: '금지어', term: w, advice: '구체적 수치나 행동으로 교체하세요.' });
+  });
+  var passiveChecks = [
+    { re: /되어지/g, label: '~되어지(이중 피동)' },
+    { re: /발휘가\s*될\s*것입니다/g, label: '발휘가 될 것입니다(수동·클리셰)' },
+    { re: /에\s*의해/g, label: '~에 의해(수동태)' }
+  ];
+  passiveChecks.forEach(function (pc) {
+    if (pc.re.test(txt)) hits.push({ type: '수동태', term: pc.label, advice: '능동형 행동 문장으로 바꾸세요.' });
+  });
+  if (/발휘한\s*경험을\s*통해\s*기른\s*역량은/.test(txt)) {
+    hits.push({ type: '클리셰', term: '발휘한 경험을 통해 기른 역량은…', advice: '본인만의 문제·행동·성과로 바로 시작하세요.' });
+  }
+  return {
+    ok: hits.length === 0,
+    count: hits.length,
+    hits: hits,
+    message: hits.length === 0
+      ? '통과! 금지어·수동태·클리셰가 발견되지 않았습니다.'
+      : ('주의 ' + hits.length + '건 발견: ' + hits.map(function (h) { return '[' + h.type + '] ' + h.term; }).join(', '))
+  };
+}
+
+function renderCoverLetterLinter558_() {
+  return '<div class="cl-lint-558" id="clLintBox558">'
+    + '<div class="cl-lint-head"><strong>금지어·수동태 자동 점검 (자소서 초안)</strong>'
+    + '<button type="button" class="btn btn-sm" id="clLintBtn558">점검 실행</button></div>'
+    + '<textarea id="clLintInput558" class="textarea" rows="3" placeholder="자소서 문단을 붙여 넣으면 깊이·아낌없이·단순히·뜨거운·세심하게·중대한, 수동태(~되어지다/~에 의해), 클리셰를 즉시 찾습니다."></textarea>'
+    + '<div id="clLintOut558" class="meta" style="margin-top:6px;">초안을 붙여 넣으면 금지어·수동태·클리셰를 즉시 점검합니다.</div>'
+    + '</div>';
+}
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined' && !window._pkosClLint558) {
+  window._pkosClLint558 = true;
+  document.addEventListener('click', function (e) {
+    if (!e.target || !e.target.closest || !e.target.closest('#clLintBtn558')) return;
+    var inp = document.getElementById('clLintInput558');
+    var out = document.getElementById('clLintOut558');
+    if (!out) return;
+    var res = checkCoverLetterRules558_(inp ? inp.value : '');
+    out.className = res.ok ? 'cl-lint-ok' : 'cl-lint-warn';
+    out.textContent = res.message;
+  });
+}
+
+if (typeof window !== 'undefined') {
+  window.PKOS_CAREER_558_ = {
+    buildPrompt: buildDailyCareerPrompt558_,
+    lintDraft: checkCoverLetterRules558_,
+    industries: PKOS_INDUSTRIES_558_,
+    officialDbs: PKOS_OFFICIAL_DBS_558_
+  };
+}

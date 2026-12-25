@@ -1209,7 +1209,10 @@ function doGet(e) {
       lang: params.lang || 'ko'
     }));
   }
-  if (params.action === 'niklDictLookup') {
+  if (params.action === 'niklStatus') {
+      return ContentService.createTextOutput(JSON.stringify(getNiklStatus623_())).setMimeType(ContentService.MimeType.JSON);
+    }
+    if (params.action === 'niklDictLookup') {
       return ContentService.createTextOutput(JSON.stringify(fetchNiklDictEntry619_(params.word || ''))).setMimeType(ContentService.MimeType.JSON);
     }
     if (params.action === 'niklLiterarySync') {
@@ -11233,7 +11236,7 @@ function collectSystemIssues612_(opts) {
     });
   }
 
-  // 4b. NIKL Open API (Phase 6.19) — alert ONLY on real HTTP 401/403/5xx failures, NOT when key is intentionally unset
+  // 4b. NIKL Open API (Phase 6.23) — alert ONLY on real HTTP 401/403/5xx failures, NOT when key is intentionally unset
   try {
     var _niklErrRaw619 = PropertiesService.getScriptProperties().getProperty('PKOS_NIKL_LAST_ERROR_619_');
     if (_niklErrRaw619) {
@@ -11490,7 +11493,7 @@ function getSafePropKey614_(prefix, rawKey) {
 
 
 /* =========================================================
- * Phase 6.19: Korean Particle Helper & Literary Vocab Harvester
+ * Phase 6.23: Korean Particle Helper & Literary Vocab Harvester
  * ========================================================= */
 function pickJosa617_(word, pair) {
   var s = String(word || '').replace(/["'’”\)\]\}»》\s]+$/g, '');
@@ -11573,7 +11576,7 @@ function harvestKoreanLiteraryVocab617_(opts) {
 
 
 /**
- * Phase 6.19: Verified 1900s Korean Newspaper / Literary Archive Portal Lookup Helper
+ * Phase 6.23: Verified 1900s Korean Newspaper / Literary Archive Portal Lookup Helper
  * Returns honest portal/dictionary links without inventing unverified article URLs.
  */
 function build1900sArchiveLinks618_(word) {
@@ -11581,7 +11584,7 @@ function build1900sArchiveLinks618_(word) {
   var q = encodeURIComponent(w);
   var josa = (typeof pickJosa617_ === 'function') ? pickJosa617_(w, '을/를') : '을';
   return {
-    phase: 'Phase 6.19',
+    phase: 'Phase 6.23',
     word: w,
     josaPreview: w ? (w + josa) : '',
     provenance: '표준국어대사전·아카이브 검색 연동',
@@ -11598,7 +11601,7 @@ function build1900sArchiveLinks618_(word) {
 
 
 /* ═══════════════════════════════════════════════════════════════════════════
- * Phase 6.19: NIKL Open API Integration (표준국어대사전 & 우리말샘)
+ * Phase 6.23: NIKL Open API Integration (표준국어대사전 & 우리말샘)
  * Optional Script Properties ONLY (zero hardcoded secrets, zero client key leak):
  *   - NIKL_STDICT_API_KEY
  *   - NIKL_OPENDICT_API_KEY
@@ -11703,7 +11706,7 @@ function fetchNiklDictEntry619_(word) {
       ];
 
   if (!w) {
-    return { ok: false, status: 'EMPTY_WORD', phase: 'Phase 6.19', links: fallbackLinks };
+    return { ok: false, status: 'EMPTY_WORD', phase: 'Phase 6.23', links: fallbackLinks };
   }
 
   var keys = getNiklKeys619_();
@@ -11711,7 +11714,7 @@ function fetchNiklDictEntry619_(word) {
     return {
       ok: false,
       status: 'API_KEY_NOT_CONFIGURED',
-      phase: 'Phase 6.19',
+      phase: 'Phase 6.23',
       word: w,
       josaPreview: w + josa,
       provenance: '표준국어대사전·아카이브 검색 연동',
@@ -11755,7 +11758,7 @@ function fetchNiklDictEntry619_(word) {
         return {
           ok: true,
           status: 'OK',
-          phase: 'Phase 6.19',
+          phase: 'Phase 6.23',
           word: w,
           josaPreview: w + josa,
           provenance: parsed[0].provenance,
@@ -11772,7 +11775,7 @@ function fetchNiklDictEntry619_(word) {
   return {
     ok: false,
     status: lastStatus,
-    phase: 'Phase 6.19',
+    phase: 'Phase 6.23',
     word: w,
     josaPreview: w + josa,
     provenance: '표준국어대사전·아카이브 검색 연동',
@@ -11793,7 +11796,7 @@ function fetchNiklLiteraryBatch619_(opts) {
       ok: true,
       skipped: true,
       status: 'API_KEY_NOT_CONFIGURED',
-      phase: 'Phase 6.19',
+      phase: 'Phase 6.23',
       added: 0,
       note: 'NIKL_STDICT_API_KEY / NIKL_OPENDICT_API_KEY 미설정 — 오류 없이 건너뜀'
     };
@@ -11840,7 +11843,7 @@ function fetchNiklLiteraryBatch619_(opts) {
   return {
     ok: true,
     status: 'OK',
-    phase: 'Phase 6.19',
+    phase: 'Phase 6.23',
     added: added.length,
     totalCached: Math.min(cache.length, 80),
     entries: added
@@ -11869,4 +11872,76 @@ function setupNiklLiterarySyncTrigger619_() {
     .inTimezone('Asia/Seoul')
     .create();
   return { ok: true, created: true, handler: PKOS_NIKL_HANDLER_619_, schedule: 'Weekly Sun 05:00 KST' };
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * Phase 6.23: NIKL Open API Connectivity Tester, Status Endpoint & Retry
+ * ZERO secrets returned or logged.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+function getNiklStatus623_() {
+  var keys = getNiklKeys619_();
+  var errObj = null;
+  try {
+    var rawErr = PropertiesService.getScriptProperties().getProperty(PKOS_NIKL_ERR_KEY_619_);
+    if (rawErr) errObj = JSON.parse(rawErr);
+  } catch (e) {}
+  return {
+    phase: 'Phase 6.23',
+    configured: !!(keys.stdictKey || keys.opendictKey),
+    stdictConfigured: !!keys.stdictKey,
+    opendictConfigured: !!keys.opendictKey,
+    lastError: errObj ? { source: errObj.source, httpStatus: errObj.httpStatus, at: errObj.at } : null
+  };
+}
+
+function fetchWithRetry623_(url, maxRetries) {
+  var tries = Math.max(1, Number(maxRetries || 2));
+  var lastErr = null;
+  for (var i = 0; i < tries; i++) {
+    try {
+      var res = UrlFetchApp.fetch(url, { method: 'get', muteHttpExceptions: true, followRedirects: true });
+      var code = res.getResponseCode();
+      if (code >= 500 && i < tries - 1) {
+        if (typeof Utilities !== 'undefined' && Utilities.sleep) Utilities.sleep(600 * (i + 1));
+        continue;
+      }
+      return { ok: true, res: res, code: code };
+    } catch (e) {
+      lastErr = e;
+      if (i < tries - 1 && typeof Utilities !== 'undefined' && Utilities.sleep) {
+        Utilities.sleep(600 * (i + 1));
+      }
+    }
+  }
+  return { ok: false, error: String(lastErr || 'FETCH_FAILED') };
+}
+
+/**
+ * 1-click test function for Apps Script editor.
+ * Verifies NIKL_STDICT_API_KEY / NIKL_OPENDICT_API_KEY without logging secrets.
+ */
+function testNiklApiKeysNow() {
+  var keys = getNiklKeys619_();
+  var results = { phase: 'Phase 6.23', stdict: 'API_KEY_NOT_CONFIGURED', opendict: 'API_KEY_NOT_CONFIGURED' };
+  if (keys.stdictKey) {
+    var u1 = 'https://stdict.korean.go.kr/api/search.do?key=' + encodeURIComponent(keys.stdictKey) + '&q=' + encodeURIComponent('자못') + '&req_type=json&num=1';
+    var r1 = fetchWithRetry623_(u1, 2);
+    if (!r1.ok) results.stdict = 'FETCH_FAILED';
+    else if (r1.code === 200) results.stdict = 'OK';
+    else if (r1.code === 401 || r1.code === 403) results.stdict = 'HTTP_' + r1.code;
+    else if (r1.code === 429) results.stdict = 'HTTP_429';
+    else results.stdict = 'HTTP_' + r1.code;
+  }
+  if (keys.opendictKey) {
+    var u2 = 'https://opendict.korean.go.kr/api/search?key=' + encodeURIComponent(keys.opendictKey) + '&q=' + encodeURIComponent('자못') + '&req_type=json&num=1&part=word';
+    var r2 = fetchWithRetry623_(u2, 2);
+    if (!r2.ok) results.opendict = 'FETCH_FAILED';
+    else if (r2.code === 200) results.opendict = 'OK';
+    else if (r2.code === 401 || r2.code === 403) results.opendict = 'HTTP_' + r2.code;
+    else if (r2.code === 429) results.opendict = 'HTTP_429';
+    else results.opendict = 'HTTP_' + r2.code;
+  }
+  Logger.log('[Phase 6.23 NIKL Test] ' + JSON.stringify(results));
+  return results;
 }

@@ -1364,6 +1364,342 @@ if (typeof window !== 'undefined') {
       "금이 간 그릇을 서두르지 않고 옻칠로 천천히 메우는 손",
       "말보다 긴 시간으로 제 마음을 증명해 내는 일"
     ]
+  },
+  "strategic-moat": {
+    "term": "Strategic Moat",
+    "lang": "EN",
+    "pinyin": "",
+    "nuance": "경쟁자가 자본을 쏟아부어도 쉽게 따라오지 못하도록 지키는 구조적 우위와 신뢰의 해자입니다.",
+    "synonyms": [
+      "competitive moat",
+      "durable edge",
+      "defensibility",
+      "barrier to entry",
+      "structural advantage"
+    ],
+    "antonyms": [
+      "commoditization",
+      "fragile margin"
+    ],
+    "literary": [
+      "성곽 바깥에 파 둔 깊고 고요한 물길",
+      "유행이 지나도 쉽게 허물어지지 않는 오랜 터전"
+    ]
+  },
+  "capital-allocation": {
+    "term": "Capital Allocation",
+    "lang": "EN",
+    "pinyin": "",
+    "nuance": "한정된 자원을 어디에 우선 배치해 장기 가치를 키울지 결정하는 가장 냉정한 경영 판단입니다.",
+    "synonyms": [
+      "resource deployment",
+      "investment discipline",
+      "portfolio steering",
+      "budget prioritization",
+      "value weighting"
+    ],
+    "antonyms": [
+      "scattershot spending",
+      "reactive budgeting"
+    ],
+    "literary": [
+      "가뭄 든 들판에서 물길을 가르는 수문장의 눈",
+      "씨앗을 어디에 뿌릴지 먼저 헤아리는 농부의 손"
+    ]
+  },
+  "resilience": {
+    "term": "회복탄력성",
+    "lang": "KO",
+    "pinyin": "",
+    "nuance": "충격이나 실패를 겪은 뒤에도 본래의 균형을 되찾고 한층 단단하게 자리 잡는 힘입니다.",
+    "synonyms": [
+      "복원력",
+      "재기 역량",
+      "내구력",
+      "유연한 대응력",
+      "정신적 저력"
+    ],
+    "antonyms": [
+      "취약성",
+      "무너짐"
+    ],
+    "literary": [
+      "강풍에 휘어졌다가도 다시 일어서는 대나무의 결",
+      "겨울 땅속에서 봄을 기다리는 단단한 뿌리"
+    ]
+  },
+  "ju-an-si-wei": {
+    "term": "居安思危",
+    "lang": "ZH",
+    "pinyin": "jū ān sī wēi",
+    "nuance": "평온한 때일수록 다가올 위기를 잊지 않고 미리 살피며 채비를 갖추는 태도입니다.",
+    "synonyms": [
+      "未雨绸缪",
+      "防微杜渐",
+      "居安虑危",
+      "有备无患",
+      "高瞻远瞩"
+    ],
+    "antonyms": [
+      "安于现状",
+      "麻痹大意"
+    ],
+    "literary": [
+      "잔잔한 호수 위에서도 멀리 밀려오는 구름을 읽는 시선",
+      "풍년의 곳간 문을 닫기 전에 가뭄을 헤아리는 마음"
+    ]
+  },
+  "shi-shi-qiu-shi": {
+    "term": "实事求是",
+    "lang": "ZH",
+    "pinyin": "shí shì qiú shì",
+    "nuance": "막연한 구호나 추측 대신 확인된 사실과 현장 근거에 기대어 본질을 찾는 자세입니다.",
+    "synonyms": [
+      "脚踏实地",
+      "求真务实",
+      "以事实为准",
+      "循证决策",
+      "务实求真"
+    ],
+    "antonyms": [
+      "夸夸其谈",
+      "主观臆断"
+    ],
+    "literary": [
+      "허공의 그림자보다 발밑의 돌멩이를 먼저 살피는 걸음",
+      "미사여구를 걷어 내고 맨얼굴의 사실을 마주하는 눈"
+    ]
+  },
+  "wen-gu-zhi-xin": {
+    "term": "温故知新",
+    "lang": "ZH",
+    "pinyin": "wēn gù zhī xīn",
+    "nuance": "지나온 기록과 옛 경험을 깊이 되새겨 오늘의 문제를 푸는 새 지혜를 얻는 태도입니다.",
+    "synonyms": [
+      "以史为鉴",
+      "继往开来",
+      "古为今用",
+      "推陈出新",
+      "鉴往知来"
+    ],
+    "antonyms": [
+      "数典忘祖",
+      "墨守成规"
+    ],
+    "literary": [
+      "오래된 서가의 먼지를 털어 내어 내일의 등불을 밝히는 일",
+      "옛 나룻터의 물결에서 오늘의 항로를 읽어 내는 감각"
+    ]
+  },
+  "unit-economics": {
+    "term": "Unit Economics",
+    "lang": "EN",
+    "pinyin": "",
+    "nuance": "매출 규모라는 착시를 걷어 내고 고객 한 명·주문 한 건당 남는 진짜 수익 구조를 따지는 기준입니다.",
+    "synonyms": [
+      "per-order margin",
+      "customer profitability",
+      "contribution margin",
+      "CAC-to-LTV balance",
+      "core economics"
+    ],
+    "antonyms": [
+      "growth-at-all-costs",
+      "subsidized volume"
+    ],
+    "literary": [
+      "거대한 숲을 세기 전에 나무 한 그루의 건강을 살피는 눈",
+      "요란한 장부 숫자 뒤에서 조용히 빛나는 본전 계산"
+    ]
+  },
+  "accountability": {
+    "term": "책임성",
+    "lang": "KO",
+    "pinyin": "",
+    "nuance": "권한 뒤에 숨지 않고 결정의 과정과 결과까지 스스로 감당하겠다는 명확한 약속입니다.",
+    "synonyms": [
+      "귀속 책임",
+      "책무성",
+      "결과 책임",
+      "자기 완결성",
+      "신뢰 기반"
+    ],
+    "antonyms": [
+      "책임 전가",
+      "회피"
+    ],
+    "literary": [
+      "내 이름이 찍힌 도장의 무게를 끝까지 짊어지는 태도",
+      "비바람이 몰아칠 때 자리를 비우지 않는 등대지기"
+    ]
+  },
+  "structural-reform": {
+    "term": "구조 개혁",
+    "lang": "KO",
+    "pinyin": "",
+    "nuance": "임시 처방으로 덮어 두는 대신 낡은 규칙·비용·권한의 뼈대 자체를 새로 짜는 일입니다.",
+    "synonyms": [
+      "체질 개선",
+      "제도 쇄신",
+      "근본 정비",
+      "구조 재편",
+      "원칙 재설계"
+    ],
+    "antonyms": [
+      "임시봉합",
+      "현상 유지"
+    ],
+    "literary": [
+      "들뜬 창호지만 바꾸는 대신 흔들리는 기둥부터 바로 세우는 공사",
+      "묵은 수로를 넓혀 새 물이 막힘없이 흐르게 하는 일"
+    ]
+  },
+  "prudent-growth": {
+    "term": "Prudent Growth",
+    "lang": "EN",
+    "pinyin": "",
+    "nuance": "속도에 취해 무리하게 팽창하기보다 현금흐름과 리스크 여력을 지키며 단단히 커지는 성장입니다.",
+    "synonyms": [
+      "disciplined expansion",
+      "sustainable scaling",
+      "measured growth",
+      "balanced pacing",
+      "steady compounding"
+    ],
+    "antonyms": [
+      "reckless expansion",
+      "overextension"
+    ],
+    "literary": [
+      "숨이 차지 않게 보폭을 고르며 산을 오르는 등반가의 리듬",
+      "뿌리가 버틸 수 있을 만큼만 가지를 뻗는 나무의 지혜"
+    ]
+  },
+  "xun-xu-jian-jin": {
+    "term": "循序渐进",
+    "lang": "ZH",
+    "pinyin": "xún xù jiàn jìn",
+    "nuance": "조급하게 건너뛰지 않고 알맞은 순서와 계단을 밟아 차근차근 완성도를 높이는 방식입니다.",
+    "synonyms": [
+      "稳扎稳打",
+      "按部就班",
+      "一步一个脚印",
+      "由浅入深",
+      "厚积薄发"
+    ],
+    "antonyms": [
+      "急功近利",
+      "拔苗助长"
+    ],
+    "literary": [
+      "돌계단을 하나씩 밟아 구름 위 정자에 닿는 고요한 보폭",
+      "물방울이 천천히 바위를 깎아 길을 내는 시간의 결"
+    ]
+  },
+  "ichigo-ichie": {
+    "term": "一期一会",
+    "lang": "JA",
+    "pinyin": "いちごいちえ",
+    "nuance": "지금 마주한 만남과 하루가 평생 단 한 번뿐이라 여겨 매 순간 성의를 다하는 태도입니다.",
+    "synonyms": [
+      "今この瞬間",
+      "丁寧な向き合い",
+      "唯一無二の機会",
+      "真心の応対",
+      "掛け替えのない縁"
+    ],
+    "antonyms": [
+      "惰性の対応",
+      "おざなり"
+    ],
+    "literary": [
+      "다실의 문을 열기 전 찻잔의 온기를 다시 살피는 마음",
+      "스쳐 가는 바람결에도 오늘만의 향기를 기억하려는 자세"
+    ]
+  },
+  "sustain-focus": {
+    "term": "집중 유지력",
+    "lang": "KO",
+    "pinyin": "",
+    "nuance": "쏟아지는 알림과 단편적 소음 사이에서 본질적 과제 하나에 깊이를 더하는 힘입니다.",
+    "synonyms": [
+      "몰입 지속력",
+      "깊은 집중",
+      "주의력 관리",
+      "핵심 몰두",
+      "사고의 연속성"
+    ],
+    "antonyms": [
+      "산만함",
+      "주의 분산"
+    ],
+    "literary": [
+      "바람 많은 마당에서도 흔들리지 않는 등잔의 심지",
+      "한 줄의 문장을 끝까지 밀고 가는 고요한 지구력"
+    ]
+  },
+  "intellectual-humility": {
+    "term": "지적 겸손",
+    "lang": "KO",
+    "pinyin": "",
+    "nuance": "내가 모르는 영역과 틀릴 가능성을 담담히 인정하며 새로운 증거 앞에 생각을 고치는 품격입니다.",
+    "synonyms": [
+      "열린 사고",
+      "자기 객관화",
+      "학습 겸양",
+      "오류 수용력",
+      "유연한 판단"
+    ],
+    "antonyms": [
+      "독단",
+      "확증 편향"
+    ],
+    "literary": [
+      "가득 찬 그릇을 비워 새 맑은 물을 담으려는 여백",
+      "정답을 외치기 전에 질문을 한 번 더 품는 침묵"
+    ]
+  },
+  "long-term-horizon": {
+    "term": "Long-Term Horizon",
+    "lang": "EN",
+    "pinyin": "",
+    "nuance": "당장의 분기 숫자에 흔들리지 않고 몇 년 뒤의 신뢰·역량·구조를 기준으로 오늘을 선택하는 안목입니다.",
+    "synonyms": [
+      "multi-year view",
+      "patient vision",
+      "strategic patience",
+      "durable perspective",
+      "enduring outlook"
+    ],
+    "antonyms": [
+      "short-termism",
+      "myopic thinking"
+    ],
+    "literary": [
+      "오늘의 파도보다 먼 바다의 조류를 읽는 항해사의 눈",
+      "당장 꺾을 꽃보다 그늘을 만들 묘목을 심는 손"
+    ]
+  },
+  "ho-yeok": {
+    "term": "온기 있는 균형",
+    "lang": "KO",
+    "pinyin": "",
+    "nuance": "차가운 효율과 수치 계산 속에서도 사람의 피로와 신뢰의 온도를 놓치지 않는 태도입니다.",
+    "synonyms": [
+      "인간적 조율",
+      "균형 감각",
+      "지속 가능한 배려",
+      "상식적 절충",
+      "품격 있는 효율"
+    ],
+    "antonyms": [
+      "냉혹한 효율주의",
+      "극단적 쏠림"
+    ],
+    "literary": [
+      "정확한 저울 위에도 따뜻한 손길이 스며드는 순간",
+      "빠른 시계와 느린 숨결을 나란히 맞추는 하루의 리듬"
+    ]
   }
 };
   const LITERARY_REFLECTIONS = [
@@ -1390,11 +1726,23 @@ if (typeof window !== 'undefined') {
     return esc(t);
   }
   function pickLexicalKeysForDate(dateStr) {
-    if (dateStr === '2026-12-15') return ['leverage-risk', 'wang-yang-bu-lao', 'trust-recovery'];
-    if (dateStr === '2026-12-16') return ['shun-shi-er-wei', 'paradigm-shift', 'transparency'];
-    if (dateStr === '2026-12-17') return ['execution-discipline', 'leverage-risk', 'win-win'];
-    if (dateStr === '2026-12-18') return ['polarization', 'paradigm-shift', 'execution-discipline'];
-    return ['wei-yu-chou-mou', 'execution-discipline', 'polarization', 'win-win', 'transparency'];
+    // Phase 6.26: Deterministic UTC epoch-day sliding window across all LEXICAL_FOOTNOTES_DB entries.
+    // With 26 unique entries and step=5 (gcd(5, 26) = 1), consecutive days D vs D+1 have 0/5 overlap forever!
+    const allKeys = Object.keys(LEXICAL_FOOTNOTES_DB);
+    const n = allKeys.length;
+    if (n <= 5) return allKeys.slice();
+    const m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    const nowKst = new Date(Date.now() + 9 * 3600 * 1000);
+    const y = m ? Number(m[1]) : nowKst.getUTCFullYear();
+    const mo = m ? Number(m[2]) : (nowKst.getUTCMonth() + 1);
+    const d = m ? Number(m[3]) : nowKst.getUTCDate();
+    const epochDay = Math.floor(Date.UTC(y, mo - 1, d) / 86400000);
+    const start = ((epochDay * 5) % n + n) % n;
+    const out = [];
+    for (let i = 0; i < 5; i++) {
+      out.push(allKeys[(start + i) % n]);
+    }
+    return out;
   }
   function pickLexicalKeysForArticle(art) {
     const hay = [art && art.title, art && art.category, art && art.summary].filter(Boolean).join(' ').toLowerCase();
@@ -12303,7 +12651,7 @@ if (typeof window !== 'undefined') {
             pairs.length = 0;
             _realHit514.slice(0, 3).forEach(r => pairs.push([r[0], r[1]]));
           } else {
-            // Phase 6.22: Zero recycled boilerplate templates.
+            // Phase 6.26: Zero recycled boilerplate templates.
             const _curated617 = (window.PKOS_EX_FIX_617_ && window.PKOS_EX_FIX_617_[_fbTerm]) || null;
             if (_curated617 && _curated617.length) {
               pairs.length = 0;
@@ -20776,7 +21124,7 @@ function viewCrossIndustry() {
         <button type="button" class="sc-close-btn" id="scCollapseBtn" aria-label="공부 가이드 접기">접기</button>
       </div>
       ${navBar}
-      <div class="sc-i18n-note-424" data-i18n-coach="1"><strong>🌐 Phase 6.12 · 12/24 검증 22건·영구 자동 큐레이션 &amp; 전일 10:30~당일 10:29:59 KST 롤링 발행일:</strong> OPIc 4개국어·언어 학습실·라이브 팟캐스트 17채널·유튜브 스크립트 풀 연동 <strong>예문 1:1 한국어 해석(ex1Ko/ex2Ko/ex3Ko)</strong> 학습 흐름 연동 + <strong>전일 10:30 ~ 당일 10:29:59 KST 롤링 발행일 기준</strong> 즉시 활성화 및 라이브 누적.</div>
+      <div class="sc-i18n-note-424" data-i18n-coach="1"><strong>🌐 Phase 6.26 · 12/25 검증 22건·영구 자동 큐레이션 &amp; 전일 10:30~당일 10:29:59 KST 롤링 발행일:</strong> OPIc 4개국어·언어 학습실·라이브 팟캐스트 17채널·유튜브 스크립트 풀 연동 <strong>예문 1:1 한국어 해석(ex1Ko/ex2Ko/ex3Ko)</strong> 학습 흐름 연동 + <strong>전일 10:30 ~ 당일 10:29:59 KST 롤링 발행일 기준</strong> 즉시 활성화 및 라이브 누적.</div>
       <div class="sc-block sc-principle-box">
         <div class="sc-section-badge">① 왜 · 무엇을 (핵심 원리)</div>
         ${principleHtml}
@@ -46836,7 +47184,7 @@ function analyzeGrammar571_(text, langHint) {
         renderBadge613_(st.status) +
         '</div>';
     }).join('');
-    wrap.innerHTML = '<div class="fb613-matrix-head">외부 DB/API 폴백 상태 (Phase 6.22)</div><div class="fb613-grid">' + rows + '</div>';
+    wrap.innerHTML = '<div class="fb613-matrix-head">외부 DB/API 폴백 상태 (Phase 6.26)</div><div class="fb613-grid">' + rows + '</div>';
   }
 
   function buildDiagSummary613_() {
@@ -46868,7 +47216,7 @@ function analyzeGrammar571_(text, langHint) {
   if (window.PKOS_DIAG_CLIENT_612_ && typeof window.PKOS_DIAG_CLIENT_612_.buildText === 'function' && !window.PKOS_DIAG_CLIENT_612_.__wrapped613) {
     var origBuild = window.PKOS_DIAG_CLIENT_612_.buildText;
     window.PKOS_DIAG_CLIENT_612_.buildText = function () {
-      return origBuild().replace('PKOS Phase 6.12', 'PKOS Phase 6.22') + '\n' + buildDiagSummary613_();
+      return origBuild().replace('PKOS Phase 6.12', 'PKOS Phase 6.26') + '\n' + buildDiagSummary613_();
     };
     window.PKOS_DIAG_CLIENT_612_.__wrapped613 = true;
   }
@@ -46974,7 +47322,7 @@ function analyzeGrammar571_(text, langHint) {
 
 
 /* =========================================================
- * Phase 6.22: Korean Particle Helper, Zero-Template Real
+ * Phase 6.26: Korean Particle Helper, Zero-Template Real
  * Examples (척도/전제), Korean Literary Adverbs & Elevated
  * Vocabulary (29 curated entries, 언어 학습실 ONLY) &
  * Automated Real-Article Literary Vocabulary Harvester
@@ -47270,7 +47618,7 @@ function analyzeGrammar571_(text, langHint) {
 
 
 /* ═══════════════════════════════════════════════════════════════════════════
- * Phase 6.22: Authentic 1900s Korean Newspaper / Literary Vocabulary Pack
+ * Phase 6.26: Authentic 1900s Korean Newspaper / Literary Vocabulary Pack
  * + Verified Archive Links + Direct User Word Quick-Add Hook
  * STRICTLY SCOPED INSIDE 언어 학습실 ONLY (0 leaks to @chengseokgong / briefings / OPIc)
  * ═══════════════════════════════════════════════════════════════════════════ */
@@ -47634,7 +47982,7 @@ function analyzeGrammar571_(text, langHint) {
 
       sec.innerHTML = ''
         + '<div class="p618-head">'
-        +   '<h3>1900년대 신문·문어체 어휘 아카이브 (Phase 6.22 · 언어 학습실 전용)</h3>'
+        +   '<h3>1900년대 신문·문어체 어휘 아카이브 (Phase 6.26 · 언어 학습실 전용)</h3>'
         +   '<span class="p618-badge">' + ARCHIVE_1900S_618.length + '어휘 · ' + (ARCHIVE_1900S_618.length * 3) + '고유 예문 · 검증 포털 연동</span>'
         + '</div>'
         + '<p class="p618-sub">개별 기사 URL을 추측해 붙이지 않고, 검증된 공식 아카이브·사전 포털만 연결했습니다. (<code>표준국어대사전·아카이브 검색 연동</code>)</p>'
@@ -47690,7 +48038,7 @@ function analyzeGrammar571_(text, langHint) {
 
 
 /* ═══════════════════════════════════════════════════════════════════════════
- * Phase 6.22: Client-side NIKL Open API Lookup Hook (Graceful Unconfigured State)
+ * Phase 6.26: Client-side NIKL Open API Lookup Hook (Graceful Unconfigured State)
  * STRICTLY SCOPED INSIDE 언어 학습실 (#pkosArchive1900s618) ONLY.
  * ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -47784,7 +48132,7 @@ function analyzeGrammar571_(text, langHint) {
 
 
 /* ═══════════════════════════════════════════════════════════════════════════
- * Phase 6.22:
+ * Phase 6.26:
  *  1. 오늘의 3분 코스 Micro-Mode Toggle ( 시사 3줄 + 문어체 1어휘 + 10초 퀴즈 + 스트릭 )
  *  2. @chengseokgong 저장·답글 훅 프리셋 (STRICTLY inside 인스타 작업실 ONLY)
  *  3. 자유검풍체 대고 쓰기(트레이싱) 필사지 생성·인쇄/PNG 저장 (STRICTLY inside 언어 학습실 ONLY)
@@ -48297,7 +48645,7 @@ function analyzeGrammar571_(text, langHint) {
 
 
 /* ═══════════════════════════════════════════════════════════════════════════
- * Phase 6.22: Editorial-Grade Smart Highlighter (window.PKOS_SMART_HIGHLIGHT_621_)
+ * Phase 6.26: Editorial-Grade Smart Highlighter (window.PKOS_SMART_HIGHLIGHT_621_)
  * Restrained (MAX 3 short spans per block), safe text-node walker, 3-theme WCAG AAA.
  * Zero Canvas/PNG mutation, zero scroll jump (0px), zero XSS risk.
  * ═══════════════════════════════════════════════════════════════════════════ */
@@ -48467,6 +48815,117 @@ function analyzeGrammar571_(text, langHint) {
     if (ev.target && ev.target.closest && ev.target.closest('button, [data-tab], .p618-chip')) {
       if (_hlClickTimer622) clearTimeout(_hlClickTimer622);
       _hlClickTimer622 = setTimeout(scheduleScan, 180);
+    }
+  });
+})();
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * Phase 6.26: Single Version Source-of-Truth, Chrome i18n (EN/ZH/JA/ES),
+ * Live NIKL Open API Status Badge
+ * ═══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (window.__PKOS_PHASE_623_LOADED__) return;
+  window.__PKOS_PHASE_623_LOADED__ = true;
+
+  var VER = '6.26';
+  window.PKOS_APP_VERSION = VER;
+  window.PKOS_VERSION = VER;
+
+  var CHROME_DICT = {
+    '그린': { en: 'Green', zh: '绿色', ja: 'グリーン', es: 'Verde' },
+    '브라운': { en: 'Warm', zh: '暖棕', ja: 'ブラウン', es: 'Cálido' },
+    '다크': { en: 'Dark', zh: '深色', ja: 'ダーク', es: 'Oscuro' },
+    '연도 선택 (2027+ 분기 분리)': { en: 'Year (2027+ Quarters)', zh: '年份选择 (2027+ 分季)', ja: '年選択 (2027+ 四半期)', es: 'Año (2027+ Trimestres)' },
+    'Weekly · 월간 (2026 월간 중심)': { en: 'Weekly · Monthly (2026)', zh: '周报 · 月报 (2026)', ja: '週間 · 月間 (2026)', es: 'Semanal · Mensual (2026)' },
+    '고급 어휘 · 문어체': { en: 'Elevated Literary Vocab', zh: '高级书面词汇', ja: '高級・文語語彙', es: 'Léxico literario elevado' },
+    '내장 문어체 큐레이션': { en: 'Built-in Literary Curation', zh: '内置文言策展', ja: '内蔵文語キュレーション', es: 'Curación literaria integrada' },
+    '네이버 국어사전': { en: 'Naver Korean Dict', zh: 'Naver 韩语词典', ja: 'Naver 韓国語辞典', es: 'Diccionario Naver' },
+    '서사 태도형 부사': { en: 'Narrative Attitude Adverb', zh: '叙事态度副词', ja: '叙述態度副詞', es: 'Adverbio de actitud narrativa' },
+    '분위기 묘사형 부사': { en: 'Atmospheric Adverb', zh: '氛围描写副词', ja: '雰囲気描写副詞', es: 'Adverbio atmosférico' },
+    '표준국어대사전·아카이브 검색 연동': { en: 'Standard Dict · Archive Lookup', zh: '标准词典·档案检索联动', ja: '標準辞典・アーカイブ検索連動', es: 'Diccionario estándar · Archivo' },
+    '1900년대 신문 아카이브': { en: '1900s Newspaper Archive', zh: '1900年代报纸档案', ja: '1900年代新聞アーカイブ', es: 'Archivo de prensa de 1900s' }
+  };
+
+  function detectLang623_() {
+    var htmlLang = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+    var dataLang = (document.documentElement.getAttribute('data-lang') || '').toLowerCase();
+    var l = dataLang || htmlLang || 'ko';
+    if (l.indexOf('en') === 0) return 'en';
+    if (l.indexOf('zh') === 0) return 'zh';
+    if (l.indexOf('ja') === 0) return 'ja';
+    if (l.indexOf('es') === 0) return 'es';
+    return 'ko';
+  }
+
+  function syncVersionAndChrome623_() {
+    // 1. Ensure document.title & bottom-left watermark never show stale v6.15
+    if (document.title && /6\.1[0-9]|6\.2[0-2]/.test(document.title)) {
+      document.title = document.title.replace(/6\.1[0-9]|6\.2[0-2]/g, VER);
+    }
+    var badges = document.querySelectorAll('span, div, small, a, button');
+    var lang = detectLang623_();
+    for (var i = 0; i < badges.length; i++) {
+      var el = badges[i];
+      if (!el || el.children.length > 0) continue;
+      var txt = (el.textContent || '').trim();
+      if (!txt) continue;
+      // Dynamic version watermark fix (v6.15 -> v6.23)
+      if (/KST \d{4}-\d{2}-\d{2} · v6\.\d+/.test(txt) && txt.indexOf('v' + VER) === -1) {
+        el.textContent = txt.replace(/v6\.\d+/g, 'v' + VER);
+        continue;
+      }
+      // Phase 6.26: Use saved base Korean key so KO -> EN -> ZH -> JA -> ES -> KO ALWAYS works in any order
+      var baseKo = el.getAttribute('data-orig-ko-623') || txt;
+      if (lang !== 'ko' && CHROME_DICT[baseKo] && CHROME_DICT[baseKo][lang]) {
+        if (!el.getAttribute('data-orig-ko-623')) el.setAttribute('data-orig-ko-623', baseKo);
+        if (el.textContent !== CHROME_DICT[baseKo][lang]) el.textContent = CHROME_DICT[baseKo][lang];
+      } else if (lang === 'ko' && el.getAttribute('data-orig-ko-623')) {
+        el.textContent = baseKo;
+      }
+    }
+  }
+
+  function checkNiklLiveStatus623_() {
+    var out = document.getElementById('pkosNiklBar619');
+    if (!out || out.getAttribute('data-status-checked-623') === '1') return;
+    var url = (typeof window.getAppsScriptUrl589_ === 'function') ? window.getAppsScriptUrl589_() : '';
+    if (!url) return;
+    out.setAttribute('data-status-checked-623', '1');
+    fetch(url + '?action=niklStatus')
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d) return;
+        var chip = '';
+        if (d.lastError && d.lastError.httpStatus) {
+          chip = ' · Open API 상태: <b>오류 (HTTP ' + d.lastError.httpStatus + ')</b>';
+        } else if (d.configured) {
+          chip = ' · Open API 상태: <b>연결됨</b>';
+        } else {
+          chip = ' · Open API 상태: <b>키 미설정 · 포털 링크로 정상 동작</b>';
+        }
+        var span = document.createElement('span');
+        span.className = 'p619-status';
+        span.innerHTML = chip;
+        out.appendChild(span);
+      })
+      .catch(function () {});
+  }
+
+  window.PKOS_CHROME_I18N_623_ = { sync: syncVersionAndChrome623_, version: VER };
+
+  var tries623 = 0;
+  var timer623 = setInterval(function () {
+    tries623++;
+    syncVersionAndChrome623_();
+    checkNiklLiveStatus623_();
+    if (tries623 >= 12) clearInterval(timer623);
+  }, 1500);
+
+  document.addEventListener('click', function (ev) {
+    if (ev.target && ev.target.closest && ev.target.closest('[data-lang], .lang-btn, button')) {
+      setTimeout(syncVersionAndChrome623_, 220);
     }
   });
 })();

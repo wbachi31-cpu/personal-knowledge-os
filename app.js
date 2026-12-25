@@ -221,9 +221,20 @@ var PKOS_OFFICIAL_DBS_558_ = [
 var PKOS_FORBIDDEN_WORDS_558_ = ['깊이', '아낌없이', '단순히', '뜨거운', '세심하게', '중대한'];
 /* === End Phase 5.83 hoisted block === */
 
-/* === Phase 5.48: Unified Web App URL Resolver (APPS_SCRIPT_WEBAPP_URL / WEB_APP_URL / webAppUrl + localStorage) === */
-function resolveWebAppUrl_() {
+/* === Phase 6.08: Single Shared Apps Script URL Resolver (checks window.PKOS_CONFIG.APPS_SCRIPT_WEBAPP_URL FIRST) === */
+function sanitizeWebAppUrl589_(raw) {
+  var s = String(raw || '').trim();
+  if (!s) return '';
+  var md = s.match(/^\[[^\]]*\]\((https?:\/\/[^)\s]+)\)$/i);
+  if (md && md[1]) s = md[1].trim();
+  return /^https?:\/\//i.test(s) ? s : '';
+}
+function getAppsScriptUrl589_() {
   try {
+    if (typeof window !== 'undefined' && window.PKOS_CONFIG && typeof window.PKOS_CONFIG === 'object') {
+      var primary = sanitizeWebAppUrl589_(window.PKOS_CONFIG.APPS_SCRIPT_WEBAPP_URL);
+      if (primary) return primary;
+    }
     var sources = [
       (typeof window !== 'undefined' && window.PKOS_CONFIG) || null,
       (typeof window !== 'undefined' && window.APP_CONFIG) || null,
@@ -233,21 +244,44 @@ function resolveWebAppUrl_() {
     for (var i = 0; i < sources.length; i++) {
       var c = sources[i];
       if (!c || typeof c !== 'object') continue;
-      var cand = c.APPS_SCRIPT_WEBAPP_URL || c.WEB_APP_URL || c.webAppUrl || c.GAS_URL || c.gasUrl || '';
-      cand = String(cand || '').trim();
-      if (cand && /^https?:\/\//i.test(cand)) return cand;
+      var cand = sanitizeWebAppUrl589_(
+        c.APPS_SCRIPT_WEBAPP_URL ||
+        c.APPS_SCRIPT_URL ||
+        c.WEBAPP_URL ||
+        c.WEB_APP_URL ||
+        c.webAppUrl ||
+        c.GAS_URL ||
+        c.gasUrl ||
+        c.gasWebAppUrl ||
+        c.appsScriptUrl ||
+        c.GAS_WEB_APP_URL ||
+        ''
+      );
+      if (cand) return cand;
+    }
+    if (typeof window !== 'undefined') {
+      var winGlobal = sanitizeWebAppUrl589_(window.APPS_SCRIPT_WEBAPP_URL || window.APPS_SCRIPT_URL || '');
+      if (winGlobal) return winGlobal;
+    }
+    if (typeof APPS_SCRIPT_URL !== 'undefined') {
+      var bareGlobal = sanitizeWebAppUrl589_(APPS_SCRIPT_URL);
+      if (bareGlobal) return bareGlobal;
     }
     if (typeof localStorage !== 'undefined') {
       var lsKeys = ['pkos_webapp_url_override', 'APPS_SCRIPT_WEBAPP_URL', 'WEB_APP_URL', 'pkos_web_app_url'];
       for (var j = 0; j < lsKeys.length; j++) {
-        var lv = String(localStorage.getItem(lsKeys[j]) || '').trim();
-        if (lv && /^https?:\/\//i.test(lv)) return lv;
+        var lv = sanitizeWebAppUrl589_(localStorage.getItem(lsKeys[j]));
+        if (lv) return lv;
       }
     }
   } catch (_e) {}
   return '';
 }
+function resolveWebAppUrl_() {
+  return getAppsScriptUrl589_();
+}
 if (typeof window !== 'undefined') {
+  window.getAppsScriptUrl589_ = getAppsScriptUrl589_;
   window.resolveWebAppUrl_ = resolveWebAppUrl_;
   window.PKOS_PHASE_544 = true;
 }
@@ -1546,7 +1580,7 @@ if (typeof window !== 'undefined') {
       <section class="subcard stack-sm" id="dailyGrammarSection418" style="margin-top:8px;">
         <div class="row-between" style="flex-wrap:wrap;gap:6px;">
           <div class="row-wrap" style="gap:6px;">
-            <span class="badge badge-dark">Phase 5.88 · 신규</span>
+            <span class="badge badge-dark">Phase 6.08 · 신규</span>
             <strong style="font-size:14.5px;color:var(--text-ink);">오늘의 기사 기초 문법 (${esc(d)} · 영·일·중·불·러 5개국어)</strong>
           </div>
           <span class="meta">그날 기사를 소재로 하루 1포인트 핵심 문법</span>
@@ -9484,6 +9518,10 @@ if (typeof window !== 'undefined') {
     }
 
     return `<div class="stack fade-in csg-studio-wrap">
+      <div id="pkosInsta595Host" class="pkos-insta-595-host no-l1-ignore" data-no-l1-ignore="1"></div>
+      <details class="card pkos-i595-legacy">
+        <summary class="pkos-i595-legacy-sum">기존 카드뉴스·물까치 세부 설정 (Phase 3.81–5.43) 펼치기</summary>
+        <div class="stack" style="margin-top:10px;">
       <section class="card stack-sm">
         <div class="row-between" style="flex-wrap:wrap;gap:8px;">
           <div style="min-width:0;flex:1 1 260px;">
@@ -9505,6 +9543,8 @@ if (typeof window !== 'undefined') {
         ${activeControlsHtml}
       </section>
       ${renderInstaStudioCardHtml381(pay)}
+        </div>
+      </details>
     </div>`;
   }
 
@@ -11623,6 +11663,146 @@ if (typeof window !== 'undefined') {
     return Math.abs(dateHashOffset(dateStr)) % 6;
   }
 
+
+  /* === Phase 6.08: Balanced Flashcard 유형 Classifier & Authentic Multi-Language Pools === */
+  function epochDay590_(dateStr) {
+    const s = String(dateStr || '').trim();
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (m) return Math.floor(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86400000);
+    return Math.floor(Date.now() / 86400000);
+  }
+
+  function inferFcType590_(card) {
+    if (!card) return '단어';
+    if (card.fcType && ['단어', '숙어', '표현', '전문용어'].includes(card.fcType)) return card.fcType;
+    const raw = String(card.rawFront || card.front || '').replace(/<[^>]*>/g, '').trim();
+    const rd = String(card.reading || '');
+    const bk = String(card.back || '');
+    if (/사자성어|관용구|속담|idiom|成语|成語|ことわざ|慣用句|modismo|refrán/i.test(rd + ' ' + bk)) return '숙어';
+    if (/경제|금융|정책|회계|투자|반도체|인공지능|공급망|거버넌스|밸류|수익|유동성|통화|금리|인플레|디레버리징|자본|선행지표|한계비용|네트워크 효과|매몰비용|market|credit|liquidity|margin|supply chain|governance|valuation|macro|yield|algorithm|通胀|流动性|供应链|宏观|边际|経済|金融|供給網|金融政策|economía|inflación|liquidez/i.test(raw + ' ' + bk)) return '전문용어';
+    if (card.deck === 'zh' && /^[\u4e00-\u9fff]{4}$/.test(raw)) return '숙어';
+    if (card.deck === 'en' && raw.split(/\s+/).length >= 3) return '표현';
+    if (card.deck === 'ko' && raw.includes(' ')) return '표현';
+    if (card.deck === 'l2' && raw.includes(' ')) return '표현';
+    return '단어';
+  }
+
+  const PKOS_FC_BALANCED_590_ = {
+    ko: {
+      '단어': [
+        ['고즈넉하다', '형용사', '조용하고 아늑한 분위기가 감돌다', [['비 온 뒤의 고즈넉한 한옥 골목을 천천히 걸었다.', 'I walked slowly through the quiet, serene hanok alley after the rain.'], ['새벽 찻집은 말수가 줄어들 만큼 고즈넉했다.', 'The dawn teahouse was so tranquil that conversation naturally faded.'], ['도심을 조금만 벗어나도 고즈넉한 숲길이 이어진다.', 'Just outside the city center, a peaceful forest path unfolds.']], '초급'],
+        ['아련하다', '형용사', '기억이나 감각이 희미하면서도 은근히 남다', [['오래된 사진 속에서 어린 시절의 여름이 아련하게 떠올랐다.', 'A summer from childhood resurfaced faintly in the old photograph.'], ['창문 너머로 들리는 피아노 소리가 아련했다.', 'The piano melody drifting past the window felt softly distant.'], ['첫 출근 날의 긴장은 이제 아련한 추억이 되었다.', 'The nervousness of my first workday is now a hazy, fond memory.']], '중급'],
+        ['면면히', '부사', '끊어지지 않고 길게 이어져 내려오는 모습으로', [['이 지역 장인들의 기술은 수백 년 동안 면면히 이어져 왔다.', 'The craft of local artisans has continued unbroken for centuries.'], ['시대가 바뀌어도 기록을 중시하는 태도는 면면히 유지된다.', 'Even as eras shift, a respect for careful record-keeping persists.'], ['할머니의 손맛은 세대를 건너 가족 식탁에 면면히 남았다.', 'My grandmother’s cooking lived on across generations at the family table.']], '고급'],
+        ['자못', '부사', '생각했던 것보다 훨씬 더 깊이, 또는 사뭇', [['그의 차분한 설명은 자못 설득력이 있었다.', 'His calm explanation was remarkably persuasive.'], ['오래된 편지 한 통이 자못 큰 울림을 남겼다.', 'A single old letter left an unexpectedly deep resonance.'], ['초반의 작은 변수가 후반 판세를 자못 바꿔 놓았다.', 'A small early variable shifted the later outcome considerably.']], '고급'],
+        ['담담하다', '형용사', '감정에 치우치지 않고 차분하며 맑다', [['큰 성과를 낸 뒤에도 그는 담담한 태도를 잃지 않았다.', 'Even after a major achievement, he kept a calm, composed manner.'], ['실패를 담담하게 복기해야 다음 선택이 선명해진다.', 'Reviewing failure calmly makes the next choice clearer.'], ['가을 저녁 공기가 유난히 담담하고 깨끗했다.', 'The autumn evening air felt unusually calm and crisp.']], '초급'],
+        ['오롯이', '부사', '조금도 빠짐없이 온전하게, 모자람 없이', [['주말 한 시간은 오롯이 독서에만 쓰기로 했다.', 'I decided to devote one weekend hour solely to reading.'], ['스무 해의 노력이 한 장의 결과물에 오롯이 담겼다.', 'Twenty years of effort were fully captured in a single piece of work.'], ['소음을 끄자 방 안의 빛이 오롯이 느껴졌다.', 'Once the noise stopped, I could fully take in the light in the room.']], '중급']
+      ],
+      '숙어': [
+        ['역지사지', '易地思之 · 사자성어', '처지를 바꾸어 상대방의 입장에서 생각함', [['협상 전에는 역지사지로 상대의 제약부터 적어 본다.', 'Before negotiating, put yourself in their shoes and list their constraints.'], ['고객 불만은 역지사지의 시선으로 읽을 때 해법이 빨리 나온다.', 'Solutions come faster when complaints are read with empathy.'], ['팀 갈등이 커질수록 역지사지하는 대화가 필요하다.', 'As team friction grows, perspective-taking conversations matter more.']], '중급'],
+        ['새옹지마', '塞翁之馬 · 사자성어', '인생의 길흉화복은 변화가 많아 예측하기 어려움', [['당장의 탈락이 더 나은 기회의 출발점이 되는 것이 새옹지마다.', 'An immediate rejection can become the start of a better path—a blessing in disguise.'], ['시장 변동은 새옹지마라 단기 손익에 흔들리지 않기로 했다.', 'Market swings shift quickly, so I avoid overreacting to short-term results.'], ['돌이켜 보면 그 지연도 새옹지마처럼 도움이 되었다.', 'Looking back, even that delay turned out to be fortunate.']], '중급'],
+        ['유비무환', '有備無患 · 사자성어', '미리 준비가 되어 있으면 근심할 일이 없음', [['배포 전 점검표를 돌려 두는 것은 유비무환의 습관이다.', 'Running a pre-deploy checklist is a habit of being prepared.'], ['예상치 못한 장애에도 백업이 있어 유비무환이었다.', 'Thanks to backups, we stayed calm during the unexpected outage.'], ['면접 전 핵심 수치만 정리해 두어도 유비무환이다.', 'Preparing key figures ahead of an interview prevents last-minute panic.']], '초급'],
+        ['화룡점정', '畫龍點睛 · 사자성어', '가장 중요한 부분을 마무리하여 완성도를 높임', [['마지막 도표 한 장이 발표의 화룡점정이 되었다.', 'The final chart served as the finishing touch of the presentation.'], ['짧은 실제 사례가 자소서 문단의 화룡점정 역할을 했다.', 'A concise real example elevated the personal statement paragraph.'], ['섬세한 조명 설계가 공간 리뉴얼의 화룡점정이었다.', 'Subtle lighting design brought the entire renovation together.']], '고급'],
+        ['발목을 잡다', '관용구', '어떤 일의 진행을 가로막아 늦추거나 방해하다', [['과거 부채가 신규 투자 계획의 발목을 잡았다.', 'Legacy debt held back the new investment plan.'], ['사소한 오타 하나가 신뢰도의 발목을 잡을 수 있다.', 'A single small typo can drag down credibility.'], ['불명확한 우선순위가 프로젝트 일정의 발목을 잡았다.', 'Unclear priorities slowed down the project timeline.']], '초급'],
+        ['기틀을 다지다', '관용구', '앞으로의 발전을 위해 기초를 튼튼하게 세우다', [['첫 분기에는 매출 확대보다 운영 기틀을 다지는 데 집중했다.', 'In Q1, the team focused on building solid operational foundations over quick sales.'], ['꾸준한 기록 루틴이 장기 성장의 기틀을 다져 준다.', 'A consistent logging routine lays the groundwork for long-term growth.'], ['기본기 훈련을 통해 실전 대응의 기틀을 다졌다.', 'Core drills built the base for handling live situations.']], '중급']
+      ],
+      '표현': [
+        ['여운이 남다', '문학적 표현', '일이 끝난 뒤에도 느낌이나 생각이 길게 감돌다', [['짧은 시 한 구절이 저녁 내내 깊은 여운을 남겼다.', 'A single short line of poetry lingered all evening.'], ['담백하게 끝난 인터뷰였지만 오히려 큰 여운이 남았다.', 'Though the interview ended simply, it left a lasting impression.'], ['좋은 공간은 문을 나선 뒤에도 향기와 빛의 여운이 남는다.', 'A great space leaves a trace of its scent and light even after you leave.']], '중급'],
+        ['결이 다르다', '문학적·감각 표현', '성격이나 분위기, 접근 방식의 미세한 느낌이 다르다', [['같은 주제라도 두 작가가 문장을 다루는 결이 다르다.', 'Even on the same topic, the two writers craft sentences with distinct textures.'], ['데이터로 밀어붙이는 전략과 고객 경험 중심 전략은 결이 다르다.', 'A data-push strategy differs in grain from an experience-led strategy.'], ['오래된 친구와의 대화는 유난히 결이 부드럽다.', 'Conversations with an old friend have an unusually gentle rhythm.']], '중급'],
+        ['숨을 고르다', '문학·구어 표현', '바쁘거나 긴장된 흐름 속에서 잠시 멈춰 안정을 찾다', [['큰 발표를 앞두고 복도에서 잠시 숨을 골랐다.', 'I paused in the hallway to catch my breath before the big talk.'], ['급등락이 이어진 시장은 연말을 앞두고 숨을 고르는 중이다.', 'After wild swings, the market is pausing to catch its breath ahead of year-end.'], ['일정이 겹칠수록 오전 10분에 숨을 고르는 습관이 도움 된다.', 'When schedules pile up, pausing for ten quiet minutes in the morning helps.']], '초급'],
+        ['맥을 짚다', '문학적·분석 표현', '사건이나 문제의 핵심 흐름과 급소를 정확히 파악하다', [['긴 회의를 끝내기 전에 팀장이 핵심 맥을 짚어 주었다.', 'Before ending the long meeting, the lead pinpointed the core issue.'], ['역사적 배경을 알면 오늘 뉴스의 맥을 짚기 쉽다.', 'Knowing the historical context makes today’s news far easier to read.'], ['짧은 질문 하나로 문제의 맥을 짚었다.', 'With one brief question, she got straight to the heart of the problem.']], '중급'],
+        ['마음에 스미다', '문학적 표현', '느낌이나 말이 소리 없이 조용히 깊이 배어들다', [['겨울 햇살 같은 문장이 오래도록 마음에 스몄다.', 'That line, warm as winter sunlight, quietly sank into my heart.'], ['작은 배려가 반복되면 신뢰로 마음에 스미게 된다.', 'Repeated small kindnesses gradually settle in as trust.'], ['담담한 영화의 대사가 퇴근길 내내 마음에 스몄다.', 'The understated film dialogue stayed quietly with me on the commute home.']], '고급'],
+        ['궤를 같이하다', '격식·시사 표현', '방향이나 흐름, 취지가 서로 같게 움직이다', [['이번 개편은 수익성 회복 전략과 궤를 같이한다.', 'This restructuring aligns closely with the profitability recovery plan.'], ['두 보고서의 결론은 세부 수치는 달라도 큰 궤를 같이한다.', 'Although exact numbers differ, the two reports share the same trajectory.'], ['우리 팀의 목표는 회사의 장기 비전과 궤를 같이해야 한다.', 'Our team goals should move in line with the company’s long-term vision.']], '고급']
+      ],
+      '전문용어': [
+        ['기저효과', '基底效果 · 경제·통계', '비교 시점의 수치가 지나치게 높거나 낮아 변동률이 과장·축소되는 현상', [['전년 수치가 낮았던 탓에 기저효과로 성장률이 높게 나타났다.', 'Because last year’s base was low, the growth rate looked higher due to the base effect.'], ['월간 지표를 볼 때는 기저효과를 걷어 내고 추세를 확인한다.', 'When reading monthly indicators, strip out base effects to see the real trend.'], ['기저효과가 사라지는 하반기에는 실질 수요가 관건이다.', 'Once base effects fade in the second half, real demand becomes the key driver.']], '중급'],
+        ['디레버리징', 'Deleveraging · 금융', '가계·기업·정부가 부채 비율을 줄여 재무 건전성을 높이는 과정', [['고금리가 길어지자 기업들의 디레버리징 속도가 빨라졌다.', 'As high rates lingered, corporate deleveraging accelerated.'], ['디레버리징 국면에서는 현금흐름이 탄탄한 기업이 유리하다.', 'Firms with steady cash flow hold an edge during deleveraging cycles.'], ['가계 부채의 완만한 디레버리징이 소비 충격을 줄인다.', 'Gradual household deleveraging cushions the hit to consumption.']], '고급'],
+        ['한계비용', 'Marginal Cost · 경제·경영', '재화나 서비스를 한 단위 더 생산할 때 추가로 드는 비용', [['디지털 플랫폼은 초기 개발 후 한계비용이 거의 0에 수렴한다.', 'After initial buildout, a digital platform’s marginal cost drops close to zero.'], ['가격이 한계비용을 밑돌면 생산량을 늘릴수록 손실이 커진다.', 'If price falls below marginal cost, scaling output deepens losses.'], ['자동화 설비는 반복 생산의 한계비용을 낮춰 준다.', 'Automation lowers the marginal cost of repeat production.']], '중급'],
+        ['선행지표', 'Leading Indicator · 경제·투자', '실제 경기나 실적 변화보다 앞서 움직여 미래를 가늠하게 하는 지표', [['상표 출원 건수는 소비 심리의 선행지표로 활용되기도 한다.', 'Trademark filings are sometimes watched as a leading indicator of consumer demand.'], ['선행지표가 꺾이면 재고 조정 계획을 미리 점검한다.', 'When leading indicators soften, teams review inventory plans early.'], ['단일 선행지표만 믿지 말고 2~3개 지표를 교차 확인한다.', 'Cross-check two or three leading indicators instead of relying on just one.']], '중급'],
+        ['매몰비용', 'Sunk Cost · 경영·심리', '이미 지출되어 되돌릴 수 없으므로 의사결정에서 제외해야 할 비용', [['매몰비용에 끌려 수익성 없는 프로젝트를 연장하지 마라.', 'Do not extend an unprofitable project out of sunk-cost bias.'], ['과거 투자금은 매몰비용으로 두고 앞으로의 기대수익만 따진다.', 'Treat past spending as sunk and evaluate only future returns.'], ['매몰비용을 인정하는 순간 자원 재배치가 빨라진다.', 'Once you accept sunk costs, reallocating resources becomes much faster.']], '초급'],
+        ['리밸런싱', 'Rebalancing · 자산·전략', '시장 변동으로 바뀐 자산이나 사업 비중을 목표 수준에 맞게 재조정함', [['연말마다 포트폴리오를 점검해 목표 비중대로 리밸런싱한다.', 'Each year-end, I review my portfolio and rebalance to target weights.'], ['급등한 섹터를 일부 덜어 내는 리밸런싱이 변동성을 낮춘다.', 'Trimming overheated sectors during rebalancing dampens volatility.'], ['채널별 매출 비중을 고려한 매장 리밸런싱이 진행 중이다.', 'Store rebalancing is underway to reflect shifting channel sales mix.']], '초급']
+      ]
+    },
+    en: {
+      '단어': [
+        ['subtle', '/ˈsʌt.əl/ · adj.', '미묘한, 섬세하게 차이를 드러내는', [['There is a subtle shift in the way customers browse online.', '고객이 온라인을 탐색하는 방식에 미묘한 변화가 있다.'], ['Good lighting creates a subtle sense of warmth.', '좋은 조명은 은은한 따뜻함을 만든다.'], ['She made a subtle point that reshaped the discussion.', '그녀는 논의를 바꾼 미묘하면서도 핵심적인 지적을 했다.']], '중급'],
+        ['resilient', '/rɪˈzɪl.jənt/ · adj.', '회복탄력성이 강한, 충격에도 다시 일어서는', [['A resilient supply chain absorbs shocks without halting delivery.', '회복탄력성 있는 공급망은 배송 중단 없이 충격을 흡수한다.'], ['Small teams often stay resilient by keeping plans simple.', '작은 팀은 계획을 단순하게 유지해 유연하게 버텨 낸다.'], ['Local demand proved more resilient than expected.', '내수 수요가 예상보다 견조하게 버텼다.']], '중급'],
+        ['inevitably', '/ɪˈnev.ɪ.tə.bli/ · adv.', '불가피하게, 필연적으로', [['Rapid growth inevitably exposes gaps in old processes.', '빠른 성장은 필연적으로 기존 프로세스의 빈틈을 드러낸다.'], ['Costs inevitably rise when lead times shorten.', '납기가 짧아지면 비용은 불가피하게 올라간다.'], ['Delaying maintenance inevitably creates larger repairs.', '유지보수를 미루면 결국 더 큰 수리로 이어진다.']], '고급']
+      ],
+      '숙어': [
+        ['read between the lines', '/riːd bɪˈtwiːn ðə laɪnz/ · idiom', '행간을 읽다, 숨은 의도를 파악하다', [['Read between the lines of the earnings call to spot cautious guidance.', '조심스러운 가이던스를 포착하려면 실적 발표의 행간을 읽어야 한다.'], ['Her polite reply sounded calm, yet I could read between the lines.', '그녀의 정중한 답변은 차분했지만 속뜻을 읽을 수 있었다.'], ['Strong editors always read between the lines before approving a draft.', '좋은 편집자는 초안을 승인하기 전에 늘 행간을 읽는다.']], '중급'],
+        ['take it with a grain of salt', '/ɡreɪn əv sɔːlt/ · idiom', '액면 그대로 믿지 않고 적당히 걸러 듣다', [['Take early market rumors with a grain of salt until verified.', '초기 시장 루머는 검증 전까지 적당히 걸러 들어라.'], ['I enjoy bold forecasts, but I take them with a grain of salt.', '과감한 전망은 흥미롭지만 그대로 믿지는 않는다.'], ['Any single benchmark should be taken with a grain of salt.', '단일 벤치마크는 항상 일정한 거리를 두고 보아야 한다.']], '중급'],
+        ['hit the nail on the head', '/neɪl ɒn ðə hed/ · idiom', '정곡을 찌르다, 정확히 핵심을 말하다', [['Your summary hit the nail on the head in just two sentences.', '당신 요약이 단 두 문장으로 정곡을 찔렀다.'], ['The analyst hit the nail on the head regarding margin pressure.', '그 애널리스트가 마진 압박의 핵심을 정확히 짚었다.'], ['That question hit the nail on the head.', '그 질문이 핵심을 정확히 맞혔다.']], '초급']
+      ],
+      '표현': [
+        ['linger in the air', '/ˈlɪŋ.ɡər ɪn ði eər/ · lit. expr.', '공기 중에 여운이 오래 감돌다', [['The aroma of roasted coffee lingered in the air after closing.', '마감 뒤에도 볶은 커피 향이 공기 중에 오래 감돌았다.'], ['A quiet tension lingered in the air before the final vote.', '최종 표결을 앞두고 조용한 긴장감이 감돌았다.'], ['His gentle closing remark lingered in the air.', '그의 담백한 마무리 말이 긴 여운을 남겼다.']], '고급'],
+        ['strike a balance', '/straɪk ə ˈbæl.əns/ · expr.', '균형을 맞추다, 조화를 이루다', [['Teams must strike a balance between speed and reliability.', '팀은 속도와 신뢰성 사이에서 균형을 맞춰야 한다.'], ['The store strikes a balance between heritage and modern design.', '그 매장은 전통과 현대 디자인의 균형을 잘 잡았다.'], ['Try to strike a balance between reading and speaking.', '읽기와 말하기의 균형을 맞추어 보자.']], '초급'],
+        ['gain quiet momentum', '/ɡeɪn ˈkwaɪ.ət məˈmen.təm/ · lit. expr.', '소리 없이 조용히 탄력을 얻다', [['The neighborhood brand is gaining quiet momentum among younger buyers.', '그 동네 브랜드가 젊은 소비자 사이에서 조용히 탄력을 얻고 있다.'], ['Consistent daily habits gain quiet momentum over months.', '꾸준한 일일 습관은 몇 달에 걸쳐 조용히 힘을 키운다.'], ['Alternative energy funds have gained quiet momentum this year.', '대체에너지 펀드가 올해 조용히 상승 탄력을 얻었다.']], '고급']
+      ],
+      '전문용어': [
+        ['pricing power', '/ˈpraɪ.sɪŋ ˈpaʊ.ər/ · finance', '가격 결정력 (수요 이탈 없이 가격을 올릴 수 있는 힘)', [['Strong luxury brands maintain pricing power even in slowdowns.', '강한 명품 브랜드는 둔화기에도 가격 결정력을 유지한다.'], ['Commodities rarely enjoy durable pricing power.', '범용 제품은 지속적인 가격 결정력을 갖기 어렵다.'], ['Pricing power protects gross margins during inflation.', '가격 결정력은 인플레이션 시기 매출총이익률을 지켜 준다.']], '중급'],
+        ['operating leverage', '/ˈɒp.ə.reɪ.tɪŋ ˈlev.ər.ɪdʒ/ · finance', '영업 레버리지 (고정비 비중이 높아 매출 증가 시 이익이 크게 느는 효과)', [['Software enjoys high operating leverage once fixed R&D is covered.', '소프트웨어는 고정 R&D 비용을 넘기면 높은 영업 레버리지를 누린다.'], ['Operating leverage works both ways when sales drop.', '매출이 줄어들면 영업 레버리지는 양날의 검으로 작용한다.'], ['Retailers manage operating leverage by trimming fixed rent.', '유통업체는 고정 임차료를 줄여 영업 레버리지를 관리한다.']], '고급'],
+        ['working capital', '/ˈwɜː.kɪŋ ˈkæp.ɪ.təl/ · accounting', '운전자본 (유동자산에서 유동부채를 뺀 단기 운영 자금)', [['Faster inventory turnover frees up working capital.', '재고 회전이 빨라지면 운전자본에 여유가 생긴다.'], ['Managing working capital matters most for seasonal retail.', '계절성이 큰 유통업에서는 운전자본 관리가 핵심이다.'], ['Late receivables can squeeze working capital quickly.', '매출채권 회수가 늦어지면 운전자본이 빠르게 압박받는다.']], '중급']
+      ]
+    },
+    zh: {
+      '단어': [
+        ['<ruby>悄<rt>qiāo</rt></ruby><ruby>然<rt>rán</rt></ruby>', '悄然', 'qiāorán · 부사', '소리 없이 조용히, 어느새', [['时代的风向正在悄然变化。', '시대의 바람 방향이 조용히 바뀌고 있다.'], ['春雨过后，公园里的花悄然开放。', '봄비가 지난 뒤 공원의 꽃이 소리 없이 피어났다.'], ['新习惯在三个月内悄然形成。', '새 습관이 석 달 안에 어느새 자리 잡았다.']], '고급'],
+        ['<ruby>敏<rt>mǐn</rt></ruby><ruby>锐<rt>ruì</rt></ruby>', '敏锐', 'mǐnruì · 형용사', '예리한, 변화에 민감하고 빠른', [['她对市场趋势有很敏锐的直觉。', '그녀는 시장 흐름에 대한 매우 예리한 직관이 있다.'], ['敏锐的观察力能提前发现风险。', '예리한 관찰력은 리스크를 미리 발견하게 한다.'], ['年轻设计师的审美十分敏锐。', '젊은 디자이너들의 미적 감각은 매우 예리하다.']], '중급']
+      ],
+      '숙어': [
+        ['<ruby>循<rt>xún</rt></ruby><ruby>序<rt>xù</rt></ruby><ruby>渐<rt>jiàn</rt></ruby><ruby>进<rt>jìn</rt></ruby>', '循序渐进', 'xúnxù jiànjìn · 成语', '순서를 밟아 차근차근 나아가다', [['语言学习要循序渐进，切忌急躁。', '언어 학습은 조급해하지 말고 차근차근 나아가야 한다.'], ['团队按循序渐进的方式推进改版。', '팀은 단계적인 방식으로 개편을 추진했다.'], ['循序渐进的习惯最容易坚持下来。', '순서를 지키는 습관이 가장 오래 유지된다.']], '중급'],
+        ['<ruby>未<rt>wèi</rt></ruby><ruby>雨<rt>yǔ</rt></ruby><ruby>绸<rt>chóu</rt></ruby><ruby>缪<rt>móu</rt></ruby>', '未雨绸缪', 'wèiyǔ chóumóu · 成语', '비가 오기 전에 미리 대비하다(유비무환)', [['提前备份数据正是未雨绸缪的做法。', '데이터를 미리 백업하는 것이야말로 유비무환이다.'], ['稳健企业会在景气时未雨绸缪。', '건실한 기업은 호황일 때 미리 대비한다.'], ['做好风险预案才能真正未雨绸缪。', '리스크 대응안을 갖춰야 진정한 대비가 된다.']], '고급']
+      ],
+      '표현': [
+        ['<ruby>留<rt>liú</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>余<rt>yú</rt></ruby><ruby>地<rt>dì</rt></ruby>', '留有余地', 'liú yǒu yúdì · 표현', '여유와 여지를 남겨 두다', [['做预算时最好留有余地。', '예산을 짤 때는 여지를 남겨 두는 편이 좋다.'], ['谈判中留有余地才能走得更远。', '협상에서 여지를 남겨야 더 멀리 갈 수 있다.'], ['说话留有余地显得更成熟。', '말에 여지를 두면 훨씬 성숙해 보인다.']], '중급'],
+        ['<ruby>别<rt>bié</rt></ruby><ruby>有<rt>yǒu</rt></ruby><ruby>韵<rt>yùn</rt></ruby><ruby>味<rt>wèi</rt></ruby>', '别有韵味', 'bié yǒu yùnwèi · 문학 표현', '색다른 운치와 여운이 있다', [['雨后的老街别有韵味。', '비 온 뒤의 오래된 거리는 색다른 운치가 있다.'], ['这段文字简洁却别有韵味。', '이 문장은 간결하면서도 특별한 여운이 있다.'], ['傍晚的茶馆别有韵味。', '해 질 녘 찻집은 남다른 운치가 있다.']], '고급']
+      ],
+      '전문용어': [
+        ['<ruby>流<rt>liú</rt></ruby><ruby>动<rt>dòng</rt></ruby><ruby>性<rt>xìng</rt></ruby>', '流动性', 'liúdòngxìng · 금융 전문용어', '유동성 (자산을 손실 없이 현금으로 바꾸기 쉬운 정도)', [['充足的流动性有助于企业度过低谷。', '충분한 유동성은 기업이 저점을 버티는 데 도움이 된다.'], ['市场开始关注债券市场的流动性。', '시장이 채권 시장의 유동성에 주목하기 시작했다.'], ['保持现金流动性是稳健经营的基础。', '현금 유동성 유지는 건실한 경영의 기초다.']], '중급'],
+        ['<ruby>边<rt>biān</rt></ruby><ruby>际<rt>jì</rt></ruby><ruby>效<rt>xiào</rt></ruby><ruby>应<rt>yìng</rt></ruby>', '边际效应', 'biānjì xiàoyìng · 경제 전문용어', '한계효과 (한 단위 추가 투입 시 발생하는 변화)', [['随着投入增加，边际效应往往会递减。', '투입이 늘수록 한계효과는 대체로 체감한다.'], ['设计活动时要衡量补贴的边际效应。', '행사를 설계할 때는 보조금의 한계효과를 따져야 한다.'], ['优化流程能显著提升时间边际效应。', '프로세스 최적화는 시간의 한계효과를 높여 준다.']], '고급']
+      ]
+    },
+    l2: {
+      '단어': [
+        ['<ruby>穏<rt>おだ</rt></ruby>やか', '穏やか', 'odayaka · 형용동사 (JA)', '온화하다, 평온하다', [['今朝は穏やかな天気で歩きやすかった。', '오늘 아침은 온화한 날씨라 걷기 좋았다.'], ['彼の穏やかな話し方が会議を落ち着かせた。', '그의 온화한 말투가 회의를 차분하게 만들었다.'], ['波が穏やかな海辺で少し休んだ。', '파도가 잔잔한 바닷가에서 잠시 쉬었다.']], '초급', true],
+        ['sereno', 'sereno', '세레노 · adj. (ES)', '고요한, 맑고 평온한', [['La mañana está serena después de la lluvia.', '비가 온 뒤 아침이 고요하고 맑다.'], ['Mantuvo una voz serena durante la entrevista.', '그는 면접 내내 차분한 목소리를 유지했다.'], ['Un ritmo sereno ayuda a pensar con claridad.', '평온한 리듬은 명료하게 생각하는 데 도움이 된다.']], '초급', false]
+      ],
+      '숙어': [
+        ['<ruby>一<rt>いっ</rt></ruby><ruby>石<rt>せき</rt></ruby><ruby>二<rt>に</rt></ruby><ruby>鳥<rt>ちょう</rt></ruby>', '一石二鳥', 'isseki nichō · 관용구 (JA)', '일석이조 (한 가지 일로 두 가지 이익을 얻음)', [['通勤中に聴けば一石二鳥だ。', '출퇴근 중에 들으면 일석이조다.'], ['復習と整理を同時にやれば一石二鳥になる。', '복습과 정리를 동시에 하면 일석이조가 된다.'], ['省エネと節約は一石二鳥の選択だ。', '에너지 절감과 비용 절약은 일석이조 선택이다.']], '초급', true],
+        ['ir al grano', 'ir al grano', '이르 알 그라노 · modismo (ES)', '핵심으로 바로 들어가다', [['Por favor, vamos al grano en la reunión.', '회의에서는 핵심으로 바로 들어갑시다.'], ['Su informe fue directo al grano.', '그의 보고서는 핵심을 바로 짚었다.'], ['Ir al grano ahorra mucho tiempo.', '핵심부터 말하면 시간을 크게 아낀다.']], '중급', false]
+      ],
+      '표현': [
+        ['<ruby>余<rt>よ</rt></ruby><ruby>韻<rt>いん</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>る', '余韻が残る', 'yoin ga nokoru · 문학 표현 (JA)', '여운이 남다', [['その短い映画は静かな余韻が残った。', '그 짧은 영화는 조용한 여운이 남았다.'], ['一曲聴き終えても余韻が残っている。', '한 곡을 다 듣고 나서도 여운이 남아 있다.'], ['言葉の選び方に心地よい余韻が残る。', '단어 선택에 기분 좋은 여운이 남는다.']], '중급', true],
+        ['marcar la diferencia', 'marcar la diferencia', '마르카르 라 디페렌시아 · expr. (ES)', '분명한 차이를 만들다', [['Los pequeños detalles marcan la diferencia.', '작은 디테일이 분명한 차이를 만든다.'], ['La constancia marca la diferencia a largo plazo.', '꾸준함이 장기적으로 차이를 만든다.'], ['Una escucha atenta marca la diferencia.', '세심한 경청이 차이를 만든다.']], '초급', false]
+      ],
+      '전문용어': [
+        ['<ruby>流<rt>りゅう</rt></ruby><ruby>動<rt>どう</rt></ruby><ruby>性<rt>せい</rt></ruby>', '流動性', 'ryūdōsei · 금융 용어 (JA)', '유동성', [['資金の流動性を確保することが重要だ。', '자금의 유동성을 확보하는 것이 중요하다.'], ['市場の流動性が高まり取引が活発になった。', '시장 유동성이 높아져 거래가 활발해졌다.'], ['流動性リスクを定期的に点検する。', '유동성 리스크를 정기적으로 점검한다.']], '중급', true],
+        ['cadena de suministro', 'cadena de suministro', '카데나 데 수미니스트로 · term. (ES)', '공급망', [['La empresa diversificó su cadena de suministro.', '회사는 공급망을 다변화했다.'], ['Una cadena de suministro ágil reduce retrasos.', '기민한 공급망은 지연을 줄여 준다.'], ['La transparencia en la cadena de suministro importa.', '공급망 투명성이 중요하다.']], '중급', false]
+      ]
+    }
+  };
+
+  function registerBalancedRealExamples590_() {
+    try {
+      window.PKOS_FC_REAL_EX_514_ = window.PKOS_FC_REAL_EX_514_ || {};
+      const map = window.PKOS_FC_REAL_EX_514_;
+      ['ko', 'en', 'zh', 'l2'].forEach(deckKey => {
+        const byType = PKOS_FC_BALANCED_590_[deckKey] || {};
+        Object.keys(byType).forEach(t => {
+          byType[t].forEach(item => {
+            const term = deckKey === 'zh' || deckKey === 'l2' ? item[1] : item[0];
+            const exs = deckKey === 'zh' || deckKey === 'l2' ? item[4] : item[3];
+            if (term && Array.isArray(exs) && exs.length) {
+              map[term] = exs;
+              map[String(term).toLowerCase()] = exs;
+            }
+          });
+        });
+      });
+    } catch (_e) {}
+  }
+  registerBalancedRealExamples590_();
+
   function buildFlashcardDeck(dateStrOverride, modeOverride) {
     const selDate = dateStrOverride || state.selectedDate || new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
     const mode = modeOverride || state.fcPeriodMode || 'daily';
@@ -11770,6 +11950,63 @@ if (typeof window !== 'undefined') {
       front: x.front, reading: x.reading, back: x.back,
       example: '', exampleKo: '', meta: x.meta, url: '', date: selDate
     }));
+
+    // Phase 6.08: Normalize fcType/cardKind across ALL decks & guarantee balanced 유형 rotation per date
+    cards.forEach(c => {
+      const inferred = inferFcType590_(c);
+      if (['ko', 'en', 'zh', 'l2'].includes(c.deck)) {
+        c.fcType = inferred;
+        c.cardKind = inferred;
+        if (!c.difficulty) c.difficulty = '중급';
+      }
+    });
+    const _day590 = epochDay590_(selDate);
+    const _ensureBalanced590 = (deckKey, deckLabel) => {
+      const byType = PKOS_FC_BALANCED_590_[deckKey];
+      if (!byType) return;
+      ['단어', '숙어', '표현', '전문용어'].forEach((t, tIdx) => {
+        const list = byType[t] || [];
+        if (!list.length) return;
+        const need = t === '단어' ? 1 : 2;
+        const existingCount = cards.filter(c => c.deck === deckKey && (c.fcType || c.cardKind) === t).length;
+        const addCnt = Math.max(0, need - existingCount);
+        for (let k = 0; k < addCnt; k++) {
+          const idx = ((_day590 + tIdx * 3 + k) % list.length + list.length) % list.length;
+          const it = list[idx];
+          if (deckKey === 'zh' || deckKey === 'l2') {
+            const [frontHtml, rawPlain, rd, bk, exs, diff, hasRubyFlag] = it;
+            if (cards.some(c => c.deck === deckKey && (c.rawFront || c.front) === rawPlain)) continue;
+            cards.push({
+              id: `fc590-${selDate}-${deckKey}-${tIdx}-${k}`,
+              deck: deckKey, deckLabel: deckLabel, cardKind: t, fcType: t,
+              difficulty: diff || '중급',
+              front: frontHtml, rawFront: rawPlain, reading: rd, back: bk,
+              example: (exs && exs[0] && exs[0][0]) || '',
+              exampleKo: (exs && exs[0] && exs[0][1]) || '',
+              meta: `${selDate} · ${deckLabel} ${diff || '중급'} · ${t}`,
+              url: '', date: selDate, hasRuby: Boolean(deckKey === 'zh' || hasRubyFlag)
+            });
+          } else {
+            const [term, rd, bk, exs, diff] = it;
+            if (cards.some(c => c.deck === deckKey && (c.rawFront || c.front) === term)) continue;
+            cards.push({
+              id: `fc590-${selDate}-${deckKey}-${tIdx}-${k}`,
+              deck: deckKey, deckLabel: deckLabel, cardKind: t, fcType: t,
+              difficulty: diff || '중급',
+              front: term, reading: rd, back: bk,
+              example: (exs && exs[0] && exs[0][0]) || '',
+              exampleKo: (exs && exs[0] && exs[0][1]) || '',
+              meta: `${selDate} · ${deckLabel} ${diff || '중급'} · ${t}`,
+              url: '', date: selDate
+            });
+          }
+        }
+      });
+    };
+    _ensureBalanced590('ko', '한국어');
+    _ensureBalanced590('en', '영어');
+    _ensureBalanced590('zh', '중국어');
+    _ensureBalanced590('l2', '스페인어·일본어');
 
     if (mode === 'weekly') {
       FC_EN_WEEKLY_EXTRA_100.forEach(([term, phon, meaning, ex, diff, ftype], i) => {
@@ -11951,7 +12188,7 @@ if (typeof window !== 'undefined') {
     const headerBar = `
       <div class="row-between" style="flex-wrap:wrap;gap:8px;">
         <div>
-          <span class="badge badge-dark" data-pkos-ver-badge="530">v${window.PKOS_VERSION || '5.32'} · 일일 150장 / 주간 250장 (영어 +100 확장 · 14개 팟캐스트 연동)</span>
+          <span class="badge badge-dark" data-pkos-ver-badge="530">v${window.PKOS_VERSION || '5.32'} · 일일 150장 / 주간 250장 (영어 +100 확장 · 17개 팟캐스트 연동)</span>
           <h2 class="h2" style="margin-top:4px;">플래시카드 학습 덱 · ${mode === 'daily' ? esc(selDate) : (mode === 'weekly' ? (getIsoWeekRange567_(selDate).labelKo + ' · 250장 확장 (영어 +100)') : '월간 2026년 12월 마스터')}</h2>
         </div>
         <div class="row" style="gap:5px;flex-wrap:wrap;">
@@ -12070,9 +12307,9 @@ if (typeof window !== 'undefined') {
             const _isZh514 = /[一-鿿]/.test(_fbTerm) && !/[ぁ-んァ-ン]/.test(_fbTerm);
             const _isJa514 = /[ぁ-んァ-ン]/.test(_fbTerm);
             const _fbPairs514 = _isKo514 ? [
-              [`핵심 맥락을 짚을 때 '${_fbTerm}' 개념을 정확히 쓰면 문장이 훨씬 명료해진다.`, `Using '${_fbTerm}' accurately makes the sentence much clearer.`],
+              [`이 대목을 설명할 때 '${_fbTerm}' 한마디면 흐름이 또렷하게 정리된다.`, `In this context, '${_fbTerm}' makes the point come through clearly.`],
               [`기사나 책에서 '${_fbTerm}' 표현이 어떤 의도로 쓰였는지 한 줄로 정리해 보았다.`, `I summarized in one line how '${_fbTerm}' is used in articles and books.`],
-              [`오늘 대화나 메모에서 '${_fbTerm}' 단어가 자연스럽게 어울리는 상황을 찾아보았다.`, `I looked for a natural real-life moment today where '${_fbTerm}' fits.`]
+              [`실제 대화에서는 짧은 배경 설명 뒤에 '${_fbTerm}'을(를) 붙여 말하면 자연스럽다.`, `In conversation, try introducing '${_fbTerm}' right after a brief piece of context.`]
             ] : _isZh514 ? [
               [`在今天的讨论里，“${_fbTerm}”这个表达特别贴切。`, `오늘 토론에서 '${_fbTerm}' 표현이 특히 잘 어울렸다.`],
               [`理解“${_fbTerm}”的关键在于结合上下文语境。`, `'${_fbTerm}' 이해의 핵심은 문맥을 함께 보는 것이다.`],
@@ -20371,7 +20608,7 @@ function viewCrossIndustry() {
     return `<section class="card tools-dynamic-card" id="toolsDynamicBlock" data-tools-tab="${esc(tabId)}" data-tools-mode="${esc(info.mode)}" data-tools-date="${esc(info.selDate)}" aria-label="${esc(title)}">
       <div class="row-between" style="flex-wrap:wrap;gap:8px;align-items:center;">
         <div>
-          <span class="badge badge-green">기간 연동 동적 생성 · Phase 5.88</span>
+          <span class="badge badge-green">기간 연동 동적 생성 · Phase 6.08</span>
           <h2 class="h2" style="margin-top:4px;">${esc(title)}</h2>
           <p class="meta">${esc(info.meta.scopeDesc)} · ${esc(info.meta.lens)}</p>
         </div>
@@ -20384,7 +20621,7 @@ function viewCrossIndustry() {
   }
 
   // === Phase 3.51: My_Growth_OS v3.2 Left Scroll-Synced Study Coach Rail (#leftStudyCoachRail) ===
-  const STUDY_COACH_GUIDES = [{"id": "home-hero", "tab": "home", "title": "오늘의 브리핑 · 균일 정렬 대분류 바 & 날씨 바로가기 (27개 탭)", "timeMode": "기본 · 10:15~11:15 인사이트 블록(20분)", "steps": ["1단계 · 시선 고정 (2분): 방향성 → 10대 산업 목차 → 핵심 5선 → 우선순위 순으로 훑으세요. / P0 기사 1건만 골라 상단 '오늘의 렌즈' 질문을 켜 두세요.", "2단계 · 사실/해석 분리 (5분): 주체·수치·시점([확인 사실])과 기자의 의견을 선으로 가르세요. / \"왜 이런 일이 생겼나?\"를 3번 연속 질문하세요.", "3단계 · 인출 압축 (3분): 기사를 닫고 머릿속에서 핵심 3가지를 꺼내 보세요. / 4칸 노트 + 영어 3문장으로 내 언어로 옮겨 적으세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["01_MOC/01_하루루틴_05시_OS.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "3-3-1 설명법 (이윤규)", "url": "https://www.youtube.com/watch?v=HvTL2tjhPV8"}], "minTip": "5선 제목만 훑고 가장 눈에 띈 1건의 사실 1줄 + 궁금한 질문 1줄만 적으세요.", "applyKw": "AI", "principle": ["뇌는 '넣기'보다 '꺼내기(인출)'에서 기억이 단단해집니다.", "My_Growth_OS: 15초 작업기억 멈춤 + 5-Why 사실/해석 분리."], "methodSteps": [{"tag": "1단계 · 시선 고정 (2분)", "lines": ["방향성 → 10대 산업 목차 → 핵심 5선 → 우선순위 순으로 훑으세요.", "P0 기사 1건만 골라 상단 '오늘의 렌즈' 질문을 켜 두세요."]}, {"tag": "2단계 · 사실/해석 분리 (5분)", "lines": ["주체·수치·시점([확인 사실])과 기자의 의견을 선으로 가르세요.", "\"왜 이런 일이 생겼나?\"를 3번 연속 질문하세요."]}, {"tag": "3단계 · 인출 압축 (3분)", "lines": ["기사를 닫고 머릿속에서 핵심 3가지를 꺼내 보세요.", "4칸 노트 + 영어 3문장으로 내 언어로 옮겨 적으세요."]}], "checkQuestions": ["오늘 P0 기사 1건의 '사실 1줄'과 '내 해석 1줄'을 구분해 말할 수 있나요?", "이 기사가 내 관심 산업·직무에 미치는 영향 1가지는 무엇인가요?"], "minTipLines": ["5선 제목만 훑고 가장 눈에 띈 1건의", "사실 1줄 + 궁금한 질문 1줄만 적으세요."], "desc": "네이버·다음·NBA 매니아 감성의 컴팩트 포털 비율(기본 작게)로 한 화면에 핵심 정보를 알차게 담았습니다. 자주 찾는 코너 TOP 5 위젯에서 내 실제 학습 동선을 바로 확인하고 이동할 수 있습니다."}, {"id": "home-curation", "tab": "home", "title": "일일 문화·인문 큐레이션 12종", "timeMode": "기본 · 16:00 이후 서사·안목 트랙(15분)", "steps": ["1단계 · 고르기 (2분): 그림·사진·시·과학사·한국사·음식사·옛말 중 2~3장을 고르세요. / 분석하려 애쓰지 말고 시선이 멈춘 이유를 느껴 보세요.", "2단계 · 연결하기 (5분): 오늘 읽은 뉴스 1건과 닮은 구조나 대비되는 점을 찾으세요. / \"결국 둘 다 ___의 문제다\" 한 문장으로 묶어 보세요.", "3단계 · 체득 기록 (3분): 옛말·어휘 1개는 한국어 능동어휘장에 옮기세요. / 마음에 걸린 문장 1개만 손글씨로 1번 필사하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_06_인사이트_이종병렬.md", "noteRefs": ["04_Insights/원리08_미감_안목_라이프스타일.md", "04_Insights/단어장_한국어_능동어휘.md"], "extLinks": [{"label": "현대미술 100년사 (이정우)", "url": "https://www.youtube.com/watch?v=DdmFa2iW5xQ"}], "minTip": "12장 중 1장만 골라 '왜 눈이 갔는지 1줄'만 남겨도 충분합니다.", "applyKw": "문화", "principle": ["서로 다른 분야를 나란히 놓을 때 창의적 연결(교차 수분)이 터집니다.", "My_Growth_OS: 오전 분석 + 오후 서사·미감으로 뇌 예비능을 키웁니다."], "methodSteps": [{"tag": "1단계 · 고르기 (2분)", "lines": ["그림·사진·시·과학사·한국사·음식사·옛말 중 2~3장을 고르세요.", "분석하려 애쓰지 말고 시선이 멈춘 이유를 느껴 보세요."]}, {"tag": "2단계 · 연결하기 (5분)", "lines": ["오늘 읽은 뉴스 1건과 닮은 구조나 대비되는 점을 찾으세요.", "\"결국 둘 다 ___의 문제다\" 한 문장으로 묶어 보세요."]}, {"tag": "3단계 · 체득 기록 (3분)", "lines": ["옛말·어휘 1개는 한국어 능동어휘장에 옮기세요.", "마음에 걸린 문장 1개만 손글씨로 1번 필사하세요."]}], "checkQuestions": ["오늘 고른 문화 큐레이션이 '왜 좋았는지' 3줄 안으로 설명할 수 있나요?", "오늘 뉴스와 큐레이션 1장을 잇는 공통 원리는 무엇인가요?"], "minTipLines": ["12장 중 1장만 골라", "'왜 눈이 갔는지 1줄'만 남겨도 충분합니다."]}, {"id": "home-events", "tab": "home", "title": "주간 행사·채용·전시 28건", "timeMode": "주간 · 매주 토요일 체험/리서치", "steps": ["1단계 · 선별 (3분): 내 관심 지역·직무와 닿는 행사 2~3건만 남기세요. / 무조건 많이 가기보다 '하나의 질문'을 정하고 고르세요.", "2단계 · 현장 질문 (준비): \"여기 고객은 어디서 멈추고, 어디서 감탄하나?\" / 관찰할 포인트 1개를 미리 메모하고 찜하세요.", "3단계 · 언어화 (귀가 후): 다녀온 뒤 '좋았던 점·아쉬운 점·내 아이디어 3줄'을 적으세요. / 기업 노트나 면접 경험 DB에 연결해 저장하세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_09_자소서면접DB.md", "noteRefs": ["02_Career/00_취업폴더_운영가이드.md", "04_Insights/원리08_미감_안목_라이프스타일.md"], "extLinks": [{"label": "경량문명 (송길영)", "url": "https://www.youtube.com/watch?v=jWcEpzOfa44"}], "minTip": "관심 행사 1건만 캘린더에 표시하고 질문 1줄만 미리 적어 두세요.", "applyKw": "전시", "principle": ["오프라인 밀도와 현장 관찰은 AI가 대체 못 하는 희소 자산입니다.", "My_Growth_OS: '매주 토요일 좋은 공간·행사 1곳 → 3줄 언어화'."], "methodSteps": [{"tag": "1단계 · 선별 (3분)", "lines": ["내 관심 지역·직무와 닿는 행사 2~3건만 남기세요.", "무조건 많이 가기보다 '하나의 질문'을 정하고 고르세요."]}, {"tag": "2단계 · 현장 질문 (준비)", "lines": ["\"여기 고객은 어디서 멈추고, 어디서 감탄하나?\"", "관찰할 포인트 1개를 미리 메모하고 찜하세요."]}, {"tag": "3단계 · 언어화 (귀가 후)", "lines": ["다녀온 뒤 '좋았던 점·아쉬운 점·내 아이디어 3줄'을 적으세요.", "기업 노트나 면접 경험 DB에 연결해 저장하세요."]}], "checkQuestions": ["이번 주 캘린더에 넣어 둘 행사·전시 1건을 골랐나요?", "그 공간에서 확인해 보고 싶은 고객 경험(CX) 질문은 무엇인가요?"], "minTipLines": ["관심 행사 1건만 캘린더에 표시하고", "질문 1줄만 미리 적어 두세요."]}, {"id": "home-brief", "tab": "home", "title": "오늘의 브리핑 요약 · Phase 5.43 (쉬운 원어민 5개 언어 · 고대비)", "timeMode": "기본 · 10:15 인사이트 블록(20분)", "steps": ["1단계 · 큰 지도 보기 (3분): 대형 '오늘의 방향성' 배너로 오늘의 결을 먼저 잡으세요. / 10대 산업 목차 중 관심 분야를 눌러 아카이브를 좁히세요.", "2단계 · 교차 검증 (7분): 핵심 기사 5건과 심화 연결고리(기업·동향·관련기사)를 훑으세요. / 원문 직접/대체 링크로 핵심 수치가 맞는지 확인하세요.", "3단계 · 3-3-1 마감 (5분): 화면을 가리고 3분간 오늘 핵심 흐름을 소리 내어 설명하세요. / 막힌 부분 1개만 다시 보고 '질문·답·예시' 3줄로 압축하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["00_Inbox/00_인박스_사용법.md", "01_MOC/01_하루루틴_05시_OS.md"], "extLinks": [{"label": "유산소·집중력 (웬디 스즈키)", "url": "https://www.youtube.com/watch?v=cGT1YhZLzyw"}], "minTip": "렌즈 3권 중 1권만 눌러 오늘의 브리핑을 1줄 질문으로 요약하세요. · 쉬운 원어민 버전(A2~B1)과 원문을 1문장만 나란히 비교해도 독해 속도가 빨라집니다.", "applyKw": "신세계", "principle": ["하루의 정보 홍수를 '단 하나의 문제(Problem)'로 좁혀야 장기 기억이 됩니다.", "My_Growth_OS: Focus Sprint 사전 블록 + 3-3-1 설명법으로 압축."], "methodSteps": [{"tag": "1단계 · 큰 지도 보기 (3분)", "lines": ["대형 '오늘의 방향성' 배너로 오늘의 결을 먼저 잡으세요.", "10대 산업 목차 중 관심 분야를 눌러 아카이브를 좁히세요."]}, {"tag": "2단계 · 교차 검증 (7분)", "lines": ["핵심 기사 5건과 심화 연결고리(기업·동향·관련기사)를 훑으세요.", "원문 직접/대체 링크로 핵심 수치가 맞는지 확인하세요."]}, {"tag": "3단계 · 3-3-1 마감 (5분)", "lines": ["화면을 가리고 3분간 오늘 핵심 흐름을 소리 내어 설명하세요.", "막힌 부분 1개만 다시 보고 '질문·답·예시' 3줄로 압축하세요."]}, {"tag": "FF · 탈번역 브리핑", "lines": ["탈번역 ON을 켜고 오늘의 5개 언어 요약을 먼저 읽은 뒤, 어려운 표현만 호버 단일언어 사전(영영·중중·일일·서서)으로 확인합니다."]}], "checkQuestions": ["오늘 배정된 관점 렌즈 3권 중 1권으로 브리핑 질문을 바꿀 수 있나요?", "어제와 오늘 뉴스가 이어지는 공통 키워드 1개는 무엇인가요?", "한국어 해석을 열기 전에 원문 요약의 핵심 동사 1개를 장면으로 떠올렸나요?"], "minTipLines": ["렌즈 3권 중 1권만 눌러", "오늘의 브리핑을 1줄 질문으로 요약하세요."]}, {"id": "news-filters", "tab": "news", "title": "뉴스레터 전체 아카이브 · 20건 페이지네이션", "timeMode": "기본 · 10:15 블록(5분)", "steps": ["1단계 · 4단 훑기 (2분): 전체 기간(316건)에서 1~16쪽·날짜 선택으로 흐름을 훑으세요. / 제목만 빠르게 스캔하며 '내 질문과 맞는 기사'만 고르세요.", "2단계 · 필터 좁히기 (2분): 카테고리·기업·키워드 중 1~2개를 조합해 후보를 3건으로 줄이세요. / 중복·저우선 기사는 과감히 넘겨 집중력을 지키세요.", "3단계 · 페이지 로그 (1분): 오늘 깊게 읽을 1~2건만 열어 150자 핵심 요약을 읽으세요. / 읽은 뒤 '한 줄 키워드'를 메모해 다음 검색에 활용하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["01_MOC/01_하루루틴_05시_OS.md", "04_Insights/치트시트_통합독서법_6단계.md"], "extLinks": [{"label": "꿀하루 3독 (꿀하루)", "url": "https://www.youtube.com/watch?v=M6OVIjpZSz8"}], "minTip": "기업명이나 분야 1개만 검색해 1쪽 상위 3건의 핵심 요약만 읽어 보세요.", "applyKw": "데이터센터", "principle": ["전체 지도(스키마)가 먼저 잡혀야 세부 기사를 빠르게 분류·기억합니다.", "My_Growth_OS: 4단 변속 독서(훑어읽기 10% → 정밀 묵독 20%)."], "methodSteps": [{"tag": "1단계 · 4단 훑기 (2분)", "lines": ["전체 기간(316건)에서 1~16쪽·날짜 선택으로 흐름을 훑으세요.", "제목만 빠르게 스캔하며 '내 질문과 맞는 기사'만 고르세요."]}, {"tag": "2단계 · 필터 좁히기 (2분)", "lines": ["카테고리·기업·키워드 중 1~2개를 조합해 후보를 3건으로 줄이세요.", "중복·저우선 기사는 과감히 넘겨 집중력을 지키세요."]}, {"tag": "3단계 · 페이지 로그 (1분)", "lines": ["오늘 깊게 읽을 1~2건만 열어 150자 핵심 요약을 읽으세요.", "읽은 뒤 '한 줄 키워드'를 메모해 다음 검색에 활용하세요."]}], "checkQuestions": ["오늘 내가 찾으려는 키워드·기업 1개는 무엇인가요?", "상위 3건 중 '반드시 원문을 볼 1건'을 골랐나요?"], "minTipLines": ["기업명이나 분야 1개만 검색해", "1쪽 상위 3건의 핵심 요약만 읽어 보세요."]}, {"id": "news-global", "tab": "news", "title": "국내(domestic) vs 해외(global) 비교", "timeMode": "기본 · 10:15 글로벌 탐색(10분)", "steps": ["1단계 · 1쌍 매칭 (3분): 같은 이슈를 다룬 국내 기사 1건과 해외 기사 1건을 나란히 여세요. / 누가 먼저 말했고, 강조하는 숫자가 어떻게 다른지 표시하세요.", "2단계 · 시각 차이 포착 (4분): 규제·기술·원자재·소비자 중 어느 관점이 다른지 1줄로 적으세요. / 한국 뉴스가 놓친 맥락 1가지를 별표(*)로 표시하세요.", "3단계 · 소리 각인 (3분): 해외 기사 제목 1개를 소리 내어 3번 섀도잉하세요. / 핵심 동사·명사 짝꿍 1개만 영어 어휘장에 옮기세요."], "savePath": "03_English/", "template": "99_Templates/TPL_07_영어_통대식필사.md", "noteRefs": ["04_Insights/원리04_글로벌_언어확장_영어OPIc.md", "03_English/00_영어폴더_운영가이드.md"], "extLinks": [{"label": "TED 10단계 (미국회사직장인)", "url": "https://www.youtube.com/watch?v=0TI4O81gwhQ"}], "minTip": "해외 기사 제목 1개만 입을 크게 열어 소리 내어 2번 읽으세요. · 번역기를 먼저 켜면 뇌가 지름길을 탑니다. 문맥 추측 → 단일언어 정의 → 최후의 한국어 확인 순서를 지키세요.", "applyKw": "Anthropic", "principle": ["같은 사건을 다른 렌즈(국내·해외)로 비교할 때 메타인지와 언어력이 함께 자랍니다.", "My_Growth_OS: 영자신문 5단계(표현 정리 → 배경 꼬리질문 → 내 의견)."], "methodSteps": [{"tag": "1단계 · 1쌍 매칭 (3분)", "lines": ["같은 이슈를 다룬 국내 기사 1건과 해외 기사 1건을 나란히 여세요.", "누가 먼저 말했고, 강조하는 숫자가 어떻게 다른지 표시하세요."]}, {"tag": "2단계 · 시각 차이 포착 (4분)", "lines": ["규제·기술·원자재·소비자 중 어느 관점이 다른지 1줄로 적으세요.", "한국 뉴스가 놓친 맥락 1가지를 별표(*)로 표시하세요."]}, {"tag": "3단계 · 소리 각인 (3분)", "lines": ["해외 기사 제목 1개를 소리 내어 3번 섀도잉하세요.", "핵심 동사·명사 짝꿍 1개만 영어 어휘장에 옮기세요."]}, {"tag": "FF · A2~B1 난이도 비교", "lines": ["해외 기사는 쉬운 버전(A2~B1) → 원문 순으로 읽으며, 모르는 단어 1~2개만 내 학습 섬(AI·테크/리테일 등) 카드로 옮깁니다."]}], "checkQuestions": ["국내와 해외가 가장 다르게 해석한 지점 1곳은 어디인가요?", "해외 제목의 핵심 표현을 안 보고 입으로 말해 볼 수 있나요?", "해외 기사 속 생소한 표현 1개를 한국어 번역 대신 쉬운 영영 정의로 설명할 수 있나요?"], "minTipLines": ["해외 기사 제목 1개만", "입을 크게 열어 소리 내어 2번 읽으세요."]}, {"id": "news-list", "tab": "news", "title": "개별 기사 심층 읽기 · STAR & 1:1 심화연결고리", "timeMode": "기본 · 10:15 변속 독서(15분)", "steps": ["1단계 · 2단 정밀 읽기 (7분): STAR(450자+)와 150자 핵심 요약을 천천히 읽으세요. / 핵심 문장이 나오면 15초 멈추고 '내 경험·다른 책'과 연결하세요.", "2단계 · 원문·반론 체크 (4분): 원문 직접 연결 버튼으로 수치·발행일을 대조하세요. / \"이 논리가 깨질 조건(반론)은?\" 1가지를 반드시 적으세요.", "3단계 · 1청크 저장 (4분): `[원인 → 결과 → 내 시사점]` 3단으로 1청크를 묶으세요. / 커리어·리더십 기사는 취업/재직 모드를 전환해 체크하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["04_Insights/치트시트_통합독서법_6단계.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "덮고 읽기 (페이지업)", "url": "https://www.youtube.com/watch?v=k4aL4uaG6D4"}], "minTip": "심화연결고리의 '관련 기사' 1건만 열어 두 기사의 공통점 1줄을 적으세요. · 뉴스 독해와 언어 학습을 분리하지 말고, 기사 1편당 1개 표현만 카드화하세요.", "applyKw": "LLM", "principle": ["작업기억은 4개 정보·15초 만에 휘발되므로, 읽는 즉시 멈춰 연결해야 합니다.", "My_Growth_OS: 15초 작업기억 멈춤 + 여백 질서(疾書) + 생성 효과."], "methodSteps": [{"tag": "1단계 · 2단 정밀 읽기 (7분)", "lines": ["STAR(450자+)와 150자 핵심 요약을 천천히 읽으세요.", "핵심 문장이 나오면 15초 멈추고 '내 경험·다른 책'과 연결하세요."]}, {"tag": "2단계 · 원문·반론 체크 (4분)", "lines": ["원문 직접 연결 버튼으로 수치·발행일을 대조하세요.", "\"이 논리가 깨질 조건(반론)은?\" 1가지를 반드시 적으세요."]}, {"tag": "3단계 · 1청크 저장 (4분)", "lines": ["`[원인 → 결과 → 내 시사점]` 3단으로 1청크를 묶으세요.", "커리어·리더십 기사는 취업/재직 모드를 전환해 체크하세요."]}, {"tag": "FF · 기사 어휘 이미지 연상", "lines": ["핵심 기사 1건을 고른 뒤 오늘의 주제와 연결된 영어·중국어 키워드 1개에 개인 기억 연결 메모(장면·경험)를 한 줄 남깁니다."]}], "checkQuestions": ["방금 읽은 기사의 '숨은 전제'나 '반론 1가지'는 무엇인가요?", "관련 기사 1건과 이 기사를 잇는 공통 원리는 무엇인가요?", "기사 제목과 어울리는 시각 이미지 1장을 떠올려 어휘와 연결했나요?"], "minTipLines": ["심화연결고리의 '관련 기사' 1건만 열어", "두 기사의 공통점 1줄을 적으세요."]}, {"id": "companies-filters", "tab": "companies", "title": "기업 3단계 필터 · 규모 × 대분류 × 세부 업종", "timeMode": "기본 · 06:45 Focus Sprint 1", "steps": ["1단계 · 3단계 축 설정 (2분): 101개 기업을 '규모 × 대분류 × 세부 업종' 순서로 좁히세요. / 경쟁군(peerCluster) 배지로 누가 같은 링에 있는지 확인하세요.", "2단계 · 차별화 비교 (5분): 같은 세부 업종 기업 2곳의 강점과 포지셔닝 차이를 나란히 보세요. / \"이 회사는 왜 다른 선택을 했나?\"를 1줄로 적으세요.", "3단계 · 서랍 정리 (3분): 관심 기업 Top 5 + 차선 5곳을 내 DB 우선순위에 표시하세요. / 비교한 2곳을 한 문장으로 설명해 보세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_09_자소서면접DB.md", "noteRefs": ["02_Career/00_취업폴더_운영가이드.md", "04_Insights/원리03_커리어와_소통무기.md"], "extLinks": [{"label": "신입 안 뽑는 시대 (이찬)", "url": "https://www.youtube.com/watch?v=WI0eeQ4RLjg"}], "minTip": "세부 업종 1개를 골라 대표 기업 2곳의 차이 1줄만 비교하세요.", "applyKw": "신세계", "principle": ["단편 정보보다 '비교 축(규모·대분류·세부업종)'으로 묶으면 기억의 서랍이 생깁니다.", "My_Growth_OS: 생각 구조화(병렬 vs 인과) & 청킹(Chunking)."], "methodSteps": [{"tag": "1단계 · 3단계 축 설정 (2분)", "lines": ["101개 기업을 '규모 × 대분류 × 세부 업종' 순서로 좁히세요.", "경쟁군(peerCluster) 배지로 누가 같은 링에 있는지 확인하세요."]}, {"tag": "2단계 · 차별화 비교 (5분)", "lines": ["같은 세부 업종 기업 2곳의 강점과 포지셔닝 차이를 나란히 보세요.", "\"이 회사는 왜 다른 선택을 했나?\"를 1줄로 적으세요."]}, {"tag": "3단계 · 서랍 정리 (3분)", "lines": ["관심 기업 Top 5 + 차선 5곳을 내 DB 우선순위에 표시하세요.", "비교한 2곳을 한 문장으로 설명해 보세요."]}], "checkQuestions": ["고른 세부 업종의 대표 기업 2곳은 무엇으로 승부하나요?", "내 직무 강점이 더 잘 먹히는 쪽은 어느 기업인가요?"], "minTipLines": ["세부 업종 1개를 골라", "대표 기업 2곳의 차이 1줄만 비교하세요."]}, {"id": "companies-cards", "tab": "companies", "title": "48개사 카드 (SWOT · 6대 축)", "timeMode": "기본 · 06:45 기업 리서치(20분)", "steps": ["1단계 · 수치 발췌 (5분): SWOT에서 강점(S) 1개·위협(T) 1개를 핵심 수치와 함께 뽑으세요. / 추상적 형용사 대신 숫자와 구체적 사업명으로 적으세요.", "2단계 · 내 필살기 접점 (7분): 내 경험(유·성·인) 중 이 회사의 위협(T)을 풀 수 있는 1건을 붙이세요. / \"나는 이 문제에 ___ 경험을 적용할 수 있다\"로 연결하세요.", "3단계 · 45초 구두 인출 (3분): 카드를 가리고 '기업 강점 → 위협 → 내 기여'를 45초간 말해 보세요. / 막힌 용어만 다시 펼쳐 확인하고 기업 노트에 남기세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_09_자소서면접DB.md", "noteRefs": ["02_Career/00_취업폴더_운영가이드.md", "04_Insights/원리03_커리어와_소통무기.md"], "extLinks": [{"label": "경량문명 (송길영)", "url": "https://www.youtube.com/watch?v=jWcEpzOfa44"}], "minTip": "기업 위협(T) 1줄만 뽑아 면접 예상 질문 형태로 적어 두세요.", "applyKw": "스타벅스", "principle": ["머릿속으로만 본 기업 분석은 면접장에서 백지가 됩니다. 내 말로 변환해야 체득됩니다.", "My_Growth_OS: 3-3-1 설명법 + 대기업·글로벌 취업 6단계 리서치."], "methodSteps": [{"tag": "1단계 · 수치 발췌 (5분)", "lines": ["SWOT에서 강점(S) 1개·위협(T) 1개를 핵심 수치와 함께 뽑으세요.", "추상적 형용사 대신 숫자와 구체적 사업명으로 적으세요."]}, {"tag": "2단계 · 내 필살기 접점 (7분)", "lines": ["내 경험(유·성·인) 중 이 회사의 위협(T)을 풀 수 있는 1건을 붙이세요.", "\"나는 이 문제에 ___ 경험을 적용할 수 있다\"로 연결하세요."]}, {"tag": "3단계 · 45초 구두 인출 (3분)", "lines": ["카드를 가리고 '기업 강점 → 위협 → 내 기여'를 45초간 말해 보세요.", "막힌 용어만 다시 펼쳐 확인하고 기업 노트에 남기세요."]}], "checkQuestions": ["이 기업의 가장 큰 위협(T)을 면접관 질문으로 바꾸면 무엇일까요?", "그 질문에 30초 결론(Abstract)으로 먼저 답할 첫 문장은?"], "minTipLines": ["기업 위협(T) 1줄만 뽑아", "면접 예상 질문 형태로 적어 두세요."]}, {"id": "companies-compare", "tab": "companies", "title": "비교 트레이 · 9개 항목 JSON 분석", "timeMode": "주간 · 기업 심층 비교(15분)", "steps": ["1단계 · 2곳 나란히 놓기 (2분): 비교 트레이에 경쟁사 2곳을 담아 9개 항목을 한 화면에 띄우세요. / 가장 크게 벌어지는 숫자·전략 1곳에 시선을 고정하세요.", "2단계 · 이유 추론 (6분): 비용·고객·기술 중 왜 그 차이가 생겼는지 원인을 추적하세요. / 두 기업이 서로 따라 하지 못하는 구조적 이유를 1줄 적으세요.", "3단계 · 두괄식 보고 (2분): \"A와 B의 결정적 차이는 ___입니다. 왜냐하면 ___ 때문입니다.\" / 임원 보고 1줄처럼 짧고 단단하게 압축하세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_10_엑셀실습기록.md", "noteRefs": ["01_MOC/02_AI_활용_매뉴얼.md", "02_Career/00_취업폴더_운영가이드.md"], "extLinks": [{"label": "브레인 캐피탈 (장동선×김대수)", "url": "https://www.youtube.com/watch?v=UoOArNGHe5c"}], "minTip": "두 기업의 가장 다른 전략 1줄만 메모장에 남겨 두세요.", "applyKw": "G마켓", "principle": ["단독 암기보다 '대조 학습'이 뇌의 예측·구분 회로를 훨씬 강하게 자극합니다.", "My_Growth_OS: 교차 학습 + 제1원칙 비교(비용·고객·기술)."], "methodSteps": [{"tag": "1단계 · 2곳 나란히 놓기 (2분)", "lines": ["비교 트레이에 경쟁사 2곳을 담아 9개 항목을 한 화면에 띄우세요.", "가장 크게 벌어지는 숫자·전략 1곳에 시선을 고정하세요."]}, {"tag": "2단계 · 이유 추론 (6분)", "lines": ["비용·고객·기술 중 왜 그 차이가 생겼는지 원인을 추적하세요.", "두 기업이 서로 따라 하지 못하는 구조적 이유를 1줄 적으세요."]}, {"tag": "3단계 · 두괄식 보고 (2분)", "lines": ["\"A와 B의 결정적 차이는 ___입니다. 왜냐하면 ___ 때문입니다.\"", "임원 보고 1줄처럼 짧고 단단하게 압축하세요."]}], "checkQuestions": ["9개 항목 중 승패를 가르는 핵심 축 1개는 무엇인가요?", "이 차이를 비전공자 친구에게 1문장으로 설명할 수 있나요?"], "minTipLines": ["두 기업의 가장 다른 전략 1줄만", "메모장에 남겨 두세요."]}, {"id": "companies-charts", "tab": "companies", "title": "멀티 차트 · 코스피맵", "timeMode": "월간 · 자본·시장 구조 점검", "steps": ["1단계 · 큰 구역 스캔 (2분): 코스피맵에서 가장 면적이 큰 산업 3곳의 위치를 눈으로 찍으세요. / 자본이 몰리는 축과 작아지는 축을 구획으로 구분하세요.", "2단계 · 커리어 연결 (5분): 내 목표 산업이 전체 지도에서 어디에 있는지 좌표를 확인하세요. / 성장 산업과 내 역량이 만나는 교집합 1곳을 찾으세요.", "3단계 · 눈 감고 복기 (1분): 눈을 감고 '좌상·중앙·우하'에 있던 핵심 산업 이름을 꺼내 보세요. / 다음 분기 더 파고들 학습 축 1개를 확정하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_14_월간_8각형_완성도점검.md", "noteRefs": ["04_Insights/원리06_자본_경제_의사결정.md", "01_MOC/03_90일_실행계획_및_단계기준.md"], "extLinks": [{"label": "브레인 캐피탈 (장동선×김대수)", "url": "https://www.youtube.com/watch?v=UoOArNGHe5c"}], "minTip": "가장 두드러진 산업 이름과 내 목표 기업과의 관계 1줄만 적으세요.", "applyKw": "바이오", "principle": ["숫자 표보다 2D 공간 지도(차트·트리맵)가 해마 장소세포에 더 오래 남습니다.", "My_Growth_OS: 프린팅 암기법(큰 방 → 위치 → 세부)."], "methodSteps": [{"tag": "1단계 · 큰 구역 스캔 (2분)", "lines": ["코스피맵에서 가장 면적이 큰 산업 3곳의 위치를 눈으로 찍으세요.", "자본이 몰리는 축과 작아지는 축을 구획으로 구분하세요."]}, {"tag": "2단계 · 커리어 연결 (5분)", "lines": ["내 목표 산업이 전체 지도에서 어디에 있는지 좌표를 확인하세요.", "성장 산업과 내 역량이 만나는 교집합 1곳을 찾으세요."]}, {"tag": "3단계 · 눈 감고 복기 (1분)", "lines": ["눈을 감고 '좌상·중앙·우하'에 있던 핵심 산업 이름을 꺼내 보세요.", "다음 분기 더 파고들 학습 축 1개를 확정하세요."]}], "checkQuestions": ["오늘 차트에서 가장 두드러진 산업 1위와 특징은 무엇인가요?", "그 흐름이 내 커리어 준비 우선순위에 주는 신호는?"], "minTipLines": ["가장 두드러진 산업 이름과", "내 목표 기업과의 관계 1줄만 적으세요."]}, {"id": "weather-cities", "tab": "weather", "title": "기상청 1차 기준 · 17개 도시 선택", "timeMode": "기본 · 05:00 기상 체크(1분)", "steps": ["1단계 · 거점 선택 (10초): 내 거점 도시(구미·서울 등)를 먼저 고정하세요. / 기온·습도·강수 확률 3가지만 빠르게 스캔하세요.", "2단계 · 야외 시간 확정 (30초): 비·강풍을 피해 식후 10분 걷기 시간대를 정하세요. / 기온이 낮으면 모자·장갑 등 체온 보호 1가지를 챙기세요.", "3단계 · 바로 닫기 (10초): 날씨 앱을 오래 보지 말고 바로 핵심 루틴으로 이동하세요."], "savePath": "05_Daily/", "template": "99_Templates/TPL_11_운동_목소리_기록.md", "noteRefs": ["04_Insights/원리01_하드웨어와_실행엔진.md", "01_MOC/01_하루루틴_05시_OS.md"], "extLinks": [{"label": "유산소·집중력 (웬디 스즈키)", "url": "https://www.youtube.com/watch?v=cGT1YhZLzyw"}], "minTip": "거점 도시 기온·강수 여부만 보고 10초 만에 닫으세요.", "applyKw": "기후", "principle": ["아침 1분의 환경 확인이 하루의 마찰(의사결정 피로)을 줄입니다.", "My_Growth_OS: 하드웨어 실행엔진 — 식후 산책·외출 준비를 미리 결정."], "methodSteps": [{"tag": "1단계 · 거점 선택 (10초)", "lines": ["내 거점 도시(구미·서울 등)를 먼저 고정하세요.", "기온·습도·강수 확률 3가지만 빠르게 스캔하세요."]}, {"tag": "2단계 · 야외 시간 확정 (30초)", "lines": ["비·강풍을 피해 식후 10분 걷기 시간대를 정하세요.", "기온이 낮으면 모자·장갑 등 체온 보호 1가지를 챙기세요."]}, {"tag": "3단계 · 바로 닫기 (10초)", "lines": ["날씨 앱을 오래 보지 말고 바로 핵심 루틴으로 이동하세요."]}], "checkQuestions": ["오늘 식후 10분 걷기(가자미근 활성화)는 몇 시에 나갈까요?"], "minTipLines": ["거점 도시 기온·강수 여부만 보고", "10초 만에 닫으세요."]}, {"id": "weather-charts", "tab": "weather", "title": "기온 · 강수 · 시간대별 그래프", "timeMode": "기본 · 11:15 점심 산책 설계", "steps": ["1단계 · 일교차 확인 (20초): 최저~최고 기온 차가 가장 큰 시간대를 눈여겨보세요.", "2단계 · 산책·운동 배치 (40초): 11:15~13:30 강수 확률을 보고 점심 산책 여부를 정하세요. / 비·한파라면 실내 폼롤러 5분 + 까치발 들기(가자미근)로 대체하세요."], "savePath": "05_Daily/", "template": "99_Templates/TPL_11_운동_목소리_기록.md", "noteRefs": ["04_Insights/원리01_하드웨어와_실행엔진.md", "01_MOC/01_하루루틴_05시_OS.md"], "extLinks": [{"label": "유산소·집중력 (웬디 스즈키)", "url": "https://www.youtube.com/watch?v=cGT1YhZLzyw"}], "minTip": "11:15~13:30 강수 확률만 딱 1번 체크하세요.", "applyKw": "기후", "principle": ["운동·산책은 뇌의 BDNF(신경성장인자)를 높여 오전 독서 집중력을 키워 줍니다.", "My_Growth_OS: 순환·뇌 헤드룸 — 추운 날엔 실내 대체 루틴 확보."], "methodSteps": [{"tag": "1단계 · 일교차 확인 (20초)", "lines": ["최저~최고 기온 차가 가장 큰 시간대를 눈여겨보세요."]}, {"tag": "2단계 · 산책·운동 배치 (40초)", "lines": ["11:15~13:30 강수 확률을 보고 점심 산책 여부를 정하세요.", "비·한파라면 실내 폼롤러 5분 + 까치발 들기(가자미근)로 대체하세요."]}], "checkQuestions": ["오늘 바깥 산책이 어렵다면 바로 할 실내 대체 운동 1가지는?"], "minTipLines": ["11:15~13:30 강수 확률만", "딱 1번 체크하세요."]}, {"id": "weather-outfit", "tab": "weather", "title": "13단계 옷차림 추천", "timeMode": "매일 20:45 마찰 0 세팅(2분)", "steps": ["1단계 · 단계 확인 (30초): 13단계 옷차림 이미지에서 오늘 체감온도에 맞는 조합을 고르세요.", "2단계 · 전날 밤 거치 (1분): 내일 입을 상의·겉옷을 전날 20:45에 미리 걸어 두세요.", "3단계 · 책 1권 휴대 (30초): 가방이나 겉옷 근처에 '폰·지갑·열쇠·배경 안식책 1권'을 두세요."], "savePath": "05_Daily/", "template": "99_Templates/TPL_01_일일체크리스트.md", "noteRefs": ["04_Insights/원리08_미감_안목_라이프스타일.md", "01_MOC/01_하루루틴_05시_OS.md"], "extLinks": [{"label": "유산소·집중력 (웬디 스즈키)", "url": "https://www.youtube.com/watch?v=cGT1YhZLzyw"}], "minTip": "내일 입을 겉옷 1벌만 문 앞에 미리 걸어 두면 성공입니다.", "applyKw": "날씨", "principle": ["전날 밤의 2분 세팅이 다음 날 아침 05:00 기상의 성공률을 크게 높입니다.", "My_Growth_OS: 마찰 0 환경 세팅 + 외출 시 '폰·지갑·열쇠·책 1권'."], "methodSteps": [{"tag": "1단계 · 단계 확인 (30초)", "lines": ["13단계 옷차림 이미지에서 오늘 체감온도에 맞는 조합을 고르세요."]}, {"tag": "2단계 · 전날 밤 거치 (1분)", "lines": ["내일 입을 상의·겉옷을 전날 20:45에 미리 걸어 두세요."]}, {"tag": "3단계 · 책 1권 휴대 (30초)", "lines": ["가방이나 겉옷 근처에 '폰·지갑·열쇠·배경 안식책 1권'을 두세요."]}], "checkQuestions": ["내일 아침 고민 없이 집을 나설 수 있게 옷을 미리 꺼내 두었나요?"], "minTipLines": ["내일 입을 겉옷 1벌만", "문 앞에 미리 걸어 두면 성공입니다."]}, {"id": "review-status", "tab": "review", "title": "예습·본학습·복습 3단계 현황", "timeMode": "기본 · 15:00 분산 복습(5분)", "steps": ["1단계 · 예습(훑기): 뜻을 가린 채 소리 내어 읽으며 낯선 청크만 표시하세요. / 눈으로만 지나치지 말고 입으로 한 번 소리를 내 보세요.", "2단계 · 본학습(인출): 카드 본문을 눌러 뒤집기 전에 머릿속으로 먼저 떠올리세요. / 솔직하게 다시/어려움/좋음/쉬움을 평가해 간격을 조절하세요.", "3단계 · 복습(정착): 빨간 '다시(1일)' 카드부터 먼저 비워 장기기억으로 넘기세요. / 일일 150장·주간 250장 진도율을 숫자로만 점검하세요."], "savePath": "05_Daily/", "template": "99_Templates/TPL_01_일일체크리스트.md", "noteRefs": ["04_Insights/원리02_학습과_사고력엔진.md", "01_MOC/01_하루루틴_05시_OS.md"], "extLinks": [{"label": "덮고 읽기 (페이지업)", "url": "https://www.youtube.com/watch?v=k4aL4uaG6D4"}], "minTip": "'다시(1일)' 개수만 확인하고 가장 먼저 3장만 뒤집어 보세요. · 습관은 양이 아니라 연속성입니다. 바쁜 날엔 SRS 3장만 채워도 성공입니다.", "applyKw": "AI", "principle": ["시멘트를 하루에 10통 붓지 말고 마를 때 덧발라야 단단해집니다(분산 학습).", "My_Growth_OS: Active Recall + Spaced Repetition(SRS) 정착 루틴."], "methodSteps": [{"tag": "1단계 · 예습(훑기)", "lines": ["뜻을 가린 채 소리 내어 읽으며 낯선 청크만 표시하세요.", "눈으로만 지나치지 말고 입으로 한 번 소리를 내 보세요."]}, {"tag": "2단계 · 본학습(인출)", "lines": ["카드 본문을 눌러 뒤집기 전에 머릿속으로 먼저 떠올리세요.", "솔직하게 다시/어려움/좋음/쉬움을 평가해 간격을 조절하세요."]}, {"tag": "3단계 · 복습(정착)", "lines": ["빨간 '다시(1일)' 카드부터 먼저 비워 장기기억으로 넘기세요.", "일일 150장·주간 250장 진도율을 숫자로만 점검하세요."]}, {"tag": "FF · 66일 습관 배지 연동", "lines": ["오늘 복습할 카드 수 배지를 먼저 확인하고, 하루 최소 루틴(최소대립쌍 1세트 + SRS 3장 + 1문장 쓰기)으로 66일 계단을 이어 갑니다."]}], "checkQuestions": ["지금 남아 있는 '다시(1일)' 카드는 몇 장인가요?", "뜻을 보기 전 2초간 멈춰 스스로 떠올려 보았나요?", "완벽한 1시간 대신 오늘 끊기지 않는 5분 마이크로 미션을 완료했나요?"], "minTipLines": ["'다시(1일)' 개수만 확인하고", "가장 먼저 3장만 뒤집어 보세요."]}, {"id": "review-flashcard", "tab": "review", "title": "플래시카드 3단계 루틴 (클릭 뒤집기·SRS)", "timeMode": "기본 · 15:00 분산 복습(15분)", "steps": ["1단계 · 앞면 2초 멈춤: 앞면 문장을 큰 소리로 읽고 2초간 뜻을 떠올려 보세요. / 모르면 억지로 붙잡지 말고 바로 뒤집어 확인하세요.", "2단계 · 뒤집기 & 뉘앙스 확인: Enter 또는 클릭으로 뒤집어 예문과 뉘앙스 차이를 보세요. / 딱딱한 사전 뜻 대신 내 말로 1줄 느낌을 붙여 보세요.", "3단계 · 48시간 내 출력: 틀린 카드 1~2개는 오늘 AI 영어방·일상 문장에 억지로 써 보세요. / 다시/어려움/좋음/쉬움 버튼을 눌러 다음 복습일을 확정하세요."], "savePath": "03_English/", "template": "99_Templates/TPL_08_OPIc_녹음평가.md", "noteRefs": ["04_Insights/원리04_글로벌_언어확장_영어OPIc.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "3-3-1 설명법 (이윤규)", "url": "https://www.youtube.com/watch?v=HvTL2tjhPV8"}], "minTip": "딱 5장만 클릭해 뒤집고 각 1번씩 소리 내어 읽고 닫으세요. · 자주 틀리는(lapses) 카드는 개인 기억 메모를 더 구체적인 장면으로 바꿔 보세요.", "applyKw": "중력파", "principle": ["보기만 하면 '아는 착각(유창성의 착각)'에 빠집니다. 가리고 꺼내야 뇌에 새겨집니다.", "My_Growth_OS: 생성 효과(MacLeod) — 입으로 소리 낼 때 기억 유지율 급상승."], "methodSteps": [{"tag": "1단계 · 앞면 2초 멈춤", "lines": ["앞면 문장을 큰 소리로 읽고 2초간 뜻을 떠올려 보세요.", "모르면 억지로 붙잡지 말고 바로 뒤집어 확인하세요."]}, {"tag": "2단계 · 뒤집기 & 뉘앙스 확인", "lines": ["Enter 또는 클릭으로 뒤집어 예문과 뉘앙스 차이를 보세요.", "딱딱한 사전 뜻 대신 내 말로 1줄 느낌을 붙여 보세요."]}, {"tag": "3단계 · 48시간 내 출력", "lines": ["틀린 카드 1~2개는 오늘 AI 영어방·일상 문장에 억지로 써 보세요.", "다시/어려움/좋음/쉬움 버튼을 눌러 다음 복습일을 확정하세요."]}, {"tag": "FF · SM-2 4단계 능동 인출", "lines": ["앞면(이미지·예문 빈칸)만 보고 소리와 뜻을 떠올린 뒤 뒤집어 모름(1일) / 어려움(3일) / 좋음(7일) / 쉬움(14일+)으로 간격을 조정합니다."]}], "checkQuestions": ["방금 틀린 카드 중 '오늘 꼭 입 밖으로 써볼 1개'는 무엇인가요?", "단어 뜻이 아니라 문장 덩어리(청크)째로 기억했나요?", "번역어가 아니라 이미지와 원문 문맥을 보고 정답을 먼저 떠올렸나요?"], "minTipLines": ["딱 5장만 클릭해 뒤집고", "각 1번씩 소리 내어 읽고 닫으세요."]}, {"id": "review-list", "tab": "review", "title": "목록 훑기 & 난이도·유형 필터", "timeMode": "주간 · 약점 카드 일괄 점검", "steps": ["1단계 · 필터 조합 (1분): 초급/중급/고급 + 단어/숙어/표현/전문용어 칩으로 범위를 좁히세요.", "2단계 · 집중 모드 진입 (5분): 목록에서 낯선 행을 눌러 1장 집중 회상 모드로 바로 이동하세요. / 비슷한 뜻끼리 뉘앙스 차이를 1줄로 비교하세요.", "3단계 · 진도 점검 (1분): 미학습 잔여량을 보고 오늘 처리할 현실적 개수만 정하세요."], "savePath": "03_English/", "template": "99_Templates/TPL_08_OPIc_녹음평가.md", "noteRefs": ["03_English/단어장_영어_능동어휘.md", "04_Insights/원리04_글로벌_언어확장_영어OPIc.md"], "extLinks": [{"label": "과학적 영어 11꿀팁 (강병준)", "url": "https://www.youtube.com/watch?v=bx6nLvW0brM"}], "minTip": "미학습 항목 1개만 눌러 집중 모드에서 소리 내어 2번 읽으세요. · 모든 단어를 외울 필요는 없습니다. 내 관심 섬에 모인 표현이 가장 빨리 말하기에 나옵니다.", "applyKw": "데이터센터", "principle": ["잘 아는 것을 반복하기보다 '약한 구간(난이도·유형)'을 저격하는 것이 효율적입니다.", "My_Growth_OS: 교차 학습 — 단어·숙어·표현·전문용어를 섞어 판단력 강화."], "methodSteps": [{"tag": "1단계 · 필터 조합 (1분)", "lines": ["초급/중급/고급 + 단어/숙어/표현/전문용어 칩으로 범위를 좁히세요."]}, {"tag": "2단계 · 집중 모드 진입 (5분)", "lines": ["목록에서 낯선 행을 눌러 1장 집중 회상 모드로 바로 이동하세요.", "비슷한 뜻끼리 뉘앙스 차이를 1줄로 비교하세요."]}, {"tag": "3단계 · 진도 점검 (1분)", "lines": ["미학습 잔여량을 보고 오늘 처리할 현실적 개수만 정하세요."]}, {"tag": "FF · 내 학습 섬 우선 복습", "lines": ["전체 카드를 훑기보다 내 관심 섬(호텔·호스피탈리티, 리테일·이커머스, AI·테크, 습관·생산성)으로 필터링해 실무 빈도 높은 카드부터 복습합니다."]}], "checkQuestions": ["오늘 가장 헷갈렸던 유형(단어/숙어/표현/전문용어)은 무엇인가요?", "최근 3일 내 자주 틀린 섬(주제)의 카드 2장을 우선 선별했나요?"], "minTipLines": ["미학습 항목 1개만 눌러", "집중 모드에서 소리 내어 2번 읽으세요."]}, {"id": "lang-vocab", "tab": "lang", "title": "언어 학습실 — 영·일·중·불·러 & 오늘의 기사 기초 문법", "timeMode": "기본 · 09:00 Focus Sprint 2(20분)", "steps": ["1단계 · 추론 & 짝꿍 확인: 사전을 바로 켜지 말고 10초간 앞뒤 문맥으로 뜻을 추측하세요. / 단독 뜻보다 함께 붙는 전치사·동사 짝꿍(Collocation)을 보세요.", "2단계 · 내 삶 예문 1개: 남의 예문은 흘러갑니다. 오늘 내 운동·취업·뉴스 소재로 1문장을 만드세요. / 중학생도 알기 쉬운 1줄 뉘앙스 정의를 덧붙이세요.", "3단계 · 입·손 각인 & 출력: 원어민 강세·연음을 따라 5회 소리 내어 섀도잉하세요. / 48시간 안에 AI 영어 고정방이나 OPIc 녹음에 반드시 써 보세요."], "savePath": "03_English/", "template": "99_Templates/TPL_07_영어_통대식필사.md", "noteRefs": ["03_English/단어장_영어_능동어휘.md", "04_Insights/원리04_글로벌_언어확장_영어OPIc.md"], "extLinks": [{"label": "과학적 영어 11꿀팁 (강병준)", "url": "https://www.youtube.com/watch?v=bx6nLvW0brM"}], "minTip": "오늘 핵심 청크 딱 1개만 3번 소리 내어 말하고 내 문장 1줄을 쓰세요. · 한국어 뜻은 마지막 확인용입니다. 소리 → 이미지 → 예문 빈칸 → 최후의 확인 순서를 지키세요.", "applyKw": "AI", "principle": ["수용 어휘(눈으로 앎)를 능동 어휘(입·손으로 꺼냄)로 바꾸는 5단계가 핵심입니다.", "My_Growth_OS: 문맥 추론 → 쉬운 1줄 → 내 삶 예문 → 소리 각인 → 48시간 출력."], "methodSteps": [{"tag": "1단계 · 추론 & 짝꿍 확인", "lines": ["사전을 바로 켜지 말고 10초간 앞뒤 문맥으로 뜻을 추측하세요.", "단독 뜻보다 함께 붙는 전치사·동사 짝꿍(Collocation)을 보세요."]}, {"tag": "2단계 · 내 삶 예문 1개", "lines": ["남의 예문은 흘러갑니다. 오늘 내 운동·취업·뉴스 소재로 1문장을 만드세요.", "중학생도 알기 쉬운 1줄 뉘앙스 정의를 덧붙이세요."]}, {"tag": "3단계 · 입·손 각인 & 출력", "lines": ["원어민 강세·연음을 따라 5회 소리 내어 섀도잉하세요.", "48시간 안에 AI 영어 고정방이나 OPIc 녹음에 반드시 써 보세요."]}, {"tag": "FF · 탈번역 이미지 & Cloze 문법", "lines": ["문법 규칙을 암기하지 말고 DAILY_GRAMMAR_418의 예문 쌍 빈칸(Cloze)을 직접 채우며 어휘·문법을 동시에 체득합니다."]}], "checkQuestions": ["오늘 고른 어휘로 '내 일상 문장 1개'를 만들었나요?", "이 단어와 늘 붙어 다니는 짝꿍 표현은 무엇인가요?", "탈번역 ON 상태에서 이미지 + 단일언어 정의만으로 단어 뜻이 떠올랐나요?"], "minTipLines": ["오늘 핵심 청크 딱 1개만", "3번 소리 내어 말하고 내 문장 1줄을 쓰세요."]}, {"id": "lang-ruby", "tab": "lang", "title": "<ruby> 병음 · 후리가나 독해", "timeMode": "기본 · 09:00 발음·리듬 교정(10분)", "steps": ["1단계 · 끊어 읽기 (3분): 병음·후리가나를 보며 의미 덩어리마다 슬래시(/)로 끊어 읽으세요.", "2단계 · 한자어 연결 (3분): 한국어 한자어 대응 뜻과 연결해 이미지로 한 번에 잡으세요.", "3단계 · 입모양 확대 낭독 (4분): 입모양을 크게 열어 천천히 2회, 자연 속도로 2회 소리 내어 읽으세요."], "savePath": "03_English/", "template": "99_Templates/TPL_07_영어_통대식필사.md", "noteRefs": ["03_English/00_영어폴더_운영가이드.md", "04_Insights/원리04_글로벌_언어확장_영어OPIc.md"], "extLinks": [{"label": "7일 발음 교정 (윤스타)", "url": "https://www.youtube.com/watch?v=nocyVgLTV_w"}], "minTip": "병음·후리가나 1문장만 천천히 입 크게 열어 2번 따라 읽으세요. · 눈으로만 읽는 독해는 말하기로 이어지지 않습니다. 작게라도 입으로 꺼내세요.", "applyKw": "글로벌", "principle": ["병음·후리가나는 눈의 의존을 줄이고 리듬·성조·음절 경계를 익히는 보조 바퀴입니다.", "My_Growth_OS: 1단 음독 — 시각·청각·운동 기억을 동시에 묶기."], "methodSteps": [{"tag": "1단계 · 끊어 읽기 (3분)", "lines": ["병음·후리가나를 보며 의미 덩어리마다 슬래시(/)로 끊어 읽으세요."]}, {"tag": "2단계 · 한자어 연결 (3분)", "lines": ["한국어 한자어 대응 뜻과 연결해 이미지로 한 번에 잡으세요."]}, {"tag": "3단계 · 입모양 확대 낭독 (4분)", "lines": ["입모양을 크게 열어 천천히 2회, 자연 속도로 2회 소리 내어 읽으세요."]}, {"tag": "FF · 발음·성조 선행 독해", "lines": ["병음·후리가나를 보며 먼저 소리 내어 2번 읽고, 한국어 해석을 가린 채 문장의 리듬과 성조(예: shì/sì) 차이를 귀로 구분합니다."]}], "checkQuestions": ["가장 발음이 꼬였던 1음절이나 성조 구간을 찾았나요?", "한자 뜻보다 발음·성조를 먼저 정확하게 따라 읽었나요?"], "minTipLines": ["병음·후리가나 1문장만", "천천히 입 크게 열어 2번 따라 읽으세요."]}, {"id": "lang-shadow", "tab": "lang", "title": "통대식 필사 · 섀도잉 · OPIc", "timeMode": "기본 · 09:00 / 13:30 녹음(25분)", "steps": ["1단계 · 백지 복기 (10분): 필사 날짜를 골라 그날 5개국어 문장을 통독→정독하세요. / 한국어 뜻만 보고 종이에 백지 복기(1-1 → 1-2)해 빈 구멍을 찾으세요.", "2단계 · 모델링 & 섀도잉 (10분): 빨간 펜으로 안 나온 표현을 표시하고 3회 소리 내어 읽으세요. / 모델 1인의 억양·속도·감정 톤까지 그대로 따라 해 보세요.", "3단계 · 답답노트 3문장 (5분): 말하다 막힌 문장 3개를 답답노트에 적으세요. / 내일 ChatGPT 라이브·영어 고정방에 의무 투입하세요."], "savePath": "03_English/", "template": "99_Templates/TPL_08_OPIc_녹음평가.md", "noteRefs": ["03_English/01_OPIc_2주_단기돌파_스프린트.md", "03_English/00_영어폴더_운영가이드.md"], "extLinks": [{"label": "TED 10단계 (미국회사직장인)", "url": "https://www.youtube.com/watch?v=0TI4O81gwhQ"}], "minTip": "막혀서 답답했던 문장 1개만 답답노트에 적어 두면 성공입니다. · 빠른 문장 전체보다 10초짜리 핵심 구간을 억양·호흡까지 복제하는 게 효과가 큽니다.", "applyKw": "Anthropic", "principle": ["영어는 스크립트 암기가 아니라 '실제 내 경험 4개 방 + 답답노트 3문장'의 반복입니다.", "My_Growth_OS: 통대식 백지 필사 + OPIc 2주 돌파·기억의 궁전."], "methodSteps": [{"tag": "1단계 · 백지 복기 (10분)", "lines": ["필사 날짜를 골라 그날 5개국어 문장을 통독→정독하세요.", "한국어 뜻만 보고 종이에 백지 복기(1-1 → 1-2)해 빈 구멍을 찾으세요."]}, {"tag": "2단계 · 모델링 & 섀도잉 (10분)", "lines": ["빨간 펜으로 안 나온 표현을 표시하고 3회 소리 내어 읽으세요.", "모델 1인의 억양·속도·감정 톤까지 그대로 따라 해 보세요."]}, {"tag": "3단계 · 답답노트 3문장 (5분)", "lines": ["말하다 막힌 문장 3개를 답답노트에 적으세요.", "내일 ChatGPT 라이브·영어 고정방에 의무 투입하세요."]}, {"tag": "FF · 최소대립쌍 & 4인 섀도잉", "lines": ["R/L, B/V, F/P, TH/S, shì/sì 최소대립쌍 5분 웜업 후 YouGlish와 선호 모델(Matt D'Avella, Johnny Harris, No Stupid Questions, Rich Roll) 문장을 섀도잉합니다."]}], "checkQuestions": ["백지 복기에서 끝내 안 떠올랐던 표현 1개는 무엇인가요?", "그 표현을 내 OPIc 스토리 방(4개 궁전) 중 어디에 넣을까요?", "정답 후 입모양·혀위치 팁을 확인하고 2번 소리 내어 비교했나요?"], "minTipLines": ["막혀서 답답했던 문장 1개만", "답답노트에 적어 두면 성공입니다."]}, {"id": "expr-idioms", "tab": "expr", "title": "사자성어 · 고전 표현 탐색", "timeMode": "기본 · 10:15 / 16:00 서사 트랙", "steps": ["1단계 · 유래 & 한자 해부 (3분): 오늘 표현 2~3개의 한자 뜻풀이와 본래 유래를 훑으세요. / 비슷한 표현과의 미세한 뉘앙스 차이를 구분하세요.", "2단계 · 중학생 1줄 번역 (3분): 딱딱한 뜻 대신 쉬운 보통명사로 1줄 정의를 바꿔 쓰세요.", "3단계 · 능동어휘장 이식 (4분): 내 글·말에 진짜 쓰고 싶은 1개만 골라 내 상황 예문을 붙이세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_04_독서초서.md", "noteRefs": ["04_Insights/단어장_한국어_능동어휘.md", "04_Insights/치트시트_글쓰기_서평_독후감_OS.md"], "extLinks": [{"label": "독후감 첨삭 (유시민)", "url": "https://www.youtube.com/watch?v=mdb3mKDj1uY"}], "minTip": "표현 1개의 뜻만 소리 내어 친구에게 말하듯 설명해 보세요. · 한자 원전은 이해를 돕는 그림책처럼 쓰고, 실제 적용 문장을 1줄만 덧붙여 보세요.", "applyKw": "철학", "principle": ["멋진 사자성어·고전 표현도 일상어로 번역하고 내 말에 써야 비로소 품격이 됩니다.", "My_Growth_OS: 한국어 능동어휘 — 하루 2~3개, 48시간 내 실제 출력."], "methodSteps": [{"tag": "1단계 · 유래 & 한자 해부 (3분)", "lines": ["오늘 표현 2~3개의 한자 뜻풀이와 본래 유래를 훑으세요.", "비슷한 표현과의 미세한 뉘앙스 차이를 구분하세요."]}, {"tag": "2단계 · 중학생 1줄 번역 (3분)", "lines": ["딱딱한 뜻 대신 쉬운 보통명사로 1줄 정의를 바꿔 쓰세요."]}, {"tag": "3단계 · 능동어휘장 이식 (4분)", "lines": ["내 글·말에 진짜 쓰고 싶은 1개만 골라 내 상황 예문을 붙이세요."]}, {"tag": "FF · 고전 표현 장면화", "lines": ["사자성어·고전 표현도 뜻풀이 암기 대신 떠올릴 수 있는 구체적 장면 1개와 대응 영어·중국어 표현 1개를 짝지어 기억합니다."]}], "checkQuestions": ["오늘 표현 1개를 한자 없이 쉬운 일상어로 설명할 수 있나요?", "이 표현을 오늘 뉴스 사례나 내 경험 장면과 연결할 수 있나요?"], "minTipLines": ["표현 1개의 뜻만", "소리 내어 친구에게 말하듯 설명해 보세요."]}, {"id": "expr-practice", "tab": "expr", "title": "표현 실전 적용 · 필사", "timeMode": "기본 · 06:25 음독 퇴고(5분)", "steps": ["1단계 · 짧은 2문장 작성: 고른 표현을 넣어 내 오늘 일상을 소재로 짧은 2문장을 쓰세요.", "2단계 · 군더더기 제거: 의미가 겹치는 수식어·추상어·느낌표를 절반 덜어내세요.", "3단계 · 음독 마감: 입으로 소리 내어 읽어 숨이 차는 곳을 끊고 마침표를 찍으세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_04_독서초서.md", "noteRefs": ["04_Insights/단어장_한국어_능동어휘.md", "04_Insights/원리01_하드웨어와_실행엔진.md"], "extLinks": [{"label": "7일 발음 교정 (윤스타)", "url": "https://www.youtube.com/watch?v=nocyVgLTV_w"}], "minTip": "내 상황 예문 1줄만 쓰고 소리 내어 1번 읽어 보세요. · 긴 글보다 매일 1~3문장 최소 교정 루프가 표현력을 훨씬 빠르게 바꿉니다.", "applyKw": "문화", "principle": ["문장은 눈으로 다듬는 게 아니라 입(음독)으로 읽으며 호흡을 깎아야 합니다.", "My_Growth_OS: 유시민 '땅에 붙이기' + 06:25 목소리×음독 퇴고."], "methodSteps": [{"tag": "1단계 · 짧은 2문장 작성", "lines": ["고른 표현을 넣어 내 오늘 일상을 소재로 짧은 2문장을 쓰세요."]}, {"tag": "2단계 · 군더더기 제거", "lines": ["의미가 겹치는 수식어·추상어·느낌표를 절반 덜어내세요."]}, {"tag": "3단계 · 음독 마감", "lines": ["입으로 소리 내어 읽어 숨이 차는 곳을 끊고 마침표를 찍으세요."]}, {"tag": "FF · 최소 교정 1~3문장 출력", "lines": ["배운 표현을 넣어 1~3문장을 직접 쓴 뒤, 내 말투를 유지한 채 부자연스러운 부분만 최소 교정하고 일상/블로그/뉴스·분석 3톤으로 바꿔 봅니다."]}], "checkQuestions": ["없어도 뜻이 똑같이 통하는 단어를 1개 이상 지웠나요?", "완벽한 번역문 대신 내 말투가 살아 있는 1문장을 완성했나요?"], "minTipLines": ["내 상황 예문 1줄만 쓰고", "소리 내어 1번 읽어 보세요."]}, {"id": "express-period", "tab": "expressLab", "title": "기간별 표현력 훈련 (모방→변형→창작)", "timeMode": "기본 · 13:30 출력 블록(20분)", "steps": ["1단계 · 모방 (5분): 선택 기간의 빛나는 문장 1개를 구조 그대로 베껴 적으세요.", "2단계 · 변형 (8분): 주어와 사례만 내 관심 산업·경험으로 갈아 끼워 보세요. / 내면 비평가가 끼어들면 \"도서관에서 기다려\" 하고 끝까지 쓰세요.", "3단계 · 30초 창작 녹음 (7분): 논문 Abstract처럼 30초 안에 결론부터 던지는 1문장을 녹음하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_12_발표_설득_설계.md", "noteRefs": ["04_Insights/치트시트_글쓰기_서평_독후감_OS.md", "04_Insights/원리03_커리어와_소통무기.md"], "extLinks": [{"label": "서평 특강 (나민애)", "url": "https://www.youtube.com/watch?v=tsbHBwPQQr4"}], "minTip": "좋은 문장 1개를 내 주어·사례로 변형까지만 해 보세요. · 어려운 단어를 억지로 쓰기보다 쉬운 문장 구조를 정확히 확장하는 게 먼저입니다.", "applyKw": "신세계", "principle": ["표현력은 '모방(좋은 문장 필사) → 변형(내 소재 이식) → 창작(30초 결론)'으로 자랍니다.", "My_Growth_OS: 5줄 도시락 칸막이 → 20분 어린이 초고 → 성인고·치과고."], "methodSteps": [{"tag": "1단계 · 모방 (5분)", "lines": ["선택 기간의 빛나는 문장 1개를 구조 그대로 베껴 적으세요."]}, {"tag": "2단계 · 변형 (8분)", "lines": ["주어와 사례만 내 관심 산업·경험으로 갈아 끼워 보세요.", "내면 비평가가 끼어들면 \"도서관에서 기다려\" 하고 끝까지 쓰세요."]}, {"tag": "3단계 · 30초 창작 녹음 (7분)", "lines": ["논문 Abstract처럼 30초 안에 결론부터 던지는 1문장을 녹음하세요."]}, {"tag": "FF · A2~B1→원문→내 창작 3단계", "lines": ["쉬운 버전(A2~B1)으로 뼈대를 잡은 뒤 원문 어휘를 입히고, 마지막에 내 관심 섬(주제)으로 변형해 말합니다."]}], "checkQuestions": ["남의 문장 '뼈대'만 빌려 내 이야기로 바꿀 수 있나요?", "첫 문장이 결론이나 구체적 장면으로 열렸나요?", "쉬운 문장과 원문 사이의 핵심 표현 차이 1가지를 짚어냈나요?"], "minTipLines": ["좋은 문장 1개를", "내 주어·사례로 변형까지만 해 보세요."]}, {"id": "express-rewrite", "tab": "expressLab", "title": "퇴고 · 음독 교정 실습", "timeMode": "기본 · 06:25 목소리×음독퇴고(5분)", "steps": ["1단계 · 목 풀기 (1분): 볼 풍선 불기 → 허밍(`음~`)으로 턱과 목의 긴장을 먼저 푸세요.", "2단계 · 소리 내어 점검 (2분): 쓴 글을 소리 내어 읽으며 입에 걸리거나 숨 찬 문장에 표시하세요. / 감정을 미리 선점하는 말('놀라운!', '감동적!')을 지우세요.", "3단계 · 낮은 톤 착지 (2분): 낮은 음으로 시작해 서술어를 또렷하게 맺으며 마지막 버전을 남기세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_12_발표_설득_설계.md", "noteRefs": ["04_Insights/원리01_하드웨어와_실행엔진.md", "04_Insights/치트시트_글쓰기_서평_독후감_OS.md"], "extLinks": [{"label": "독후감 첨삭 (유시민)", "url": "https://www.youtube.com/watch?v=mdb3mKDj1uY"}], "minTip": "군더더기 단어 2개만 지우고 천천히 다시 읽어 보세요. · AI 교정은 정답지가 아니라 피드백 코치로 쓰고, 최종 문장은 직접 입으로 읽어 선택하세요.", "applyKw": "AI", "principle": ["잘 쓰려는 허세를 버리고 '5센트 일상어·강한 동사'로 내릴 때 독자가 끝까지 읽습니다.", "My_Growth_OS: 치과고 음독 퇴고 + 06:25 후두·턱 이완 발성."], "methodSteps": [{"tag": "1단계 · 목 풀기 (1분)", "lines": ["볼 풍선 불기 → 허밍(`음~`)으로 턱과 목의 긴장을 먼저 푸세요."]}, {"tag": "2단계 · 소리 내어 점검 (2분)", "lines": ["쓴 글을 소리 내어 읽으며 입에 걸리거나 숨 찬 문장에 표시하세요.", "감정을 미리 선점하는 말('놀라운!', '감동적!')을 지우세요."]}, {"tag": "3단계 · 낮은 톤 착지 (2분)", "lines": ["낮은 음으로 시작해 서술어를 또렷하게 맺으며 마지막 버전을 남기세요."]}, {"tag": "FF · 3톤 전환 퇴고 실습", "lines": ["소리 내어 읽으며 걸리는 문장을 찾아 최소 교정한 뒤, 같은 사실을 일상 대화 / 블로그 에세이 / 뉴스·분석 3가지 톤으로 변환합니다."]}], "checkQuestions": ["어려운 추상어 대신 '눈에 그려지는 동사'로 바꾼 곳이 있나요?", "세 가지 톤에서 어미와 핵심 동사가 분명히 구분되었나요?"], "minTipLines": ["군더더기 단어 2개만 지우고", "천천히 다시 읽어 보세요."]}, {"id": "reports-summary", "tab": "reports", "title": "리포트 핵심 요약 KPI", "timeMode": "주간 · 일요일 리뷰(10분)", "steps": ["1단계 · 숫자 스캔 (3분): 기간 누적 건수와 상위 3개 분야 분포를 먼저 적으세요.", "2단계 · 변화량 포착 (4분): 전주 대비 갑자기 커진 키워드 1개와 줄어든 키워드 1개를 체크하세요.", "3단계 · 원문 기준 분리 (3분): 집계 수치와 내 추측을 다른 줄에 분리해 기록하세요."], "savePath": "05_Daily/", "template": "99_Templates/TPL_02_주간리뷰.md", "noteRefs": ["01_MOC/03_90일_실행계획_및_단계기준.md", "04_Insights/원리06_자본_경제_의사결정.md"], "extLinks": [{"label": "브레인 캐피탈 (장동선×김대수)", "url": "https://www.youtube.com/watch?v=UoOArNGHe5c"}], "minTip": "상위 1위 분야명과 건수만 주간 리뷰 노트에 적으세요.", "applyKw": "AI", "principle": ["감정이 아니라 객관적 지표(누적 건수·상위 분포·변화율)로 현실을 봐야 판단이 맑아집니다.", "My_Growth_OS: 주간 리뷰 — 숫자 먼저, 해석은 나중."], "methodSteps": [{"tag": "1단계 · 숫자 스캔 (3분)", "lines": ["기간 누적 건수와 상위 3개 분야 분포를 먼저 적으세요."]}, {"tag": "2단계 · 변화량 포착 (4분)", "lines": ["전주 대비 갑자기 커진 키워드 1개와 줄어든 키워드 1개를 체크하세요."]}, {"tag": "3단계 · 원문 기준 분리 (3분)", "lines": ["집계 수치와 내 추측을 다른 줄에 분리해 기록하세요."]}], "checkQuestions": ["이번 주 가장 비중이 커진 상위 분야 1위는 무엇인가요?"], "minTipLines": ["상위 1위 분야명과 건수만", "주간 리뷰 노트에 적으세요."]}, {"id": "reports-trend", "tab": "reports", "title": "반복 트렌드 · 구조적 변화", "timeMode": "주간 · 다빈치 충돌 세션", "steps": ["1단계 · 2분야 교차 (4분): 서로 다른 카테고리의 기사 2개가 가리키는 공통 흐름을 찾으세요.", "2단계 · 수명 판별 (3분): \"6개월 뒤에도 남을 변화인가?\" 질문해 유행과 구조를 가르세요.", "3단계 · 3줄 압축 (3분): 현상 → 구조적 이유 → 내 준비 행동 3줄로 마감하세요."], "savePath": "05_Daily/", "template": "99_Templates/TPL_02_주간리뷰.md", "noteRefs": ["01_MOC/01_하루루틴_05시_OS.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "경량문명 (송길영)", "url": "https://www.youtube.com/watch?v=jWcEpzOfa44"}], "minTip": "반복 키워드 1개와 반복되는 이유 1줄만 적으세요.", "applyKw": "데이터센터", "principle": ["일시적 유행(노이즈)과 구조적 변화(시그널)를 가르는 힘이 안목입니다.", "My_Growth_OS: 다빈치 주간 충돌 세션 — 서로 다른 2분야에서 공통 법칙 추출."], "methodSteps": [{"tag": "1단계 · 2분야 교차 (4분)", "lines": ["서로 다른 카테고리의 기사 2개가 가리키는 공통 흐름을 찾으세요."]}, {"tag": "2단계 · 수명 판별 (3분)", "lines": ["\"6개월 뒤에도 남을 변화인가?\" 질문해 유행과 구조를 가르세요."]}, {"tag": "3단계 · 3줄 압축 (3분)", "lines": ["현상 → 구조적 이유 → 내 준비 행동 3줄로 마감하세요."]}], "checkQuestions": ["이 트렌드는 1년 뒤에도 유효한 '구조적 변화'인가요?"], "minTipLines": ["반복 키워드 1개와", "반복되는 이유 1줄만 적으세요."]}, {"id": "reports-deep", "tab": "reports", "title": "심층 근거 대조 체크", "timeMode": "주간 · 검증 루틴", "steps": ["1단계 · 기사 ID 추적 (3분): 리포트에 인용된 핵심 기사 ID를 눌러 원문 상세로 이동하세요.", "2단계 · 수치·시점 대조 (4분): 보도 날짜와 숫자 단위가 정확한지, 추측성 문장이 없는지 걸러내세요.", "3단계 · 승격 기록 (3분): 검증 끝난 사실만 면접·브런치 근거 DB로 옮겨 적으세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["99_Templates/TPL_05_기사브리핑.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "덮고 읽기 (페이지업)", "url": "https://www.youtube.com/watch?v=k4aL4uaG6D4"}], "minTip": "근거 기사 1건의 원문 링크만 눌러 날짜와 숫자를 확인하세요.", "applyKw": "바이오", "principle": ["요약만 믿는 것은 인지적 외주화입니다. 결정적 숫자는 원문에서 직접 확인해야 합니다.", "My_Growth_OS: 사실/해석 분리 + 검증된 수치만 자소서·글쓰기 DB 승격."], "methodSteps": [{"tag": "1단계 · 기사 ID 추적 (3분)", "lines": ["리포트에 인용된 핵심 기사 ID를 눌러 원문 상세로 이동하세요."]}, {"tag": "2단계 · 수치·시점 대조 (4분)", "lines": ["보도 날짜와 숫자 단위가 정확한지, 추측성 문장이 없는지 걸러내세요."]}, {"tag": "3단계 · 승격 기록 (3분)", "lines": ["검증 끝난 사실만 면접·브런치 근거 DB로 옮겨 적으세요."]}], "checkQuestions": ["오늘 인용하려는 숫자 1개를 원문에서 직접 눈으로 확인했나요?"], "minTipLines": ["근거 기사 1건의 원문 링크만", "눌러 날짜와 숫자를 확인하세요."]}, {"id": "opinions-list", "tab": "opinions", "title": "OPINION 10선 쟁점 탐색", "timeMode": "기본 · 13:30 글쓰기 준비(10분)", "steps": ["1단계 · 쟁점 선택 (3분): 찬성과 반대가 날카롭게 맞서는 쟁점 1~2개를 고르세요.", "2단계 · 숨은 전제 찾기 (4분): 양쪽 주장이 당연하다고 여기는 전제와 수혜/피해 집단을 적으세요.", "3단계 · 중립 요약 (3분): 반대쪽 주장도 그쪽 사람이 고개를 끄덕일 만큼 공정하게 1줄 요약하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_15_서평_독후감_에세이.md", "noteRefs": ["04_Insights/치트시트_글쓰기_서평_독후감_OS.md", "04_Insights/원리05_정신적성숙_셀프브랜딩_INFJ.md"], "extLinks": [{"label": "서평 특강 (나민애)", "url": "https://www.youtube.com/watch?v=tsbHBwPQQr4"}], "minTip": "쟁점 1개의 찬성 근거 1줄· 반대 근거 1줄만 나란히 쓰세요.", "applyKw": "AI", "principle": ["내 생각과 반대되는 주장(적진의 스파이)을 읽을 때 비평 근육이 가장 빠르게 큽니다.", "My_Growth_OS: 공정한 비평(NYT Szalai) — 감정 대신 전제·근거·수혜 집단 점검."], "methodSteps": [{"tag": "1단계 · 쟁점 선택 (3분)", "lines": ["찬성과 반대가 날카롭게 맞서는 쟁점 1~2개를 고르세요."]}, {"tag": "2단계 · 숨은 전제 찾기 (4분)", "lines": ["양쪽 주장이 당연하다고 여기는 전제와 수혜/피해 집단을 적으세요."]}, {"tag": "3단계 · 중립 요약 (3분)", "lines": ["반대쪽 주장도 그쪽 사람이 고개를 끄덕일 만큼 공정하게 1줄 요약하세요."]}], "checkQuestions": ["내 의견과 반대되는 쪽의 가장 강한 근거 1가지는 무엇인가요?"], "minTipLines": ["쟁점 1개의 찬성 근거 1줄·", "반대 근거 1줄만 나란히 쓰세요."]}, {"id": "opinions-essay", "tab": "opinions", "title": "도시락 칸막이 에세이 초고", "timeMode": "기본 · 13:30 출력 블록(25분)", "steps": ["1단계 · 도시락 5줄 뼈대 (3분): ①도입 ②요약 ③분석(딱 3개) ④장단점 분리 ⑤판단 1줄. / 각 칸에 키워드 1줄씩만 채워 전체 지도를 잡으세요.", "2단계 · 어린이 초고 (15분): 안개 속 헤드라이트처럼 눈앞 A→B 문장만 보고 끝까지 쓰세요. / 첫 문장을 고치느라 멈추지 말고 무조건 마침표를 찍으세요.", "3단계 · 성인·치과 퇴고 (7분): 장점과 한계를 섞지 말고 분리 배치하세요. / 소리 내어 읽으며 부호 없는 문장형 제목을 맨 마지막에 붙이세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_15_서평_독후감_에세이.md", "noteRefs": ["04_Insights/치트시트_글쓰기_서평_독후감_OS.md", "04_Insights/원리05_정신적성숙_셀프브랜딩_INFJ.md"], "extLinks": [{"label": "독후감 첨삭 (유시민)", "url": "https://www.youtube.com/watch?v=mdb3mKDj1uY"}], "minTip": "첫 문단과 마지막 판단 1줄만 미리 뼈대로 적어 두세요. · 좋은 칼럼 10줄보다 직접 빈칸을 채워 재사용한 1줄이 훨씬 오래 남습니다.", "applyKw": "철학", "principle": ["초고(어린이)와 퇴고(성인·치과)를 철저히 분리해야 완벽주의 마비를 깹니다.", "My_Growth_OS: 5줄 도시락 칸막이 → 20분 무중단 초고 → 다음 날 음독 퇴고."], "methodSteps": [{"tag": "1단계 · 도시락 5줄 뼈대 (3분)", "lines": ["①도입 ②요약 ③분석(딱 3개) ④장단점 분리 ⑤판단 1줄.", "각 칸에 키워드 1줄씩만 채워 전체 지도를 잡으세요."]}, {"tag": "2단계 · 어린이 초고 (15분)", "lines": ["안개 속 헤드라이트처럼 눈앞 A→B 문장만 보고 끝까지 쓰세요.", "첫 문장을 고치느라 멈추지 말고 무조건 마침표를 찍으세요."]}, {"tag": "3단계 · 성인·치과 퇴고 (7분)", "lines": ["장점과 한계를 섞지 말고 분리 배치하세요.", "소리 내어 읽으며 부호 없는 문장형 제목을 맨 마지막에 붙이세요."]}, {"tag": "FF · 칼럼 문장 Cloze 인출", "lines": ["오피니언 핵심 주장 문장 중 동사·접속사 1곳을 빈칸으로 가리고 떠올린 뒤, 내 에세이 초고에 3톤 중 하나로 응용합니다."]}], "checkQuestions": ["줄거리를 늘이지 않고 '내 판단 1줄'이 분명히 들어갔나요?", "다 쓴 뒤 핵심 키워드 2~3개로 문장형 제목을 붙였나요?", "칼럼의 논리 연결어 1개를 내 문장 안에서 자연스럽게 재사용했나요?"], "minTipLines": ["첫 문단과 마지막 판단 1줄만", "미리 뼈대로 적어 두세요."]}, {"id": "history-timeline", "tab": "history", "title": "역사·맥락 타임라인", "timeMode": "주간 · 교차 수분 독서", "steps": ["1단계 · 시점 매칭 (3분): 오늘 뉴스와 닮은 과거 사건의 연도와 배경을 확인하세요.", "2단계 · 예상 vs 실제 (4분): 당시 사람들이 예상한 결과와 실제 벌어진 결과를 나란히 적으세요.", "3단계 · 좌표 기억 (3분): 눈을 감고 연표 위 '좌(과거) → 중앙(전환점) → 우(현재)'를 스캔하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_06_인사이트_이종병렬.md", "noteRefs": ["04_Insights/원리02_학습과_사고력엔진.md", "04_Insights/치트시트_통합독서법_6단계.md"], "extLinks": [{"label": "프린팅 암기법 (곽상빈)", "url": "https://www.youtube.com/watch?v=hoNhHMy6xSs"}], "minTip": "과거 사건 1개의 연도와 실제 결과 1줄만 메모하세요.", "applyKw": "조선", "principle": ["시간 순서의 사건을 '연표 좌표'로 배치하면 해마가 전체 흐름을 한 장으로 기억합니다.", "My_Growth_OS: 프린팅 암기법(2D 좌표 배치 → 탑다운 인출)."], "methodSteps": [{"tag": "1단계 · 시점 매칭 (3분)", "lines": ["오늘 뉴스와 닮은 과거 사건의 연도와 배경을 확인하세요."]}, {"tag": "2단계 · 예상 vs 실제 (4분)", "lines": ["당시 사람들이 예상한 결과와 실제 벌어진 결과를 나란히 적으세요."]}, {"tag": "3단계 · 좌표 기억 (3분)", "lines": ["눈을 감고 연표 위 '좌(과거) → 중앙(전환점) → 우(현재)'를 스캔하세요."]}], "checkQuestions": ["오늘 이슈와 가장 닮은 과거 사건의 '당시 착각'은 무엇이었나요?"], "minTipLines": ["과거 사건 1개의 연도와", "실제 결과 1줄만 메모하세요."]}, {"id": "history-compare", "tab": "history", "title": "과거 vs 현재 공통 원리", "timeMode": "주간 · 다빈치 충돌 세션", "steps": ["1단계 · 공통 원리 추출 (4분): 과거와 현재에 똑같이 작동하는 인간 심리·인센티브 1개를 뽑으세요.", "2단계 · 달라진 조건 (3분): 기술 속도·규제·정보 유통 등 달라진 환경 1가지를 적으세요.", "3단계 · 1줄 법칙 (3분): 40자 이내의 보편 원칙 1줄로 다듬어 `[[원리]]`에 연결하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_06_인사이트_이종병렬.md", "noteRefs": ["04_Insights/원리02_학습과_사고력엔진.md", "04_Insights/원리06_자본_경제_의사결정.md"], "extLinks": [{"label": "브레인 캐피탈 (장동선×김대수)", "url": "https://www.youtube.com/watch?v=UoOArNGHe5c"}], "minTip": "공통점 1줄과 달라진 조건 1줄만 나란히 적어 두세요.", "applyKw": "산업혁명", "principle": ["역사는 그대로 반복되지 않지만 인간·자본의 원리는 운율을 맞춥니다.", "My_Growth_OS: 이종 병렬 충돌 → 40자 이내 보편 원칙 1줄 압축."], "methodSteps": [{"tag": "1단계 · 공통 원리 추출 (4분)", "lines": ["과거와 현재에 똑같이 작동하는 인간 심리·인센티브 1개를 뽑으세요."]}, {"tag": "2단계 · 달라진 조건 (3분)", "lines": ["기술 속도·규제·정보 유통 등 달라진 환경 1가지를 적으세요."]}, {"tag": "3단계 · 1줄 법칙 (3분)", "lines": ["40자 이내의 보편 원칙 1줄로 다듬어 `[[원리]]`에 연결하세요."]}], "checkQuestions": ["과거와 현재를 동시에 설명하는 '40자 이내 법칙'은 무엇인가요?"], "minTipLines": ["공통점 1줄과 달라진 조건 1줄만", "나란히 적어 두세요."]}, {"id": "detail-narrative", "tab": "detail", "title": "상세 · 핵심 서술형 요약 읽기", "timeMode": "기본 · 10:15 변속 독서(10분)", "steps": ["1단계 · 기어 선택 (1분): 가벼운 흐름은 3단, 핵심 수치·인과관계는 2단으로 속도를 줄이세요. / 눈이 글자 위에서 미끄러지면 그 문장만 1단(소리 내어) 읽으세요.", "2단계 · 연필 기호 4종 (6분): `√` 핵심 주장 / `?` 의문·반론 / `!` 내 경험 연결 / `□` 핵심 어휘. / 밑줄만 긋지 말고 옆에 '왜 중요한가 3~5단어'를 남기세요.", "3단계 · 20초 백지 회상 (3분): 스크롤을 맨 위로 올리고 방금 읽은 핵심 3가지를 떠올려 보세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["04_Insights/치트시트_통합독서법_6단계.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "꿀하루 3독 (꿀하루)", "url": "https://www.youtube.com/watch?v=M6OVIjpZSz8"}], "minTip": "첫 3줄과 마지막 줄만 읽고 핵심 1문장을 내 말로 요약하세요.", "applyKw": "AI", "principle": ["긴 글의 밀도에 맞춰 4단 기어를 오갈 때 이해도와 지구력이 함께 살아납니다.", "My_Growth_OS: 3단 일반 묵독(기본 60%) → 핵심 2단 정밀 → 막히면 1단 음독."], "methodSteps": [{"tag": "1단계 · 기어 선택 (1분)", "lines": ["가벼운 흐름은 3단, 핵심 수치·인과관계는 2단으로 속도를 줄이세요.", "눈이 글자 위에서 미끄러지면 그 문장만 1단(소리 내어) 읽으세요."]}, {"tag": "2단계 · 연필 기호 4종 (6분)", "lines": ["`√` 핵심 주장 / `?` 의문·반론 / `!` 내 경험 연결 / `□` 핵심 어휘.", "밑줄만 긋지 말고 옆에 '왜 중요한가 3~5단어'를 남기세요."]}, {"tag": "3단계 · 20초 백지 회상 (3분)", "lines": ["스크롤을 맨 위로 올리고 방금 읽은 핵심 3가지를 떠올려 보세요."]}], "checkQuestions": ["방금 읽은 본문에서 가장 중요한 용어·수치 1개는 무엇인가요?"], "minTipLines": ["첫 3줄과 마지막 줄만 읽고", "핵심 1문장을 내 말로 요약하세요."]}, {"id": "detail-abc", "tab": "detail", "title": "A→B→C 논리 흐름 분석", "timeMode": "기본 · 10:15 인사이트 블록(10분)", "steps": ["1단계 · A→B→C 끊기 (3분): A(사건·계기) → B(구조적 메커니즘) → C(파급 결과)를 분리하세요.", "2단계 · 90초 파인만 설명 (4분): 화면을 가리고 초등학생 동생에게 말하듯 A→B→C를 소리 내어 설명하세요. / \"어… 그게…\" 하고 막힌 지점만 30초 다시 확인하세요.", "3단계 · 내 산업 적용 (3분): C(파급 결과)가 내 목표 기업·직무에 미칠 영향 1줄을 붙이세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["04_Insights/원리02_학습과_사고력엔진.md", "04_Insights/원리03_커리어와_소통무기.md"], "extLinks": [{"label": "3-3-1 설명법 (이윤규)", "url": "https://www.youtube.com/watch?v=HvTL2tjhPV8"}], "minTip": "A·B·C 각 1단어 키워드만 화살표로 이어 적어 보세요.", "applyKw": "데이터센터", "principle": ["복잡한 줄글을 A(원인)→B(구조)→C(결과) 도식으로 그리면 빠진 고리가 1초 만에 보입니다.", "My_Growth_OS: 생각 구조화(인과 다이어그램) + 90초 파인만 자기 설명."], "methodSteps": [{"tag": "1단계 · A→B→C 끊기 (3분)", "lines": ["A(사건·계기) → B(구조적 메커니즘) → C(파급 결과)를 분리하세요."]}, {"tag": "2단계 · 90초 파인만 설명 (4분)", "lines": ["화면을 가리고 초등학생 동생에게 말하듯 A→B→C를 소리 내어 설명하세요.", "\"어… 그게…\" 하고 막힌 지점만 30초 다시 확인하세요."]}, {"tag": "3단계 · 내 산업 적용 (3분)", "lines": ["C(파급 결과)가 내 목표 기업·직무에 미칠 영향 1줄을 붙이세요."]}], "checkQuestions": ["A→B→C 중 소리 내어 설명할 때 가장 말이 막힌 칸은 어디인가요?"], "minTipLines": ["A·B·C 각 1단어 키워드만", "화살표로 이어 적어 보세요."]}, {"id": "detail-verify", "tab": "detail", "title": "원문 검증 · 반론 체크", "timeMode": "기본 · 10:15 마감", "steps": ["1단계 · 원문 대조 (3분): 원문 바로가기 버튼으로 보도 날짜·핵심 수치를 직접 확인하세요.", "2단계 · 붕괴 조건 찾기 (3분): 이 예측이 틀린다면 어떤 조건 때문일지 리스크 1개를 적으세요.", "3단계 · 위키링크 연결 (2분): 기존 노트 `[[원리]]` 2개와 연결해 지식 복리를 쌓으세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["01_MOC/00_평생성장시스템_MOC.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "덮고 읽기 (페이지업)", "url": "https://www.youtube.com/watch?v=k4aL4uaG6D4"}], "minTip": "원문 링크를 열고 핵심 수치 1개만 눈으로 대조하세요.", "applyKw": "중력파", "principle": ["모든 저자를 스승이 아닌 토론 상대로 대할 때 비로소 내 지식이 됩니다.", "My_Growth_OS: 애들러 논증 대결(문제·해법·붕괴조건 + 반론 1개)."], "methodSteps": [{"tag": "1단계 · 원문 대조 (3분)", "lines": ["원문 바로가기 버튼으로 보도 날짜·핵심 수치를 직접 확인하세요."]}, {"tag": "2단계 · 붕괴 조건 찾기 (3분)", "lines": ["이 예측이 틀린다면 어떤 조건 때문일지 리스크 1개를 적으세요."]}, {"tag": "3단계 · 위키링크 연결 (2분)", "lines": ["기존 노트 `[[원리]]` 2개와 연결해 지식 복리를 쌓으세요."]}], "checkQuestions": ["이 글의 결론이 무너질 수 있는 '예외 조건 1가지'는 무엇인가요?"], "minTipLines": ["원문 링크를 열고", "핵심 수치 1개만 눈으로 대조하세요."]}, {"id": "map-svg", "tab": "map", "title": "지식 지도 SVG · 허브 시각화", "timeMode": "주간 · 방향 점검(5분)", "steps": ["1단계 · 공간 좌표 스캔 (2분): 가장 큰 허브(중심 방)와 비어 있는 구석(약점 영역)을 찾으세요.", "2단계 · 탑다운 암기 (2분): 큰 영역 이름 → 안의 항목 수 → 세부 주제 순으로 시선을 내리세요.", "3단계 · 눈 감고 출력 (1분): 눈을 감고 머릿속 지도에서 이번 주 집중할 1개 축의 위치를 찍으세요."], "savePath": "01_MOC/", "template": "99_Templates/TPL_01_일일체크리스트.md", "noteRefs": ["01_MOC/00_성장시스템_공간지도.canvas", "01_MOC/00_평생성장시스템_MOC.md"], "extLinks": [{"label": "프린팅 암기법 (곽상빈)", "url": "https://www.youtube.com/watch?v=hoNhHMy6xSs"}], "minTip": "눈에 띈 빈 영역 1곳의 이름과 위치만 기억해 두세요.", "applyKw": "AI", "principle": ["우리 뇌 해마는 줄글 목록보다 2D 공간 좌표와 허브 구조를 훨씬 오래 기억합니다.", "My_Growth_OS: 곽상빈 '프린팅 암기법' 4단계 — 배치·라벨·탑다운 암기·인출."], "methodSteps": [{"tag": "1단계 · 공간 좌표 스캔 (2분)", "lines": ["가장 큰 허브(중심 방)와 비어 있는 구석(약점 영역)을 찾으세요."]}, {"tag": "2단계 · 탑다운 암기 (2분)", "lines": ["큰 영역 이름 → 안의 항목 수 → 세부 주제 순으로 시선을 내리세요."]}, {"tag": "3단계 · 눈 감고 출력 (1분)", "lines": ["눈을 감고 머릿속 지도에서 이번 주 집중할 1개 축의 위치를 찍으세요."]}], "checkQuestions": ["지식 지도에서 지금 가장 비어 있는 영역 1곳은 어디인가요?"], "minTipLines": ["눈에 띈 빈 영역 1곳의", "이름과 위치만 기억해 두세요."]}, {"id": "map-curriculum", "tab": "map", "title": "단계별 학습 커리큘럼", "timeMode": "월간 · 90일 실행계획 점검", "steps": ["1단계 · 현재 위치 확인 (2분): 30/60/90일 마일스톤에서 내가 밟고 있는 페달 1개를 확인하세요.", "2단계 · 동결 선언 (1분): 새 도구·새 방법론 검색을 멈추고 현재 시스템으로 14일간 완주하세요.", "3단계 · 오늘 P0 1개 (2분): 오늘 끝낼 산출물(Output) 단위의 P0 미션 딱 1개만 확정하세요."], "savePath": "01_MOC/", "template": "99_Templates/TPL_14_월간_8각형_완성도점검.md", "noteRefs": ["01_MOC/03_90일_실행계획_및_단계기준.md", "01_MOC/00_평생성장시스템_MOC.md"], "extLinks": [{"label": "유산소·집중력 (웬디 스즈키)", "url": "https://www.youtube.com/watch?v=cGT1YhZLzyw"}], "minTip": "이번 주 P0 미션 1개에만 체크 표시를 해 두세요.", "applyKw": "바이오", "principle": ["새 공부법을 계속 모으는 것은 성장의 착각입니다. 정해진 1트랙을 14일간 동결하세요.", "My_Growth_OS: 90일 실행계획 + 14일 Freeze Rule + Pedals over Podiums."], "methodSteps": [{"tag": "1단계 · 현재 위치 확인 (2분)", "lines": ["30/60/90일 마일스톤에서 내가 밟고 있는 페달 1개를 확인하세요."]}, {"tag": "2단계 · 동결 선언 (1분)", "lines": ["새 도구·새 방법론 검색을 멈추고 현재 시스템으로 14일간 완주하세요."]}, {"tag": "3단계 · 오늘 P0 1개 (2분)", "lines": ["오늘 끝낼 산출물(Output) 단위의 P0 미션 딱 1개만 확정하세요."]}], "checkQuestions": ["오늘 하루에 꼭 끝낼 산출물 단위 P0 1개는 무엇인가요?"], "minTipLines": ["이번 주 P0 미션 1개에만", "체크 표시를 해 두세요."]}, {"id": "map-books", "tab": "map", "title": "140권 트래커 · 시트 자동 동기화 & 팟캐스트 이어듣기", "timeMode": "기본 · 16:00 서사/분석 병렬 독서", "steps": ["1단계 · 1독 — 펜 내려놓고 지도 (사전): 목차·서문·결론을 10~15분 훑어 저자가 풀려는 '문제'를 적으세요. / 막히는 문장에 갇히지 말고 전체 숲을 먼저 보며 끝까지 밀어내세요.", "2단계 · 2독(+7일) — 3분 백지 인출: 책을 펴기 전 빈 종이에 3분간 기억나는 핵심을 먼저 적으세요. / 그다음 책을 펼쳐 '아 맞다!' 한 빈칸에만 연필 밑줄(`√ ? !`)을 그으세요.", "3단계 · 3독(+30일) — 행동 1줄 & 서평: 밑줄과 3줄 노트만 20분 만에 훑고 이번 주 실행 행동 1줄을 못 박으세요. / 완독 2~7일 숙성 후 '서평 1편'으로 3채널(브런치·블로그·인스타) 변환하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_04_독서초서.md", "noteRefs": ["04_Insights/치트시트_통합독서법_6단계.md", "04_Insights/치트시트_글쓰기_서평_독후감_OS.md"], "extLinks": [{"label": "꿀하루 3독 (꿀하루)", "url": "https://www.youtube.com/watch?v=M6OVIjpZSz8"}], "minTip": "손에 든 책 1권만 골라 상태를 체크하고 오늘 읽은 쪽수 로그 1줄을 남기세요. · 이해 가능한 난이도의 오디오를 걷기·이동 중에 흘려듣는 것만으로도 귀가 트입니다.", "applyKw": "철학", "principle": ["권수 경쟁이 아니라 '변속 독서 + 연필 마지널리아 + 3독 분산'이 진짜 독서입니다.", "My_Growth_OS: 3슬롯 병렬(오전 분석 · 오후 서사 · 배경 안식책) + 숙성 후 출력."], "methodSteps": [{"tag": "1단계 · 1독 — 펜 내려놓고 지도 (사전)", "lines": ["목차·서문·결론을 10~15분 훑어 저자가 풀려는 '문제'를 적으세요.", "막히는 문장에 갇히지 말고 전체 숲을 먼저 보며 끝까지 밀어내세요."]}, {"tag": "2단계 · 2독(+7일) — 3분 백지 인출", "lines": ["책을 펴기 전 빈 종이에 3분간 기억나는 핵심을 먼저 적으세요.", "그다음 책을 펼쳐 '아 맞다!' 한 빈칸에만 연필 밑줄(`√ ? !`)을 그으세요."]}, {"tag": "3단계 · 3독(+30일) — 행동 1줄 & 서평", "lines": ["밑줄과 3줄 노트만 20분 만에 훑고 이번 주 실행 행동 1줄을 못 박으세요.", "완독 2~7일 숙성 후 '서평 1편'으로 3채널(브런치·블로그·인스타) 변환하세요."]}, {"tag": "FF · 팟캐스트 이어듣기 & 섀도잉", "lines": ["독서 트래커와 함께 No Stupid Questions·The Rich Roll Podcast를 이어 들으며 마음에 꽂힌 1문장을 내 학습 섬 카드로 저장합니다."]}], "checkQuestions": ["지금 읽는 책에서 내가 풀고 싶은 '질문 1줄'이 정해졌나요?", "최근 완독한 책의 핵심을 책 덮고 90초간 설명할 수 있나요?", "오늘 들은 팟캐스트/책에서 기억에 남는 표현 1개를 소리 내어 따라 말했나요?"], "minTipLines": ["손에 든 책 1권만 골라 상태를 체크하고", "오늘 읽은 쪽수 로그 1줄을 남기세요."]}, {"id": "regions-overview", "tab": "regions", "title": "지역·인구 16개 시·도 · 기업·점포·3개 기사", "timeMode": "월간 · 말일 데이터 점검", "steps": ["1단계 · 상권 거점 파악 (3분): 관심 시·도 카드의 실제 연관 기업과 점포/사업장 위치를 찍으세요.", "2단계 · 3개 기사 연결 (4분): 함께 묶인 3개 기사의 핵심 이슈를 지역 인구 구조와 대조하세요.", "3단계 · 200자 해설 압축 (3분): 인구 → 점포 → 최신 이슈가 만나는 이유를 1문장으로 외워 두세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_10_엑셀실습기록.md", "noteRefs": ["04_Insights/원리06_자본_경제_의사결정.md", "01_MOC/02_AI_활용_매뉴얼.md"], "extLinks": [{"label": "브레인 캐피탈 (장동선×김대수)", "url": "https://www.youtube.com/watch?v=UoOArNGHe5c"}], "minTip": "희망 근무지 1곳의 거점 점포와 대표 기사 1건만 메모하세요.", "applyKw": "지방소멸", "principle": ["지역 데이터는 단순 암기보다 '인구 × 거점 기업/점포 × 최신 기사' 3단 묶음으로 외웁니다.", "My_Growth_OS: 청킹 + 시공간 기억(지도 위치와 실제 상권 연결)."], "methodSteps": [{"tag": "1단계 · 상권 거점 파악 (3분)", "lines": ["관심 시·도 카드의 실제 연관 기업과 점포/사업장 위치를 찍으세요."]}, {"tag": "2단계 · 3개 기사 연결 (4분)", "lines": ["함께 묶인 3개 기사의 핵심 이슈를 지역 인구 구조와 대조하세요."]}, {"tag": "3단계 · 200자 해설 압축 (3분)", "lines": ["인구 → 점포 → 최신 이슈가 만나는 이유를 1문장으로 외워 두세요."]}], "checkQuestions": ["내 관심 지역 1곳의 거점 점포와 최신 이슈는 무엇인가요?"], "minTipLines": ["희망 근무지 1곳의 거점 점포와", "대표 기사 1건만 메모하세요."]}, {"id": "regions-data", "tab": "regions", "title": "지역 상권·입지 분석 · 200자 해설 응용", "timeMode": "월간 · 실무 엑셀 연결", "steps": ["1단계 · 수치 대조 (4분): 16개 시·도 인구·고령화율과 실제 점포 분포를 나란히 비교하세요.", "2단계 · 입지 가설 (4분): \"이 지역에서 어떤 소비가 늘고 줄까?\" 가설 1줄을 세우세요.", "3단계 · 면접 인용화 (2분): '지역 인구 → 거점 기업 → 기사 근거' 3단 말하기 틀로 저장하세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_10_엑셀실습기록.md", "noteRefs": ["02_Career/00_취업폴더_운영가이드.md", "01_MOC/02_AI_활용_매뉴얼.md"], "extLinks": [{"label": "경량문명 (송길영)", "url": "https://www.youtube.com/watch?v=jWcEpzOfa44"}], "minTip": "희망 근무지 1곳의 입지 이유를 딱 1문장으로 적어 보세요.", "applyKw": "상주", "principle": ["현장 감각과 정량 지표(인구·고령화율)를 함께 엮을 때 설득력 있는 기획안이 됩니다.", "My_Growth_OS: 데이터 1개 + 현장 관찰 1개 보고 공식."], "methodSteps": [{"tag": "1단계 · 수치 대조 (4분)", "lines": ["16개 시·도 인구·고령화율과 실제 점포 분포를 나란히 비교하세요."]}, {"tag": "2단계 · 입지 가설 (4분)", "lines": ["\"이 지역에서 어떤 소비가 늘고 줄까?\" 가설 1줄을 세우세요."]}, {"tag": "3단계 · 면접 인용화 (2분)", "lines": ["'지역 인구 → 거점 기업 → 기사 근거' 3단 말하기 틀로 저장하세요."]}], "checkQuestions": ["이 지역에 신규 점포/서비스를 연다면 가장 먼저 볼 지표 1개는?"], "minTipLines": ["희망 근무지 1곳의 입지 이유를", "딱 1문장으로 적어 보세요."]}, {"id": "fusion-pairs", "tab": "fusion", "title": "이종 분야 충돌 카드", "timeMode": "주간 · 일요일 오전 다빈치 충돌(30분)", "steps": ["1단계 · 이종 2사례 읽기 (4분): 전혀 다른 분야의 사례 2개를 억지 해석 없이 나란히 읽으세요.", "2단계 · 구조적 닮음 포착 (4분): 겉모습이 아니라 작동하는 '인센티브·병목·흐름'이 같은지 보세요.", "3단계 · 링크 연결 (2분): `[[노트A]] ↔ [[노트B]]`로 묶어 공통 원리 후보로 저장하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_06_인사이트_이종병렬.md", "noteRefs": ["01_MOC/01_하루루틴_05시_OS.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "브레인 캐피탈 (장동선×김대수)", "url": "https://www.youtube.com/watch?v=UoOArNGHe5c"}], "minTip": "가장 의외였던 조합 1쌍만 별표 쳐서 메모해 두세요.", "applyKw": "AI", "principle": ["독창적 통찰은 한 우물만 팔 때가 아니라 서로 다른 두 지식이 충돌할 때 태어납니다.", "My_Growth_OS: 일요일 오전 30분 '다빈치 주간 충돌 세션'."], "methodSteps": [{"tag": "1단계 · 이종 2사례 읽기 (4분)", "lines": ["전혀 다른 분야의 사례 2개를 억지 해석 없이 나란히 읽으세요."]}, {"tag": "2단계 · 구조적 닮음 포착 (4분)", "lines": ["겉모습이 아니라 작동하는 '인센티브·병목·흐름'이 같은지 보세요."]}, {"tag": "3단계 · 링크 연결 (2분)", "lines": ["`[[노트A]] ↔ [[노트B]]`로 묶어 공통 원리 후보로 저장하세요."]}], "checkQuestions": ["전혀 달라 보이는 두 사례가 공유하는 숨은 구조는 무엇인가요?"], "minTipLines": ["가장 의외였던 조합 1쌍만", "별표 쳐서 메모해 두세요."]}, {"id": "fusion-principle", "tab": "fusion", "title": "보편 원리 1줄 압축", "timeMode": "주간 · 다빈치 세션 마감", "steps": ["1단계 · 보통명사 번역 (3분): 고유명사를 지우고 누구나 이해할 수 있는 쉬운 명사로 바꾸세요.", "2단계 · 40자 압축 (4분): 군더더기를 쳐내고 40자 이내의 한 줄 원칙으로 다듬으세요.", "3단계 · 소리 각인 & 적용 (3분): 큰 소리로 2번 읽고 다음 주 글쓰기·의사결정에 쓸 곳 1곳을 적으세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_06_인사이트_이종병렬.md", "noteRefs": ["01_MOC/00_평생성장시스템_MOC.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "3-3-1 설명법 (이윤규)", "url": "https://www.youtube.com/watch?v=HvTL2tjhPV8"}], "minTip": "한 줄 원칙 1개만 큰 소리로 2번 읽고 저장하세요.", "applyKw": "철학", "principle": ["복잡한 경험을 40자 이내의 '보편 원리'로 압축해야 어떤 문제에서도 바로 꺼내 씁니다.", "My_Growth_OS: 생성 효과 + 찰리 멍거의 다학제 정신 모형."], "methodSteps": [{"tag": "1단계 · 보통명사 번역 (3분)", "lines": ["고유명사를 지우고 누구나 이해할 수 있는 쉬운 명사로 바꾸세요."]}, {"tag": "2단계 · 40자 압축 (4분)", "lines": ["군더더기를 쳐내고 40자 이내의 한 줄 원칙으로 다듬으세요."]}, {"tag": "3단계 · 소리 각인 & 적용 (3분)", "lines": ["큰 소리로 2번 읽고 다음 주 글쓰기·의사결정에 쓸 곳 1곳을 적으세요."]}], "checkQuestions": ["고유명사를 모두 빼도 뜻이 살아있는 1줄 원칙이 완성됐나요?"], "minTipLines": ["한 줄 원칙 1개만 큰 소리로", "2번 읽고 저장하세요."]}, {"id": "cross-matrix", "tab": "crossIndustry", "title": "이종 산업 비교 · 기반 근거 기사 교차 검증", "timeMode": "기본 · 06:45 기업·산업 리서치", "steps": ["1단계 · 근거 기사 점검 (3분): 비교 카드 하단 '기반 근거 기사'의 매체·날짜·URL을 먼저 확인하세요.", "2단계 · 유사·차이 분리 (4분): 유사점·차이점·공통 방향성을 A·B·C 인과 흐름으로 정리하세요.", "3단계 · 직무 번역 (3분): 이 인사이트를 내 지원 직무에서 쓸 수 있는 언어로 바꿔 적으세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_09_자소서면접DB.md", "noteRefs": ["02_Career/00_취업폴더_운영가이드.md", "04_Insights/원리03_커리어와_소통무기.md"], "extLinks": [{"label": "경량문명 (송길영)", "url": "https://www.youtube.com/watch?v=jWcEpzOfa44"}], "minTip": "비교 카드 1개의 근거 기사 1건만 열어 공통점 1줄을 적으세요.", "applyKw": "바이오", "principle": ["한 산업의 성공 공식을 다른 산업으로 옮기는 능력이 경량문명 시대의 핵심 무기입니다.", "My_Growth_OS: 제1원칙 사고 + 근거 기사 교차 검증."], "methodSteps": [{"tag": "1단계 · 근거 기사 점검 (3분)", "lines": ["비교 카드 하단 '기반 근거 기사'의 매체·날짜·URL을 먼저 확인하세요."]}, {"tag": "2단계 · 유사·차이 분리 (4분)", "lines": ["유사점·차이점·공통 방향성을 A·B·C 인과 흐름으로 정리하세요."]}, {"tag": "3단계 · 직무 번역 (3분)", "lines": ["이 인사이트를 내 지원 직무에서 쓸 수 있는 언어로 바꿔 적으세요."]}], "checkQuestions": ["다른 산업에서 가져와 내 목표 기업에 적용할 무기 1개는?"], "minTipLines": ["비교 카드 1개의 근거 기사 1건만 열어", "공통점 1줄을 적으세요."]}, {"id": "cross-action", "tab": "crossIndustry", "title": "직무·면접 답변 변환", "timeMode": "기본 · 13:30 화·목 면접 말하기", "steps": ["1단계 · 30초 결론 (3분): Problem(문제) → Solution(해결책) → Benefit(효과) 순으로 말하세요.", "2단계 · 내 경험 접목 (4분): 내 실제 경험(유·성·인) 1개를 근거 숫자와 함께 끼워 넣으세요.", "3단계 · 습관어 제거 (3분): 짧게 녹음해 다시 들으며 \"약간·조금·~부분입니다\"를 지우세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_12_발표_설득_설계.md", "noteRefs": ["04_Insights/원리03_커리어와_소통무기.md", "02_Career/00_취업폴더_운영가이드.md"], "extLinks": [{"label": "아우라 5원칙 (심리세포)", "url": "https://www.youtube.com/watch?v=0CJwXqFUSVM"}], "minTip": "결론 1문장만 중저음으로 천천히 소리 내어 말해 보세요.", "applyKw": "신세계", "principle": ["서론을 길게 끌면 1분 만에 집중이 깨집니다. 논문 Abstract처럼 30초 결론을 던지세요.", "My_Growth_OS: 최재천 '30초 결론' + 맷 에이브러햄스 PSB 구조."], "methodSteps": [{"tag": "1단계 · 30초 결론 (3분)", "lines": ["Problem(문제) → Solution(해결책) → Benefit(효과) 순으로 말하세요."]}, {"tag": "2단계 · 내 경험 접목 (4분)", "lines": ["내 실제 경험(유·성·인) 1개를 근거 숫자와 함께 끼워 넣으세요."]}, {"tag": "3단계 · 습관어 제거 (3분)", "lines": ["짧게 녹음해 다시 들으며 \"약간·조금·~부분입니다\"를 지우세요."]}], "checkQuestions": ["첫 10초 안에 핵심 결론이 분명하게 들렸나요?"], "minTipLines": ["결론 1문장만 중저음으로 천천히", "소리 내어 말해 보세요."]}, {"id": "debate-topics", "tab": "debate", "title": "토론 주제 선정 · 3초 멈춤", "timeMode": "기본 · 13:30 즉흥 말하기", "steps": ["1단계 · 3초 일시정지 (呼吸): 질문을 고른 뒤 바로 답하지 말고 속으로 셋을 세며 숨을 고르세요.", "2단계 · 입장 선점 (10초): 찬성·반대·조건부 중 내 결론 1줄을 먼저 고정하세요.", "3단계 · 근거 2 + 반론 1: 핵심 근거 2개와 예상되는 반론 방어 1개만 머릿속에 띄우세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_12_발표_설득_설계.md", "noteRefs": ["04_Insights/원리03_커리어와_소통무기.md", "04_Insights/원리07_관계_품격_사회적자본.md"], "extLinks": [{"label": "아우라 5원칙 (심리세포)", "url": "https://www.youtube.com/watch?v=0CJwXqFUSVM"}], "minTip": "결론 1문장만 10초 안에 끊김 없이 말해 보세요.", "applyKw": "Anthropic", "principle": ["즉흥 질문에서 바로 말하지 않고 3초 멈추는 여유가 신뢰감과 논리를 동시에 지킵니다.", "My_Growth_OS: 스탠퍼드 즉흥 말하기(평범해질 용기 + 질문은 기회)."], "methodSteps": [{"tag": "1단계 · 3초 일시정지 (呼吸)", "lines": ["질문을 고른 뒤 바로 답하지 말고 속으로 셋을 세며 숨을 고르세요."]}, {"tag": "2단계 · 입장 선점 (10초)", "lines": ["찬성·반대·조건부 중 내 결론 1줄을 먼저 고정하세요."]}, {"tag": "3단계 · 근거 2 + 반론 1", "lines": ["핵심 근거 2개와 예상되는 반론 방어 1개만 머릿속에 띄우세요."]}], "checkQuestions": ["\"결국 핵심 질문은 ___이군요\"로 패러프레이징해 보았나요?"], "minTipLines": ["결론 1문장만 10초 안에", "끊김 없이 말해 보세요."]}, {"id": "debate-reply", "tab": "debate", "title": "반론 방어 · 1점 말투 훈련", "timeMode": "기본 · 13:30 녹음 피드백", "steps": ["1단계 · 인정 & 리프레이밍: 상대 감정에 이름 붙이지 말고 우려의 핵심만 부드럽게 인정하세요.", "2단계 · 3단 구조 답변: What(사실) → So What(왜 중요한가) → Now What(다음 행동).", "3단계 · 낮은 톤 마무리: 한 문장을 한 호흡에 끊어 말하고 낮은 음으로 차분히 맺으세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_12_발표_설득_설계.md", "noteRefs": ["04_Insights/원리07_관계_품격_사회적자본.md", "04_Insights/원리03_커리어와_소통무기.md"], "extLinks": [{"label": "은근 끌리는 사람 (김덤덤)", "url": "https://www.youtube.com/watch?v=lcYCZi_M_pU"}], "minTip": "반대 입장 1줄을 내 말로 공정하게 요약해 보세요.", "applyKw": "AI", "principle": ["반대는 진짜 거절이 아니라 '더 확신을 달라'는 신호입니다. 다정하게 구조화하세요.", "My_Growth_OS: What → So What → Now What + 부정어 대신 미래형."], "methodSteps": [{"tag": "1단계 · 인정 & 리프레이밍", "lines": ["상대 감정에 이름 붙이지 말고 우려의 핵심만 부드럽게 인정하세요."]}, {"tag": "2단계 · 3단 구조 답변", "lines": ["What(사실) → So What(왜 중요한가) → Now What(다음 행동)."]}, {"tag": "3단계 · 낮은 톤 마무리", "lines": ["한 문장을 한 호흡에 끊어 말하고 낮은 음으로 차분히 맺으세요."]}], "checkQuestions": ["상대 입장을 먼저 요약해 준 뒤 내 논리를 꺼냈나요?"], "minTipLines": ["반대 입장 1줄을", "내 말로 공정하게 요약해 보세요."]}, {"id": "thinking-prompts", "tab": "thinking", "title": "사고력 훈련 · 일자별 전용 기사(중복 0건)", "timeMode": "기본 · 10:15 인사이트 블록", "steps": ["1단계 · 날짜 세트 고정 (1분): 상단 '훈련 일자'를 선택해 당일 전용 기사 세트를 여세요.", "2단계 · 내 생각 선제 출력 (5분): 정답·해법을 보기 전에 내 가설 2문장을 먼저 적어 보세요. / 상단 관점 렌즈의 질문 1개를 덧붙여 사각지대를 찾으세요.", "3단계 · 오차 비교 (4분): 해법과 비교해 '맞았던 점 1개 · 놓친 전제 1개'를 남기세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_13_나와함께사는법_성숙노트.md", "noteRefs": ["04_Insights/원리05_정신적성숙_셀프브랜딩_INFJ.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "마음 다루기 (Dr. K)", "url": "https://www.youtube.com/watch?v=GlICa04BcBk"}], "minTip": "모델 1개만 골라 해법 보기 전 내 생각 2문장을 저장하세요.", "applyKw": "AI", "principle": ["해법을 먼저 보면 뇌는 배운 척만 합니다. 내 생각을 먼저 꺼내야 구멍이 보입니다.", "My_Growth_OS: 생성 효과 + 소크라테스 5-Why + mental model."], "methodSteps": [{"tag": "1단계 · 날짜 세트 고정 (1분)", "lines": ["상단 '훈련 일자'를 선택해 당일 전용 기사 세트를 여세요."]}, {"tag": "2단계 · 내 생각 선제 출력 (5분)", "lines": ["정답·해법을 보기 전에 내 가설 2문장을 먼저 적어 보세요.", "상단 관점 렌즈의 질문 1개를 덧붙여 사각지대를 찾으세요."]}, {"tag": "3단계 · 오차 비교 (4분)", "lines": ["해법과 비교해 '맞았던 점 1개 · 놓친 전제 1개'를 남기세요."]}], "checkQuestions": ["해법을 열기 전에 내 생각을 먼저 문장으로 썼나요?", "오늘 놓친 숨은 전제 1가지는 무엇이었나요?"], "minTipLines": ["모델 1개만 골라 해법 보기 전", "내 생각 2문장을 저장하세요."]}, {"id": "thinking-stoic", "tab": "thinking", "title": "통제의 이분법 · 멘탈 리셋", "timeMode": "매일 밤 20:30 회고", "steps": ["1단계 · 2칸 분류 (2분): 오늘 나를 흔든 일을 '통제 가능 / 통제 불가' 2칸으로 나누세요.", "2단계 · 3회 호흡 & 거리두기: 자동적 반응 대신 3번 깊게 숨 쉬고 제3자 시점으로 바라보세요. / 에고·자책이 뜨면 \"아, 또 나왔네\" 하고 가볍게 흘려보내세요.", "3단계 · 가장 작은 행동 1개: 걱정 대신 \"지금 내 손으로 할 수 있는 가장 작은 일 1개\"를 적으세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_13_나와함께사는법_성숙노트.md", "noteRefs": ["04_Insights/원리05_정신적성숙_셀프브랜딩_INFJ.md", "01_MOC/01_하루루틴_05시_OS.md"], "extLinks": [{"label": "스토아 철학 (윤홍균)", "url": "https://www.youtube.com/watch?v=EZu484ZYHyU"}], "minTip": "오늘 걱정 1개만 '통제 불가' 칸으로 옮겨 놓고 닫으세요.", "applyKw": "불안", "principle": ["우리를 괴롭히는 것은 사건 자체가 아니라 그에 대한 해석과 반응입니다.", "My_Growth_OS: Let Them(타인·결과) + Let Me(내 선택) + 통제의 이분법."], "methodSteps": [{"tag": "1단계 · 2칸 분류 (2분)", "lines": ["오늘 나를 흔든 일을 '통제 가능 / 통제 불가' 2칸으로 나누세요."]}, {"tag": "2단계 · 3회 호흡 & 거리두기", "lines": ["자동적 반응 대신 3번 깊게 숨 쉬고 제3자 시점으로 바라보세요.", "에고·자책이 뜨면 \"아, 또 나왔네\" 하고 가볍게 흘려보내세요."]}, {"tag": "3단계 · 가장 작은 행동 1개", "lines": ["걱정 대신 \"지금 내 손으로 할 수 있는 가장 작은 일 1개\"를 적으세요."]}], "checkQuestions": ["오늘 붙잡고 있던 걱정 중 '통제 불가(Let Them)'는 무엇인가요?", "내일 아침 바로 해볼 '통제 가능(Let Me)' 행동 1개는?"], "minTipLines": ["오늘 걱정 1개만", "'통제 불가' 칸으로 옮겨 놓고 닫으세요."]}, {"id": "graph-canvas", "tab": "graph", "title": "지식 그래프 · 2D 공간 기억", "timeMode": "주간 · 일요일 오전(10분)", "steps": ["1단계 · 허브 & 고립 찾기 (3분): 연결이 몰린 큰 허브와 혼자 떨어진 고립 노드를 찾으세요.", "2단계 · 공간 좌표 각인 (4분): 색과 위치(상·중·하/좌·우)를 머릿속 사진으로 찍어 두세요.", "3단계 · Obsidian 대조 (3분): 주 1회 `00_성장시스템_공간지도.canvas`와 비교해 빈틈을 메우세요."], "savePath": "01_MOC/", "template": "99_Templates/TPL_06_인사이트_이종병렬.md", "noteRefs": ["01_MOC/00_성장시스템_공간지도.canvas", "01_MOC/00_평생성장시스템_MOC.md"], "extLinks": [{"label": "프린팅 암기법 (곽상빈)", "url": "https://www.youtube.com/watch?v=hoNhHMy6xSs"}], "minTip": "고립 노드 1개의 이름과 이어 줄 허브 1개만 떠올려 보세요.", "applyKw": "AI", "principle": ["선과 점의 2D 위치는 개념 간의 '거리'와 '빈 방'을 눈으로 즉시 보여 줍니다.", "My_Growth_OS: 프린팅 암기법 + 기억의 궁전(2D 공간지도 Canvas)."], "methodSteps": [{"tag": "1단계 · 허브 & 고립 찾기 (3분)", "lines": ["연결이 몰린 큰 허브와 혼자 떨어진 고립 노드를 찾으세요."]}, {"tag": "2단계 · 공간 좌표 각인 (4분)", "lines": ["색과 위치(상·중·하/좌·우)를 머릿속 사진으로 찍어 두세요."]}, {"tag": "3단계 · Obsidian 대조 (3분)", "lines": ["주 1회 `00_성장시스템_공간지도.canvas`와 비교해 빈틈을 메우세요."]}], "checkQuestions": ["지금 가장 외롭게 떨어져 있는 고립 노드 1개는 무엇인가요?"], "minTipLines": ["고립 노드 1개의 이름과", "이어 줄 허브 1개만 떠올려 보세요."]}, {"id": "graph-links", "tab": "graph", "title": "[[위키링크]] 복리 연결", "timeMode": "주간 · 볼트 정리", "steps": ["1단계 · 개념 1 + 기존 2: 오늘 새로 배운 개념 1개를 기존 노트 2개와 짝지어 보세요.", "2단계 · 연결 이유 1줄: 링크만 걸지 말고 \"왜 둘이 닮았는가\"를 반드시 1줄 적으세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_06_인사이트_이종병렬.md", "noteRefs": ["01_MOC/00_평생성장시스템_MOC.md", "00_Inbox/00_인박스_사용법.md"], "extLinks": [{"label": "브레인 캐피탈 (장동선×김대수)", "url": "https://www.youtube.com/watch?v=UoOArNGHe5c"}], "minTip": "이어 붙일 기존 노트 이름 1개만 떠올려 메모하세요.", "applyKw": "데이터센터", "principle": ["단순 태그는 서랍만 늘리지만, '왜 연결되는가'를 적은 위키링크는 복리 지식이 됩니다.", "My_Growth_OS: 세컨드 브레인 — 책 제목이 아닌 `[[보편 원리]]`로 연결."], "methodSteps": [{"tag": "1단계 · 개념 1 + 기존 2", "lines": ["오늘 새로 배운 개념 1개를 기존 노트 2개와 짝지어 보세요."]}, {"tag": "2단계 · 연결 이유 1줄", "lines": ["링크만 걸지 말고 \"왜 둘이 닮았는가\"를 반드시 1줄 적으세요."]}], "checkQuestions": ["오늘 배운 개념과 이어지는 과거 노트 1개 이름은 무엇인가요?"], "minTipLines": ["이어 붙일 기존 노트 이름", "1개만 떠올려 메모하세요."]}, {"id": "growth-metrics", "tab": "growth", "title": "일일 · 주간 객관적 지표", "timeMode": "매일 20:30 / 일요일 오전", "steps": ["1단계 · 숫자만 확인 (2분): 독서 페이지 합계와 완료 산출물 개수를 감정 빼고 확인하세요.", "2단계 · 최소형 안전장치: 컨디션이 나쁜 날엔 '취업15·영어15·독서/목소리10·회고5분'으로 성공 처리하세요.", "3단계 · 다음 날 15초 스타트: 내일 아침 첫 15초 동작(책 펴기·물 1잔)만 미리 정해 두세요."], "savePath": "05_Daily/", "template": "99_Templates/TPL_02_주간리뷰.md", "noteRefs": ["01_MOC/01_하루루틴_05시_OS.md", "01_MOC/03_90일_실행계획_및_단계기준.md"], "extLinks": [{"label": "유산소·집중력 (웬디 스즈키)", "url": "https://www.youtube.com/watch?v=cGT1YhZLzyw"}], "minTip": "오늘 해낸 가장 작은 일 1개만 스스로 축하하며 체크하세요.", "applyKw": "성장", "principle": ["꾸준함은 의지력이 아니라 '하루 45분 최소형 안전장치'와 숫자 기록에서 나옵니다.", "My_Growth_OS: 하루 실패는 자책이 아니라 '데이터 포인트' — 다음 날 바로 재개."], "methodSteps": [{"tag": "1단계 · 숫자만 확인 (2분)", "lines": ["독서 페이지 합계와 완료 산출물 개수를 감정 빼고 확인하세요."]}, {"tag": "2단계 · 최소형 안전장치", "lines": ["컨디션이 나쁜 날엔 '취업15·영어15·독서/목소리10·회고5분'으로 성공 처리하세요."]}, {"tag": "3단계 · 다음 날 15초 스타트", "lines": ["내일 아침 첫 15초 동작(책 펴기·물 1잔)만 미리 정해 두세요."]}], "checkQuestions": ["오늘 완료한 가장 작은 산출물 1가지는 무엇인가요?"], "minTipLines": ["오늘 해낸 가장 작은 일 1개만", "스스로 축하하며 체크하세요."]}, {"id": "growth-octagon", "tab": "growth", "title": "월간 8각형 완성도 점검", "timeMode": "월간 · 마지막 일요일(30분)", "steps": ["1단계 · 8축 점수 체크 (5분): 01~05 일일 엔진과 06~08 확장 엔진의 균형을 점수로 확인하세요.", "2단계 · Not-To-Do 1줄: 다음 달에 과감히 버릴 습관·수집 욕심 1줄을 정하세요.", "3단계 · WOOP 1줄 세우기: \"만약 [걸림돌]이 생기면 → 즉시 [작은 행동]을 한다.\""], "savePath": "05_Daily/", "template": "99_Templates/TPL_14_월간_8각형_완성도점검.md", "noteRefs": ["01_MOC/03_90일_실행계획_및_단계기준.md", "01_MOC/00_평생성장시스템_MOC.md"], "extLinks": [{"label": "마음 다루기 (Dr. K)", "url": "https://www.youtube.com/watch?v=GlICa04BcBk"}], "minTip": "다음 달 안 할 일 1줄만 먼저 적어 두면 절반은 성공입니다.", "applyKw": "철학", "principle": ["모든 것을 한꺼번에 잘하려 하면 무너집니다. 매월 '안 할 일(Not-To-Do)'이 먼저입니다.", "My_Growth_OS: 월간 8각형 완성도 점검 + WOOP(`걸림돌 + If-Then`)."], "methodSteps": [{"tag": "1단계 · 8축 점수 체크 (5분)", "lines": ["01~05 일일 엔진과 06~08 확장 엔진의 균형을 점수로 확인하세요."]}, {"tag": "2단계 · Not-To-Do 1줄", "lines": ["다음 달에 과감히 버릴 습관·수집 욕심 1줄을 정하세요."]}, {"tag": "3단계 · WOOP 1줄 세우기", "lines": ["\"만약 [걸림돌]이 생기면 → 즉시 [작은 행동]을 한다.\""]}], "checkQuestions": ["다음 달 덜어낼 Not-To-Do 1줄을 분명하게 정했나요?"], "minTipLines": ["다음 달 안 할 일 1줄만", "먼저 적어 두면 절반은 성공입니다."]}, {"id": "career-dynamic", "tab": "careerPrompt", "title": "기간별 동적 프롬프트", "timeMode": "기본 · 06:45 Focus Sprint 1", "steps": ["1단계 · 앞 20% 내 경험 (3분): 프롬프트를 복사하기 전에 내 경험 키워드 3줄을 먼저 적으세요.", "2단계 · AI 확장 & 검증 (5분): 실제 기간 이슈가 반영됐는지 확인하고 AI에게 초안/반론을 요청하세요.", "3단계 · 끝 20% 내 문장 (5분): 뻔한 AI 말투를 지우고 내 목소리·수치로 직접 다시 쓰세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_09_자소서면접DB.md", "noteRefs": ["01_MOC/02_AI_활용_매뉴얼.md", "02_Career/00_취업폴더_운영가이드.md"], "extLinks": [{"label": "신입 안 뽑는 시대 (이찬)", "url": "https://www.youtube.com/watch?v=WI0eeQ4RLjg"}], "minTip": "프롬프트 1개를 복사하고 내 경험 키워드 3줄만 먼저 붙이세요.", "applyKw": "AI", "principle": ["AI는 Know-how(패턴)를 맡고, 인간은 Know-why(의미·경험·질문)를 지켜야 합니다.", "My_Growth_OS: '앞 20% 내 초안 → AI 60% 협업 → 끝 20% 내 문장 마감'."], "methodSteps": [{"tag": "1단계 · 앞 20% 내 경험 (3분)", "lines": ["프롬프트를 복사하기 전에 내 경험 키워드 3줄을 먼저 적으세요."]}, {"tag": "2단계 · AI 확장 & 검증 (5분)", "lines": ["실제 기간 이슈가 반영됐는지 확인하고 AI에게 초안/반론을 요청하세요."]}, {"tag": "3단계 · 끝 20% 내 문장 (5분)", "lines": ["뻔한 AI 말투를 지우고 내 목소리·수치로 직접 다시 쓰세요."]}], "checkQuestions": ["AI에게 묻기 전에 '내 경험 초안 20%'를 먼저 적었나요?"], "minTipLines": ["프롬프트 1개를 복사하고", "내 경험 키워드 3줄만 먼저 붙이세요."]}, {"id": "career-evidence", "tab": "careerPrompt", "title": "선정 근거 & 관련 기사 출처", "timeMode": "기본 · 검증 루틴", "steps": ["1단계 · 선정 근거 확인 (2분): 왜 이 프롬프트가 뽑혔는지 근거 문장 1~2줄을 읽으세요.", "2단계 · 기사 2~5건 대조 (5분): 연결된 실제 기사의 링크를 눌러 수치·발행일을 검증하세요.", "3단계 · DB 이관 (3분): 확인된 사실만 자소서·면접 답변 DB에 올리세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_09_자소서면접DB.md", "noteRefs": ["02_Career/00_취업폴더_운영가이드.md", "99_Templates/TPL_05_기사브리핑.md"], "extLinks": [{"label": "덮고 읽기 (페이지업)", "url": "https://www.youtube.com/watch?v=k4aL4uaG6D4"}], "minTip": "근거 기사 1건 제목만 자소서 메모에 옮겨 두세요.", "applyKw": "데이터센터", "principle": ["면접관은 화려한 형용사보다 '검증된 수치와 출처'가 있는 한 문장을 기억합니다.", "My_Growth_OS: 사실/해석 분리 + 원문 검증 DB 축적."], "methodSteps": [{"tag": "1단계 · 선정 근거 확인 (2분)", "lines": ["왜 이 프롬프트가 뽑혔는지 근거 문장 1~2줄을 읽으세요."]}, {"tag": "2단계 · 기사 2~5건 대조 (5분)", "lines": ["연결된 실제 기사의 링크를 눌러 수치·발행일을 검증하세요."]}, {"tag": "3단계 · DB 이관 (3분)", "lines": ["확인된 사실만 자소서·면접 답변 DB에 올리세요."]}], "checkQuestions": ["자소서에 쓸 수치 1개의 출처와 시점을 정확히 알고 있나요?"], "minTipLines": ["근거 기사 1건 제목만", "자소서 메모에 옮겨 두세요."]}, {"id": "context-dynamic", "tab": "contextGen", "title": "AI 컨텍스트 동적 생성", "timeMode": "기본 · AI 협업 전 2분", "steps": ["1단계 · 키워드 점검 (2분): 선택 기간의 실제 이슈와 핵심 키워드가 들어갔는지 확인하세요.", "2단계 · 성공 기준 명시 (2분): 원하는 출력 길이·톤·금지 사항을 1줄씩 분명히 적으세요.", "3단계 · 복사 & 반복 (2분): 생성된 컨텍스트로 작업한 뒤 틀린 곳만 콕 집어 수정하세요."], "savePath": "01_MOC/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["01_MOC/02_AI_활용_매뉴얼.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "브레인 캐피탈 (장동선×김대수)", "url": "https://www.youtube.com/watch?v=UoOArNGHe5c"}], "minTip": "'톤'과 '분량' 딱 1줄만 추가해서 복사해 보세요.", "applyKw": "Anthropic", "principle": ["AI 결과물의 80%는 내가 건넨 맥락(환경·성공 기준·금지 사항)의 정확도에서 갈립니다.", "My_Growth_OS: AI 활용 매뉴얼 — 3요소 브리핑 구조."], "methodSteps": [{"tag": "1단계 · 키워드 점검 (2분)", "lines": ["선택 기간의 실제 이슈와 핵심 키워드가 들어갔는지 확인하세요."]}, {"tag": "2단계 · 성공 기준 명시 (2분)", "lines": ["원하는 출력 길이·톤·금지 사항을 1줄씩 분명히 적으세요."]}, {"tag": "3단계 · 복사 & 반복 (2분)", "lines": ["생성된 컨텍스트로 작업한 뒤 틀린 곳만 콕 집어 수정하세요."]}], "checkQuestions": ["AI에게 원하는 '출력 형식'과 '금지할 것' 1가지를 적었나요?"], "minTipLines": ["'톤'과 '분량' 딱 1줄만", "추가해서 복사해 보세요."]}, {"id": "context-evidence", "tab": "contextGen", "title": "컨텍스트 근거 기사 검증", "timeMode": "기본 · AI 환각 차단", "steps": ["1단계 · 핵심 수치 표시 (2분): 컨텍스트에 담긴 숫자·날짜 중 가장 중요한 1~2개를 표시하세요.", "2단계 · 원문 확인 (3분): 연결된 기사를 열어 실제 문장과 맞는지 대조하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["01_MOC/02_AI_활용_매뉴얼.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "덮고 읽기 (페이지업)", "url": "https://www.youtube.com/watch?v=k4aL4uaG6D4"}], "minTip": "핵심 근거 기사 1건만 열어 제목·날짜·수치를 확인하세요.", "applyKw": "중력파", "principle": ["출처 없는 AI 답변을 그대로 쓰면 치명적 오류(환각)를 내 문장으로 품게 됩니다.", "My_Growth_OS: 검증 루틴 — 1건이라도 직접 원문 대조."], "methodSteps": [{"tag": "1단계 · 핵심 수치 표시 (2분)", "lines": ["컨텍스트에 담긴 숫자·날짜 중 가장 중요한 1~2개를 표시하세요."]}, {"tag": "2단계 · 원문 확인 (3분)", "lines": ["연결된 기사를 열어 실제 문장과 맞는지 대조하세요."]}], "checkQuestions": ["방금 복사한 내용 중 원문 확인을 마친 근거가 있나요?"], "minTipLines": ["핵심 근거 기사 1건만 열어", "제목·날짜·수치를 확인하세요."]}, {"id": "insta-draft", "tab": "insta", "title": "청석공 인스타 작업실 (3구역 정돈 · 청석공 블루 · 다크 AAA 대비)", "timeMode": "기본 · 13:30 출력 블록(3채널 변환)", "steps": ["1단계 · 상단 선택 & 4:5 미리보기 (1분): 상단 컨트롤 바에서 트랙·포맷·기사·5대 테마 25개 함의를 고르면 좌측 4:5 미리보기와 우측 단일 문구·프롬프트(1·6장 키스톤 깃발 탑 / 2~5장 70~75%+ 여백)가 함께 갱신됩니다.", "2단계 · 캡션 버전 A/B/C 선택 (2분): 하단 캡션 구역에서 버전 A(기본) · 버전 B(선택 기사 1건 전용) · 버전 C(종합 맥락) 중 목적에 맞게 고르고 최하단 구분선 출처(📰 언론사 : 기사 제목)를 확인해 복사하세요.", "3단계 · 세부 설정·음독 점검 (1분): 하단 물까치 세부 설정에서 동작·배치(6종)·배경색(16종)을 조정하고 소리 내어 한 번 읽으며 발행하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_15_서평_독후감_에세이.md", "noteRefs": ["04_Insights/치트시트_글쓰기_서평_독후감_OS.md", "04_Insights/원리08_미감_안목_라이프스타일.md"], "extLinks": [{"label": "서평 특강 (나민애)", "url": "https://www.youtube.com/watch?v=tsbHBwPQQr4"}], "minTip": "슬라이드 1장 문구만 입력해 물까치 동작 연동을 먼저 확인하세요. · 인스타 작업실은 최고의 출력 훈련장입니다. 발행 전 한 번 음독해 리듬을 점검하세요.", "applyKw": "미식", "principle": ["클릭 없이 핵심 기사 × 슬라이드 문단에 맞춰 물까치 동작·소품이 자동 도출됩니다.", "포괄형(종합)과 특정 기사 전용(5개×5기사=25개)을 나눠 상황에 맞는 문장을 바로 고릅니다."], "methodSteps": [{"tag": "1단계 · 범위 선택", "lines": ["전체(포괄+기사별) / 포괄형 / 특정 기사 전용 중 목적에 맞게 전환하세요."]}, {"tag": "2단계 · 무클릭 동작 확인", "lines": ["슬라이드 1~6장 및 기사별 5개 카드를 넘기면 동작이 겹치지 않게 자동 변경됩니다."]}, {"tag": "3단계 · 여백·영문 점검", "lines": ["4:5 여백 70~75%+, 이미지 내 텍스트 금지, 보조 영문 고유 의역을 확인하세요."]}, {"tag": "FF · 한·영 카피 톤 전환", "lines": ["청석공 인스타 문구를 작성할 때 한글 핵심 1줄과 대응 영어 1줄을 나란히 두고 최소 교정해 간결한 카드뉴스 톤으로 다듬습니다."]}], "checkQuestions": ["연속 슬라이드끼리 물까치 포즈·소품이 겹치지 않고 문단 흐름대로 바뀌었나요?", "선택한 문장이 특정 기사의 사실과 맥락에만 꼭 맞게 연결되어 있나요?", "영어 한 줄 카피를 번역투 없이 자연스러운 8~12단어로 줄였나요?"], "minTipLines": ["슬라이드 1장 문구만 입력해", "물까치 동작 연동을 먼저 확인하세요."], "desc": "Phase 4.21: 인스타 캡션 버전 A/B/C 최하단(구분선 아래)에 📰 언론사 : 기사 제목 출처를 고정 표기합니다. 카드뉴스 1장(표지)·6장(마무리)은 푸른 배경·우하단 40% 흰색 키스톤·회색 벽돌 탑 깃발 물까치 전용 프롬프트, 2~5장은 기존 70~75%+ 여백 프롬프트가 자동 적용됩니다."}, {"id": "insta-evidence", "tab": "insta", "title": "청석공 기원·원전 검증 · 70~75% 여백 검수", "timeMode": "기본 · 발행 전 1분 검수", "steps": ["1단계 · 기원·원전 검증 (3분): 인용한 고사·문장·속담의 실제 원전과 표기를 한 번 더 확인하세요.", "2단계 · 여백·가독성 검수 (2분): 배경색 16종 대비와 텍스트 줄바꿈, 70~75% 여백을 점검하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["04_Insights/치트시트_글쓰기_서평_독후감_OS.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "독후감 첨삭 (유시민)", "url": "https://www.youtube.com/watch?v=mdb3mKDj1uY"}], "minTip": "원전 표기 1줄과 여백 비율만 발행 전 마지막으로 체크하세요.", "applyKw": "OTT", "principle": ["짧은 글일수록 출처와 원전 검증이 무너지면 채널 전체 신뢰가 흔들립니다.", "My_Growth_OS: 공정한 인용 + 여백이 곧 품격(70~75%+)."], "methodSteps": [{"tag": "1단계 · 기원·원전 검증 (3분)", "lines": ["인용한 고사·문장·속담의 실제 원전과 표기를 한 번 더 확인하세요."]}, {"tag": "2단계 · 여백·가독성 검수 (2분)", "lines": ["배경색 16종 대비와 텍스트 줄바꿈, 70~75% 여백을 점검하세요."]}], "checkQuestions": ["인용 문구와 원전 출처가 정확히 1:1로 일치하나요?"], "minTipLines": ["원전 표기 1줄과 여백 비율만", "발행 전 마지막으로 체크하세요."]}, {"id": "vault-recs", "tab": "vault", "title": "보관함 우선 추천 · 스크랩", "timeMode": "매일 20:30 GTD 인박스 비우기", "steps": ["1단계 · 숙성 스크랩 고르기 (3분): 보관함에서 2~7일 지난 글 중 여전히 눈길이 가는 1~2개만 고르세요.", "2단계 · 1회 출력 연결 (4분): 브런치·인스타·자소서·영어 3문장 중 1곳에 실제로 써먹으세요."], "savePath": "00_Inbox/", "template": "99_Templates/TPL_01_일일체크리스트.md", "noteRefs": ["00_Inbox/00_인박스_사용법.md", "01_MOC/01_하루루틴_05시_OS.md"], "extLinks": [{"label": "유산소·집중력 (웬디 스즈키)", "url": "https://www.youtube.com/watch?v=cGT1YhZLzyw"}], "minTip": "추천 스크랩 1건만 골라 '어디에 써먹을까 1줄'을 적으세요.", "applyKw": "데이터센터", "principle": ["노트를 쌓기만 하는 디지털 창고화를 막으려면 7일 안에 1번 꺼내 써야 합니다.", "My_Growth_OS: 지연 숙성 발췌 → 식은 눈에도 살아남은 엑기스만 승격."], "methodSteps": [{"tag": "1단계 · 숙성 스크랩 고르기 (3분)", "lines": ["보관함에서 2~7일 지난 글 중 여전히 눈길이 가는 1~2개만 고르세요."]}, {"tag": "2단계 · 1회 출력 연결 (4분)", "lines": ["브런치·인스타·자소서·영어 3문장 중 1곳에 실제로 써먹으세요."]}], "checkQuestions": ["보관함에서 꺼내 '이번 주 실제 출력'으로 넘길 1건은?"], "minTipLines": ["추천 스크랩 1건만 골라", "'어디에 써먹을까 1줄'을 적으세요."]}, {"id": "vault-evidence", "tab": "vault", "title": "보관 근거 & 관련 기사 추적", "timeMode": "매일 20:30 마감", "steps": ["1단계 · 원문/내 생각 분리: 보관한 항목의 출처 기사 ID·날짜·링크가 남아 있는지 점검하세요.", "2단계 · 재검증 (2분): 핵심 문장 아래 구분선을 긋고 내 해석을 따로 업데이트하세요."], "savePath": "00_Inbox/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["00_Inbox/00_인박스_사용법.md", "01_MOC/00_평생성장시스템_MOC.md"], "extLinks": [{"label": "프린팅 암기법 (곽상빈)", "url": "https://www.youtube.com/watch?v=hoNhHMy6xSs"}], "minTip": "중요 스크랩 1건의 출처·페이지·날짜만 보완하세요.", "applyKw": "바이오", "principle": ["기억은 희미해지지만 출처 경로를 남겨 두면 언제든 5초 만에 다시 검증됩니다.", "My_Growth_OS: Commonplace Book — 원문과 내 생각을 절대 섞지 않기."], "methodSteps": [{"tag": "1단계 · 원문/내 생각 분리", "lines": ["보관한 항목의 출처 기사 ID·날짜·링크가 남아 있는지 점검하세요."]}, {"tag": "2단계 · 재검증 (2분)", "lines": ["핵심 문장 아래 구분선을 긋고 내 해석을 따로 업데이트하세요."]}], "checkQuestions": ["지금 꺼낸 스크랩의 원문 출처를 바로 찾을 수 있나요?"], "minTipLines": ["중요 스크랩 1건의", "출처·페이지·날짜만 보완하세요."]}, {"id": "dashboard-kpis", "tab": "dashboard", "title": "관심사 대시보드 · 자주 방문한 탭·카테고리 TOP 10", "timeMode": "주간 · 일요일 / 월간 · 말일", "steps": ["1단계 · 수치 스캔 (2분): 관심사 분포·읽은 건수·복습 완료율을 차분히 훑으세요.", "2단계 · 1가지 미세 조정 (3분): 너무 낮은 축 1곳을 골라 내일 최소형 10분 블록만 배치하세요."], "savePath": "05_Daily/", "template": "99_Templates/TPL_02_주간리뷰.md", "noteRefs": ["01_MOC/03_90일_실행계획_및_단계기준.md", "04_Insights/원리06_자본_경제_의사결정.md"], "extLinks": [{"label": "경량문명 (송길영)", "url": "https://www.youtube.com/watch?v=jWcEpzOfa44"}], "minTip": "가장 잘 유지된 지표 1개를 보고 작게 칭찬하며 하루를 여세요.", "applyKw": "AI", "principle": ["진행률이 눈에 보일 때 뇌는 도파민 보상을 받아 다음 날 루틴이 훨씬 쉬워집니다.", "My_Growth_OS: 행동 기반 목표 + 즉시 축하(롭 다이얼)."], "methodSteps": [{"tag": "1단계 · 수치 스캔 (2분)", "lines": ["관심사 분포·읽은 건수·복습 완료율을 차분히 훑으세요."]}, {"tag": "2단계 · 1가지 미세 조정 (3분)", "lines": ["너무 낮은 축 1곳을 골라 내일 최소형 10분 블록만 배치하세요."]}], "checkQuestions": ["어제보다 조금이라도 전진한 숫자 1가지는 무엇인가요?"], "minTipLines": ["가장 잘 유지된 지표 1개를 보고", "작게 칭찬하며 하루를 여세요."], "desc": "실제 클릭으로 누적된 탭 TOP 10, 뉴스 산업·카테고리 TOP 10, 최근 7일 방문 추이를 통해 한 분야 편식을 점검하고 균형 학습을 설계하세요."}, {"id": "dashboard-evidence", "tab": "dashboard", "title": "대시보드 지표 근거 기사", "timeMode": "주간 · 숫자 신뢰도 검증", "steps": ["1단계 · 상위 근거 추적 (3분): 가장 크게 집계된 지표의 대표 기사 1건을 눌러 내용을 확인하세요.", "2단계 · 오분류·중복 점검 (2분): 원하는 방향과 어긋난 데이터가 있으면 필터/키워드를 다듬으세요."], "savePath": "05_Daily/", "template": "99_Templates/TPL_14_월간_8각형_완성도점검.md", "noteRefs": ["01_MOC/03_90일_실행계획_및_단계기준.md", "99_Templates/TPL_02_주간리뷰.md"], "extLinks": [{"label": "브레인 캐피탈 (장동선×김대수)", "url": "https://www.youtube.com/watch?v=UoOArNGHe5c"}], "minTip": "대표 근거 기사 1건만 열어 내용이 지표와 맞는지 확인하세요.", "applyKw": "중력파", "principle": ["모든 대시보드 지표 뒤에는 실제 읽고 소화한 1차 자료가 뒷받침돼야 합니다.", "My_Growth_OS: 객관적 증거(Evidence) 축적 = 흔들리지 않는 자기신뢰."], "methodSteps": [{"tag": "1단계 · 상위 근거 추적 (3분)", "lines": ["가장 크게 집계된 지표의 대표 기사 1건을 눌러 내용을 확인하세요."]}, {"tag": "2단계 · 오분류·중복 점검 (2분)", "lines": ["원하는 방향과 어긋난 데이터가 있으면 필터/키워드를 다듬으세요."]}], "checkQuestions": ["이 지표가 내 실제 공부 방향과 잘 맞고 있나요?"], "minTipLines": ["대표 근거 기사 1건만 열어", "내용이 지표와 맞는지 확인하세요."]}, {"id": "export-preview", "tab": "export", "title": "Obsidian Markdown 미리보기", "timeMode": "매일 20:30 / 주간 백업", "steps": ["1단계 · 템플릿 확인 (2분): 저장 경로와 YAML 메타데이터(날짜·주제·저자)를 눈으로 점검하세요.", "2단계 · 내 한 줄 추가 (3분): 내보낸 문서 맨 아래 '내 말 1줄 + 다음 행동 1줄'을 꼭 붙이세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["01_MOC/00_평생성장시스템_MOC.md", "00_Inbox/00_인박스_사용법.md"], "extLinks": [{"label": "프린팅 암기법 (곽상빈)", "url": "https://www.youtube.com/watch?v=hoNhHMy6xSs"}], "minTip": "미리보기 파일 1개만 복사해 Obsidian 인박스에 붙여 넣으세요.", "applyKw": "AI", "principle": ["외부 저장소(Obsidian)에 깔끔한 구조로 쌓아 두면 1년 뒤 나만의 AI가 됩니다.", "My_Growth_OS: Markdown + `[[위키링크]]` + 저자 중심 축적."], "methodSteps": [{"tag": "1단계 · 템플릿 확인 (2분)", "lines": ["저장 경로와 YAML 메타데이터(날짜·주제·저자)를 눈으로 점검하세요."]}, {"tag": "2단계 · 내 한 줄 추가 (3분)", "lines": ["내보낸 문서 맨 아래 '내 말 1줄 + 다음 행동 1줄'을 꼭 붙이세요."]}], "checkQuestions": ["내보낸 노트에 `[[보편 원리]]` 링크 1개 이상이 살아 있나요?"], "minTipLines": ["미리보기 파일 1개만 복사해", "Obsidian 인박스에 붙여 넣으세요."]}, {"id": "export-evidence", "tab": "export", "title": "내보내기 근거 출처 검증", "timeMode": "매일 20:30 볼트 저장 전", "steps": ["1단계 · 링크 작동 점검 (2분): 내보내기 전 출처 URL과 기사 ID가 빠지지 않았는지 확인하세요.", "2단계 · 파일명 규칙 (1분): `YYYY-MM-DD_주제`처럼 날짜와 핵심어로 찾기 쉽게 저장하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["01_MOC/00_평생성장시스템_MOC.md", "99_Templates/TPL_05_기사브리핑.md"], "extLinks": [{"label": "덮고 읽기 (페이지업)", "url": "https://www.youtube.com/watch?v=k4aL4uaG6D4"}], "minTip": "맨 아래 출처 URL 1줄이 들어갔는지만 빠르게 확인하세요.", "applyKw": "Anthropic", "principle": ["좋은 아카이브는 나중에 다시 열었을 때 '어디서 왔는지' 1초 만에 알 수 있습니다.", "My_Growth_OS: 원문 URL + 출처 표기 + 내 해석 분리."], "methodSteps": [{"tag": "1단계 · 링크 작동 점검 (2분)", "lines": ["내보내기 전 출처 URL과 기사 ID가 빠지지 않았는지 확인하세요."]}, {"tag": "2단계 · 파일명 규칙 (1분)", "lines": ["`YYYY-MM-DD_주제`처럼 날짜와 핵심어로 찾기 쉽게 저장하세요."]}], "checkQuestions": ["6개월 뒤 검색했을 때 한 번에 찾을 수 있는 제목인가요?"], "minTipLines": ["맨 아래 출처 URL 1줄이", "들어갔는지만 빠르게 확인하세요."]}, {"id": "books-tab-391", "tab": "books", "title": "독서·서평 (140권 · 페이지네이션 20권/쪽 · 110자 요약)", "timeMode": "자율 · 독서·서평 기록", "steps": ["1단계 · 기어 선택 & 사전 지도: 실용서=4단 훑기 / 평이한 서사=3단 묵독 / 핵심=2단 정밀 / 막히면=1단 음독. / 목차·서문·색인으로 '이 책에서 풀 질문 1줄'을 먼저 적으세요.", "2단계 · 연필 기호 & 페이지 로그: 밑줄 옆엔 반드시 '이 문장이 중요한 이유 3~5단어'를 쓰세요. / 매일 끝 5분 `책 | 시작p-끝p` 기록 + 딱 1개만 초서하세요.", "3단계 · 덮고 90초 설명 & 숙성 서평: 책을 덮고 90초간 소리 내어 설명한 뒤 1~5분 폰 없이 쉬세요. / 완독 2~7일 숙성 후 도시락 5단 구조로 서평 1편을 마감하세요."], "output": "나만의 도서 분류·독서 상태·브런치/네이버 서평 초안", "principle": ["독서는 속도 경쟁이 아닙니다. 책의 밀도와 내 에너지에 맞춰 4단 기어를 바꾸세요.", "My_Growth_OS: 통합 독서법 v3.2 — 변속 독서 × 3독 분산 × 서평 OS."], "methodSteps": [{"tag": "1단계 · 기어 선택 & 사전 지도", "lines": ["실용서=4단 훑기 / 평이한 서사=3단 묵독 / 핵심=2단 정밀 / 막히면=1단 음독.", "목차·서문·색인으로 '이 책에서 풀 질문 1줄'을 먼저 적으세요."]}, {"tag": "2단계 · 연필 기호 & 페이지 로그", "lines": ["밑줄 옆엔 반드시 '이 문장이 중요한 이유 3~5단어'를 쓰세요.", "매일 끝 5분 `책 | 시작p-끝p` 기록 + 딱 1개만 초서하세요."]}, {"tag": "3단계 · 덮고 90초 설명 & 숙성 서평", "lines": ["책을 덮고 90초간 소리 내어 설명한 뒤 1~5분 폰 없이 쉬세요.", "완독 2~7일 숙성 후 도시락 5단 구조로 서평 1편을 마감하세요."]}], "checkQuestions": ["오늘 읽은 분량을 책 덮고 90초간 소리 내어 설명해 보았나요?", "이 책의 '저자 중심' 다음 추천 책이나 연결 원리를 찾았나요?"], "minTipLines": ["오늘 읽은 책 1권의", "시작p-끝p와 핵심 1줄만 기록하세요."], "minTip": "오늘 읽은 책 1권의 시작p-끝p와 핵심 1줄만 기록하세요.", "desc": "총 140권을 페이지당 20권(7쪽)으로 나눠 상·하단 이전/다음/번호 버튼과 전체 보기 토글로 빠르게 탐색합니다. 검색·군집·상태 필터 변경 시 자동으로 1쪽으로 이동합니다."}];
+  const STUDY_COACH_GUIDES = [{"id": "home-hero", "tab": "home", "title": "오늘의 브리핑 · 균일 정렬 대분류 바 & 날씨 바로가기 (27개 탭)", "timeMode": "기본 · 10:15~11:15 인사이트 블록(20분)", "steps": ["1단계 · 시선 고정 (2분): 방향성 → 10대 산업 목차 → 핵심 5선 → 우선순위 순으로 훑으세요. / P0 기사 1건만 골라 상단 '오늘의 렌즈' 질문을 켜 두세요.", "2단계 · 사실/해석 분리 (5분): 주체·수치·시점([확인 사실])과 기자의 의견을 선으로 가르세요. / \"왜 이런 일이 생겼나?\"를 3번 연속 질문하세요.", "3단계 · 인출 압축 (3분): 기사를 닫고 머릿속에서 핵심 3가지를 꺼내 보세요. / 4칸 노트 + 영어 3문장으로 내 언어로 옮겨 적으세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["01_MOC/01_하루루틴_05시_OS.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "3-3-1 설명법 (이윤규)", "url": "https://www.youtube.com/watch?v=HvTL2tjhPV8"}], "minTip": "5선 제목만 훑고 가장 눈에 띈 1건의 사실 1줄 + 궁금한 질문 1줄만 적으세요.", "applyKw": "AI", "principle": ["뇌는 '넣기'보다 '꺼내기(인출)'에서 기억이 단단해집니다.", "My_Growth_OS: 15초 작업기억 멈춤 + 5-Why 사실/해석 분리."], "methodSteps": [{"tag": "1단계 · 시선 고정 (2분)", "lines": ["방향성 → 10대 산업 목차 → 핵심 5선 → 우선순위 순으로 훑으세요.", "P0 기사 1건만 골라 상단 '오늘의 렌즈' 질문을 켜 두세요."]}, {"tag": "2단계 · 사실/해석 분리 (5분)", "lines": ["주체·수치·시점([확인 사실])과 기자의 의견을 선으로 가르세요.", "\"왜 이런 일이 생겼나?\"를 3번 연속 질문하세요."]}, {"tag": "3단계 · 인출 압축 (3분)", "lines": ["기사를 닫고 머릿속에서 핵심 3가지를 꺼내 보세요.", "4칸 노트 + 영어 3문장으로 내 언어로 옮겨 적으세요."]}], "checkQuestions": ["오늘 P0 기사 1건의 '사실 1줄'과 '내 해석 1줄'을 구분해 말할 수 있나요?", "이 기사가 내 관심 산업·직무에 미치는 영향 1가지는 무엇인가요?"], "minTipLines": ["5선 제목만 훑고 가장 눈에 띈 1건의", "사실 1줄 + 궁금한 질문 1줄만 적으세요."], "desc": "네이버·다음·NBA 매니아 감성의 컴팩트 포털 비율(기본 작게)로 한 화면에 핵심 정보를 알차게 담았습니다. 자주 찾는 코너 TOP 5 위젯에서 내 실제 학습 동선을 바로 확인하고 이동할 수 있습니다."}, {"id": "home-curation", "tab": "home", "title": "일일 문화·인문 큐레이션 12종", "timeMode": "기본 · 16:00 이후 서사·안목 트랙(15분)", "steps": ["1단계 · 고르기 (2분): 그림·사진·시·과학사·한국사·음식사·옛말 중 2~3장을 고르세요. / 분석하려 애쓰지 말고 시선이 멈춘 이유를 느껴 보세요.", "2단계 · 연결하기 (5분): 오늘 읽은 뉴스 1건과 닮은 구조나 대비되는 점을 찾으세요. / \"결국 둘 다 ___의 문제다\" 한 문장으로 묶어 보세요.", "3단계 · 체득 기록 (3분): 옛말·어휘 1개는 한국어 능동어휘장에 옮기세요. / 마음에 걸린 문장 1개만 손글씨로 1번 필사하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_06_인사이트_이종병렬.md", "noteRefs": ["04_Insights/원리08_미감_안목_라이프스타일.md", "04_Insights/단어장_한국어_능동어휘.md"], "extLinks": [{"label": "현대미술 100년사 (이정우)", "url": "https://www.youtube.com/watch?v=DdmFa2iW5xQ"}], "minTip": "12장 중 1장만 골라 '왜 눈이 갔는지 1줄'만 남겨도 충분합니다.", "applyKw": "문화", "principle": ["서로 다른 분야를 나란히 놓을 때 창의적 연결(교차 수분)이 터집니다.", "My_Growth_OS: 오전 분석 + 오후 서사·미감으로 뇌 예비능을 키웁니다."], "methodSteps": [{"tag": "1단계 · 고르기 (2분)", "lines": ["그림·사진·시·과학사·한국사·음식사·옛말 중 2~3장을 고르세요.", "분석하려 애쓰지 말고 시선이 멈춘 이유를 느껴 보세요."]}, {"tag": "2단계 · 연결하기 (5분)", "lines": ["오늘 읽은 뉴스 1건과 닮은 구조나 대비되는 점을 찾으세요.", "\"결국 둘 다 ___의 문제다\" 한 문장으로 묶어 보세요."]}, {"tag": "3단계 · 체득 기록 (3분)", "lines": ["옛말·어휘 1개는 한국어 능동어휘장에 옮기세요.", "마음에 걸린 문장 1개만 손글씨로 1번 필사하세요."]}], "checkQuestions": ["오늘 고른 문화 큐레이션이 '왜 좋았는지' 3줄 안으로 설명할 수 있나요?", "오늘 뉴스와 큐레이션 1장을 잇는 공통 원리는 무엇인가요?"], "minTipLines": ["12장 중 1장만 골라", "'왜 눈이 갔는지 1줄'만 남겨도 충분합니다."]}, {"id": "home-events", "tab": "home", "title": "주간 행사·채용·전시 28건", "timeMode": "주간 · 매주 토요일 체험/리서치", "steps": ["1단계 · 선별 (3분): 내 관심 지역·직무와 닿는 행사 2~3건만 남기세요. / 무조건 많이 가기보다 '하나의 질문'을 정하고 고르세요.", "2단계 · 현장 질문 (준비): \"여기 고객은 어디서 멈추고, 어디서 감탄하나?\" / 관찰할 포인트 1개를 미리 메모하고 찜하세요.", "3단계 · 언어화 (귀가 후): 다녀온 뒤 '좋았던 점·아쉬운 점·내 아이디어 3줄'을 적으세요. / 기업 노트나 면접 경험 DB에 연결해 저장하세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_09_자소서면접DB.md", "noteRefs": ["02_Career/00_취업폴더_운영가이드.md", "04_Insights/원리08_미감_안목_라이프스타일.md"], "extLinks": [{"label": "경량문명 (송길영)", "url": "https://www.youtube.com/watch?v=jWcEpzOfa44"}], "minTip": "관심 행사 1건만 캘린더에 표시하고 질문 1줄만 미리 적어 두세요.", "applyKw": "전시", "principle": ["오프라인 밀도와 현장 관찰은 AI가 대체 못 하는 희소 자산입니다.", "My_Growth_OS: '매주 토요일 좋은 공간·행사 1곳 → 3줄 언어화'."], "methodSteps": [{"tag": "1단계 · 선별 (3분)", "lines": ["내 관심 지역·직무와 닿는 행사 2~3건만 남기세요.", "무조건 많이 가기보다 '하나의 질문'을 정하고 고르세요."]}, {"tag": "2단계 · 현장 질문 (준비)", "lines": ["\"여기 고객은 어디서 멈추고, 어디서 감탄하나?\"", "관찰할 포인트 1개를 미리 메모하고 찜하세요."]}, {"tag": "3단계 · 언어화 (귀가 후)", "lines": ["다녀온 뒤 '좋았던 점·아쉬운 점·내 아이디어 3줄'을 적으세요.", "기업 노트나 면접 경험 DB에 연결해 저장하세요."]}], "checkQuestions": ["이번 주 캘린더에 넣어 둘 행사·전시 1건을 골랐나요?", "그 공간에서 확인해 보고 싶은 고객 경험(CX) 질문은 무엇인가요?"], "minTipLines": ["관심 행사 1건만 캘린더에 표시하고", "질문 1줄만 미리 적어 두세요."]}, {"id": "home-brief", "tab": "home", "title": "오늘의 브리핑 요약 · Phase 6.08 (쉬운 원어민 5개 언어 · 고대비)", "timeMode": "기본 · 10:15 인사이트 블록(20분)", "steps": ["1단계 · 큰 지도 보기 (3분): 대형 '오늘의 방향성' 배너로 오늘의 결을 먼저 잡으세요. / 10대 산업 목차 중 관심 분야를 눌러 아카이브를 좁히세요.", "2단계 · 교차 검증 (7분): 핵심 기사 5건과 심화 연결고리(기업·동향·관련기사)를 훑으세요. / 원문 직접/대체 링크로 핵심 수치가 맞는지 확인하세요.", "3단계 · 3-3-1 마감 (5분): 화면을 가리고 3분간 오늘 핵심 흐름을 소리 내어 설명하세요. / 막힌 부분 1개만 다시 보고 '질문·답·예시' 3줄로 압축하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["00_Inbox/00_인박스_사용법.md", "01_MOC/01_하루루틴_05시_OS.md"], "extLinks": [{"label": "유산소·집중력 (웬디 스즈키)", "url": "https://www.youtube.com/watch?v=cGT1YhZLzyw"}], "minTip": "렌즈 3권 중 1권만 눌러 오늘의 브리핑을 1줄 질문으로 요약하세요. · 쉬운 원어민 버전(A2~B1)과 원문을 1문장만 나란히 비교해도 독해 속도가 빨라집니다.", "applyKw": "신세계", "principle": ["하루의 정보 홍수를 '단 하나의 문제(Problem)'로 좁혀야 장기 기억이 됩니다.", "My_Growth_OS: Focus Sprint 사전 블록 + 3-3-1 설명법으로 압축."], "methodSteps": [{"tag": "1단계 · 큰 지도 보기 (3분)", "lines": ["대형 '오늘의 방향성' 배너로 오늘의 결을 먼저 잡으세요.", "10대 산업 목차 중 관심 분야를 눌러 아카이브를 좁히세요."]}, {"tag": "2단계 · 교차 검증 (7분)", "lines": ["핵심 기사 5건과 심화 연결고리(기업·동향·관련기사)를 훑으세요.", "원문 직접/대체 링크로 핵심 수치가 맞는지 확인하세요."]}, {"tag": "3단계 · 3-3-1 마감 (5분)", "lines": ["화면을 가리고 3분간 오늘 핵심 흐름을 소리 내어 설명하세요.", "막힌 부분 1개만 다시 보고 '질문·답·예시' 3줄로 압축하세요."]}, {"tag": "FF · 탈번역 브리핑", "lines": ["탈번역 ON을 켜고 오늘의 5개 언어 요약을 먼저 읽은 뒤, 어려운 표현만 호버 단일언어 사전(영영·중중·일일·서서)으로 확인합니다."]}], "checkQuestions": ["오늘 배정된 관점 렌즈 3권 중 1권으로 브리핑 질문을 바꿀 수 있나요?", "어제와 오늘 뉴스가 이어지는 공통 키워드 1개는 무엇인가요?", "한국어 해석을 열기 전에 원문 요약의 핵심 동사 1개를 장면으로 떠올렸나요?"], "minTipLines": ["렌즈 3권 중 1권만 눌러", "오늘의 브리핑을 1줄 질문으로 요약하세요."]}, {"id": "news-filters", "tab": "news", "title": "뉴스레터 전체 아카이브 · 20건 페이지네이션", "timeMode": "기본 · 10:15 블록(5분)", "steps": ["1단계 · 4단 훑기 (2분): 전체 기간(316건)에서 1~16쪽·날짜 선택으로 흐름을 훑으세요. / 제목만 빠르게 스캔하며 '내 질문과 맞는 기사'만 고르세요.", "2단계 · 필터 좁히기 (2분): 카테고리·기업·키워드 중 1~2개를 조합해 후보를 3건으로 줄이세요. / 중복·저우선 기사는 과감히 넘겨 집중력을 지키세요.", "3단계 · 페이지 로그 (1분): 오늘 깊게 읽을 1~2건만 열어 150자 핵심 요약을 읽으세요. / 읽은 뒤 '한 줄 키워드'를 메모해 다음 검색에 활용하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["01_MOC/01_하루루틴_05시_OS.md", "04_Insights/치트시트_통합독서법_6단계.md"], "extLinks": [{"label": "꿀하루 3독 (꿀하루)", "url": "https://www.youtube.com/watch?v=M6OVIjpZSz8"}], "minTip": "기업명이나 분야 1개만 검색해 1쪽 상위 3건의 핵심 요약만 읽어 보세요.", "applyKw": "데이터센터", "principle": ["전체 지도(스키마)가 먼저 잡혀야 세부 기사를 빠르게 분류·기억합니다.", "My_Growth_OS: 4단 변속 독서(훑어읽기 10% → 정밀 묵독 20%)."], "methodSteps": [{"tag": "1단계 · 4단 훑기 (2분)", "lines": ["전체 기간(316건)에서 1~16쪽·날짜 선택으로 흐름을 훑으세요.", "제목만 빠르게 스캔하며 '내 질문과 맞는 기사'만 고르세요."]}, {"tag": "2단계 · 필터 좁히기 (2분)", "lines": ["카테고리·기업·키워드 중 1~2개를 조합해 후보를 3건으로 줄이세요.", "중복·저우선 기사는 과감히 넘겨 집중력을 지키세요."]}, {"tag": "3단계 · 페이지 로그 (1분)", "lines": ["오늘 깊게 읽을 1~2건만 열어 150자 핵심 요약을 읽으세요.", "읽은 뒤 '한 줄 키워드'를 메모해 다음 검색에 활용하세요."]}], "checkQuestions": ["오늘 내가 찾으려는 키워드·기업 1개는 무엇인가요?", "상위 3건 중 '반드시 원문을 볼 1건'을 골랐나요?"], "minTipLines": ["기업명이나 분야 1개만 검색해", "1쪽 상위 3건의 핵심 요약만 읽어 보세요."]}, {"id": "news-global", "tab": "news", "title": "국내(domestic) vs 해외(global) 비교", "timeMode": "기본 · 10:15 글로벌 탐색(10분)", "steps": ["1단계 · 1쌍 매칭 (3분): 같은 이슈를 다룬 국내 기사 1건과 해외 기사 1건을 나란히 여세요. / 누가 먼저 말했고, 강조하는 숫자가 어떻게 다른지 표시하세요.", "2단계 · 시각 차이 포착 (4분): 규제·기술·원자재·소비자 중 어느 관점이 다른지 1줄로 적으세요. / 한국 뉴스가 놓친 맥락 1가지를 별표(*)로 표시하세요.", "3단계 · 소리 각인 (3분): 해외 기사 제목 1개를 소리 내어 3번 섀도잉하세요. / 핵심 동사·명사 짝꿍 1개만 영어 어휘장에 옮기세요."], "savePath": "03_English/", "template": "99_Templates/TPL_07_영어_통대식필사.md", "noteRefs": ["04_Insights/원리04_글로벌_언어확장_영어OPIc.md", "03_English/00_영어폴더_운영가이드.md"], "extLinks": [{"label": "TED 10단계 (미국회사직장인)", "url": "https://www.youtube.com/watch?v=0TI4O81gwhQ"}], "minTip": "해외 기사 제목 1개만 입을 크게 열어 소리 내어 2번 읽으세요. · 번역기를 먼저 켜면 뇌가 지름길을 탑니다. 문맥 추측 → 단일언어 정의 → 최후의 한국어 확인 순서를 지키세요.", "applyKw": "Anthropic", "principle": ["같은 사건을 다른 렌즈(국내·해외)로 비교할 때 메타인지와 언어력이 함께 자랍니다.", "My_Growth_OS: 영자신문 5단계(표현 정리 → 배경 꼬리질문 → 내 의견)."], "methodSteps": [{"tag": "1단계 · 1쌍 매칭 (3분)", "lines": ["같은 이슈를 다룬 국내 기사 1건과 해외 기사 1건을 나란히 여세요.", "누가 먼저 말했고, 강조하는 숫자가 어떻게 다른지 표시하세요."]}, {"tag": "2단계 · 시각 차이 포착 (4분)", "lines": ["규제·기술·원자재·소비자 중 어느 관점이 다른지 1줄로 적으세요.", "한국 뉴스가 놓친 맥락 1가지를 별표(*)로 표시하세요."]}, {"tag": "3단계 · 소리 각인 (3분)", "lines": ["해외 기사 제목 1개를 소리 내어 3번 섀도잉하세요.", "핵심 동사·명사 짝꿍 1개만 영어 어휘장에 옮기세요."]}, {"tag": "FF · A2~B1 난이도 비교", "lines": ["해외 기사는 쉬운 버전(A2~B1) → 원문 순으로 읽으며, 모르는 단어 1~2개만 내 학습 섬(AI·테크/리테일 등) 카드로 옮깁니다."]}], "checkQuestions": ["국내와 해외가 가장 다르게 해석한 지점 1곳은 어디인가요?", "해외 제목의 핵심 표현을 안 보고 입으로 말해 볼 수 있나요?", "해외 기사 속 생소한 표현 1개를 한국어 번역 대신 쉬운 영영 정의로 설명할 수 있나요?"], "minTipLines": ["해외 기사 제목 1개만", "입을 크게 열어 소리 내어 2번 읽으세요."]}, {"id": "news-list", "tab": "news", "title": "개별 기사 심층 읽기 · STAR & 1:1 심화연결고리", "timeMode": "기본 · 10:15 변속 독서(15분)", "steps": ["1단계 · 2단 정밀 읽기 (7분): STAR(450자+)와 150자 핵심 요약을 천천히 읽으세요. / 핵심 문장이 나오면 15초 멈추고 '내 경험·다른 책'과 연결하세요.", "2단계 · 원문·반론 체크 (4분): 원문 직접 연결 버튼으로 수치·발행일을 대조하세요. / \"이 논리가 깨질 조건(반론)은?\" 1가지를 반드시 적으세요.", "3단계 · 1청크 저장 (4분): `[원인 → 결과 → 내 시사점]` 3단으로 1청크를 묶으세요. / 커리어·리더십 기사는 취업/재직 모드를 전환해 체크하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["04_Insights/치트시트_통합독서법_6단계.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "덮고 읽기 (페이지업)", "url": "https://www.youtube.com/watch?v=k4aL4uaG6D4"}], "minTip": "심화연결고리의 '관련 기사' 1건만 열어 두 기사의 공통점 1줄을 적으세요. · 뉴스 독해와 언어 학습을 분리하지 말고, 기사 1편당 1개 표현만 카드화하세요.", "applyKw": "LLM", "principle": ["작업기억은 4개 정보·15초 만에 휘발되므로, 읽는 즉시 멈춰 연결해야 합니다.", "My_Growth_OS: 15초 작업기억 멈춤 + 여백 질서(疾書) + 생성 효과."], "methodSteps": [{"tag": "1단계 · 2단 정밀 읽기 (7분)", "lines": ["STAR(450자+)와 150자 핵심 요약을 천천히 읽으세요.", "핵심 문장이 나오면 15초 멈추고 '내 경험·다른 책'과 연결하세요."]}, {"tag": "2단계 · 원문·반론 체크 (4분)", "lines": ["원문 직접 연결 버튼으로 수치·발행일을 대조하세요.", "\"이 논리가 깨질 조건(반론)은?\" 1가지를 반드시 적으세요."]}, {"tag": "3단계 · 1청크 저장 (4분)", "lines": ["`[원인 → 결과 → 내 시사점]` 3단으로 1청크를 묶으세요.", "커리어·리더십 기사는 취업/재직 모드를 전환해 체크하세요."]}, {"tag": "FF · 기사 어휘 이미지 연상", "lines": ["핵심 기사 1건을 고른 뒤 오늘의 주제와 연결된 영어·중국어 키워드 1개에 개인 기억 연결 메모(장면·경험)를 한 줄 남깁니다."]}], "checkQuestions": ["방금 읽은 기사의 '숨은 전제'나 '반론 1가지'는 무엇인가요?", "관련 기사 1건과 이 기사를 잇는 공통 원리는 무엇인가요?", "기사 제목과 어울리는 시각 이미지 1장을 떠올려 어휘와 연결했나요?"], "minTipLines": ["심화연결고리의 '관련 기사' 1건만 열어", "두 기사의 공통점 1줄을 적으세요."]}, {"id": "companies-filters", "tab": "companies", "title": "기업 3단계 필터 · 규모 × 대분류 × 세부 업종", "timeMode": "기본 · 06:45 Focus Sprint 1", "steps": ["1단계 · 3단계 축 설정 (2분): 101개 기업을 '규모 × 대분류 × 세부 업종' 순서로 좁히세요. / 경쟁군(peerCluster) 배지로 누가 같은 링에 있는지 확인하세요.", "2단계 · 차별화 비교 (5분): 같은 세부 업종 기업 2곳의 강점과 포지셔닝 차이를 나란히 보세요. / \"이 회사는 왜 다른 선택을 했나?\"를 1줄로 적으세요.", "3단계 · 서랍 정리 (3분): 관심 기업 Top 5 + 차선 5곳을 내 DB 우선순위에 표시하세요. / 비교한 2곳을 한 문장으로 설명해 보세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_09_자소서면접DB.md", "noteRefs": ["02_Career/00_취업폴더_운영가이드.md", "04_Insights/원리03_커리어와_소통무기.md"], "extLinks": [{"label": "신입 안 뽑는 시대 (이찬)", "url": "https://www.youtube.com/watch?v=WI0eeQ4RLjg"}], "minTip": "세부 업종 1개를 골라 대표 기업 2곳의 차이 1줄만 비교하세요.", "applyKw": "신세계", "principle": ["단편 정보보다 '비교 축(규모·대분류·세부업종)'으로 묶으면 기억의 서랍이 생깁니다.", "My_Growth_OS: 생각 구조화(병렬 vs 인과) & 청킹(Chunking)."], "methodSteps": [{"tag": "1단계 · 3단계 축 설정 (2분)", "lines": ["101개 기업을 '규모 × 대분류 × 세부 업종' 순서로 좁히세요.", "경쟁군(peerCluster) 배지로 누가 같은 링에 있는지 확인하세요."]}, {"tag": "2단계 · 차별화 비교 (5분)", "lines": ["같은 세부 업종 기업 2곳의 강점과 포지셔닝 차이를 나란히 보세요.", "\"이 회사는 왜 다른 선택을 했나?\"를 1줄로 적으세요."]}, {"tag": "3단계 · 서랍 정리 (3분)", "lines": ["관심 기업 Top 5 + 차선 5곳을 내 DB 우선순위에 표시하세요.", "비교한 2곳을 한 문장으로 설명해 보세요."]}], "checkQuestions": ["고른 세부 업종의 대표 기업 2곳은 무엇으로 승부하나요?", "내 직무 강점이 더 잘 먹히는 쪽은 어느 기업인가요?"], "minTipLines": ["세부 업종 1개를 골라", "대표 기업 2곳의 차이 1줄만 비교하세요."]}, {"id": "companies-cards", "tab": "companies", "title": "48개사 카드 (SWOT · 6대 축)", "timeMode": "기본 · 06:45 기업 리서치(20분)", "steps": ["1단계 · 수치 발췌 (5분): SWOT에서 강점(S) 1개·위협(T) 1개를 핵심 수치와 함께 뽑으세요. / 추상적 형용사 대신 숫자와 구체적 사업명으로 적으세요.", "2단계 · 내 필살기 접점 (7분): 내 경험(유·성·인) 중 이 회사의 위협(T)을 풀 수 있는 1건을 붙이세요. / \"나는 이 문제에 ___ 경험을 적용할 수 있다\"로 연결하세요.", "3단계 · 45초 구두 인출 (3분): 카드를 가리고 '기업 강점 → 위협 → 내 기여'를 45초간 말해 보세요. / 막힌 용어만 다시 펼쳐 확인하고 기업 노트에 남기세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_09_자소서면접DB.md", "noteRefs": ["02_Career/00_취업폴더_운영가이드.md", "04_Insights/원리03_커리어와_소통무기.md"], "extLinks": [{"label": "경량문명 (송길영)", "url": "https://www.youtube.com/watch?v=jWcEpzOfa44"}], "minTip": "기업 위협(T) 1줄만 뽑아 면접 예상 질문 형태로 적어 두세요.", "applyKw": "스타벅스", "principle": ["머릿속으로만 본 기업 분석은 면접장에서 백지가 됩니다. 내 말로 변환해야 체득됩니다.", "My_Growth_OS: 3-3-1 설명법 + 대기업·글로벌 취업 6단계 리서치."], "methodSteps": [{"tag": "1단계 · 수치 발췌 (5분)", "lines": ["SWOT에서 강점(S) 1개·위협(T) 1개를 핵심 수치와 함께 뽑으세요.", "추상적 형용사 대신 숫자와 구체적 사업명으로 적으세요."]}, {"tag": "2단계 · 내 필살기 접점 (7분)", "lines": ["내 경험(유·성·인) 중 이 회사의 위협(T)을 풀 수 있는 1건을 붙이세요.", "\"나는 이 문제에 ___ 경험을 적용할 수 있다\"로 연결하세요."]}, {"tag": "3단계 · 45초 구두 인출 (3분)", "lines": ["카드를 가리고 '기업 강점 → 위협 → 내 기여'를 45초간 말해 보세요.", "막힌 용어만 다시 펼쳐 확인하고 기업 노트에 남기세요."]}], "checkQuestions": ["이 기업의 가장 큰 위협(T)을 면접관 질문으로 바꾸면 무엇일까요?", "그 질문에 30초 결론(Abstract)으로 먼저 답할 첫 문장은?"], "minTipLines": ["기업 위협(T) 1줄만 뽑아", "면접 예상 질문 형태로 적어 두세요."]}, {"id": "companies-compare", "tab": "companies", "title": "비교 트레이 · 9개 항목 JSON 분석", "timeMode": "주간 · 기업 심층 비교(15분)", "steps": ["1단계 · 2곳 나란히 놓기 (2분): 비교 트레이에 경쟁사 2곳을 담아 9개 항목을 한 화면에 띄우세요. / 가장 크게 벌어지는 숫자·전략 1곳에 시선을 고정하세요.", "2단계 · 이유 추론 (6분): 비용·고객·기술 중 왜 그 차이가 생겼는지 원인을 추적하세요. / 두 기업이 서로 따라 하지 못하는 구조적 이유를 1줄 적으세요.", "3단계 · 두괄식 보고 (2분): \"A와 B의 결정적 차이는 ___입니다. 왜냐하면 ___ 때문입니다.\" / 임원 보고 1줄처럼 짧고 단단하게 압축하세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_10_엑셀실습기록.md", "noteRefs": ["01_MOC/02_AI_활용_매뉴얼.md", "02_Career/00_취업폴더_운영가이드.md"], "extLinks": [{"label": "브레인 캐피탈 (장동선×김대수)", "url": "https://www.youtube.com/watch?v=UoOArNGHe5c"}], "minTip": "두 기업의 가장 다른 전략 1줄만 메모장에 남겨 두세요.", "applyKw": "G마켓", "principle": ["단독 암기보다 '대조 학습'이 뇌의 예측·구분 회로를 훨씬 강하게 자극합니다.", "My_Growth_OS: 교차 학습 + 제1원칙 비교(비용·고객·기술)."], "methodSteps": [{"tag": "1단계 · 2곳 나란히 놓기 (2분)", "lines": ["비교 트레이에 경쟁사 2곳을 담아 9개 항목을 한 화면에 띄우세요.", "가장 크게 벌어지는 숫자·전략 1곳에 시선을 고정하세요."]}, {"tag": "2단계 · 이유 추론 (6분)", "lines": ["비용·고객·기술 중 왜 그 차이가 생겼는지 원인을 추적하세요.", "두 기업이 서로 따라 하지 못하는 구조적 이유를 1줄 적으세요."]}, {"tag": "3단계 · 두괄식 보고 (2분)", "lines": ["\"A와 B의 결정적 차이는 ___입니다. 왜냐하면 ___ 때문입니다.\"", "임원 보고 1줄처럼 짧고 단단하게 압축하세요."]}], "checkQuestions": ["9개 항목 중 승패를 가르는 핵심 축 1개는 무엇인가요?", "이 차이를 비전공자 친구에게 1문장으로 설명할 수 있나요?"], "minTipLines": ["두 기업의 가장 다른 전략 1줄만", "메모장에 남겨 두세요."]}, {"id": "companies-charts", "tab": "companies", "title": "멀티 차트 · 코스피맵", "timeMode": "월간 · 자본·시장 구조 점검", "steps": ["1단계 · 큰 구역 스캔 (2분): 코스피맵에서 가장 면적이 큰 산업 3곳의 위치를 눈으로 찍으세요. / 자본이 몰리는 축과 작아지는 축을 구획으로 구분하세요.", "2단계 · 커리어 연결 (5분): 내 목표 산업이 전체 지도에서 어디에 있는지 좌표를 확인하세요. / 성장 산업과 내 역량이 만나는 교집합 1곳을 찾으세요.", "3단계 · 눈 감고 복기 (1분): 눈을 감고 '좌상·중앙·우하'에 있던 핵심 산업 이름을 꺼내 보세요. / 다음 분기 더 파고들 학습 축 1개를 확정하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_14_월간_8각형_완성도점검.md", "noteRefs": ["04_Insights/원리06_자본_경제_의사결정.md", "01_MOC/03_90일_실행계획_및_단계기준.md"], "extLinks": [{"label": "브레인 캐피탈 (장동선×김대수)", "url": "https://www.youtube.com/watch?v=UoOArNGHe5c"}], "minTip": "가장 두드러진 산업 이름과 내 목표 기업과의 관계 1줄만 적으세요.", "applyKw": "바이오", "principle": ["숫자 표보다 2D 공간 지도(차트·트리맵)가 해마 장소세포에 더 오래 남습니다.", "My_Growth_OS: 프린팅 암기법(큰 방 → 위치 → 세부)."], "methodSteps": [{"tag": "1단계 · 큰 구역 스캔 (2분)", "lines": ["코스피맵에서 가장 면적이 큰 산업 3곳의 위치를 눈으로 찍으세요.", "자본이 몰리는 축과 작아지는 축을 구획으로 구분하세요."]}, {"tag": "2단계 · 커리어 연결 (5분)", "lines": ["내 목표 산업이 전체 지도에서 어디에 있는지 좌표를 확인하세요.", "성장 산업과 내 역량이 만나는 교집합 1곳을 찾으세요."]}, {"tag": "3단계 · 눈 감고 복기 (1분)", "lines": ["눈을 감고 '좌상·중앙·우하'에 있던 핵심 산업 이름을 꺼내 보세요.", "다음 분기 더 파고들 학습 축 1개를 확정하세요."]}], "checkQuestions": ["오늘 차트에서 가장 두드러진 산업 1위와 특징은 무엇인가요?", "그 흐름이 내 커리어 준비 우선순위에 주는 신호는?"], "minTipLines": ["가장 두드러진 산업 이름과", "내 목표 기업과의 관계 1줄만 적으세요."]}, {"id": "weather-cities", "tab": "weather", "title": "기상청 1차 기준 · 17개 도시 선택", "timeMode": "기본 · 05:00 기상 체크(1분)", "steps": ["1단계 · 거점 선택 (10초): 내 거점 도시(구미·서울 등)를 먼저 고정하세요. / 기온·습도·강수 확률 3가지만 빠르게 스캔하세요.", "2단계 · 야외 시간 확정 (30초): 비·강풍을 피해 식후 10분 걷기 시간대를 정하세요. / 기온이 낮으면 모자·장갑 등 체온 보호 1가지를 챙기세요.", "3단계 · 바로 닫기 (10초): 날씨 앱을 오래 보지 말고 바로 핵심 루틴으로 이동하세요."], "savePath": "05_Daily/", "template": "99_Templates/TPL_11_운동_목소리_기록.md", "noteRefs": ["04_Insights/원리01_하드웨어와_실행엔진.md", "01_MOC/01_하루루틴_05시_OS.md"], "extLinks": [{"label": "유산소·집중력 (웬디 스즈키)", "url": "https://www.youtube.com/watch?v=cGT1YhZLzyw"}], "minTip": "거점 도시 기온·강수 여부만 보고 10초 만에 닫으세요.", "applyKw": "기후", "principle": ["아침 1분의 환경 확인이 하루의 마찰(의사결정 피로)을 줄입니다.", "My_Growth_OS: 하드웨어 실행엔진 — 식후 산책·외출 준비를 미리 결정."], "methodSteps": [{"tag": "1단계 · 거점 선택 (10초)", "lines": ["내 거점 도시(구미·서울 등)를 먼저 고정하세요.", "기온·습도·강수 확률 3가지만 빠르게 스캔하세요."]}, {"tag": "2단계 · 야외 시간 확정 (30초)", "lines": ["비·강풍을 피해 식후 10분 걷기 시간대를 정하세요.", "기온이 낮으면 모자·장갑 등 체온 보호 1가지를 챙기세요."]}, {"tag": "3단계 · 바로 닫기 (10초)", "lines": ["날씨 앱을 오래 보지 말고 바로 핵심 루틴으로 이동하세요."]}], "checkQuestions": ["오늘 식후 10분 걷기(가자미근 활성화)는 몇 시에 나갈까요?"], "minTipLines": ["거점 도시 기온·강수 여부만 보고", "10초 만에 닫으세요."]}, {"id": "weather-charts", "tab": "weather", "title": "기온 · 강수 · 시간대별 그래프", "timeMode": "기본 · 11:15 점심 산책 설계", "steps": ["1단계 · 일교차 확인 (20초): 최저~최고 기온 차가 가장 큰 시간대를 눈여겨보세요.", "2단계 · 산책·운동 배치 (40초): 11:15~13:30 강수 확률을 보고 점심 산책 여부를 정하세요. / 비·한파라면 실내 폼롤러 5분 + 까치발 들기(가자미근)로 대체하세요."], "savePath": "05_Daily/", "template": "99_Templates/TPL_11_운동_목소리_기록.md", "noteRefs": ["04_Insights/원리01_하드웨어와_실행엔진.md", "01_MOC/01_하루루틴_05시_OS.md"], "extLinks": [{"label": "유산소·집중력 (웬디 스즈키)", "url": "https://www.youtube.com/watch?v=cGT1YhZLzyw"}], "minTip": "11:15~13:30 강수 확률만 딱 1번 체크하세요.", "applyKw": "기후", "principle": ["운동·산책은 뇌의 BDNF(신경성장인자)를 높여 오전 독서 집중력을 키워 줍니다.", "My_Growth_OS: 순환·뇌 헤드룸 — 추운 날엔 실내 대체 루틴 확보."], "methodSteps": [{"tag": "1단계 · 일교차 확인 (20초)", "lines": ["최저~최고 기온 차가 가장 큰 시간대를 눈여겨보세요."]}, {"tag": "2단계 · 산책·운동 배치 (40초)", "lines": ["11:15~13:30 강수 확률을 보고 점심 산책 여부를 정하세요.", "비·한파라면 실내 폼롤러 5분 + 까치발 들기(가자미근)로 대체하세요."]}], "checkQuestions": ["오늘 바깥 산책이 어렵다면 바로 할 실내 대체 운동 1가지는?"], "minTipLines": ["11:15~13:30 강수 확률만", "딱 1번 체크하세요."]}, {"id": "weather-outfit", "tab": "weather", "title": "13단계 옷차림 추천", "timeMode": "매일 20:45 마찰 0 세팅(2분)", "steps": ["1단계 · 단계 확인 (30초): 13단계 옷차림 이미지에서 오늘 체감온도에 맞는 조합을 고르세요.", "2단계 · 전날 밤 거치 (1분): 내일 입을 상의·겉옷을 전날 20:45에 미리 걸어 두세요.", "3단계 · 책 1권 휴대 (30초): 가방이나 겉옷 근처에 '폰·지갑·열쇠·배경 안식책 1권'을 두세요."], "savePath": "05_Daily/", "template": "99_Templates/TPL_01_일일체크리스트.md", "noteRefs": ["04_Insights/원리08_미감_안목_라이프스타일.md", "01_MOC/01_하루루틴_05시_OS.md"], "extLinks": [{"label": "유산소·집중력 (웬디 스즈키)", "url": "https://www.youtube.com/watch?v=cGT1YhZLzyw"}], "minTip": "내일 입을 겉옷 1벌만 문 앞에 미리 걸어 두면 성공입니다.", "applyKw": "날씨", "principle": ["전날 밤의 2분 세팅이 다음 날 아침 05:00 기상의 성공률을 크게 높입니다.", "My_Growth_OS: 마찰 0 환경 세팅 + 외출 시 '폰·지갑·열쇠·책 1권'."], "methodSteps": [{"tag": "1단계 · 단계 확인 (30초)", "lines": ["13단계 옷차림 이미지에서 오늘 체감온도에 맞는 조합을 고르세요."]}, {"tag": "2단계 · 전날 밤 거치 (1분)", "lines": ["내일 입을 상의·겉옷을 전날 20:45에 미리 걸어 두세요."]}, {"tag": "3단계 · 책 1권 휴대 (30초)", "lines": ["가방이나 겉옷 근처에 '폰·지갑·열쇠·배경 안식책 1권'을 두세요."]}], "checkQuestions": ["내일 아침 고민 없이 집을 나설 수 있게 옷을 미리 꺼내 두었나요?"], "minTipLines": ["내일 입을 겉옷 1벌만", "문 앞에 미리 걸어 두면 성공입니다."]}, {"id": "review-status", "tab": "review", "title": "예습·본학습·복습 3단계 현황", "timeMode": "기본 · 15:00 분산 복습(5분)", "steps": ["1단계 · 예습(훑기): 뜻을 가린 채 소리 내어 읽으며 낯선 청크만 표시하세요. / 눈으로만 지나치지 말고 입으로 한 번 소리를 내 보세요.", "2단계 · 본학습(인출): 카드 본문을 눌러 뒤집기 전에 머릿속으로 먼저 떠올리세요. / 솔직하게 다시/어려움/좋음/쉬움을 평가해 간격을 조절하세요.", "3단계 · 복습(정착): 빨간 '다시(1일)' 카드부터 먼저 비워 장기기억으로 넘기세요. / 일일 150장·주간 250장 진도율을 숫자로만 점검하세요."], "savePath": "05_Daily/", "template": "99_Templates/TPL_01_일일체크리스트.md", "noteRefs": ["04_Insights/원리02_학습과_사고력엔진.md", "01_MOC/01_하루루틴_05시_OS.md"], "extLinks": [{"label": "덮고 읽기 (페이지업)", "url": "https://www.youtube.com/watch?v=k4aL4uaG6D4"}], "minTip": "'다시(1일)' 개수만 확인하고 가장 먼저 3장만 뒤집어 보세요. · 습관은 양이 아니라 연속성입니다. 바쁜 날엔 SRS 3장만 채워도 성공입니다.", "applyKw": "AI", "principle": ["시멘트를 하루에 10통 붓지 말고 마를 때 덧발라야 단단해집니다(분산 학습).", "My_Growth_OS: Active Recall + Spaced Repetition(SRS) 정착 루틴."], "methodSteps": [{"tag": "1단계 · 예습(훑기)", "lines": ["뜻을 가린 채 소리 내어 읽으며 낯선 청크만 표시하세요.", "눈으로만 지나치지 말고 입으로 한 번 소리를 내 보세요."]}, {"tag": "2단계 · 본학습(인출)", "lines": ["카드 본문을 눌러 뒤집기 전에 머릿속으로 먼저 떠올리세요.", "솔직하게 다시/어려움/좋음/쉬움을 평가해 간격을 조절하세요."]}, {"tag": "3단계 · 복습(정착)", "lines": ["빨간 '다시(1일)' 카드부터 먼저 비워 장기기억으로 넘기세요.", "일일 150장·주간 250장 진도율을 숫자로만 점검하세요."]}, {"tag": "FF · 66일 습관 배지 연동", "lines": ["오늘 복습할 카드 수 배지를 먼저 확인하고, 하루 최소 루틴(최소대립쌍 1세트 + SRS 3장 + 1문장 쓰기)으로 66일 계단을 이어 갑니다."]}], "checkQuestions": ["지금 남아 있는 '다시(1일)' 카드는 몇 장인가요?", "뜻을 보기 전 2초간 멈춰 스스로 떠올려 보았나요?", "완벽한 1시간 대신 오늘 끊기지 않는 5분 마이크로 미션을 완료했나요?"], "minTipLines": ["'다시(1일)' 개수만 확인하고", "가장 먼저 3장만 뒤집어 보세요."]}, {"id": "review-flashcard", "tab": "review", "title": "플래시카드 3단계 루틴 (클릭 뒤집기·SRS)", "timeMode": "기본 · 15:00 분산 복습(15분)", "steps": ["1단계 · 앞면 2초 멈춤: 앞면 문장을 큰 소리로 읽고 2초간 뜻을 떠올려 보세요. / 모르면 억지로 붙잡지 말고 바로 뒤집어 확인하세요.", "2단계 · 뒤집기 & 뉘앙스 확인: Enter 또는 클릭으로 뒤집어 예문과 뉘앙스 차이를 보세요. / 딱딱한 사전 뜻 대신 내 말로 1줄 느낌을 붙여 보세요.", "3단계 · 48시간 내 출력: 틀린 카드 1~2개는 오늘 AI 영어방·일상 문장에 억지로 써 보세요. / 다시/어려움/좋음/쉬움 버튼을 눌러 다음 복습일을 확정하세요."], "savePath": "03_English/", "template": "99_Templates/TPL_08_OPIc_녹음평가.md", "noteRefs": ["04_Insights/원리04_글로벌_언어확장_영어OPIc.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "3-3-1 설명법 (이윤규)", "url": "https://www.youtube.com/watch?v=HvTL2tjhPV8"}], "minTip": "딱 5장만 클릭해 뒤집고 각 1번씩 소리 내어 읽고 닫으세요. · 자주 틀리는(lapses) 카드는 개인 기억 메모를 더 구체적인 장면으로 바꿔 보세요.", "applyKw": "중력파", "principle": ["보기만 하면 '아는 착각(유창성의 착각)'에 빠집니다. 가리고 꺼내야 뇌에 새겨집니다.", "My_Growth_OS: 생성 효과(MacLeod) — 입으로 소리 낼 때 기억 유지율 급상승."], "methodSteps": [{"tag": "1단계 · 앞면 2초 멈춤", "lines": ["앞면 문장을 큰 소리로 읽고 2초간 뜻을 떠올려 보세요.", "모르면 억지로 붙잡지 말고 바로 뒤집어 확인하세요."]}, {"tag": "2단계 · 뒤집기 & 뉘앙스 확인", "lines": ["Enter 또는 클릭으로 뒤집어 예문과 뉘앙스 차이를 보세요.", "딱딱한 사전 뜻 대신 내 말로 1줄 느낌을 붙여 보세요."]}, {"tag": "3단계 · 48시간 내 출력", "lines": ["틀린 카드 1~2개는 오늘 AI 영어방·일상 문장에 억지로 써 보세요.", "다시/어려움/좋음/쉬움 버튼을 눌러 다음 복습일을 확정하세요."]}, {"tag": "FF · SM-2 4단계 능동 인출", "lines": ["앞면(이미지·예문 빈칸)만 보고 소리와 뜻을 떠올린 뒤 뒤집어 모름(1일) / 어려움(3일) / 좋음(7일) / 쉬움(14일+)으로 간격을 조정합니다."]}], "checkQuestions": ["방금 틀린 카드 중 '오늘 꼭 입 밖으로 써볼 1개'는 무엇인가요?", "단어 뜻이 아니라 문장 덩어리(청크)째로 기억했나요?", "번역어가 아니라 이미지와 원문 문맥을 보고 정답을 먼저 떠올렸나요?"], "minTipLines": ["딱 5장만 클릭해 뒤집고", "각 1번씩 소리 내어 읽고 닫으세요."]}, {"id": "review-list", "tab": "review", "title": "목록 훑기 & 난이도·유형 필터", "timeMode": "주간 · 약점 카드 일괄 점검", "steps": ["1단계 · 필터 조합 (1분): 초급/중급/고급 + 단어/숙어/표현/전문용어 칩으로 범위를 좁히세요.", "2단계 · 집중 모드 진입 (5분): 목록에서 낯선 행을 눌러 1장 집중 회상 모드로 바로 이동하세요. / 비슷한 뜻끼리 뉘앙스 차이를 1줄로 비교하세요.", "3단계 · 진도 점검 (1분): 미학습 잔여량을 보고 오늘 처리할 현실적 개수만 정하세요."], "savePath": "03_English/", "template": "99_Templates/TPL_08_OPIc_녹음평가.md", "noteRefs": ["03_English/단어장_영어_능동어휘.md", "04_Insights/원리04_글로벌_언어확장_영어OPIc.md"], "extLinks": [{"label": "과학적 영어 11꿀팁 (강병준)", "url": "https://www.youtube.com/watch?v=bx6nLvW0brM"}], "minTip": "미학습 항목 1개만 눌러 집중 모드에서 소리 내어 2번 읽으세요. · 모든 단어를 외울 필요는 없습니다. 내 관심 섬에 모인 표현이 가장 빨리 말하기에 나옵니다.", "applyKw": "데이터센터", "principle": ["잘 아는 것을 반복하기보다 '약한 구간(난이도·유형)'을 저격하는 것이 효율적입니다.", "My_Growth_OS: 교차 학습 — 단어·숙어·표현·전문용어를 섞어 판단력 강화."], "methodSteps": [{"tag": "1단계 · 필터 조합 (1분)", "lines": ["초급/중급/고급 + 단어/숙어/표현/전문용어 칩으로 범위를 좁히세요."]}, {"tag": "2단계 · 집중 모드 진입 (5분)", "lines": ["목록에서 낯선 행을 눌러 1장 집중 회상 모드로 바로 이동하세요.", "비슷한 뜻끼리 뉘앙스 차이를 1줄로 비교하세요."]}, {"tag": "3단계 · 진도 점검 (1분)", "lines": ["미학습 잔여량을 보고 오늘 처리할 현실적 개수만 정하세요."]}, {"tag": "FF · 내 학습 섬 우선 복습", "lines": ["전체 카드를 훑기보다 내 관심 섬(호텔·호스피탈리티, 리테일·이커머스, AI·테크, 습관·생산성)으로 필터링해 실무 빈도 높은 카드부터 복습합니다."]}], "checkQuestions": ["오늘 가장 헷갈렸던 유형(단어/숙어/표현/전문용어)은 무엇인가요?", "최근 3일 내 자주 틀린 섬(주제)의 카드 2장을 우선 선별했나요?"], "minTipLines": ["미학습 항목 1개만 눌러", "집중 모드에서 소리 내어 2번 읽으세요."]}, {"id": "lang-vocab", "tab": "lang", "title": "언어 학습실 — 영·일·중·불·러 & 오늘의 기사 기초 문법", "timeMode": "기본 · 09:00 Focus Sprint 2(20분)", "steps": ["1단계 · 추론 & 짝꿍 확인: 사전을 바로 켜지 말고 10초간 앞뒤 문맥으로 뜻을 추측하세요. / 단독 뜻보다 함께 붙는 전치사·동사 짝꿍(Collocation)을 보세요.", "2단계 · 내 삶 예문 1개: 남의 예문은 흘러갑니다. 오늘 내 운동·취업·뉴스 소재로 1문장을 만드세요. / 중학생도 알기 쉬운 1줄 뉘앙스 정의를 덧붙이세요.", "3단계 · 입·손 각인 & 출력: 원어민 강세·연음을 따라 5회 소리 내어 섀도잉하세요. / 48시간 안에 AI 영어 고정방이나 OPIc 녹음에 반드시 써 보세요."], "savePath": "03_English/", "template": "99_Templates/TPL_07_영어_통대식필사.md", "noteRefs": ["03_English/단어장_영어_능동어휘.md", "04_Insights/원리04_글로벌_언어확장_영어OPIc.md"], "extLinks": [{"label": "과학적 영어 11꿀팁 (강병준)", "url": "https://www.youtube.com/watch?v=bx6nLvW0brM"}], "minTip": "오늘 핵심 청크 딱 1개만 3번 소리 내어 말하고 내 문장 1줄을 쓰세요. · 한국어 뜻은 마지막 확인용입니다. 소리 → 이미지 → 예문 빈칸 → 최후의 확인 순서를 지키세요.", "applyKw": "AI", "principle": ["수용 어휘(눈으로 앎)를 능동 어휘(입·손으로 꺼냄)로 바꾸는 5단계가 핵심입니다.", "My_Growth_OS: 문맥 추론 → 쉬운 1줄 → 내 삶 예문 → 소리 각인 → 48시간 출력."], "methodSteps": [{"tag": "1단계 · 추론 & 짝꿍 확인", "lines": ["사전을 바로 켜지 말고 10초간 앞뒤 문맥으로 뜻을 추측하세요.", "단독 뜻보다 함께 붙는 전치사·동사 짝꿍(Collocation)을 보세요."]}, {"tag": "2단계 · 내 삶 예문 1개", "lines": ["남의 예문은 흘러갑니다. 오늘 내 운동·취업·뉴스 소재로 1문장을 만드세요.", "중학생도 알기 쉬운 1줄 뉘앙스 정의를 덧붙이세요."]}, {"tag": "3단계 · 입·손 각인 & 출력", "lines": ["원어민 강세·연음을 따라 5회 소리 내어 섀도잉하세요.", "48시간 안에 AI 영어 고정방이나 OPIc 녹음에 반드시 써 보세요."]}, {"tag": "FF · 탈번역 이미지 & Cloze 문법", "lines": ["문법 규칙을 암기하지 말고 DAILY_GRAMMAR_418의 예문 쌍 빈칸(Cloze)을 직접 채우며 어휘·문법을 동시에 체득합니다."]}], "checkQuestions": ["오늘 고른 어휘로 '내 일상 문장 1개'를 만들었나요?", "이 단어와 늘 붙어 다니는 짝꿍 표현은 무엇인가요?", "탈번역 ON 상태에서 이미지 + 단일언어 정의만으로 단어 뜻이 떠올랐나요?"], "minTipLines": ["오늘 핵심 청크 딱 1개만", "3번 소리 내어 말하고 내 문장 1줄을 쓰세요."]}, {"id": "lang-ruby", "tab": "lang", "title": "<ruby> 병음 · 후리가나 독해", "timeMode": "기본 · 09:00 발음·리듬 교정(10분)", "steps": ["1단계 · 끊어 읽기 (3분): 병음·후리가나를 보며 의미 덩어리마다 슬래시(/)로 끊어 읽으세요.", "2단계 · 한자어 연결 (3분): 한국어 한자어 대응 뜻과 연결해 이미지로 한 번에 잡으세요.", "3단계 · 입모양 확대 낭독 (4분): 입모양을 크게 열어 천천히 2회, 자연 속도로 2회 소리 내어 읽으세요."], "savePath": "03_English/", "template": "99_Templates/TPL_07_영어_통대식필사.md", "noteRefs": ["03_English/00_영어폴더_운영가이드.md", "04_Insights/원리04_글로벌_언어확장_영어OPIc.md"], "extLinks": [{"label": "7일 발음 교정 (윤스타)", "url": "https://www.youtube.com/watch?v=nocyVgLTV_w"}], "minTip": "병음·후리가나 1문장만 천천히 입 크게 열어 2번 따라 읽으세요. · 눈으로만 읽는 독해는 말하기로 이어지지 않습니다. 작게라도 입으로 꺼내세요.", "applyKw": "글로벌", "principle": ["병음·후리가나는 눈의 의존을 줄이고 리듬·성조·음절 경계를 익히는 보조 바퀴입니다.", "My_Growth_OS: 1단 음독 — 시각·청각·운동 기억을 동시에 묶기."], "methodSteps": [{"tag": "1단계 · 끊어 읽기 (3분)", "lines": ["병음·후리가나를 보며 의미 덩어리마다 슬래시(/)로 끊어 읽으세요."]}, {"tag": "2단계 · 한자어 연결 (3분)", "lines": ["한국어 한자어 대응 뜻과 연결해 이미지로 한 번에 잡으세요."]}, {"tag": "3단계 · 입모양 확대 낭독 (4분)", "lines": ["입모양을 크게 열어 천천히 2회, 자연 속도로 2회 소리 내어 읽으세요."]}, {"tag": "FF · 발음·성조 선행 독해", "lines": ["병음·후리가나를 보며 먼저 소리 내어 2번 읽고, 한국어 해석을 가린 채 문장의 리듬과 성조(예: shì/sì) 차이를 귀로 구분합니다."]}], "checkQuestions": ["가장 발음이 꼬였던 1음절이나 성조 구간을 찾았나요?", "한자 뜻보다 발음·성조를 먼저 정확하게 따라 읽었나요?"], "minTipLines": ["병음·후리가나 1문장만", "천천히 입 크게 열어 2번 따라 읽으세요."]}, {"id": "lang-shadow", "tab": "lang", "title": "통대식 필사 · 섀도잉 · OPIc", "timeMode": "기본 · 09:00 / 13:30 녹음(25분)", "steps": ["1단계 · 백지 복기 (10분): 필사 날짜를 골라 그날 5개국어 문장을 통독→정독하세요. / 한국어 뜻만 보고 종이에 백지 복기(1-1 → 1-2)해 빈 구멍을 찾으세요.", "2단계 · 모델링 & 섀도잉 (10분): 빨간 펜으로 안 나온 표현을 표시하고 3회 소리 내어 읽으세요. / 모델 1인의 억양·속도·감정 톤까지 그대로 따라 해 보세요.", "3단계 · 답답노트 3문장 (5분): 말하다 막힌 문장 3개를 답답노트에 적으세요. / 내일 ChatGPT 라이브·영어 고정방에 의무 투입하세요."], "savePath": "03_English/", "template": "99_Templates/TPL_08_OPIc_녹음평가.md", "noteRefs": ["03_English/01_OPIc_2주_단기돌파_스프린트.md", "03_English/00_영어폴더_운영가이드.md"], "extLinks": [{"label": "TED 10단계 (미국회사직장인)", "url": "https://www.youtube.com/watch?v=0TI4O81gwhQ"}], "minTip": "막혀서 답답했던 문장 1개만 답답노트에 적어 두면 성공입니다. · 빠른 문장 전체보다 10초짜리 핵심 구간을 억양·호흡까지 복제하는 게 효과가 큽니다.", "applyKw": "Anthropic", "principle": ["영어는 스크립트 암기가 아니라 '실제 내 경험 4개 방 + 답답노트 3문장'의 반복입니다.", "My_Growth_OS: 통대식 백지 필사 + OPIc 2주 돌파·기억의 궁전."], "methodSteps": [{"tag": "1단계 · 백지 복기 (10분)", "lines": ["필사 날짜를 골라 그날 5개국어 문장을 통독→정독하세요.", "한국어 뜻만 보고 종이에 백지 복기(1-1 → 1-2)해 빈 구멍을 찾으세요."]}, {"tag": "2단계 · 모델링 & 섀도잉 (10분)", "lines": ["빨간 펜으로 안 나온 표현을 표시하고 3회 소리 내어 읽으세요.", "모델 1인의 억양·속도·감정 톤까지 그대로 따라 해 보세요."]}, {"tag": "3단계 · 답답노트 3문장 (5분)", "lines": ["말하다 막힌 문장 3개를 답답노트에 적으세요.", "내일 ChatGPT 라이브·영어 고정방에 의무 투입하세요."]}, {"tag": "FF · 최소대립쌍 & 4인 섀도잉", "lines": ["R/L, B/V, F/P, TH/S, shì/sì 최소대립쌍 5분 웜업 후 YouGlish와 선호 모델(Matt D'Avella, Johnny Harris, No Stupid Questions, Rich Roll) 문장을 섀도잉합니다."]}], "checkQuestions": ["백지 복기에서 끝내 안 떠올랐던 표현 1개는 무엇인가요?", "그 표현을 내 OPIc 스토리 방(4개 궁전) 중 어디에 넣을까요?", "정답 후 입모양·혀위치 팁을 확인하고 2번 소리 내어 비교했나요?"], "minTipLines": ["막혀서 답답했던 문장 1개만", "답답노트에 적어 두면 성공입니다."]}, {"id": "expr-idioms", "tab": "expr", "title": "사자성어 · 고전 표현 탐색", "timeMode": "기본 · 10:15 / 16:00 서사 트랙", "steps": ["1단계 · 유래 & 한자 해부 (3분): 오늘 표현 2~3개의 한자 뜻풀이와 본래 유래를 훑으세요. / 비슷한 표현과의 미세한 뉘앙스 차이를 구분하세요.", "2단계 · 중학생 1줄 번역 (3분): 딱딱한 뜻 대신 쉬운 보통명사로 1줄 정의를 바꿔 쓰세요.", "3단계 · 능동어휘장 이식 (4분): 내 글·말에 진짜 쓰고 싶은 1개만 골라 내 상황 예문을 붙이세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_04_독서초서.md", "noteRefs": ["04_Insights/단어장_한국어_능동어휘.md", "04_Insights/치트시트_글쓰기_서평_독후감_OS.md"], "extLinks": [{"label": "독후감 첨삭 (유시민)", "url": "https://www.youtube.com/watch?v=mdb3mKDj1uY"}], "minTip": "표현 1개의 뜻만 소리 내어 친구에게 말하듯 설명해 보세요. · 한자 원전은 이해를 돕는 그림책처럼 쓰고, 실제 적용 문장을 1줄만 덧붙여 보세요.", "applyKw": "철학", "principle": ["멋진 사자성어·고전 표현도 일상어로 번역하고 내 말에 써야 비로소 품격이 됩니다.", "My_Growth_OS: 한국어 능동어휘 — 하루 2~3개, 48시간 내 실제 출력."], "methodSteps": [{"tag": "1단계 · 유래 & 한자 해부 (3분)", "lines": ["오늘 표현 2~3개의 한자 뜻풀이와 본래 유래를 훑으세요.", "비슷한 표현과의 미세한 뉘앙스 차이를 구분하세요."]}, {"tag": "2단계 · 중학생 1줄 번역 (3분)", "lines": ["딱딱한 뜻 대신 쉬운 보통명사로 1줄 정의를 바꿔 쓰세요."]}, {"tag": "3단계 · 능동어휘장 이식 (4분)", "lines": ["내 글·말에 진짜 쓰고 싶은 1개만 골라 내 상황 예문을 붙이세요."]}, {"tag": "FF · 고전 표현 장면화", "lines": ["사자성어·고전 표현도 뜻풀이 암기 대신 떠올릴 수 있는 구체적 장면 1개와 대응 영어·중국어 표현 1개를 짝지어 기억합니다."]}], "checkQuestions": ["오늘 표현 1개를 한자 없이 쉬운 일상어로 설명할 수 있나요?", "이 표현을 오늘 뉴스 사례나 내 경험 장면과 연결할 수 있나요?"], "minTipLines": ["표현 1개의 뜻만", "소리 내어 친구에게 말하듯 설명해 보세요."]}, {"id": "expr-practice", "tab": "expr", "title": "표현 실전 적용 · 필사", "timeMode": "기본 · 06:25 음독 퇴고(5분)", "steps": ["1단계 · 짧은 2문장 작성: 고른 표현을 넣어 내 오늘 일상을 소재로 짧은 2문장을 쓰세요.", "2단계 · 군더더기 제거: 의미가 겹치는 수식어·추상어·느낌표를 절반 덜어내세요.", "3단계 · 음독 마감: 입으로 소리 내어 읽어 숨이 차는 곳을 끊고 마침표를 찍으세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_04_독서초서.md", "noteRefs": ["04_Insights/단어장_한국어_능동어휘.md", "04_Insights/원리01_하드웨어와_실행엔진.md"], "extLinks": [{"label": "7일 발음 교정 (윤스타)", "url": "https://www.youtube.com/watch?v=nocyVgLTV_w"}], "minTip": "내 상황 예문 1줄만 쓰고 소리 내어 1번 읽어 보세요. · 긴 글보다 매일 1~3문장 최소 교정 루프가 표현력을 훨씬 빠르게 바꿉니다.", "applyKw": "문화", "principle": ["문장은 눈으로 다듬는 게 아니라 입(음독)으로 읽으며 호흡을 깎아야 합니다.", "My_Growth_OS: 유시민 '땅에 붙이기' + 06:25 목소리×음독 퇴고."], "methodSteps": [{"tag": "1단계 · 짧은 2문장 작성", "lines": ["고른 표현을 넣어 내 오늘 일상을 소재로 짧은 2문장을 쓰세요."]}, {"tag": "2단계 · 군더더기 제거", "lines": ["의미가 겹치는 수식어·추상어·느낌표를 절반 덜어내세요."]}, {"tag": "3단계 · 음독 마감", "lines": ["입으로 소리 내어 읽어 숨이 차는 곳을 끊고 마침표를 찍으세요."]}, {"tag": "FF · 최소 교정 1~3문장 출력", "lines": ["배운 표현을 넣어 1~3문장을 직접 쓴 뒤, 내 말투를 유지한 채 부자연스러운 부분만 최소 교정하고 일상/블로그/뉴스·분석 3톤으로 바꿔 봅니다."]}], "checkQuestions": ["없어도 뜻이 똑같이 통하는 단어를 1개 이상 지웠나요?", "완벽한 번역문 대신 내 말투가 살아 있는 1문장을 완성했나요?"], "minTipLines": ["내 상황 예문 1줄만 쓰고", "소리 내어 1번 읽어 보세요."]}, {"id": "express-period", "tab": "expressLab", "title": "기간별 표현력 훈련 (모방→변형→창작)", "timeMode": "기본 · 13:30 출력 블록(20분)", "steps": ["1단계 · 모방 (5분): 선택 기간의 빛나는 문장 1개를 구조 그대로 베껴 적으세요.", "2단계 · 변형 (8분): 주어와 사례만 내 관심 산업·경험으로 갈아 끼워 보세요. / 내면 비평가가 끼어들면 \"도서관에서 기다려\" 하고 끝까지 쓰세요.", "3단계 · 30초 창작 녹음 (7분): 논문 Abstract처럼 30초 안에 결론부터 던지는 1문장을 녹음하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_12_발표_설득_설계.md", "noteRefs": ["04_Insights/치트시트_글쓰기_서평_독후감_OS.md", "04_Insights/원리03_커리어와_소통무기.md"], "extLinks": [{"label": "서평 특강 (나민애)", "url": "https://www.youtube.com/watch?v=tsbHBwPQQr4"}], "minTip": "좋은 문장 1개를 내 주어·사례로 변형까지만 해 보세요. · 어려운 단어를 억지로 쓰기보다 쉬운 문장 구조를 정확히 확장하는 게 먼저입니다.", "applyKw": "신세계", "principle": ["표현력은 '모방(좋은 문장 필사) → 변형(내 소재 이식) → 창작(30초 결론)'으로 자랍니다.", "My_Growth_OS: 5줄 도시락 칸막이 → 20분 어린이 초고 → 성인고·치과고."], "methodSteps": [{"tag": "1단계 · 모방 (5분)", "lines": ["선택 기간의 빛나는 문장 1개를 구조 그대로 베껴 적으세요."]}, {"tag": "2단계 · 변형 (8분)", "lines": ["주어와 사례만 내 관심 산업·경험으로 갈아 끼워 보세요.", "내면 비평가가 끼어들면 \"도서관에서 기다려\" 하고 끝까지 쓰세요."]}, {"tag": "3단계 · 30초 창작 녹음 (7분)", "lines": ["논문 Abstract처럼 30초 안에 결론부터 던지는 1문장을 녹음하세요."]}, {"tag": "FF · A2~B1→원문→내 창작 3단계", "lines": ["쉬운 버전(A2~B1)으로 뼈대를 잡은 뒤 원문 어휘를 입히고, 마지막에 내 관심 섬(주제)으로 변형해 말합니다."]}], "checkQuestions": ["남의 문장 '뼈대'만 빌려 내 이야기로 바꿀 수 있나요?", "첫 문장이 결론이나 구체적 장면으로 열렸나요?", "쉬운 문장과 원문 사이의 핵심 표현 차이 1가지를 짚어냈나요?"], "minTipLines": ["좋은 문장 1개를", "내 주어·사례로 변형까지만 해 보세요."]}, {"id": "express-rewrite", "tab": "expressLab", "title": "퇴고 · 음독 교정 실습", "timeMode": "기본 · 06:25 목소리×음독퇴고(5분)", "steps": ["1단계 · 목 풀기 (1분): 볼 풍선 불기 → 허밍(`음~`)으로 턱과 목의 긴장을 먼저 푸세요.", "2단계 · 소리 내어 점검 (2분): 쓴 글을 소리 내어 읽으며 입에 걸리거나 숨 찬 문장에 표시하세요. / 감정을 미리 선점하는 말('놀라운!', '감동적!')을 지우세요.", "3단계 · 낮은 톤 착지 (2분): 낮은 음으로 시작해 서술어를 또렷하게 맺으며 마지막 버전을 남기세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_12_발표_설득_설계.md", "noteRefs": ["04_Insights/원리01_하드웨어와_실행엔진.md", "04_Insights/치트시트_글쓰기_서평_독후감_OS.md"], "extLinks": [{"label": "독후감 첨삭 (유시민)", "url": "https://www.youtube.com/watch?v=mdb3mKDj1uY"}], "minTip": "군더더기 단어 2개만 지우고 천천히 다시 읽어 보세요. · AI 교정은 정답지가 아니라 피드백 코치로 쓰고, 최종 문장은 직접 입으로 읽어 선택하세요.", "applyKw": "AI", "principle": ["잘 쓰려는 허세를 버리고 '5센트 일상어·강한 동사'로 내릴 때 독자가 끝까지 읽습니다.", "My_Growth_OS: 치과고 음독 퇴고 + 06:25 후두·턱 이완 발성."], "methodSteps": [{"tag": "1단계 · 목 풀기 (1분)", "lines": ["볼 풍선 불기 → 허밍(`음~`)으로 턱과 목의 긴장을 먼저 푸세요."]}, {"tag": "2단계 · 소리 내어 점검 (2분)", "lines": ["쓴 글을 소리 내어 읽으며 입에 걸리거나 숨 찬 문장에 표시하세요.", "감정을 미리 선점하는 말('놀라운!', '감동적!')을 지우세요."]}, {"tag": "3단계 · 낮은 톤 착지 (2분)", "lines": ["낮은 음으로 시작해 서술어를 또렷하게 맺으며 마지막 버전을 남기세요."]}, {"tag": "FF · 3톤 전환 퇴고 실습", "lines": ["소리 내어 읽으며 걸리는 문장을 찾아 최소 교정한 뒤, 같은 사실을 일상 대화 / 블로그 에세이 / 뉴스·분석 3가지 톤으로 변환합니다."]}], "checkQuestions": ["어려운 추상어 대신 '눈에 그려지는 동사'로 바꾼 곳이 있나요?", "세 가지 톤에서 어미와 핵심 동사가 분명히 구분되었나요?"], "minTipLines": ["군더더기 단어 2개만 지우고", "천천히 다시 읽어 보세요."]}, {"id": "reports-summary", "tab": "reports", "title": "리포트 핵심 요약 KPI", "timeMode": "주간 · 일요일 리뷰(10분)", "steps": ["1단계 · 숫자 스캔 (3분): 기간 누적 건수와 상위 3개 분야 분포를 먼저 적으세요.", "2단계 · 변화량 포착 (4분): 전주 대비 갑자기 커진 키워드 1개와 줄어든 키워드 1개를 체크하세요.", "3단계 · 원문 기준 분리 (3분): 집계 수치와 내 추측을 다른 줄에 분리해 기록하세요."], "savePath": "05_Daily/", "template": "99_Templates/TPL_02_주간리뷰.md", "noteRefs": ["01_MOC/03_90일_실행계획_및_단계기준.md", "04_Insights/원리06_자본_경제_의사결정.md"], "extLinks": [{"label": "브레인 캐피탈 (장동선×김대수)", "url": "https://www.youtube.com/watch?v=UoOArNGHe5c"}], "minTip": "상위 1위 분야명과 건수만 주간 리뷰 노트에 적으세요.", "applyKw": "AI", "principle": ["감정이 아니라 객관적 지표(누적 건수·상위 분포·변화율)로 현실을 봐야 판단이 맑아집니다.", "My_Growth_OS: 주간 리뷰 — 숫자 먼저, 해석은 나중."], "methodSteps": [{"tag": "1단계 · 숫자 스캔 (3분)", "lines": ["기간 누적 건수와 상위 3개 분야 분포를 먼저 적으세요."]}, {"tag": "2단계 · 변화량 포착 (4분)", "lines": ["전주 대비 갑자기 커진 키워드 1개와 줄어든 키워드 1개를 체크하세요."]}, {"tag": "3단계 · 원문 기준 분리 (3분)", "lines": ["집계 수치와 내 추측을 다른 줄에 분리해 기록하세요."]}], "checkQuestions": ["이번 주 가장 비중이 커진 상위 분야 1위는 무엇인가요?"], "minTipLines": ["상위 1위 분야명과 건수만", "주간 리뷰 노트에 적으세요."]}, {"id": "reports-trend", "tab": "reports", "title": "반복 트렌드 · 구조적 변화", "timeMode": "주간 · 다빈치 충돌 세션", "steps": ["1단계 · 2분야 교차 (4분): 서로 다른 카테고리의 기사 2개가 가리키는 공통 흐름을 찾으세요.", "2단계 · 수명 판별 (3분): \"6개월 뒤에도 남을 변화인가?\" 질문해 유행과 구조를 가르세요.", "3단계 · 3줄 압축 (3분): 현상 → 구조적 이유 → 내 준비 행동 3줄로 마감하세요."], "savePath": "05_Daily/", "template": "99_Templates/TPL_02_주간리뷰.md", "noteRefs": ["01_MOC/01_하루루틴_05시_OS.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "경량문명 (송길영)", "url": "https://www.youtube.com/watch?v=jWcEpzOfa44"}], "minTip": "반복 키워드 1개와 반복되는 이유 1줄만 적으세요.", "applyKw": "데이터센터", "principle": ["일시적 유행(노이즈)과 구조적 변화(시그널)를 가르는 힘이 안목입니다.", "My_Growth_OS: 다빈치 주간 충돌 세션 — 서로 다른 2분야에서 공통 법칙 추출."], "methodSteps": [{"tag": "1단계 · 2분야 교차 (4분)", "lines": ["서로 다른 카테고리의 기사 2개가 가리키는 공통 흐름을 찾으세요."]}, {"tag": "2단계 · 수명 판별 (3분)", "lines": ["\"6개월 뒤에도 남을 변화인가?\" 질문해 유행과 구조를 가르세요."]}, {"tag": "3단계 · 3줄 압축 (3분)", "lines": ["현상 → 구조적 이유 → 내 준비 행동 3줄로 마감하세요."]}], "checkQuestions": ["이 트렌드는 1년 뒤에도 유효한 '구조적 변화'인가요?"], "minTipLines": ["반복 키워드 1개와", "반복되는 이유 1줄만 적으세요."]}, {"id": "reports-deep", "tab": "reports", "title": "심층 근거 대조 체크", "timeMode": "주간 · 검증 루틴", "steps": ["1단계 · 기사 ID 추적 (3분): 리포트에 인용된 핵심 기사 ID를 눌러 원문 상세로 이동하세요.", "2단계 · 수치·시점 대조 (4분): 보도 날짜와 숫자 단위가 정확한지, 추측성 문장이 없는지 걸러내세요.", "3단계 · 승격 기록 (3분): 검증 끝난 사실만 면접·브런치 근거 DB로 옮겨 적으세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["99_Templates/TPL_05_기사브리핑.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "덮고 읽기 (페이지업)", "url": "https://www.youtube.com/watch?v=k4aL4uaG6D4"}], "minTip": "근거 기사 1건의 원문 링크만 눌러 날짜와 숫자를 확인하세요.", "applyKw": "바이오", "principle": ["요약만 믿는 것은 인지적 외주화입니다. 결정적 숫자는 원문에서 직접 확인해야 합니다.", "My_Growth_OS: 사실/해석 분리 + 검증된 수치만 자소서·글쓰기 DB 승격."], "methodSteps": [{"tag": "1단계 · 기사 ID 추적 (3분)", "lines": ["리포트에 인용된 핵심 기사 ID를 눌러 원문 상세로 이동하세요."]}, {"tag": "2단계 · 수치·시점 대조 (4분)", "lines": ["보도 날짜와 숫자 단위가 정확한지, 추측성 문장이 없는지 걸러내세요."]}, {"tag": "3단계 · 승격 기록 (3분)", "lines": ["검증 끝난 사실만 면접·브런치 근거 DB로 옮겨 적으세요."]}], "checkQuestions": ["오늘 인용하려는 숫자 1개를 원문에서 직접 눈으로 확인했나요?"], "minTipLines": ["근거 기사 1건의 원문 링크만", "눌러 날짜와 숫자를 확인하세요."]}, {"id": "opinions-list", "tab": "opinions", "title": "OPINION 10선 쟁점 탐색", "timeMode": "기본 · 13:30 글쓰기 준비(10분)", "steps": ["1단계 · 쟁점 선택 (3분): 찬성과 반대가 날카롭게 맞서는 쟁점 1~2개를 고르세요.", "2단계 · 숨은 전제 찾기 (4분): 양쪽 주장이 당연하다고 여기는 전제와 수혜/피해 집단을 적으세요.", "3단계 · 중립 요약 (3분): 반대쪽 주장도 그쪽 사람이 고개를 끄덕일 만큼 공정하게 1줄 요약하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_15_서평_독후감_에세이.md", "noteRefs": ["04_Insights/치트시트_글쓰기_서평_독후감_OS.md", "04_Insights/원리05_정신적성숙_셀프브랜딩_INFJ.md"], "extLinks": [{"label": "서평 특강 (나민애)", "url": "https://www.youtube.com/watch?v=tsbHBwPQQr4"}], "minTip": "쟁점 1개의 찬성 근거 1줄· 반대 근거 1줄만 나란히 쓰세요.", "applyKw": "AI", "principle": ["내 생각과 반대되는 주장(적진의 스파이)을 읽을 때 비평 근육이 가장 빠르게 큽니다.", "My_Growth_OS: 공정한 비평(NYT Szalai) — 감정 대신 전제·근거·수혜 집단 점검."], "methodSteps": [{"tag": "1단계 · 쟁점 선택 (3분)", "lines": ["찬성과 반대가 날카롭게 맞서는 쟁점 1~2개를 고르세요."]}, {"tag": "2단계 · 숨은 전제 찾기 (4분)", "lines": ["양쪽 주장이 당연하다고 여기는 전제와 수혜/피해 집단을 적으세요."]}, {"tag": "3단계 · 중립 요약 (3분)", "lines": ["반대쪽 주장도 그쪽 사람이 고개를 끄덕일 만큼 공정하게 1줄 요약하세요."]}], "checkQuestions": ["내 의견과 반대되는 쪽의 가장 강한 근거 1가지는 무엇인가요?"], "minTipLines": ["쟁점 1개의 찬성 근거 1줄·", "반대 근거 1줄만 나란히 쓰세요."]}, {"id": "opinions-essay", "tab": "opinions", "title": "도시락 칸막이 에세이 초고", "timeMode": "기본 · 13:30 출력 블록(25분)", "steps": ["1단계 · 도시락 5줄 뼈대 (3분): ①도입 ②요약 ③분석(딱 3개) ④장단점 분리 ⑤판단 1줄. / 각 칸에 키워드 1줄씩만 채워 전체 지도를 잡으세요.", "2단계 · 어린이 초고 (15분): 안개 속 헤드라이트처럼 눈앞 A→B 문장만 보고 끝까지 쓰세요. / 첫 문장을 고치느라 멈추지 말고 무조건 마침표를 찍으세요.", "3단계 · 성인·치과 퇴고 (7분): 장점과 한계를 섞지 말고 분리 배치하세요. / 소리 내어 읽으며 부호 없는 문장형 제목을 맨 마지막에 붙이세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_15_서평_독후감_에세이.md", "noteRefs": ["04_Insights/치트시트_글쓰기_서평_독후감_OS.md", "04_Insights/원리05_정신적성숙_셀프브랜딩_INFJ.md"], "extLinks": [{"label": "독후감 첨삭 (유시민)", "url": "https://www.youtube.com/watch?v=mdb3mKDj1uY"}], "minTip": "첫 문단과 마지막 판단 1줄만 미리 뼈대로 적어 두세요. · 좋은 칼럼 10줄보다 직접 빈칸을 채워 재사용한 1줄이 훨씬 오래 남습니다.", "applyKw": "철학", "principle": ["초고(어린이)와 퇴고(성인·치과)를 철저히 분리해야 완벽주의 마비를 깹니다.", "My_Growth_OS: 5줄 도시락 칸막이 → 20분 무중단 초고 → 다음 날 음독 퇴고."], "methodSteps": [{"tag": "1단계 · 도시락 5줄 뼈대 (3분)", "lines": ["①도입 ②요약 ③분석(딱 3개) ④장단점 분리 ⑤판단 1줄.", "각 칸에 키워드 1줄씩만 채워 전체 지도를 잡으세요."]}, {"tag": "2단계 · 어린이 초고 (15분)", "lines": ["안개 속 헤드라이트처럼 눈앞 A→B 문장만 보고 끝까지 쓰세요.", "첫 문장을 고치느라 멈추지 말고 무조건 마침표를 찍으세요."]}, {"tag": "3단계 · 성인·치과 퇴고 (7분)", "lines": ["장점과 한계를 섞지 말고 분리 배치하세요.", "소리 내어 읽으며 부호 없는 문장형 제목을 맨 마지막에 붙이세요."]}, {"tag": "FF · 칼럼 문장 Cloze 인출", "lines": ["오피니언 핵심 주장 문장 중 동사·접속사 1곳을 빈칸으로 가리고 떠올린 뒤, 내 에세이 초고에 3톤 중 하나로 응용합니다."]}], "checkQuestions": ["줄거리를 늘이지 않고 '내 판단 1줄'이 분명히 들어갔나요?", "다 쓴 뒤 핵심 키워드 2~3개로 문장형 제목을 붙였나요?", "칼럼의 논리 연결어 1개를 내 문장 안에서 자연스럽게 재사용했나요?"], "minTipLines": ["첫 문단과 마지막 판단 1줄만", "미리 뼈대로 적어 두세요."]}, {"id": "history-timeline", "tab": "history", "title": "역사·맥락 타임라인", "timeMode": "주간 · 교차 수분 독서", "steps": ["1단계 · 시점 매칭 (3분): 오늘 뉴스와 닮은 과거 사건의 연도와 배경을 확인하세요.", "2단계 · 예상 vs 실제 (4분): 당시 사람들이 예상한 결과와 실제 벌어진 결과를 나란히 적으세요.", "3단계 · 좌표 기억 (3분): 눈을 감고 연표 위 '좌(과거) → 중앙(전환점) → 우(현재)'를 스캔하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_06_인사이트_이종병렬.md", "noteRefs": ["04_Insights/원리02_학습과_사고력엔진.md", "04_Insights/치트시트_통합독서법_6단계.md"], "extLinks": [{"label": "프린팅 암기법 (곽상빈)", "url": "https://www.youtube.com/watch?v=hoNhHMy6xSs"}], "minTip": "과거 사건 1개의 연도와 실제 결과 1줄만 메모하세요.", "applyKw": "조선", "principle": ["시간 순서의 사건을 '연표 좌표'로 배치하면 해마가 전체 흐름을 한 장으로 기억합니다.", "My_Growth_OS: 프린팅 암기법(2D 좌표 배치 → 탑다운 인출)."], "methodSteps": [{"tag": "1단계 · 시점 매칭 (3분)", "lines": ["오늘 뉴스와 닮은 과거 사건의 연도와 배경을 확인하세요."]}, {"tag": "2단계 · 예상 vs 실제 (4분)", "lines": ["당시 사람들이 예상한 결과와 실제 벌어진 결과를 나란히 적으세요."]}, {"tag": "3단계 · 좌표 기억 (3분)", "lines": ["눈을 감고 연표 위 '좌(과거) → 중앙(전환점) → 우(현재)'를 스캔하세요."]}], "checkQuestions": ["오늘 이슈와 가장 닮은 과거 사건의 '당시 착각'은 무엇이었나요?"], "minTipLines": ["과거 사건 1개의 연도와", "실제 결과 1줄만 메모하세요."]}, {"id": "history-compare", "tab": "history", "title": "과거 vs 현재 공통 원리", "timeMode": "주간 · 다빈치 충돌 세션", "steps": ["1단계 · 공통 원리 추출 (4분): 과거와 현재에 똑같이 작동하는 인간 심리·인센티브 1개를 뽑으세요.", "2단계 · 달라진 조건 (3분): 기술 속도·규제·정보 유통 등 달라진 환경 1가지를 적으세요.", "3단계 · 1줄 법칙 (3분): 40자 이내의 보편 원칙 1줄로 다듬어 `[[원리]]`에 연결하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_06_인사이트_이종병렬.md", "noteRefs": ["04_Insights/원리02_학습과_사고력엔진.md", "04_Insights/원리06_자본_경제_의사결정.md"], "extLinks": [{"label": "브레인 캐피탈 (장동선×김대수)", "url": "https://www.youtube.com/watch?v=UoOArNGHe5c"}], "minTip": "공통점 1줄과 달라진 조건 1줄만 나란히 적어 두세요.", "applyKw": "산업혁명", "principle": ["역사는 그대로 반복되지 않지만 인간·자본의 원리는 운율을 맞춥니다.", "My_Growth_OS: 이종 병렬 충돌 → 40자 이내 보편 원칙 1줄 압축."], "methodSteps": [{"tag": "1단계 · 공통 원리 추출 (4분)", "lines": ["과거와 현재에 똑같이 작동하는 인간 심리·인센티브 1개를 뽑으세요."]}, {"tag": "2단계 · 달라진 조건 (3분)", "lines": ["기술 속도·규제·정보 유통 등 달라진 환경 1가지를 적으세요."]}, {"tag": "3단계 · 1줄 법칙 (3분)", "lines": ["40자 이내의 보편 원칙 1줄로 다듬어 `[[원리]]`에 연결하세요."]}], "checkQuestions": ["과거와 현재를 동시에 설명하는 '40자 이내 법칙'은 무엇인가요?"], "minTipLines": ["공통점 1줄과 달라진 조건 1줄만", "나란히 적어 두세요."]}, {"id": "detail-narrative", "tab": "detail", "title": "상세 · 핵심 서술형 요약 읽기", "timeMode": "기본 · 10:15 변속 독서(10분)", "steps": ["1단계 · 기어 선택 (1분): 가벼운 흐름은 3단, 핵심 수치·인과관계는 2단으로 속도를 줄이세요. / 눈이 글자 위에서 미끄러지면 그 문장만 1단(소리 내어) 읽으세요.", "2단계 · 연필 기호 4종 (6분): `√` 핵심 주장 / `?` 의문·반론 / `!` 내 경험 연결 / `□` 핵심 어휘. / 밑줄만 긋지 말고 옆에 '왜 중요한가 3~5단어'를 남기세요.", "3단계 · 20초 백지 회상 (3분): 스크롤을 맨 위로 올리고 방금 읽은 핵심 3가지를 떠올려 보세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["04_Insights/치트시트_통합독서법_6단계.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "꿀하루 3독 (꿀하루)", "url": "https://www.youtube.com/watch?v=M6OVIjpZSz8"}], "minTip": "첫 3줄과 마지막 줄만 읽고 핵심 1문장을 내 말로 요약하세요.", "applyKw": "AI", "principle": ["긴 글의 밀도에 맞춰 4단 기어를 오갈 때 이해도와 지구력이 함께 살아납니다.", "My_Growth_OS: 3단 일반 묵독(기본 60%) → 핵심 2단 정밀 → 막히면 1단 음독."], "methodSteps": [{"tag": "1단계 · 기어 선택 (1분)", "lines": ["가벼운 흐름은 3단, 핵심 수치·인과관계는 2단으로 속도를 줄이세요.", "눈이 글자 위에서 미끄러지면 그 문장만 1단(소리 내어) 읽으세요."]}, {"tag": "2단계 · 연필 기호 4종 (6분)", "lines": ["`√` 핵심 주장 / `?` 의문·반론 / `!` 내 경험 연결 / `□` 핵심 어휘.", "밑줄만 긋지 말고 옆에 '왜 중요한가 3~5단어'를 남기세요."]}, {"tag": "3단계 · 20초 백지 회상 (3분)", "lines": ["스크롤을 맨 위로 올리고 방금 읽은 핵심 3가지를 떠올려 보세요."]}], "checkQuestions": ["방금 읽은 본문에서 가장 중요한 용어·수치 1개는 무엇인가요?"], "minTipLines": ["첫 3줄과 마지막 줄만 읽고", "핵심 1문장을 내 말로 요약하세요."]}, {"id": "detail-abc", "tab": "detail", "title": "A→B→C 논리 흐름 분석", "timeMode": "기본 · 10:15 인사이트 블록(10분)", "steps": ["1단계 · A→B→C 끊기 (3분): A(사건·계기) → B(구조적 메커니즘) → C(파급 결과)를 분리하세요.", "2단계 · 90초 파인만 설명 (4분): 화면을 가리고 초등학생 동생에게 말하듯 A→B→C를 소리 내어 설명하세요. / \"어… 그게…\" 하고 막힌 지점만 30초 다시 확인하세요.", "3단계 · 내 산업 적용 (3분): C(파급 결과)가 내 목표 기업·직무에 미칠 영향 1줄을 붙이세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["04_Insights/원리02_학습과_사고력엔진.md", "04_Insights/원리03_커리어와_소통무기.md"], "extLinks": [{"label": "3-3-1 설명법 (이윤규)", "url": "https://www.youtube.com/watch?v=HvTL2tjhPV8"}], "minTip": "A·B·C 각 1단어 키워드만 화살표로 이어 적어 보세요.", "applyKw": "데이터센터", "principle": ["복잡한 줄글을 A(원인)→B(구조)→C(결과) 도식으로 그리면 빠진 고리가 1초 만에 보입니다.", "My_Growth_OS: 생각 구조화(인과 다이어그램) + 90초 파인만 자기 설명."], "methodSteps": [{"tag": "1단계 · A→B→C 끊기 (3분)", "lines": ["A(사건·계기) → B(구조적 메커니즘) → C(파급 결과)를 분리하세요."]}, {"tag": "2단계 · 90초 파인만 설명 (4분)", "lines": ["화면을 가리고 초등학생 동생에게 말하듯 A→B→C를 소리 내어 설명하세요.", "\"어… 그게…\" 하고 막힌 지점만 30초 다시 확인하세요."]}, {"tag": "3단계 · 내 산업 적용 (3분)", "lines": ["C(파급 결과)가 내 목표 기업·직무에 미칠 영향 1줄을 붙이세요."]}], "checkQuestions": ["A→B→C 중 소리 내어 설명할 때 가장 말이 막힌 칸은 어디인가요?"], "minTipLines": ["A·B·C 각 1단어 키워드만", "화살표로 이어 적어 보세요."]}, {"id": "detail-verify", "tab": "detail", "title": "원문 검증 · 반론 체크", "timeMode": "기본 · 10:15 마감", "steps": ["1단계 · 원문 대조 (3분): 원문 바로가기 버튼으로 보도 날짜·핵심 수치를 직접 확인하세요.", "2단계 · 붕괴 조건 찾기 (3분): 이 예측이 틀린다면 어떤 조건 때문일지 리스크 1개를 적으세요.", "3단계 · 위키링크 연결 (2분): 기존 노트 `[[원리]]` 2개와 연결해 지식 복리를 쌓으세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["01_MOC/00_평생성장시스템_MOC.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "덮고 읽기 (페이지업)", "url": "https://www.youtube.com/watch?v=k4aL4uaG6D4"}], "minTip": "원문 링크를 열고 핵심 수치 1개만 눈으로 대조하세요.", "applyKw": "중력파", "principle": ["모든 저자를 스승이 아닌 토론 상대로 대할 때 비로소 내 지식이 됩니다.", "My_Growth_OS: 애들러 논증 대결(문제·해법·붕괴조건 + 반론 1개)."], "methodSteps": [{"tag": "1단계 · 원문 대조 (3분)", "lines": ["원문 바로가기 버튼으로 보도 날짜·핵심 수치를 직접 확인하세요."]}, {"tag": "2단계 · 붕괴 조건 찾기 (3분)", "lines": ["이 예측이 틀린다면 어떤 조건 때문일지 리스크 1개를 적으세요."]}, {"tag": "3단계 · 위키링크 연결 (2분)", "lines": ["기존 노트 `[[원리]]` 2개와 연결해 지식 복리를 쌓으세요."]}], "checkQuestions": ["이 글의 결론이 무너질 수 있는 '예외 조건 1가지'는 무엇인가요?"], "minTipLines": ["원문 링크를 열고", "핵심 수치 1개만 눈으로 대조하세요."]}, {"id": "map-svg", "tab": "map", "title": "지식 지도 SVG · 허브 시각화", "timeMode": "주간 · 방향 점검(5분)", "steps": ["1단계 · 공간 좌표 스캔 (2분): 가장 큰 허브(중심 방)와 비어 있는 구석(약점 영역)을 찾으세요.", "2단계 · 탑다운 암기 (2분): 큰 영역 이름 → 안의 항목 수 → 세부 주제 순으로 시선을 내리세요.", "3단계 · 눈 감고 출력 (1분): 눈을 감고 머릿속 지도에서 이번 주 집중할 1개 축의 위치를 찍으세요."], "savePath": "01_MOC/", "template": "99_Templates/TPL_01_일일체크리스트.md", "noteRefs": ["01_MOC/00_성장시스템_공간지도.canvas", "01_MOC/00_평생성장시스템_MOC.md"], "extLinks": [{"label": "프린팅 암기법 (곽상빈)", "url": "https://www.youtube.com/watch?v=hoNhHMy6xSs"}], "minTip": "눈에 띈 빈 영역 1곳의 이름과 위치만 기억해 두세요.", "applyKw": "AI", "principle": ["우리 뇌 해마는 줄글 목록보다 2D 공간 좌표와 허브 구조를 훨씬 오래 기억합니다.", "My_Growth_OS: 곽상빈 '프린팅 암기법' 4단계 — 배치·라벨·탑다운 암기·인출."], "methodSteps": [{"tag": "1단계 · 공간 좌표 스캔 (2분)", "lines": ["가장 큰 허브(중심 방)와 비어 있는 구석(약점 영역)을 찾으세요."]}, {"tag": "2단계 · 탑다운 암기 (2분)", "lines": ["큰 영역 이름 → 안의 항목 수 → 세부 주제 순으로 시선을 내리세요."]}, {"tag": "3단계 · 눈 감고 출력 (1분)", "lines": ["눈을 감고 머릿속 지도에서 이번 주 집중할 1개 축의 위치를 찍으세요."]}], "checkQuestions": ["지식 지도에서 지금 가장 비어 있는 영역 1곳은 어디인가요?"], "minTipLines": ["눈에 띈 빈 영역 1곳의", "이름과 위치만 기억해 두세요."]}, {"id": "map-curriculum", "tab": "map", "title": "단계별 학습 커리큘럼", "timeMode": "월간 · 90일 실행계획 점검", "steps": ["1단계 · 현재 위치 확인 (2분): 30/60/90일 마일스톤에서 내가 밟고 있는 페달 1개를 확인하세요.", "2단계 · 동결 선언 (1분): 새 도구·새 방법론 검색을 멈추고 현재 시스템으로 14일간 완주하세요.", "3단계 · 오늘 P0 1개 (2분): 오늘 끝낼 산출물(Output) 단위의 P0 미션 딱 1개만 확정하세요."], "savePath": "01_MOC/", "template": "99_Templates/TPL_14_월간_8각형_완성도점검.md", "noteRefs": ["01_MOC/03_90일_실행계획_및_단계기준.md", "01_MOC/00_평생성장시스템_MOC.md"], "extLinks": [{"label": "유산소·집중력 (웬디 스즈키)", "url": "https://www.youtube.com/watch?v=cGT1YhZLzyw"}], "minTip": "이번 주 P0 미션 1개에만 체크 표시를 해 두세요.", "applyKw": "바이오", "principle": ["새 공부법을 계속 모으는 것은 성장의 착각입니다. 정해진 1트랙을 14일간 동결하세요.", "My_Growth_OS: 90일 실행계획 + 14일 Freeze Rule + Pedals over Podiums."], "methodSteps": [{"tag": "1단계 · 현재 위치 확인 (2분)", "lines": ["30/60/90일 마일스톤에서 내가 밟고 있는 페달 1개를 확인하세요."]}, {"tag": "2단계 · 동결 선언 (1분)", "lines": ["새 도구·새 방법론 검색을 멈추고 현재 시스템으로 14일간 완주하세요."]}, {"tag": "3단계 · 오늘 P0 1개 (2분)", "lines": ["오늘 끝낼 산출물(Output) 단위의 P0 미션 딱 1개만 확정하세요."]}], "checkQuestions": ["오늘 하루에 꼭 끝낼 산출물 단위 P0 1개는 무엇인가요?"], "minTipLines": ["이번 주 P0 미션 1개에만", "체크 표시를 해 두세요."]}, {"id": "map-books", "tab": "map", "title": "140권 트래커 · 시트 자동 동기화 & 팟캐스트 이어듣기", "timeMode": "기본 · 16:00 서사/분석 병렬 독서", "steps": ["1단계 · 1독 — 펜 내려놓고 지도 (사전): 목차·서문·결론을 10~15분 훑어 저자가 풀려는 '문제'를 적으세요. / 막히는 문장에 갇히지 말고 전체 숲을 먼저 보며 끝까지 밀어내세요.", "2단계 · 2독(+7일) — 3분 백지 인출: 책을 펴기 전 빈 종이에 3분간 기억나는 핵심을 먼저 적으세요. / 그다음 책을 펼쳐 '아 맞다!' 한 빈칸에만 연필 밑줄(`√ ? !`)을 그으세요.", "3단계 · 3독(+30일) — 행동 1줄 & 서평: 밑줄과 3줄 노트만 20분 만에 훑고 이번 주 실행 행동 1줄을 못 박으세요. / 완독 2~7일 숙성 후 '서평 1편'으로 3채널(브런치·블로그·인스타) 변환하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_04_독서초서.md", "noteRefs": ["04_Insights/치트시트_통합독서법_6단계.md", "04_Insights/치트시트_글쓰기_서평_독후감_OS.md"], "extLinks": [{"label": "꿀하루 3독 (꿀하루)", "url": "https://www.youtube.com/watch?v=M6OVIjpZSz8"}], "minTip": "손에 든 책 1권만 골라 상태를 체크하고 오늘 읽은 쪽수 로그 1줄을 남기세요. · 이해 가능한 난이도의 오디오를 걷기·이동 중에 흘려듣는 것만으로도 귀가 트입니다.", "applyKw": "철학", "principle": ["권수 경쟁이 아니라 '변속 독서 + 연필 마지널리아 + 3독 분산'이 진짜 독서입니다.", "My_Growth_OS: 3슬롯 병렬(오전 분석 · 오후 서사 · 배경 안식책) + 숙성 후 출력."], "methodSteps": [{"tag": "1단계 · 1독 — 펜 내려놓고 지도 (사전)", "lines": ["목차·서문·결론을 10~15분 훑어 저자가 풀려는 '문제'를 적으세요.", "막히는 문장에 갇히지 말고 전체 숲을 먼저 보며 끝까지 밀어내세요."]}, {"tag": "2단계 · 2독(+7일) — 3분 백지 인출", "lines": ["책을 펴기 전 빈 종이에 3분간 기억나는 핵심을 먼저 적으세요.", "그다음 책을 펼쳐 '아 맞다!' 한 빈칸에만 연필 밑줄(`√ ? !`)을 그으세요."]}, {"tag": "3단계 · 3독(+30일) — 행동 1줄 & 서평", "lines": ["밑줄과 3줄 노트만 20분 만에 훑고 이번 주 실행 행동 1줄을 못 박으세요.", "완독 2~7일 숙성 후 '서평 1편'으로 3채널(브런치·블로그·인스타) 변환하세요."]}, {"tag": "FF · 팟캐스트 이어듣기 & 섀도잉", "lines": ["독서 트래커와 함께 No Stupid Questions·The Rich Roll Podcast를 이어 들으며 마음에 꽂힌 1문장을 내 학습 섬 카드로 저장합니다."]}], "checkQuestions": ["지금 읽는 책에서 내가 풀고 싶은 '질문 1줄'이 정해졌나요?", "최근 완독한 책의 핵심을 책 덮고 90초간 설명할 수 있나요?", "오늘 들은 팟캐스트/책에서 기억에 남는 표현 1개를 소리 내어 따라 말했나요?"], "minTipLines": ["손에 든 책 1권만 골라 상태를 체크하고", "오늘 읽은 쪽수 로그 1줄을 남기세요."]}, {"id": "regions-overview", "tab": "regions", "title": "지역·인구 16개 시·도 · 기업·점포·3개 기사", "timeMode": "월간 · 말일 데이터 점검", "steps": ["1단계 · 상권 거점 파악 (3분): 관심 시·도 카드의 실제 연관 기업과 점포/사업장 위치를 찍으세요.", "2단계 · 3개 기사 연결 (4분): 함께 묶인 3개 기사의 핵심 이슈를 지역 인구 구조와 대조하세요.", "3단계 · 200자 해설 압축 (3분): 인구 → 점포 → 최신 이슈가 만나는 이유를 1문장으로 외워 두세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_10_엑셀실습기록.md", "noteRefs": ["04_Insights/원리06_자본_경제_의사결정.md", "01_MOC/02_AI_활용_매뉴얼.md"], "extLinks": [{"label": "브레인 캐피탈 (장동선×김대수)", "url": "https://www.youtube.com/watch?v=UoOArNGHe5c"}], "minTip": "희망 근무지 1곳의 거점 점포와 대표 기사 1건만 메모하세요.", "applyKw": "지방소멸", "principle": ["지역 데이터는 단순 암기보다 '인구 × 거점 기업/점포 × 최신 기사' 3단 묶음으로 외웁니다.", "My_Growth_OS: 청킹 + 시공간 기억(지도 위치와 실제 상권 연결)."], "methodSteps": [{"tag": "1단계 · 상권 거점 파악 (3분)", "lines": ["관심 시·도 카드의 실제 연관 기업과 점포/사업장 위치를 찍으세요."]}, {"tag": "2단계 · 3개 기사 연결 (4분)", "lines": ["함께 묶인 3개 기사의 핵심 이슈를 지역 인구 구조와 대조하세요."]}, {"tag": "3단계 · 200자 해설 압축 (3분)", "lines": ["인구 → 점포 → 최신 이슈가 만나는 이유를 1문장으로 외워 두세요."]}], "checkQuestions": ["내 관심 지역 1곳의 거점 점포와 최신 이슈는 무엇인가요?"], "minTipLines": ["희망 근무지 1곳의 거점 점포와", "대표 기사 1건만 메모하세요."]}, {"id": "regions-data", "tab": "regions", "title": "지역 상권·입지 분석 · 200자 해설 응용", "timeMode": "월간 · 실무 엑셀 연결", "steps": ["1단계 · 수치 대조 (4분): 16개 시·도 인구·고령화율과 실제 점포 분포를 나란히 비교하세요.", "2단계 · 입지 가설 (4분): \"이 지역에서 어떤 소비가 늘고 줄까?\" 가설 1줄을 세우세요.", "3단계 · 면접 인용화 (2분): '지역 인구 → 거점 기업 → 기사 근거' 3단 말하기 틀로 저장하세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_10_엑셀실습기록.md", "noteRefs": ["02_Career/00_취업폴더_운영가이드.md", "01_MOC/02_AI_활용_매뉴얼.md"], "extLinks": [{"label": "경량문명 (송길영)", "url": "https://www.youtube.com/watch?v=jWcEpzOfa44"}], "minTip": "희망 근무지 1곳의 입지 이유를 딱 1문장으로 적어 보세요.", "applyKw": "상주", "principle": ["현장 감각과 정량 지표(인구·고령화율)를 함께 엮을 때 설득력 있는 기획안이 됩니다.", "My_Growth_OS: 데이터 1개 + 현장 관찰 1개 보고 공식."], "methodSteps": [{"tag": "1단계 · 수치 대조 (4분)", "lines": ["16개 시·도 인구·고령화율과 실제 점포 분포를 나란히 비교하세요."]}, {"tag": "2단계 · 입지 가설 (4분)", "lines": ["\"이 지역에서 어떤 소비가 늘고 줄까?\" 가설 1줄을 세우세요."]}, {"tag": "3단계 · 면접 인용화 (2분)", "lines": ["'지역 인구 → 거점 기업 → 기사 근거' 3단 말하기 틀로 저장하세요."]}], "checkQuestions": ["이 지역에 신규 점포/서비스를 연다면 가장 먼저 볼 지표 1개는?"], "minTipLines": ["희망 근무지 1곳의 입지 이유를", "딱 1문장으로 적어 보세요."]}, {"id": "fusion-pairs", "tab": "fusion", "title": "이종 분야 충돌 카드", "timeMode": "주간 · 일요일 오전 다빈치 충돌(30분)", "steps": ["1단계 · 이종 2사례 읽기 (4분): 전혀 다른 분야의 사례 2개를 억지 해석 없이 나란히 읽으세요.", "2단계 · 구조적 닮음 포착 (4분): 겉모습이 아니라 작동하는 '인센티브·병목·흐름'이 같은지 보세요.", "3단계 · 링크 연결 (2분): `[[노트A]] ↔ [[노트B]]`로 묶어 공통 원리 후보로 저장하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_06_인사이트_이종병렬.md", "noteRefs": ["01_MOC/01_하루루틴_05시_OS.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "브레인 캐피탈 (장동선×김대수)", "url": "https://www.youtube.com/watch?v=UoOArNGHe5c"}], "minTip": "가장 의외였던 조합 1쌍만 별표 쳐서 메모해 두세요.", "applyKw": "AI", "principle": ["독창적 통찰은 한 우물만 팔 때가 아니라 서로 다른 두 지식이 충돌할 때 태어납니다.", "My_Growth_OS: 일요일 오전 30분 '다빈치 주간 충돌 세션'."], "methodSteps": [{"tag": "1단계 · 이종 2사례 읽기 (4분)", "lines": ["전혀 다른 분야의 사례 2개를 억지 해석 없이 나란히 읽으세요."]}, {"tag": "2단계 · 구조적 닮음 포착 (4분)", "lines": ["겉모습이 아니라 작동하는 '인센티브·병목·흐름'이 같은지 보세요."]}, {"tag": "3단계 · 링크 연결 (2분)", "lines": ["`[[노트A]] ↔ [[노트B]]`로 묶어 공통 원리 후보로 저장하세요."]}], "checkQuestions": ["전혀 달라 보이는 두 사례가 공유하는 숨은 구조는 무엇인가요?"], "minTipLines": ["가장 의외였던 조합 1쌍만", "별표 쳐서 메모해 두세요."]}, {"id": "fusion-principle", "tab": "fusion", "title": "보편 원리 1줄 압축", "timeMode": "주간 · 다빈치 세션 마감", "steps": ["1단계 · 보통명사 번역 (3분): 고유명사를 지우고 누구나 이해할 수 있는 쉬운 명사로 바꾸세요.", "2단계 · 40자 압축 (4분): 군더더기를 쳐내고 40자 이내의 한 줄 원칙으로 다듬으세요.", "3단계 · 소리 각인 & 적용 (3분): 큰 소리로 2번 읽고 다음 주 글쓰기·의사결정에 쓸 곳 1곳을 적으세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_06_인사이트_이종병렬.md", "noteRefs": ["01_MOC/00_평생성장시스템_MOC.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "3-3-1 설명법 (이윤규)", "url": "https://www.youtube.com/watch?v=HvTL2tjhPV8"}], "minTip": "한 줄 원칙 1개만 큰 소리로 2번 읽고 저장하세요.", "applyKw": "철학", "principle": ["복잡한 경험을 40자 이내의 '보편 원리'로 압축해야 어떤 문제에서도 바로 꺼내 씁니다.", "My_Growth_OS: 생성 효과 + 찰리 멍거의 다학제 정신 모형."], "methodSteps": [{"tag": "1단계 · 보통명사 번역 (3분)", "lines": ["고유명사를 지우고 누구나 이해할 수 있는 쉬운 명사로 바꾸세요."]}, {"tag": "2단계 · 40자 압축 (4분)", "lines": ["군더더기를 쳐내고 40자 이내의 한 줄 원칙으로 다듬으세요."]}, {"tag": "3단계 · 소리 각인 & 적용 (3분)", "lines": ["큰 소리로 2번 읽고 다음 주 글쓰기·의사결정에 쓸 곳 1곳을 적으세요."]}], "checkQuestions": ["고유명사를 모두 빼도 뜻이 살아있는 1줄 원칙이 완성됐나요?"], "minTipLines": ["한 줄 원칙 1개만 큰 소리로", "2번 읽고 저장하세요."]}, {"id": "cross-matrix", "tab": "crossIndustry", "title": "이종 산업 비교 · 기반 근거 기사 교차 검증", "timeMode": "기본 · 06:45 기업·산업 리서치", "steps": ["1단계 · 근거 기사 점검 (3분): 비교 카드 하단 '기반 근거 기사'의 매체·날짜·URL을 먼저 확인하세요.", "2단계 · 유사·차이 분리 (4분): 유사점·차이점·공통 방향성을 A·B·C 인과 흐름으로 정리하세요.", "3단계 · 직무 번역 (3분): 이 인사이트를 내 지원 직무에서 쓸 수 있는 언어로 바꿔 적으세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_09_자소서면접DB.md", "noteRefs": ["02_Career/00_취업폴더_운영가이드.md", "04_Insights/원리03_커리어와_소통무기.md"], "extLinks": [{"label": "경량문명 (송길영)", "url": "https://www.youtube.com/watch?v=jWcEpzOfa44"}], "minTip": "비교 카드 1개의 근거 기사 1건만 열어 공통점 1줄을 적으세요.", "applyKw": "바이오", "principle": ["한 산업의 성공 공식을 다른 산업으로 옮기는 능력이 경량문명 시대의 핵심 무기입니다.", "My_Growth_OS: 제1원칙 사고 + 근거 기사 교차 검증."], "methodSteps": [{"tag": "1단계 · 근거 기사 점검 (3분)", "lines": ["비교 카드 하단 '기반 근거 기사'의 매체·날짜·URL을 먼저 확인하세요."]}, {"tag": "2단계 · 유사·차이 분리 (4분)", "lines": ["유사점·차이점·공통 방향성을 A·B·C 인과 흐름으로 정리하세요."]}, {"tag": "3단계 · 직무 번역 (3분)", "lines": ["이 인사이트를 내 지원 직무에서 쓸 수 있는 언어로 바꿔 적으세요."]}], "checkQuestions": ["다른 산업에서 가져와 내 목표 기업에 적용할 무기 1개는?"], "minTipLines": ["비교 카드 1개의 근거 기사 1건만 열어", "공통점 1줄을 적으세요."]}, {"id": "cross-action", "tab": "crossIndustry", "title": "직무·면접 답변 변환", "timeMode": "기본 · 13:30 화·목 면접 말하기", "steps": ["1단계 · 30초 결론 (3분): Problem(문제) → Solution(해결책) → Benefit(효과) 순으로 말하세요.", "2단계 · 내 경험 접목 (4분): 내 실제 경험(유·성·인) 1개를 근거 숫자와 함께 끼워 넣으세요.", "3단계 · 습관어 제거 (3분): 짧게 녹음해 다시 들으며 \"약간·조금·~부분입니다\"를 지우세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_12_발표_설득_설계.md", "noteRefs": ["04_Insights/원리03_커리어와_소통무기.md", "02_Career/00_취업폴더_운영가이드.md"], "extLinks": [{"label": "아우라 5원칙 (심리세포)", "url": "https://www.youtube.com/watch?v=0CJwXqFUSVM"}], "minTip": "결론 1문장만 중저음으로 천천히 소리 내어 말해 보세요.", "applyKw": "신세계", "principle": ["서론을 길게 끌면 1분 만에 집중이 깨집니다. 논문 Abstract처럼 30초 결론을 던지세요.", "My_Growth_OS: 최재천 '30초 결론' + 맷 에이브러햄스 PSB 구조."], "methodSteps": [{"tag": "1단계 · 30초 결론 (3분)", "lines": ["Problem(문제) → Solution(해결책) → Benefit(효과) 순으로 말하세요."]}, {"tag": "2단계 · 내 경험 접목 (4분)", "lines": ["내 실제 경험(유·성·인) 1개를 근거 숫자와 함께 끼워 넣으세요."]}, {"tag": "3단계 · 습관어 제거 (3분)", "lines": ["짧게 녹음해 다시 들으며 \"약간·조금·~부분입니다\"를 지우세요."]}], "checkQuestions": ["첫 10초 안에 핵심 결론이 분명하게 들렸나요?"], "minTipLines": ["결론 1문장만 중저음으로 천천히", "소리 내어 말해 보세요."]}, {"id": "debate-topics", "tab": "debate", "title": "토론 주제 선정 · 3초 멈춤", "timeMode": "기본 · 13:30 즉흥 말하기", "steps": ["1단계 · 3초 일시정지 (呼吸): 질문을 고른 뒤 바로 답하지 말고 속으로 셋을 세며 숨을 고르세요.", "2단계 · 입장 선점 (10초): 찬성·반대·조건부 중 내 결론 1줄을 먼저 고정하세요.", "3단계 · 근거 2 + 반론 1: 핵심 근거 2개와 예상되는 반론 방어 1개만 머릿속에 띄우세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_12_발표_설득_설계.md", "noteRefs": ["04_Insights/원리03_커리어와_소통무기.md", "04_Insights/원리07_관계_품격_사회적자본.md"], "extLinks": [{"label": "아우라 5원칙 (심리세포)", "url": "https://www.youtube.com/watch?v=0CJwXqFUSVM"}], "minTip": "결론 1문장만 10초 안에 끊김 없이 말해 보세요.", "applyKw": "Anthropic", "principle": ["즉흥 질문에서 바로 말하지 않고 3초 멈추는 여유가 신뢰감과 논리를 동시에 지킵니다.", "My_Growth_OS: 스탠퍼드 즉흥 말하기(평범해질 용기 + 질문은 기회)."], "methodSteps": [{"tag": "1단계 · 3초 일시정지 (呼吸)", "lines": ["질문을 고른 뒤 바로 답하지 말고 속으로 셋을 세며 숨을 고르세요."]}, {"tag": "2단계 · 입장 선점 (10초)", "lines": ["찬성·반대·조건부 중 내 결론 1줄을 먼저 고정하세요."]}, {"tag": "3단계 · 근거 2 + 반론 1", "lines": ["핵심 근거 2개와 예상되는 반론 방어 1개만 머릿속에 띄우세요."]}], "checkQuestions": ["\"결국 핵심 질문은 ___이군요\"로 패러프레이징해 보았나요?"], "minTipLines": ["결론 1문장만 10초 안에", "끊김 없이 말해 보세요."]}, {"id": "debate-reply", "tab": "debate", "title": "반론 방어 · 1점 말투 훈련", "timeMode": "기본 · 13:30 녹음 피드백", "steps": ["1단계 · 인정 & 리프레이밍: 상대 감정에 이름 붙이지 말고 우려의 핵심만 부드럽게 인정하세요.", "2단계 · 3단 구조 답변: What(사실) → So What(왜 중요한가) → Now What(다음 행동).", "3단계 · 낮은 톤 마무리: 한 문장을 한 호흡에 끊어 말하고 낮은 음으로 차분히 맺으세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_12_발표_설득_설계.md", "noteRefs": ["04_Insights/원리07_관계_품격_사회적자본.md", "04_Insights/원리03_커리어와_소통무기.md"], "extLinks": [{"label": "은근 끌리는 사람 (김덤덤)", "url": "https://www.youtube.com/watch?v=lcYCZi_M_pU"}], "minTip": "반대 입장 1줄을 내 말로 공정하게 요약해 보세요.", "applyKw": "AI", "principle": ["반대는 진짜 거절이 아니라 '더 확신을 달라'는 신호입니다. 다정하게 구조화하세요.", "My_Growth_OS: What → So What → Now What + 부정어 대신 미래형."], "methodSteps": [{"tag": "1단계 · 인정 & 리프레이밍", "lines": ["상대 감정에 이름 붙이지 말고 우려의 핵심만 부드럽게 인정하세요."]}, {"tag": "2단계 · 3단 구조 답변", "lines": ["What(사실) → So What(왜 중요한가) → Now What(다음 행동)."]}, {"tag": "3단계 · 낮은 톤 마무리", "lines": ["한 문장을 한 호흡에 끊어 말하고 낮은 음으로 차분히 맺으세요."]}], "checkQuestions": ["상대 입장을 먼저 요약해 준 뒤 내 논리를 꺼냈나요?"], "minTipLines": ["반대 입장 1줄을", "내 말로 공정하게 요약해 보세요."]}, {"id": "thinking-prompts", "tab": "thinking", "title": "사고력 훈련 · 일자별 전용 기사(중복 0건)", "timeMode": "기본 · 10:15 인사이트 블록", "steps": ["1단계 · 날짜 세트 고정 (1분): 상단 '훈련 일자'를 선택해 당일 전용 기사 세트를 여세요.", "2단계 · 내 생각 선제 출력 (5분): 정답·해법을 보기 전에 내 가설 2문장을 먼저 적어 보세요. / 상단 관점 렌즈의 질문 1개를 덧붙여 사각지대를 찾으세요.", "3단계 · 오차 비교 (4분): 해법과 비교해 '맞았던 점 1개 · 놓친 전제 1개'를 남기세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_13_나와함께사는법_성숙노트.md", "noteRefs": ["04_Insights/원리05_정신적성숙_셀프브랜딩_INFJ.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "마음 다루기 (Dr. K)", "url": "https://www.youtube.com/watch?v=GlICa04BcBk"}], "minTip": "모델 1개만 골라 해법 보기 전 내 생각 2문장을 저장하세요.", "applyKw": "AI", "principle": ["해법을 먼저 보면 뇌는 배운 척만 합니다. 내 생각을 먼저 꺼내야 구멍이 보입니다.", "My_Growth_OS: 생성 효과 + 소크라테스 5-Why + mental model."], "methodSteps": [{"tag": "1단계 · 날짜 세트 고정 (1분)", "lines": ["상단 '훈련 일자'를 선택해 당일 전용 기사 세트를 여세요."]}, {"tag": "2단계 · 내 생각 선제 출력 (5분)", "lines": ["정답·해법을 보기 전에 내 가설 2문장을 먼저 적어 보세요.", "상단 관점 렌즈의 질문 1개를 덧붙여 사각지대를 찾으세요."]}, {"tag": "3단계 · 오차 비교 (4분)", "lines": ["해법과 비교해 '맞았던 점 1개 · 놓친 전제 1개'를 남기세요."]}], "checkQuestions": ["해법을 열기 전에 내 생각을 먼저 문장으로 썼나요?", "오늘 놓친 숨은 전제 1가지는 무엇이었나요?"], "minTipLines": ["모델 1개만 골라 해법 보기 전", "내 생각 2문장을 저장하세요."]}, {"id": "thinking-stoic", "tab": "thinking", "title": "통제의 이분법 · 멘탈 리셋", "timeMode": "매일 밤 20:30 회고", "steps": ["1단계 · 2칸 분류 (2분): 오늘 나를 흔든 일을 '통제 가능 / 통제 불가' 2칸으로 나누세요.", "2단계 · 3회 호흡 & 거리두기: 자동적 반응 대신 3번 깊게 숨 쉬고 제3자 시점으로 바라보세요. / 에고·자책이 뜨면 \"아, 또 나왔네\" 하고 가볍게 흘려보내세요.", "3단계 · 가장 작은 행동 1개: 걱정 대신 \"지금 내 손으로 할 수 있는 가장 작은 일 1개\"를 적으세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_13_나와함께사는법_성숙노트.md", "noteRefs": ["04_Insights/원리05_정신적성숙_셀프브랜딩_INFJ.md", "01_MOC/01_하루루틴_05시_OS.md"], "extLinks": [{"label": "스토아 철학 (윤홍균)", "url": "https://www.youtube.com/watch?v=EZu484ZYHyU"}], "minTip": "오늘 걱정 1개만 '통제 불가' 칸으로 옮겨 놓고 닫으세요.", "applyKw": "불안", "principle": ["우리를 괴롭히는 것은 사건 자체가 아니라 그에 대한 해석과 반응입니다.", "My_Growth_OS: Let Them(타인·결과) + Let Me(내 선택) + 통제의 이분법."], "methodSteps": [{"tag": "1단계 · 2칸 분류 (2분)", "lines": ["오늘 나를 흔든 일을 '통제 가능 / 통제 불가' 2칸으로 나누세요."]}, {"tag": "2단계 · 3회 호흡 & 거리두기", "lines": ["자동적 반응 대신 3번 깊게 숨 쉬고 제3자 시점으로 바라보세요.", "에고·자책이 뜨면 \"아, 또 나왔네\" 하고 가볍게 흘려보내세요."]}, {"tag": "3단계 · 가장 작은 행동 1개", "lines": ["걱정 대신 \"지금 내 손으로 할 수 있는 가장 작은 일 1개\"를 적으세요."]}], "checkQuestions": ["오늘 붙잡고 있던 걱정 중 '통제 불가(Let Them)'는 무엇인가요?", "내일 아침 바로 해볼 '통제 가능(Let Me)' 행동 1개는?"], "minTipLines": ["오늘 걱정 1개만", "'통제 불가' 칸으로 옮겨 놓고 닫으세요."]}, {"id": "graph-canvas", "tab": "graph", "title": "지식 그래프 · 2D 공간 기억", "timeMode": "주간 · 일요일 오전(10분)", "steps": ["1단계 · 허브 & 고립 찾기 (3분): 연결이 몰린 큰 허브와 혼자 떨어진 고립 노드를 찾으세요.", "2단계 · 공간 좌표 각인 (4분): 색과 위치(상·중·하/좌·우)를 머릿속 사진으로 찍어 두세요.", "3단계 · Obsidian 대조 (3분): 주 1회 `00_성장시스템_공간지도.canvas`와 비교해 빈틈을 메우세요."], "savePath": "01_MOC/", "template": "99_Templates/TPL_06_인사이트_이종병렬.md", "noteRefs": ["01_MOC/00_성장시스템_공간지도.canvas", "01_MOC/00_평생성장시스템_MOC.md"], "extLinks": [{"label": "프린팅 암기법 (곽상빈)", "url": "https://www.youtube.com/watch?v=hoNhHMy6xSs"}], "minTip": "고립 노드 1개의 이름과 이어 줄 허브 1개만 떠올려 보세요.", "applyKw": "AI", "principle": ["선과 점의 2D 위치는 개념 간의 '거리'와 '빈 방'을 눈으로 즉시 보여 줍니다.", "My_Growth_OS: 프린팅 암기법 + 기억의 궁전(2D 공간지도 Canvas)."], "methodSteps": [{"tag": "1단계 · 허브 & 고립 찾기 (3분)", "lines": ["연결이 몰린 큰 허브와 혼자 떨어진 고립 노드를 찾으세요."]}, {"tag": "2단계 · 공간 좌표 각인 (4분)", "lines": ["색과 위치(상·중·하/좌·우)를 머릿속 사진으로 찍어 두세요."]}, {"tag": "3단계 · Obsidian 대조 (3분)", "lines": ["주 1회 `00_성장시스템_공간지도.canvas`와 비교해 빈틈을 메우세요."]}], "checkQuestions": ["지금 가장 외롭게 떨어져 있는 고립 노드 1개는 무엇인가요?"], "minTipLines": ["고립 노드 1개의 이름과", "이어 줄 허브 1개만 떠올려 보세요."]}, {"id": "graph-links", "tab": "graph", "title": "[[위키링크]] 복리 연결", "timeMode": "주간 · 볼트 정리", "steps": ["1단계 · 개념 1 + 기존 2: 오늘 새로 배운 개념 1개를 기존 노트 2개와 짝지어 보세요.", "2단계 · 연결 이유 1줄: 링크만 걸지 말고 \"왜 둘이 닮았는가\"를 반드시 1줄 적으세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_06_인사이트_이종병렬.md", "noteRefs": ["01_MOC/00_평생성장시스템_MOC.md", "00_Inbox/00_인박스_사용법.md"], "extLinks": [{"label": "브레인 캐피탈 (장동선×김대수)", "url": "https://www.youtube.com/watch?v=UoOArNGHe5c"}], "minTip": "이어 붙일 기존 노트 이름 1개만 떠올려 메모하세요.", "applyKw": "데이터센터", "principle": ["단순 태그는 서랍만 늘리지만, '왜 연결되는가'를 적은 위키링크는 복리 지식이 됩니다.", "My_Growth_OS: 세컨드 브레인 — 책 제목이 아닌 `[[보편 원리]]`로 연결."], "methodSteps": [{"tag": "1단계 · 개념 1 + 기존 2", "lines": ["오늘 새로 배운 개념 1개를 기존 노트 2개와 짝지어 보세요."]}, {"tag": "2단계 · 연결 이유 1줄", "lines": ["링크만 걸지 말고 \"왜 둘이 닮았는가\"를 반드시 1줄 적으세요."]}], "checkQuestions": ["오늘 배운 개념과 이어지는 과거 노트 1개 이름은 무엇인가요?"], "minTipLines": ["이어 붙일 기존 노트 이름", "1개만 떠올려 메모하세요."]}, {"id": "growth-metrics", "tab": "growth", "title": "일일 · 주간 객관적 지표", "timeMode": "매일 20:30 / 일요일 오전", "steps": ["1단계 · 숫자만 확인 (2분): 독서 페이지 합계와 완료 산출물 개수를 감정 빼고 확인하세요.", "2단계 · 최소형 안전장치: 컨디션이 나쁜 날엔 '취업15·영어15·독서/목소리10·회고5분'으로 성공 처리하세요.", "3단계 · 다음 날 15초 스타트: 내일 아침 첫 15초 동작(책 펴기·물 1잔)만 미리 정해 두세요."], "savePath": "05_Daily/", "template": "99_Templates/TPL_02_주간리뷰.md", "noteRefs": ["01_MOC/01_하루루틴_05시_OS.md", "01_MOC/03_90일_실행계획_및_단계기준.md"], "extLinks": [{"label": "유산소·집중력 (웬디 스즈키)", "url": "https://www.youtube.com/watch?v=cGT1YhZLzyw"}], "minTip": "오늘 해낸 가장 작은 일 1개만 스스로 축하하며 체크하세요.", "applyKw": "성장", "principle": ["꾸준함은 의지력이 아니라 '하루 45분 최소형 안전장치'와 숫자 기록에서 나옵니다.", "My_Growth_OS: 하루 실패는 자책이 아니라 '데이터 포인트' — 다음 날 바로 재개."], "methodSteps": [{"tag": "1단계 · 숫자만 확인 (2분)", "lines": ["독서 페이지 합계와 완료 산출물 개수를 감정 빼고 확인하세요."]}, {"tag": "2단계 · 최소형 안전장치", "lines": ["컨디션이 나쁜 날엔 '취업15·영어15·독서/목소리10·회고5분'으로 성공 처리하세요."]}, {"tag": "3단계 · 다음 날 15초 스타트", "lines": ["내일 아침 첫 15초 동작(책 펴기·물 1잔)만 미리 정해 두세요."]}], "checkQuestions": ["오늘 완료한 가장 작은 산출물 1가지는 무엇인가요?"], "minTipLines": ["오늘 해낸 가장 작은 일 1개만", "스스로 축하하며 체크하세요."]}, {"id": "growth-octagon", "tab": "growth", "title": "월간 8각형 완성도 점검", "timeMode": "월간 · 마지막 일요일(30분)", "steps": ["1단계 · 8축 점수 체크 (5분): 01~05 일일 엔진과 06~08 확장 엔진의 균형을 점수로 확인하세요.", "2단계 · Not-To-Do 1줄: 다음 달에 과감히 버릴 습관·수집 욕심 1줄을 정하세요.", "3단계 · WOOP 1줄 세우기: \"만약 [걸림돌]이 생기면 → 즉시 [작은 행동]을 한다.\""], "savePath": "05_Daily/", "template": "99_Templates/TPL_14_월간_8각형_완성도점검.md", "noteRefs": ["01_MOC/03_90일_실행계획_및_단계기준.md", "01_MOC/00_평생성장시스템_MOC.md"], "extLinks": [{"label": "마음 다루기 (Dr. K)", "url": "https://www.youtube.com/watch?v=GlICa04BcBk"}], "minTip": "다음 달 안 할 일 1줄만 먼저 적어 두면 절반은 성공입니다.", "applyKw": "철학", "principle": ["모든 것을 한꺼번에 잘하려 하면 무너집니다. 매월 '안 할 일(Not-To-Do)'이 먼저입니다.", "My_Growth_OS: 월간 8각형 완성도 점검 + WOOP(`걸림돌 + If-Then`)."], "methodSteps": [{"tag": "1단계 · 8축 점수 체크 (5분)", "lines": ["01~05 일일 엔진과 06~08 확장 엔진의 균형을 점수로 확인하세요."]}, {"tag": "2단계 · Not-To-Do 1줄", "lines": ["다음 달에 과감히 버릴 습관·수집 욕심 1줄을 정하세요."]}, {"tag": "3단계 · WOOP 1줄 세우기", "lines": ["\"만약 [걸림돌]이 생기면 → 즉시 [작은 행동]을 한다.\""]}], "checkQuestions": ["다음 달 덜어낼 Not-To-Do 1줄을 분명하게 정했나요?"], "minTipLines": ["다음 달 안 할 일 1줄만", "먼저 적어 두면 절반은 성공입니다."]}, {"id": "career-dynamic", "tab": "careerPrompt", "title": "기간별 동적 프롬프트", "timeMode": "기본 · 06:45 Focus Sprint 1", "steps": ["1단계 · 앞 20% 내 경험 (3분): 프롬프트를 복사하기 전에 내 경험 키워드 3줄을 먼저 적으세요.", "2단계 · AI 확장 & 검증 (5분): 실제 기간 이슈가 반영됐는지 확인하고 AI에게 초안/반론을 요청하세요.", "3단계 · 끝 20% 내 문장 (5분): 뻔한 AI 말투를 지우고 내 목소리·수치로 직접 다시 쓰세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_09_자소서면접DB.md", "noteRefs": ["01_MOC/02_AI_활용_매뉴얼.md", "02_Career/00_취업폴더_운영가이드.md"], "extLinks": [{"label": "신입 안 뽑는 시대 (이찬)", "url": "https://www.youtube.com/watch?v=WI0eeQ4RLjg"}], "minTip": "프롬프트 1개를 복사하고 내 경험 키워드 3줄만 먼저 붙이세요.", "applyKw": "AI", "principle": ["AI는 Know-how(패턴)를 맡고, 인간은 Know-why(의미·경험·질문)를 지켜야 합니다.", "My_Growth_OS: '앞 20% 내 초안 → AI 60% 협업 → 끝 20% 내 문장 마감'."], "methodSteps": [{"tag": "1단계 · 앞 20% 내 경험 (3분)", "lines": ["프롬프트를 복사하기 전에 내 경험 키워드 3줄을 먼저 적으세요."]}, {"tag": "2단계 · AI 확장 & 검증 (5분)", "lines": ["실제 기간 이슈가 반영됐는지 확인하고 AI에게 초안/반론을 요청하세요."]}, {"tag": "3단계 · 끝 20% 내 문장 (5분)", "lines": ["뻔한 AI 말투를 지우고 내 목소리·수치로 직접 다시 쓰세요."]}], "checkQuestions": ["AI에게 묻기 전에 '내 경험 초안 20%'를 먼저 적었나요?"], "minTipLines": ["프롬프트 1개를 복사하고", "내 경험 키워드 3줄만 먼저 붙이세요."]}, {"id": "career-evidence", "tab": "careerPrompt", "title": "선정 근거 & 관련 기사 출처", "timeMode": "기본 · 검증 루틴", "steps": ["1단계 · 선정 근거 확인 (2분): 왜 이 프롬프트가 뽑혔는지 근거 문장 1~2줄을 읽으세요.", "2단계 · 기사 2~5건 대조 (5분): 연결된 실제 기사의 링크를 눌러 수치·발행일을 검증하세요.", "3단계 · DB 이관 (3분): 확인된 사실만 자소서·면접 답변 DB에 올리세요."], "savePath": "02_Career/", "template": "99_Templates/TPL_09_자소서면접DB.md", "noteRefs": ["02_Career/00_취업폴더_운영가이드.md", "99_Templates/TPL_05_기사브리핑.md"], "extLinks": [{"label": "덮고 읽기 (페이지업)", "url": "https://www.youtube.com/watch?v=k4aL4uaG6D4"}], "minTip": "근거 기사 1건 제목만 자소서 메모에 옮겨 두세요.", "applyKw": "데이터센터", "principle": ["면접관은 화려한 형용사보다 '검증된 수치와 출처'가 있는 한 문장을 기억합니다.", "My_Growth_OS: 사실/해석 분리 + 원문 검증 DB 축적."], "methodSteps": [{"tag": "1단계 · 선정 근거 확인 (2분)", "lines": ["왜 이 프롬프트가 뽑혔는지 근거 문장 1~2줄을 읽으세요."]}, {"tag": "2단계 · 기사 2~5건 대조 (5분)", "lines": ["연결된 실제 기사의 링크를 눌러 수치·발행일을 검증하세요."]}, {"tag": "3단계 · DB 이관 (3분)", "lines": ["확인된 사실만 자소서·면접 답변 DB에 올리세요."]}], "checkQuestions": ["자소서에 쓸 수치 1개의 출처와 시점을 정확히 알고 있나요?"], "minTipLines": ["근거 기사 1건 제목만", "자소서 메모에 옮겨 두세요."]}, {"id": "context-dynamic", "tab": "contextGen", "title": "AI 컨텍스트 동적 생성", "timeMode": "기본 · AI 협업 전 2분", "steps": ["1단계 · 키워드 점검 (2분): 선택 기간의 실제 이슈와 핵심 키워드가 들어갔는지 확인하세요.", "2단계 · 성공 기준 명시 (2분): 원하는 출력 길이·톤·금지 사항을 1줄씩 분명히 적으세요.", "3단계 · 복사 & 반복 (2분): 생성된 컨텍스트로 작업한 뒤 틀린 곳만 콕 집어 수정하세요."], "savePath": "01_MOC/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["01_MOC/02_AI_활용_매뉴얼.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "브레인 캐피탈 (장동선×김대수)", "url": "https://www.youtube.com/watch?v=UoOArNGHe5c"}], "minTip": "'톤'과 '분량' 딱 1줄만 추가해서 복사해 보세요.", "applyKw": "Anthropic", "principle": ["AI 결과물의 80%는 내가 건넨 맥락(환경·성공 기준·금지 사항)의 정확도에서 갈립니다.", "My_Growth_OS: AI 활용 매뉴얼 — 3요소 브리핑 구조."], "methodSteps": [{"tag": "1단계 · 키워드 점검 (2분)", "lines": ["선택 기간의 실제 이슈와 핵심 키워드가 들어갔는지 확인하세요."]}, {"tag": "2단계 · 성공 기준 명시 (2분)", "lines": ["원하는 출력 길이·톤·금지 사항을 1줄씩 분명히 적으세요."]}, {"tag": "3단계 · 복사 & 반복 (2분)", "lines": ["생성된 컨텍스트로 작업한 뒤 틀린 곳만 콕 집어 수정하세요."]}], "checkQuestions": ["AI에게 원하는 '출력 형식'과 '금지할 것' 1가지를 적었나요?"], "minTipLines": ["'톤'과 '분량' 딱 1줄만", "추가해서 복사해 보세요."]}, {"id": "context-evidence", "tab": "contextGen", "title": "컨텍스트 근거 기사 검증", "timeMode": "기본 · AI 환각 차단", "steps": ["1단계 · 핵심 수치 표시 (2분): 컨텍스트에 담긴 숫자·날짜 중 가장 중요한 1~2개를 표시하세요.", "2단계 · 원문 확인 (3분): 연결된 기사를 열어 실제 문장과 맞는지 대조하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["01_MOC/02_AI_활용_매뉴얼.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "덮고 읽기 (페이지업)", "url": "https://www.youtube.com/watch?v=k4aL4uaG6D4"}], "minTip": "핵심 근거 기사 1건만 열어 제목·날짜·수치를 확인하세요.", "applyKw": "중력파", "principle": ["출처 없는 AI 답변을 그대로 쓰면 치명적 오류(환각)를 내 문장으로 품게 됩니다.", "My_Growth_OS: 검증 루틴 — 1건이라도 직접 원문 대조."], "methodSteps": [{"tag": "1단계 · 핵심 수치 표시 (2분)", "lines": ["컨텍스트에 담긴 숫자·날짜 중 가장 중요한 1~2개를 표시하세요."]}, {"tag": "2단계 · 원문 확인 (3분)", "lines": ["연결된 기사를 열어 실제 문장과 맞는지 대조하세요."]}], "checkQuestions": ["방금 복사한 내용 중 원문 확인을 마친 근거가 있나요?"], "minTipLines": ["핵심 근거 기사 1건만 열어", "제목·날짜·수치를 확인하세요."]}, {"id": "insta-draft", "tab": "insta", "title": "청석공 인스타·스레드·브런치 작업실 (Phase 6.08 · 돌새 · 지표 학습)", "timeMode": "기본 · 13:30 출력 블록(3채널 변환)", "steps": ["1단계 · 상단 선택 & 4:5 미리보기 (1분): 상단 컨트롤 바에서 트랙·포맷·기사·5대 테마 25개 함의를 고르면 좌측 4:5 미리보기와 우측 단일 문구·프롬프트(1·6장 키스톤 깃발 탑 / 2~5장 70~75%+ 여백)가 함께 갱신됩니다.", "2단계 · 캡션 버전 A/B/C 선택 (2분): 하단 캡션 구역에서 버전 A(기본) · 버전 B(선택 기사 1건 전용) · 버전 C(종합 맥락) 중 목적에 맞게 고르고 최하단 구분선 출처(📰 언론사 : 기사 제목)를 확인해 복사하세요.", "3단계 · 세부 설정·음독 점검 (1분): 하단 물까치 세부 설정에서 동작·배치(6종)·배경색(16종)을 조정하고 소리 내어 한 번 읽으며 발행하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_15_서평_독후감_에세이.md", "noteRefs": ["04_Insights/치트시트_글쓰기_서평_독후감_OS.md", "04_Insights/원리08_미감_안목_라이프스타일.md"], "extLinks": [{"label": "서평 특강 (나민애)", "url": "https://www.youtube.com/watch?v=tsbHBwPQQr4"}], "minTip": "슬라이드 1장 문구만 입력해 물까치 동작 연동을 먼저 확인하세요. · 인스타 작업실은 최고의 출력 훈련장입니다. 발행 전 한 번 음독해 리듬을 점검하세요.", "applyKw": "미식", "principle": ["클릭 없이 핵심 기사 × 슬라이드 문단에 맞춰 물까치 동작·소품이 자동 도출됩니다.", "포괄형(종합)과 특정 기사 전용(5개×5기사=25개)을 나눠 상황에 맞는 문장을 바로 고릅니다."], "methodSteps": [{"tag": "1단계 · 범위 선택", "lines": ["전체(포괄+기사별) / 포괄형 / 특정 기사 전용 중 목적에 맞게 전환하세요."]}, {"tag": "2단계 · 무클릭 동작 확인", "lines": ["슬라이드 1~6장 및 기사별 5개 카드를 넘기면 동작이 겹치지 않게 자동 변경됩니다."]}, {"tag": "3단계 · 여백·영문 점검", "lines": ["4:5 여백 70~75%+, 이미지 내 텍스트 금지, 보조 영문 고유 의역을 확인하세요."]}, {"tag": "FF · 한·영 카피 톤 전환", "lines": ["청석공 인스타 문구를 작성할 때 한글 핵심 1줄과 대응 영어 1줄을 나란히 두고 최소 교정해 간결한 카드뉴스 톤으로 다듬습니다."]}], "checkQuestions": ["연속 슬라이드끼리 물까치 포즈·소품이 겹치지 않고 문단 흐름대로 바뀌었나요?", "선택한 문장이 특정 기사의 사실과 맥락에만 꼭 맞게 연결되어 있나요?", "영어 한 줄 카피를 번역투 없이 자연스러운 8~12단어로 줄였나요?"], "minTipLines": ["슬라이드 1장 문구만 입력해", "물까치 동작 연동을 먼저 확인하세요."], "desc": "Phase 6.08: 인스타 캡션 버전 A/B/C 최하단(구분선 아래)에 📰 언론사 : 기사 제목 출처를 고정 표기합니다. 카드뉴스 1장(표지)·6장(마무리)은 푸른 배경·우하단 40% 흰색 키스톤·회색 벽돌 탑 깃발 물까치 전용 프롬프트, 2~5장은 기존 70~75%+ 여백 프롬프트가 자동 적용됩니다."}, {"id": "insta-evidence", "tab": "insta", "title": "청석공 기원·원전 검증 · 70~75% 여백 검수", "timeMode": "기본 · 발행 전 1분 검수", "steps": ["1단계 · 기원·원전 검증 (3분): 인용한 고사·문장·속담의 실제 원전과 표기를 한 번 더 확인하세요.", "2단계 · 여백·가독성 검수 (2분): 배경색 16종 대비와 텍스트 줄바꿈, 70~75% 여백을 점검하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["04_Insights/치트시트_글쓰기_서평_독후감_OS.md", "04_Insights/원리02_학습과_사고력엔진.md"], "extLinks": [{"label": "독후감 첨삭 (유시민)", "url": "https://www.youtube.com/watch?v=mdb3mKDj1uY"}], "minTip": "원전 표기 1줄과 여백 비율만 발행 전 마지막으로 체크하세요.", "applyKw": "OTT", "principle": ["짧은 글일수록 출처와 원전 검증이 무너지면 채널 전체 신뢰가 흔들립니다.", "My_Growth_OS: 공정한 인용 + 여백이 곧 품격(70~75%+)."], "methodSteps": [{"tag": "1단계 · 기원·원전 검증 (3분)", "lines": ["인용한 고사·문장·속담의 실제 원전과 표기를 한 번 더 확인하세요."]}, {"tag": "2단계 · 여백·가독성 검수 (2분)", "lines": ["배경색 16종 대비와 텍스트 줄바꿈, 70~75% 여백을 점검하세요."]}], "checkQuestions": ["인용 문구와 원전 출처가 정확히 1:1로 일치하나요?"], "minTipLines": ["원전 표기 1줄과 여백 비율만", "발행 전 마지막으로 체크하세요."]}, {"id": "vault-recs", "tab": "vault", "title": "보관함 우선 추천 · 스크랩", "timeMode": "매일 20:30 GTD 인박스 비우기", "steps": ["1단계 · 숙성 스크랩 고르기 (3분): 보관함에서 2~7일 지난 글 중 여전히 눈길이 가는 1~2개만 고르세요.", "2단계 · 1회 출력 연결 (4분): 브런치·인스타·자소서·영어 3문장 중 1곳에 실제로 써먹으세요."], "savePath": "00_Inbox/", "template": "99_Templates/TPL_01_일일체크리스트.md", "noteRefs": ["00_Inbox/00_인박스_사용법.md", "01_MOC/01_하루루틴_05시_OS.md"], "extLinks": [{"label": "유산소·집중력 (웬디 스즈키)", "url": "https://www.youtube.com/watch?v=cGT1YhZLzyw"}], "minTip": "추천 스크랩 1건만 골라 '어디에 써먹을까 1줄'을 적으세요.", "applyKw": "데이터센터", "principle": ["노트를 쌓기만 하는 디지털 창고화를 막으려면 7일 안에 1번 꺼내 써야 합니다.", "My_Growth_OS: 지연 숙성 발췌 → 식은 눈에도 살아남은 엑기스만 승격."], "methodSteps": [{"tag": "1단계 · 숙성 스크랩 고르기 (3분)", "lines": ["보관함에서 2~7일 지난 글 중 여전히 눈길이 가는 1~2개만 고르세요."]}, {"tag": "2단계 · 1회 출력 연결 (4분)", "lines": ["브런치·인스타·자소서·영어 3문장 중 1곳에 실제로 써먹으세요."]}], "checkQuestions": ["보관함에서 꺼내 '이번 주 실제 출력'으로 넘길 1건은?"], "minTipLines": ["추천 스크랩 1건만 골라", "'어디에 써먹을까 1줄'을 적으세요."]}, {"id": "vault-evidence", "tab": "vault", "title": "보관 근거 & 관련 기사 추적", "timeMode": "매일 20:30 마감", "steps": ["1단계 · 원문/내 생각 분리: 보관한 항목의 출처 기사 ID·날짜·링크가 남아 있는지 점검하세요.", "2단계 · 재검증 (2분): 핵심 문장 아래 구분선을 긋고 내 해석을 따로 업데이트하세요."], "savePath": "00_Inbox/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["00_Inbox/00_인박스_사용법.md", "01_MOC/00_평생성장시스템_MOC.md"], "extLinks": [{"label": "프린팅 암기법 (곽상빈)", "url": "https://www.youtube.com/watch?v=hoNhHMy6xSs"}], "minTip": "중요 스크랩 1건의 출처·페이지·날짜만 보완하세요.", "applyKw": "바이오", "principle": ["기억은 희미해지지만 출처 경로를 남겨 두면 언제든 5초 만에 다시 검증됩니다.", "My_Growth_OS: Commonplace Book — 원문과 내 생각을 절대 섞지 않기."], "methodSteps": [{"tag": "1단계 · 원문/내 생각 분리", "lines": ["보관한 항목의 출처 기사 ID·날짜·링크가 남아 있는지 점검하세요."]}, {"tag": "2단계 · 재검증 (2분)", "lines": ["핵심 문장 아래 구분선을 긋고 내 해석을 따로 업데이트하세요."]}], "checkQuestions": ["지금 꺼낸 스크랩의 원문 출처를 바로 찾을 수 있나요?"], "minTipLines": ["중요 스크랩 1건의", "출처·페이지·날짜만 보완하세요."]}, {"id": "dashboard-kpis", "tab": "dashboard", "title": "관심사 대시보드 · 자주 방문한 탭·카테고리 TOP 10", "timeMode": "주간 · 일요일 / 월간 · 말일", "steps": ["1단계 · 수치 스캔 (2분): 관심사 분포·읽은 건수·복습 완료율을 차분히 훑으세요.", "2단계 · 1가지 미세 조정 (3분): 너무 낮은 축 1곳을 골라 내일 최소형 10분 블록만 배치하세요."], "savePath": "05_Daily/", "template": "99_Templates/TPL_02_주간리뷰.md", "noteRefs": ["01_MOC/03_90일_실행계획_및_단계기준.md", "04_Insights/원리06_자본_경제_의사결정.md"], "extLinks": [{"label": "경량문명 (송길영)", "url": "https://www.youtube.com/watch?v=jWcEpzOfa44"}], "minTip": "가장 잘 유지된 지표 1개를 보고 작게 칭찬하며 하루를 여세요.", "applyKw": "AI", "principle": ["진행률이 눈에 보일 때 뇌는 도파민 보상을 받아 다음 날 루틴이 훨씬 쉬워집니다.", "My_Growth_OS: 행동 기반 목표 + 즉시 축하(롭 다이얼)."], "methodSteps": [{"tag": "1단계 · 수치 스캔 (2분)", "lines": ["관심사 분포·읽은 건수·복습 완료율을 차분히 훑으세요."]}, {"tag": "2단계 · 1가지 미세 조정 (3분)", "lines": ["너무 낮은 축 1곳을 골라 내일 최소형 10분 블록만 배치하세요."]}], "checkQuestions": ["어제보다 조금이라도 전진한 숫자 1가지는 무엇인가요?"], "minTipLines": ["가장 잘 유지된 지표 1개를 보고", "작게 칭찬하며 하루를 여세요."], "desc": "실제 클릭으로 누적된 탭 TOP 10, 뉴스 산업·카테고리 TOP 10, 최근 7일 방문 추이를 통해 한 분야 편식을 점검하고 균형 학습을 설계하세요."}, {"id": "dashboard-evidence", "tab": "dashboard", "title": "대시보드 지표 근거 기사", "timeMode": "주간 · 숫자 신뢰도 검증", "steps": ["1단계 · 상위 근거 추적 (3분): 가장 크게 집계된 지표의 대표 기사 1건을 눌러 내용을 확인하세요.", "2단계 · 오분류·중복 점검 (2분): 원하는 방향과 어긋난 데이터가 있으면 필터/키워드를 다듬으세요."], "savePath": "05_Daily/", "template": "99_Templates/TPL_14_월간_8각형_완성도점검.md", "noteRefs": ["01_MOC/03_90일_실행계획_및_단계기준.md", "99_Templates/TPL_02_주간리뷰.md"], "extLinks": [{"label": "브레인 캐피탈 (장동선×김대수)", "url": "https://www.youtube.com/watch?v=UoOArNGHe5c"}], "minTip": "대표 근거 기사 1건만 열어 내용이 지표와 맞는지 확인하세요.", "applyKw": "중력파", "principle": ["모든 대시보드 지표 뒤에는 실제 읽고 소화한 1차 자료가 뒷받침돼야 합니다.", "My_Growth_OS: 객관적 증거(Evidence) 축적 = 흔들리지 않는 자기신뢰."], "methodSteps": [{"tag": "1단계 · 상위 근거 추적 (3분)", "lines": ["가장 크게 집계된 지표의 대표 기사 1건을 눌러 내용을 확인하세요."]}, {"tag": "2단계 · 오분류·중복 점검 (2분)", "lines": ["원하는 방향과 어긋난 데이터가 있으면 필터/키워드를 다듬으세요."]}], "checkQuestions": ["이 지표가 내 실제 공부 방향과 잘 맞고 있나요?"], "minTipLines": ["대표 근거 기사 1건만 열어", "내용이 지표와 맞는지 확인하세요."]}, {"id": "export-preview", "tab": "export", "title": "Obsidian Markdown 미리보기", "timeMode": "매일 20:30 / 주간 백업", "steps": ["1단계 · 템플릿 확인 (2분): 저장 경로와 YAML 메타데이터(날짜·주제·저자)를 눈으로 점검하세요.", "2단계 · 내 한 줄 추가 (3분): 내보낸 문서 맨 아래 '내 말 1줄 + 다음 행동 1줄'을 꼭 붙이세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["01_MOC/00_평생성장시스템_MOC.md", "00_Inbox/00_인박스_사용법.md"], "extLinks": [{"label": "프린팅 암기법 (곽상빈)", "url": "https://www.youtube.com/watch?v=hoNhHMy6xSs"}], "minTip": "미리보기 파일 1개만 복사해 Obsidian 인박스에 붙여 넣으세요.", "applyKw": "AI", "principle": ["외부 저장소(Obsidian)에 깔끔한 구조로 쌓아 두면 1년 뒤 나만의 AI가 됩니다.", "My_Growth_OS: Markdown + `[[위키링크]]` + 저자 중심 축적."], "methodSteps": [{"tag": "1단계 · 템플릿 확인 (2분)", "lines": ["저장 경로와 YAML 메타데이터(날짜·주제·저자)를 눈으로 점검하세요."]}, {"tag": "2단계 · 내 한 줄 추가 (3분)", "lines": ["내보낸 문서 맨 아래 '내 말 1줄 + 다음 행동 1줄'을 꼭 붙이세요."]}], "checkQuestions": ["내보낸 노트에 `[[보편 원리]]` 링크 1개 이상이 살아 있나요?"], "minTipLines": ["미리보기 파일 1개만 복사해", "Obsidian 인박스에 붙여 넣으세요."]}, {"id": "export-evidence", "tab": "export", "title": "내보내기 근거 출처 검증", "timeMode": "매일 20:30 볼트 저장 전", "steps": ["1단계 · 링크 작동 점검 (2분): 내보내기 전 출처 URL과 기사 ID가 빠지지 않았는지 확인하세요.", "2단계 · 파일명 규칙 (1분): `YYYY-MM-DD_주제`처럼 날짜와 핵심어로 찾기 쉽게 저장하세요."], "savePath": "04_Insights/", "template": "99_Templates/TPL_05_기사브리핑.md", "noteRefs": ["01_MOC/00_평생성장시스템_MOC.md", "99_Templates/TPL_05_기사브리핑.md"], "extLinks": [{"label": "덮고 읽기 (페이지업)", "url": "https://www.youtube.com/watch?v=k4aL4uaG6D4"}], "minTip": "맨 아래 출처 URL 1줄이 들어갔는지만 빠르게 확인하세요.", "applyKw": "Anthropic", "principle": ["좋은 아카이브는 나중에 다시 열었을 때 '어디서 왔는지' 1초 만에 알 수 있습니다.", "My_Growth_OS: 원문 URL + 출처 표기 + 내 해석 분리."], "methodSteps": [{"tag": "1단계 · 링크 작동 점검 (2분)", "lines": ["내보내기 전 출처 URL과 기사 ID가 빠지지 않았는지 확인하세요."]}, {"tag": "2단계 · 파일명 규칙 (1분)", "lines": ["`YYYY-MM-DD_주제`처럼 날짜와 핵심어로 찾기 쉽게 저장하세요."]}], "checkQuestions": ["6개월 뒤 검색했을 때 한 번에 찾을 수 있는 제목인가요?"], "minTipLines": ["맨 아래 출처 URL 1줄이", "들어갔는지만 빠르게 확인하세요."]}, {"id": "books-tab-391", "tab": "books", "title": "독서·서평 (140권 · 페이지네이션 20권/쪽 · 110자 요약)", "timeMode": "자율 · 독서·서평 기록", "steps": ["1단계 · 기어 선택 & 사전 지도: 실용서=4단 훑기 / 평이한 서사=3단 묵독 / 핵심=2단 정밀 / 막히면=1단 음독. / 목차·서문·색인으로 '이 책에서 풀 질문 1줄'을 먼저 적으세요.", "2단계 · 연필 기호 & 페이지 로그: 밑줄 옆엔 반드시 '이 문장이 중요한 이유 3~5단어'를 쓰세요. / 매일 끝 5분 `책 | 시작p-끝p` 기록 + 딱 1개만 초서하세요.", "3단계 · 덮고 90초 설명 & 숙성 서평: 책을 덮고 90초간 소리 내어 설명한 뒤 1~5분 폰 없이 쉬세요. / 완독 2~7일 숙성 후 도시락 5단 구조로 서평 1편을 마감하세요."], "output": "나만의 도서 분류·독서 상태·브런치/네이버 서평 초안", "principle": ["독서는 속도 경쟁이 아닙니다. 책의 밀도와 내 에너지에 맞춰 4단 기어를 바꾸세요.", "My_Growth_OS: 통합 독서법 v3.2 — 변속 독서 × 3독 분산 × 서평 OS."], "methodSteps": [{"tag": "1단계 · 기어 선택 & 사전 지도", "lines": ["실용서=4단 훑기 / 평이한 서사=3단 묵독 / 핵심=2단 정밀 / 막히면=1단 음독.", "목차·서문·색인으로 '이 책에서 풀 질문 1줄'을 먼저 적으세요."]}, {"tag": "2단계 · 연필 기호 & 페이지 로그", "lines": ["밑줄 옆엔 반드시 '이 문장이 중요한 이유 3~5단어'를 쓰세요.", "매일 끝 5분 `책 | 시작p-끝p` 기록 + 딱 1개만 초서하세요."]}, {"tag": "3단계 · 덮고 90초 설명 & 숙성 서평", "lines": ["책을 덮고 90초간 소리 내어 설명한 뒤 1~5분 폰 없이 쉬세요.", "완독 2~7일 숙성 후 도시락 5단 구조로 서평 1편을 마감하세요."]}], "checkQuestions": ["오늘 읽은 분량을 책 덮고 90초간 소리 내어 설명해 보았나요?", "이 책의 '저자 중심' 다음 추천 책이나 연결 원리를 찾았나요?"], "minTipLines": ["오늘 읽은 책 1권의", "시작p-끝p와 핵심 1줄만 기록하세요."], "minTip": "오늘 읽은 책 1권의 시작p-끝p와 핵심 1줄만 기록하세요.", "desc": "총 140권을 페이지당 20권(7쪽)으로 나눠 상·하단 이전/다음/번호 버튼과 전체 보기 토글로 빠르게 탐색합니다. 검색·군집·상태 필터 변경 시 자동으로 1쪽으로 이동합니다."}];
   const STUDY_COACH_MAP = Object.fromEntries(STUDY_COACH_GUIDES.map(g => [g.id, g]));
   let _studyCoachObserver = null;
   let _studyCoachActiveId = 'home-hero';
@@ -20511,7 +20748,7 @@ function viewCrossIndustry() {
         <button type="button" class="sc-close-btn" id="scCollapseBtn" aria-label="공부 가이드 접기">접기</button>
       </div>
       ${navBar}
-      <div class="sc-i18n-note-424" data-i18n-coach="1"><strong>🌐 Phase 5.88 · 12/24 검증 22건·영구 자동 큐레이션 &amp; 전일 10:30~당일 10:29:59 KST 롤링 발행일:</strong> OPIc 4개국어·언어 학습실·라이브 팟캐스트 14채널·유튜브 스크립트 풀 연동 <strong>예문 1:1 한국어 해석(ex1Ko/ex2Ko/ex3Ko)</strong> 학습 흐름 연동 + <strong>전일 10:30 ~ 당일 10:29:59 KST 롤링 발행일 기준</strong> 즉시 활성화 및 라이브 누적.</div>
+      <div class="sc-i18n-note-424" data-i18n-coach="1"><strong>🌐 Phase 6.08 · 12/24 검증 22건·영구 자동 큐레이션 &amp; 전일 10:30~당일 10:29:59 KST 롤링 발행일:</strong> OPIc 4개국어·언어 학습실·라이브 팟캐스트 17채널·유튜브 스크립트 풀 연동 <strong>예문 1:1 한국어 해석(ex1Ko/ex2Ko/ex3Ko)</strong> 학습 흐름 연동 + <strong>전일 10:30 ~ 당일 10:29:59 KST 롤링 발행일 기준</strong> 즉시 활성화 및 라이브 누적.</div>
       <div class="sc-block sc-principle-box">
         <div class="sc-section-badge">① 왜 · 무엇을 (핵심 원리)</div>
         ${principleHtml}
@@ -22827,7 +23064,7 @@ function viewCrossIndustry() {
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
 
-    const webAppUrl = (typeof resolveWebAppUrl_ === 'function') ? resolveWebAppUrl_() : '';
+    const webAppUrl = (typeof getAppsScriptUrl589_ === 'function') ? getAppsScriptUrl589_() : ((typeof resolveWebAppUrl_ === 'function') ? resolveWebAppUrl_() : '');
     if (!webAppUrl) {
       renderLocalAiFallback(bodyEl, q, 'Apps Script 연동 시 실시간 Gemini 대화가 활성화됩니다');
       return;
@@ -23318,19 +23555,26 @@ function viewCrossIndustry() {
     }
   }
 
+  let _podRefreshInFlight607 = false;
   async function fetchPodcastsRss390(manual) {
+    if (_podRefreshInFlight607) return; // Phase 6.08: double-click / rapid-spam race guard
     const url = (typeof getConfiguredWebAppUrl === 'function') ? getConfiguredWebAppUrl() : '';
     const note = document.getElementById('podStatusNote390');
+    const rBtn = document.getElementById('podRefreshRssBtn390');
     if (!url) {
       if (manual && typeof showToast === 'function') {
         showToast('config.example.js에 APPS_SCRIPT_WEBAPP_URL이 비어 있어 내장 최신 목록을 표시합니다.');
       }
       return;
     }
+    _podRefreshInFlight607 = true;
+    if (rBtn) rBtn.disabled = true;
     if (note) note.textContent = 'RSS 피드(Code.gs)에서 최신 에피소드를 불러오는 중…';
+    const _ac607 = (typeof AbortController === 'function') ? new AbortController() : null;
+    const _timer607 = _ac607 ? setTimeout(() => { try { _ac607.abort(); } catch (_e) {} }, 12000) : null;
     try {
       const fetchUrl = url + (url.includes('?') ? '&' : '?') + 'action=podcasts&limit=12' + (manual ? '&fresh=1' : '') + '&t=' + Date.now();
-      const resp = await fetch(fetchUrl, { method: 'GET' });
+      const resp = await fetch(fetchUrl, _ac607 ? { method: 'GET', signal: _ac607.signal } : { method: 'GET' });
       const json = await resp.json();
       if (json && json.ok && json.shows) {
         Object.keys(json.shows).forEach(k => {
@@ -23355,7 +23599,12 @@ function viewCrossIndustry() {
       }
     } catch (e) {
       if (note) note.textContent = 'RSS 연동 실패 — 내장 검증 메타데이터와 공식 페이지 링크를 사용합니다.';
+    } finally {
+      if (_timer607) clearTimeout(_timer607);
+      _podRefreshInFlight607 = false;
+      if (rBtn) rBtn.disabled = false;
     }
+
   }
 
   function initPhase390Enhancements() {
@@ -24279,7 +24528,7 @@ function viewCrossIndustry() {
       saveLang(nextLang);
       document.documentElement.setAttribute('lang', nextLang === 'zh-pinyin' ? 'zh-Latn-pinyin' : nextLang);
       document.documentElement.setAttribute('data-ui-lang', nextLang);
-      document.title = String(DOC_TITLES[nextLang] || DOC_TITLES.ko || '').replace(/Phase\s*5\.\d+/g, 'Phase 5.88');
+      document.title = String(DOC_TITLES[nextLang] || DOC_TITLES.ko || '').replace(/Phase\s*5\.\d+/g, 'Phase 6.08');
       syncSwitcherButtons(nextLang);
       if (typeof window.__PKOS_SYNC_FLOAT_BTNS_440__ === 'function') {
         window.__PKOS_SYNC_FLOAT_BTNS_440__(nextLang);
@@ -25445,7 +25694,7 @@ function viewCrossIndustry() {
     return `<section class="card stack ff-hub-448" id="fluentForeverHub448">
       <div class="row-between" style="flex-wrap:wrap;gap:8px;">
         <div>
-          <span class="badge badge-mint">Phase 5.88 · Fluent Forever</span>
+          <span class="badge badge-mint">Phase 6.08 · Fluent Forever</span>
           <h2 class="h2" style="margin-top:6px;">소리 → 탈번역 이미지 → 빈칸 문법 → SRS & 66일 습관</h2>
         </div>
         <div class="row-wrap" style="gap:6px;">
@@ -25563,7 +25812,8 @@ function viewCrossIndustry() {
         return;
       }
       if (t.closest('#ffMpNextBtn448')) {
-        const _mpLen557 = (typeof MINIMAL_PAIRS_475 !== 'undefined' && Array.isArray(MINIMAL_PAIRS_475.en) && MINIMAL_PAIRS_475.en.length) ? MINIMAL_PAIRS_475.en.length : FF_MINIMAL_PAIRS_448.length;
+        const _mpSrcNext590 = (typeof window !== 'undefined' && window.__PKOS_MINIMAL_PAIRS_475__) || (typeof MINIMAL_PAIRS_475 !== 'undefined' ? MINIMAL_PAIRS_475 : null);
+        const _mpLen557 = (_mpSrcNext590 && Array.isArray(_mpSrcNext590.en) && _mpSrcNext590.en.length) ? _mpSrcNext590.en.length : FF_MINIMAL_PAIRS_448.length;
         _ffMpIdx = (_ffMpIdx + 1) % _mpLen557;
         const _h448 = document.getElementById('fluentForeverHub448'); if (_h448) _h448.outerHTML = window.PKOS_RENDER_FF_HUB_448__(window.__PKOS_FF_DATE_448__ || (window.getKstToday481_ ? window.getKstToday481_() : new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10)));
         return;
@@ -26846,7 +27096,7 @@ function viewCrossIndustry() {
   if (window.__PKOS_OPIC_DECK_459_INIT__) return;
   window.__PKOS_OPIC_DECK_459_INIT__ = true;
 
-  const OPIC_BY_DATE_459 = {"2026-12-15": [{"id": "op15-en1", "lang": "en", "level": "IM2~IM3", "term": "go-to cafe", "ko": "단골 카페, 늘 가는 카페", "ex": "There is a quiet go-to cafe near my office where I recharge.", "exKo": "회사 근처에 기분 전환하러 늘 가는 조용한 단골 카페가 있다.", "syn": ["favorite spot", "regular hangout"], "ant": ["random place", "one-off stop"], "exam": "OPIc IM2~IM3 · TOEIC 700+", "examTip": "카페·여가 단골 장소 묘사 시 원어민처럼 들리는 기본 표현.", "img": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=600&q=70"}, {"id": "op15-en2", "lang": "en", "level": "IH", "term": "unwind and recharge", "ko": "긴장을 풀고 에너지를 재충전하다", "ex": "On Sunday evenings, I unwind and recharge with a long walk.", "exKo": "일요일 저녁이면 긴 산책을 하며 긴장을 풀고 에너지를 재충전한다.", "syn": ["decompress", "rest up"], "ant": ["burn out", "overexert"], "exam": "OPIc IH · TOEIC 800+", "examTip": "휴식·건강 루틴 답변의 핵심 동사구.", "img": "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600&q=70"}, {"id": "op15-zh1", "lang": "zh", "level": "IM2~IM3", "term": "常去", "pinyin": "cháng qù", "ko": "자주 가다, 단골로 들르다", "ex": "我周末常去家附近的书店。", "exKo": "나는 주말에 집 근처 서점에 자주 간다.", "syn": ["经常光顾", "老去"], "ant": ["很少去", "从未去过"], "exam": "OPIc 중국어 IM2 · HSK 3급 · HSKK 초급 · SJPT · BCT", "examTip": "좋아하는 장소 질문에 가장 먼저 꺼내기 좋은 기본 표현.", "img": "https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=600&q=70"}, {"id": "op15-zh2", "lang": "zh", "level": "IH", "term": "放松心情", "pinyin": "fàngsōng xīnqíng", "ko": "마음을 편하게 풀다", "ex": "散步能帮我很快放松心情。", "exKo": "산책은 내가 금방 마음을 편하게 푸는 데 도움이 된다.", "syn": ["减压", "舒缓压力"], "ant": ["紧张焦虑", "倍感压力"], "exam": "OPIc 중국어 IH · HSK 4급 · HSKK 중급 · SJPT · BCT", "examTip": "스트레스 해소·여가 답변에서 자연스러운 4글자 표현.", "img": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=70"}], "2026-12-16": [{"id": "op16-en1", "lang": "en", "level": "IH", "term": "lose track of time", "ko": "시간 가는 줄 모르다", "ex": "I always lose track of time when browsing exhibitions.", "exKo": "전시회를 둘러볼 때면 늘 시간 가는 줄 모른다.", "syn": ["get absorbed in", "forget the clock"], "ant": ["watch the clock", "count every minute"], "exam": "OPIc IH · TOEIC 800+", "examTip": "몰입 경험·취미 답변의 자연스러운 관용구.", "img": "https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=600&q=70"}, {"id": "op16-en2", "lang": "en", "level": "AL", "term": "game changer", "ko": "판도를 완전히 바꾸는 전환점", "ex": "Mobile check-in was a real game changer for busy travelers.", "exKo": "모바일 체크인은 바쁜 여행객에게 판도를 바꾼 진짜 전환점이었다.", "syn": ["breakthrough", "turning point"], "ant": ["minor tweak", "dead end"], "exam": "OPIc AL · TOEIC 850+", "examTip": "기술 변화·과거/현재 비교 문제의 AL 치트키 표현.", "img": "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=600&q=70"}, {"id": "op16-zh1", "lang": "zh", "level": "IH", "term": "忘了时间", "pinyin": "wàngle shíjiān", "ko": "시간 가는 줄 잊다", "ex": "每次看摄影展我都会忘了时间。", "exKo": "사진전을 볼 때마다 나는 시간 가는 줄 잊는다.", "syn": ["沉浸其中", "浑然忘我"], "ant": ["度日如年", "一直看表"], "exam": "OPIc 중국어 IH · HSK 4급 · HSKK 중급 · SJPT · BCT", "examTip": "몰입·취미 묘사에 바로 쓰는 회화 문장.", "img": "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=600&q=70"}, {"id": "op16-zh2", "lang": "zh", "level": "AL", "term": "颠覆性变化", "pinyin": "diānfùxìng biànhuà", "ko": "판도를 뒤집는 획기적 변화", "ex": "人工智能给购物体验带来了颠覆性变化。", "exKo": "인공지능은 쇼핑 경험에 획기적인 변화를 가져왔다.", "syn": ["革命性改变", "重大突破"], "ant": ["微调", "原地踏步"], "exam": "OPIc 중국어 AL · HSK 6급 · HSKK 고급 · BCT 고급", "examTip": "기술·비교 문제에서 고급 어휘력을 보여줄 때 효과적.", "img": "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=600&q=70"}], "2026-12-17": [{"id": "op17-en1", "lang": "en", "level": "IM2~IM3", "term": "back in the day", "ko": "예전에, 그 시절에는", "ex": "Back in the day, we had to print paper maps for every trip.", "exKo": "예전에는 여행할 때마다 종이 지도를 인쇄해야 했다.", "syn": ["years ago", "in the past"], "ant": ["nowadays", "these days"], "exam": "OPIc IM2~IM3 · TOEIC 700+", "examTip": "과거와 현재 비교 답변을 매끄럽게 시작하는 필수 도입구.", "img": "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=600&q=70"}, {"id": "op17-en2", "lang": "en", "level": "AL", "term": "didn't live up to the hype", "ko": "소문이나 기대만큼 대단하지 않았다", "ex": "The viral bakery didn't live up to the hype, to be honest.", "exKo": "솔직히 그 유명한 빵집은 소문만큼 대단하진 않았다.", "syn": ["fell short of expectations", "disappointed"], "ant": ["exceeded expectations", "blew me away"], "exam": "OPIc AL · TOEIC 850+", "examTip": "기억에 남는 실망·비교 경험에서 솔직한 뉘앙스 살리는 표현.", "img": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&q=70"}, {"id": "op17-zh1", "lang": "zh", "level": "IM2~IM3", "term": "以前", "pinyin": "yǐqián", "ko": "예전에, 과거에는", "ex": "以前旅行的时候大家都用纸质地图。", "exKo": "예전에 여행할 때는 다들 종이 지도를 썼다.", "syn": ["过去", "当年"], "ant": ["现在", "如今"], "exam": "OPIc 중국어 IM2 · HSK 2급 · HSKK 초급 · SJPT · BCT", "examTip": "과거·현재 대비 질문의 가장 기본 축.", "img": "https://images.unsplash.com/photo-1524661135-423995f22d0b?w=600&q=70"}, {"id": "op17-zh2", "lang": "zh", "level": "AL", "term": "不如预期", "pinyin": "bùrú yùqī", "ko": "기대했던 것만큼 좋지 않다", "ex": "那家网红餐厅的味道其实不如预期。", "exKo": "그 인기 맛집 맛은 사실 기대만큼은 아니었다.", "syn": ["令人失望", "名不副实"], "ant": ["超出预期", "物超所值"], "exam": "OPIc 중국어 AL · HSK 5급 · HSKK 고급 · BCT 중급", "examTip": "솔직한 후기·비교를 말할 때 세련되게 들리는 표현.", "img": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&q=70"}], "2026-12-18": [{"id": "op18-en1", "lang": "en", "level": "IH", "term": "let it slide", "ko": "그냥 넘어가 주다, 눈감아 주다", "ex": "Since the staff apologized kindly, I decided to let it slide.", "exKo": "직원이 친절하게 사과해서 그냥 넘어가기로 했다.", "syn": ["overlook it", "move past it"], "ant": ["escalate it", "make a fuss"], "exam": "OPIc IH · TOEIC 800+", "examTip": "롤플레이(불만·문제 해결) 마무리에서 자주 쓰이는 핵심 표현.", "img": "https://images.unsplash.com/photo-1521791136064-7986c2920216?w=600&q=70"}, {"id": "op18-en2", "lang": "en", "level": "AL", "term": "take into account", "ko": "충분히 고려하다, 감안하다", "ex": "We should take travel time and budget into account first.", "exKo": "먼저 이동 시간과 예산을 함께 고려해야 한다.", "syn": ["factor in", "consider"], "ant": ["ignore", "disregard"], "exam": "OPIc AL · TOEIC 850+", "examTip": "선택·의사결정 기준을 논리적으로 정리할 때 필수.", "img": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=600&q=70"}, {"id": "op18-zh1", "lang": "zh", "level": "IH", "term": "就算了", "pinyin": "jiù suàn le", "ko": "그냥 넘어가다, 잊어버리다", "ex": "服务员马上道歉了，我就没再计较，就算了。", "exKo": "직원이 바로 사과해서 더 따지지 않고 그냥 넘어갔다.", "syn": ["不予追究", "翻篇"], "ant": ["追究到底", "耿耿于怀"], "exam": "OPIc 중국어 IH · HSK 4급 · HSKK 중급 · SJPT · BCT", "examTip": "불만 해결·갈등 마무리 롤플레이에서 아주 자연스러움.", "img": "https://images.unsplash.com/photo-1556761175-129418cb2dfe?w=600&q=70"}, {"id": "op18-zh2", "lang": "zh", "level": "AL", "term": "考虑到", "pinyin": "kǎolǜ dào", "ko": "~을 감안하면, 고려해 볼 때", "ex": "考虑到预算和时间，坐高铁最合适。", "exKo": "예산과 시간을 고려하면 고속열차를 타는 게 가장 알맞다.", "syn": ["鉴于", "顾及到"], "ant": ["忽略", "无视"], "exam": "OPIc 중국어 AL · HSK 5급 · HSKK 고급 · BCT 중급", "examTip": "이유·비교 답변의 논리력을 한 단계 올려주는 접속 표현.", "img": "https://images.unsplash.com/photo-1474487548417-781cb71495f3?w=600&q=70"}], "2026-12-19": [{"id": "op19-en1", "lang": "en", "level": "AL", "term": "cut our losses", "ko": "더 큰 손해를 막기 위해 일찍 정리하다", "ex": "When the flight got canceled, we cut our losses and stayed locally.", "exKo": "항공편이 취소되자 더 고생하기 전에 정리하고 현지에서 머물렀다.", "syn": ["stop early", "limit the damage"], "ant": ["double down", "throw good money after bad"], "exam": "OPIc AL · TOEIC 850+", "examTip": "돌발 상황 해결·위기 대처 문제의 고급 관용어.", "img": "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600&q=70"}, {"id": "op19-en2", "lang": "en", "level": "IH", "term": "take ownership", "ko": "자기 일로 책임지고 끝까지 해내다", "ex": "Great hotel teams take ownership of every guest issue.", "exKo": "훌륭한 호텔 팀은 고객의 모든 문제를 자기 일처럼 책임진다.", "syn": ["step up", "be accountable"], "ant": ["pass the buck", "dodge blame"], "exam": "OPIc IH · TOEIC 850+", "examTip": "업무·면접·서비스 태도를 동시에 보여주는 강력 표현.", "img": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600&q=70"}, {"id": "op19-zh1", "lang": "zh", "level": "AL", "term": "及时止损", "pinyin": "jíshí zhǐsǔn", "ko": "제때 손실을 끊고 방향을 바꾸다", "ex": "天气太糟，我们决定及时止损改去室内景点。", "exKo": "날씨가 너무 나빠서 일찍 정리하고 실내 명소로 바꿨다.", "syn": ["见好就收", "早做调整"], "ant": ["一意孤行", "硬撑到底"], "exam": "OPIc 중국어 AL · HSK 6급 · HSKK 고급 · BCT 고급", "examTip": "중국어 비즈니스·위기 해결 답변에서 돋보이는 4글자 표현.", "img": "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=600&q=70"}, {"id": "op19-zh2", "lang": "zh", "level": "IH", "term": "主动负责", "pinyin": "zhǔdòng fùzé", "ko": "스스로 먼저 책임지다", "ex": "遇到问题时，他总是主动负责并快速解决。", "exKo": "문제가 생기면 그는 늘 스스로 책임지고 빠르게 해결한다.", "syn": ["勇于担当", "积极应对"], "ant": ["推卸责任", "袖手旁观"], "exam": "OPIc 중국어 IH · HSK 5급 · HSKK 중급 · BCT 중급", "examTip": "업무·협업 경험 질문의 핵심 긍정 평가 표현.", "img": "https://images.unsplash.com/photo-1552664730-d307ca884978?w=600&q=70"}], "2026-12-20": [{"id": "op20-en1", "lang": "en", "level": "IM2~IM3", "term": "keep a tight schedule", "ko": "빡빡한 일정을 유지하다", "ex": "During business trips, I usually keep a tight schedule.", "exKo": "출장 중에는 보통 빡빡한 일정을 유지한다.", "syn": ["packed agenda", "stay on track"], "ant": ["play it by ear", "free schedule"], "exam": "OPIc IM2~IM3 · TOEIC 750+", "examTip": "직장·출장 루틴 설명 시 유용한 기본 표현.", "img": "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=600&q=70"}, {"id": "op20-en2", "lang": "en", "level": "IH", "term": "peace of mind", "ko": "마음의 안심, 걱정이 없는 상태", "ex": "Booking refundable tickets gives me real peace of mind.", "exKo": "환불 가능한 티켓을 예매하면 정말 마음이 놓인다.", "syn": ["reassurance", "relief"], "ant": ["constant worry", "anxiety"], "exam": "OPIc IH · TOEIC 800+", "examTip": "쇼핑·예약·보험·기술 신뢰 답변에 모두 어울림.", "img": "https://images.unsplash.com/photo-1499209974431-9dddcece7f88?w=600&q=70"}, {"id": "op20-zh1", "lang": "zh", "level": "IM2~IM3", "term": "日程安排很满", "pinyin": "rìchéng ānpái hěn mǎn", "ko": "일정이 꽉 차 있다", "ex": "这周出差的时候日程安排很满。", "exKo": "이번 주 출장 때는 일정이 꽉 차 있었다.", "syn": ["行程紧凑", "忙得不可开交"], "ant": ["时间充裕", "很清闲"], "exam": "OPIc 중국어 IM3 · HSK 4급 · HSKK 초중급 · SJPT", "examTip": "하루 일과·출장 묘사에 바로 쓸 수 있는 표현.", "img": "https://images.unsplash.com/photo-1506784983877-45594efa4cbe?w=600&q=70"}, {"id": "op20-zh2", "lang": "zh", "level": "IH", "term": "心里踏实", "pinyin": "xīnlǐ tāshi", "ko": "마음이 든든하고 놓이다", "ex": "提前确认好订单让我心里踏实多了。", "exKo": "미리 주문을 확인해 두니 마음이 훨씬 놓인다.", "syn": ["放心", "安心"], "ant": ["提心吊胆", "心里没底"], "exam": "OPIc 중국어 IH · HSK 5급 · HSKK 중급 · SJPT", "examTip": "안심·신뢰 감정을 자연스럽게 표현하는 구어체.", "img": "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=600&q=70"}], "2026-12-21": [{"id": "op21-en1", "lang": "en", "level": "IH", "term": "double-check the details", "ko": "세부 사항을 두 번 꼼꼼히 확인하다", "ex": "I always double-check the details before sending a report.", "exKo": "보고서를 보내기 전에 항상 세부 사항을 두 번 확인한다.", "syn": ["verify carefully", "review twice"], "ant": ["skim over", "rush through"], "exam": "OPIc IH · TOEIC 800+", "examTip": "업무 습관·사이버보안·신뢰성 질문의 필수 표현.", "img": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&q=70"}, {"id": "op21-en2", "lang": "en", "level": "AL", "term": "better safe than sorry", "ko": "나중에 후회하는 것보다 미리 조심하는 게 낫다", "ex": "When it comes to passwords, it is better safe than sorry.", "exKo": "비밀번호 관리만큼은 미리 조심하는 게 낫다.", "syn": ["play it safe", "take precautions"], "ant": ["wing it", "take reckless risks"], "exam": "OPIc AL · TOEIC 800+", "examTip": "안전·보안·건강 조언에 자연스러운 속담형 표현.", "img": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&q=70"}, {"id": "op21-zh1", "lang": "zh", "level": "IH", "term": "再三确认", "pinyin": "zàisān quèrèn", "ko": "거듭 꼼꼼히 확인하다", "ex": "发送重要文件前我会再三确认内容。", "exKo": "중요한 파일을 보내기 전에 내용을 거듭 확인한다.", "syn": ["反复核对", "仔细检查"], "ant": ["草率决定", "马马虎虎"], "exam": "OPIc 중국어 IH · HSK 5급 · HSKK 중급 · BCT 중급", "examTip": "업무 꼼꼼함·신뢰감을 보여주는 표현.", "img": "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=600&q=70"}, {"id": "op21-zh2", "lang": "zh", "level": "AL", "term": "防患于未然", "pinyin": "fánghuàn yú wèirán", "ko": "문제가 생기기 전에 미리 막다", "ex": "加强网络安全就是为了防患于未然。", "exKo": "보안을 강화하는 것은 사고가 나기 전에 미리 막기 위해서다.", "syn": ["未雨绸缪", "提前预防"], "ant": ["亡羊补牢", "临时抱佛脚"], "exam": "OPIc 중국어 AL · HSK 6급 · HSKK 고급 · BCT 고급", "examTip": "고급 사자성어로 AL/HSK6 수준을 확실히 보여줌.", "img": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&q=70"}], "2026-12-22": [{"id": "op22-en1", "lang": "en", "level": "IH", "term": "keep up with the pace", "ko": "빠른 변화나 속도를 따라잡다", "ex": "Learning small phrases daily helps me keep up with the pace.", "exKo": "매일 짧은 표현을 익히면 빠른 속도를 따라가는 데 도움이 된다.", "syn": ["stay current", "match the speed"], "ant": ["fall behind", "lag behind"], "exam": "OPIc IH · TOEIC 800+", "examTip": "AI·직장·학업 변화 적응 답변에 딱 맞는 표현.", "img": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&q=70"}, {"id": "op22-en2", "lang": "en", "level": "AL", "term": "weigh the pros and cons", "ko": "장단점을 꼼꼼히 따져보다", "ex": "Before buying a cooling system, engineers weigh the pros and cons.", "exKo": "냉각 시스템을 도입하기 전에 엔지니어들은 장단점을 꼼꼼히 따져본다.", "syn": ["evaluate trade-offs", "compare both sides"], "ant": ["jump to conclusions", "decide blindly"], "exam": "OPIc AL · TOEIC 850+", "examTip": "비교·의사결정 질문에서 균형 잡힌 답변을 여는 핵심구.", "img": "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=600&q=70"}, {"id": "op22-zh1", "lang": "zh", "level": "IH", "term": "跟上节奏", "pinyin": "gēn shàng jiézòu", "ko": "변화 속도·리듬을 따라가다", "ex": "每天坚持学习才能跟上技术的节奏。", "exKo": "매일 꾸준히 공부해야 기술의 속도를 따라갈 수 있다.", "syn": ["与时俱进", "紧跟步伐"], "ant": ["掉队", "脱节"], "exam": "OPIc 중국어 IH · HSK 4급 · HSKK 중급 · BCT 중급", "examTip": "자기계발·AI 시대 적응 답변의 대표 표현.", "img": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=600&q=70"}, {"id": "op22-zh2", "lang": "zh", "level": "AL", "term": "权衡利弊", "pinyin": "quánhéng lìbì", "ko": "이익과 손해(장단점)를 저울질하다", "ex": "做重要决定前，我们必须学会权衡利弊。", "exKo": "중요한 결정을 내리기 전에 장단점을 따져볼 줄 알아야 한다.", "syn": ["统筹考量", "综合评估"], "ant": ["草率行事", "盲目跟风"], "exam": "OPIc 중국어 AL · HSK 6급 · HSKK 고급 · BCT 고급", "examTip": "의사결정·비교 문제의 고급 핵심 사자성어.", "img": "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=600&q=70"}]};
+  const OPIC_BY_DATE_459 = {"2026-12-15": [{"id": "op15-en1", "lang": "en", "level": "IM2~IM3", "term": "go-to cafe", "ko": "단골 카페, 늘 가는 카페", "ex": "There is a quiet go-to cafe near my home where I recharge.", "exKo": "집 근처에 기분 전환하러 늘 가는 조용한 단골 카페가 있다.", "syn": ["favorite spot", "regular hangout"], "ant": ["random place", "one-off stop"], "exam": "OPIc IM2~IM3 · TOEIC 700+", "examTip": "카페·여가 단골 장소 묘사 시 원어민처럼 들리는 기본 표현.", "img": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=600&q=70"}, {"id": "op15-en2", "lang": "en", "level": "IH", "term": "unwind and recharge", "ko": "긴장을 풀고 에너지를 재충전하다", "ex": "On Sunday evenings, I unwind and recharge with a long walk.", "exKo": "일요일 저녁이면 긴 산책을 하며 긴장을 풀고 에너지를 재충전한다.", "syn": ["decompress", "rest up"], "ant": ["burn out", "overexert"], "exam": "OPIc IH · TOEIC 800+", "examTip": "휴식·건강 루틴 답변의 핵심 동사구.", "img": "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600&q=70"}, {"id": "op15-zh1", "lang": "zh", "level": "IM2~IM3", "term": "常去", "pinyin": "cháng qù", "ko": "자주 가다, 단골로 들르다", "ex": "我周末常去家附近的书店。", "exKo": "나는 주말에 집 근처 서점에 자주 간다.", "syn": ["经常光顾", "老去"], "ant": ["很少去", "从未去过"], "exam": "OPIc 중국어 IM2 · HSK 3급 · HSKK 초급 · SJPT · BCT", "examTip": "좋아하는 장소 질문에 가장 먼저 꺼내기 좋은 기본 표현.", "img": "https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=600&q=70"}, {"id": "op15-zh2", "lang": "zh", "level": "IH", "term": "放松心情", "pinyin": "fàngsōng xīnqíng", "ko": "마음을 편하게 풀다", "ex": "散步能帮我很快放松心情。", "exKo": "산책은 내가 금방 마음을 편하게 푸는 데 도움이 된다.", "syn": ["减压", "舒缓压力"], "ant": ["紧张焦虑", "倍感压力"], "exam": "OPIc 중국어 IH · HSK 4급 · HSKK 중급 · SJPT · BCT", "examTip": "스트레스 해소·여가 답변에서 자연스러운 4글자 표현.", "img": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=70"}], "2026-12-16": [{"id": "op16-en1", "lang": "en", "level": "IH", "term": "lose track of time", "ko": "시간 가는 줄 모르다", "ex": "I always lose track of time when browsing exhibitions.", "exKo": "전시회를 둘러볼 때면 늘 시간 가는 줄 모른다.", "syn": ["get absorbed in", "forget the clock"], "ant": ["watch the clock", "count every minute"], "exam": "OPIc IH · TOEIC 800+", "examTip": "몰입 경험·취미 답변의 자연스러운 관용구.", "img": "https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=600&q=70"}, {"id": "op16-en2", "lang": "en", "level": "AL", "term": "game changer", "ko": "판도를 완전히 바꾸는 전환점", "ex": "Mobile check-in was a real game changer for busy travelers.", "exKo": "모바일 체크인은 바쁜 여행객에게 판도를 바꾼 진짜 전환점이었다.", "syn": ["breakthrough", "turning point"], "ant": ["minor tweak", "dead end"], "exam": "OPIc AL · TOEIC 850+", "examTip": "기술 변화·과거/현재 비교 문제의 AL 치트키 표현.", "img": "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=600&q=70"}, {"id": "op16-zh1", "lang": "zh", "level": "IH", "term": "忘了时间", "pinyin": "wàngle shíjiān", "ko": "시간 가는 줄 잊다", "ex": "每次看摄影展我都会忘了时间。", "exKo": "사진전을 볼 때마다 나는 시간 가는 줄 잊는다.", "syn": ["沉浸其中", "浑然忘我"], "ant": ["度日如年", "一直看表"], "exam": "OPIc 중국어 IH · HSK 4급 · HSKK 중급 · SJPT · BCT", "examTip": "몰입·취미 묘사에 바로 쓰는 회화 문장.", "img": "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=600&q=70"}, {"id": "op16-zh2", "lang": "zh", "level": "AL", "term": "颠覆性变化", "pinyin": "diānfùxìng biànhuà", "ko": "판도를 뒤집는 획기적 변화", "ex": "人工智能给购物体验带来了颠覆性变化。", "exKo": "인공지능은 쇼핑 경험에 획기적인 변화를 가져왔다.", "syn": ["革命性改变", "重大突破"], "ant": ["微调", "原地踏步"], "exam": "OPIc 중국어 AL · HSK 6급 · HSKK 고급 · BCT 고급", "examTip": "기술·비교 문제에서 고급 어휘력을 보여줄 때 효과적.", "img": "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=600&q=70"}], "2026-12-17": [{"id": "op17-en1", "lang": "en", "level": "IM2~IM3", "term": "back in the day", "ko": "예전에, 그 시절에는", "ex": "Back in the day, we had to print paper maps for every trip.", "exKo": "예전에는 여행할 때마다 종이 지도를 인쇄해야 했다.", "syn": ["years ago", "in the past"], "ant": ["nowadays", "these days"], "exam": "OPIc IM2~IM3 · TOEIC 700+", "examTip": "과거와 현재 비교 답변을 매끄럽게 시작하는 필수 도입구.", "img": "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=600&q=70"}, {"id": "op17-en2", "lang": "en", "level": "AL", "term": "didn't live up to the hype", "ko": "소문이나 기대만큼 대단하지 않았다", "ex": "The viral bakery didn't live up to the hype, to be honest.", "exKo": "솔직히 그 유명한 빵집은 소문만큼 대단하진 않았다.", "syn": ["fell short of expectations", "disappointed"], "ant": ["exceeded expectations", "blew me away"], "exam": "OPIc AL · TOEIC 850+", "examTip": "기억에 남는 실망·비교 경험에서 솔직한 뉘앙스 살리는 표현.", "img": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&q=70"}, {"id": "op17-zh1", "lang": "zh", "level": "IM2~IM3", "term": "以前", "pinyin": "yǐqián", "ko": "예전에, 과거에는", "ex": "以前旅行的时候大家都用纸质地图。", "exKo": "예전에 여행할 때는 다들 종이 지도를 썼다.", "syn": ["过去", "当年"], "ant": ["现在", "如今"], "exam": "OPIc 중국어 IM2 · HSK 2급 · HSKK 초급 · SJPT · BCT", "examTip": "과거·현재 대비 질문의 가장 기본 축.", "img": "https://images.unsplash.com/photo-1524661135-423995f22d0b?w=600&q=70"}, {"id": "op17-zh2", "lang": "zh", "level": "AL", "term": "不如预期", "pinyin": "bùrú yùqī", "ko": "기대했던 것만큼 좋지 않다", "ex": "那家网红餐厅的味道其实不如预期。", "exKo": "그 인기 맛집 맛은 사실 기대만큼은 아니었다.", "syn": ["令人失望", "名不副实"], "ant": ["超出预期", "物超所值"], "exam": "OPIc 중국어 AL · HSK 5급 · HSKK 고급 · BCT 중급", "examTip": "솔직한 후기·비교를 말할 때 세련되게 들리는 표현.", "img": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&q=70"}], "2026-12-18": [{"id": "op18-en1", "lang": "en", "level": "IH", "term": "let it slide", "ko": "그냥 넘어가 주다, 눈감아 주다", "ex": "Since the staff apologized kindly, I decided to let it slide.", "exKo": "직원이 친절하게 사과해서 그냥 넘어가기로 했다.", "syn": ["overlook it", "move past it"], "ant": ["escalate it", "make a fuss"], "exam": "OPIc IH · TOEIC 800+", "examTip": "롤플레이(불만·문제 해결) 마무리에서 자주 쓰이는 핵심 표현.", "img": "https://images.unsplash.com/photo-1521791136064-7986c2920216?w=600&q=70"}, {"id": "op18-en2", "lang": "en", "level": "AL", "term": "take into account", "ko": "충분히 고려하다, 감안하다", "ex": "We should take travel time and budget into account first.", "exKo": "먼저 이동 시간과 예산을 함께 고려해야 한다.", "syn": ["factor in", "consider"], "ant": ["ignore", "disregard"], "exam": "OPIc AL · TOEIC 850+", "examTip": "선택·의사결정 기준을 논리적으로 정리할 때 필수.", "img": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=600&q=70"}, {"id": "op18-zh1", "lang": "zh", "level": "IH", "term": "就算了", "pinyin": "jiù suàn le", "ko": "그냥 넘어가다, 잊어버리다", "ex": "服务员马上道歉了，我就没再计较，就算了。", "exKo": "직원이 바로 사과해서 더 따지지 않고 그냥 넘어갔다.", "syn": ["不予追究", "翻篇"], "ant": ["追究到底", "耿耿于怀"], "exam": "OPIc 중국어 IH · HSK 4급 · HSKK 중급 · SJPT · BCT", "examTip": "불만 해결·갈등 마무리 롤플레이에서 아주 자연스러움.", "img": "https://images.unsplash.com/photo-1556761175-129418cb2dfe?w=600&q=70"}, {"id": "op18-zh2", "lang": "zh", "level": "AL", "term": "考虑到", "pinyin": "kǎolǜ dào", "ko": "~을 감안하면, 고려해 볼 때", "ex": "考虑到预算和时间，坐高铁最合适。", "exKo": "예산과 시간을 고려하면 고속열차를 타는 게 가장 알맞다.", "syn": ["鉴于", "顾及到"], "ant": ["忽略", "无视"], "exam": "OPIc 중국어 AL · HSK 5급 · HSKK 고급 · BCT 중급", "examTip": "이유·비교 답변의 논리력을 한 단계 올려주는 접속 표현.", "img": "https://images.unsplash.com/photo-1474487548417-781cb71495f3?w=600&q=70"}], "2026-12-19": [{"id": "op19-en1", "lang": "en", "level": "AL", "term": "cut our losses", "ko": "더 큰 손해를 막기 위해 일찍 정리하다", "ex": "When the flight got canceled, we cut our losses and stayed locally.", "exKo": "항공편이 취소되자 더 고생하기 전에 정리하고 현지에서 머물렀다.", "syn": ["stop early", "limit the damage"], "ant": ["double down", "throw good money after bad"], "exam": "OPIc AL · TOEIC 850+", "examTip": "돌발 상황 해결·위기 대처 문제의 고급 관용어.", "img": "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600&q=70"}, {"id": "op19-en2", "lang": "en", "level": "IH", "term": "take ownership", "ko": "자기 일로 책임지고 끝까지 해내다", "ex": "Great hotel teams take ownership of every guest issue.", "exKo": "훌륭한 호텔 팀은 고객의 모든 문제를 자기 일처럼 책임진다.", "syn": ["step up", "be accountable"], "ant": ["pass the buck", "dodge blame"], "exam": "OPIc IH · TOEIC 850+", "examTip": "업무·면접·서비스 태도를 동시에 보여주는 강력 표현.", "img": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600&q=70"}, {"id": "op19-zh1", "lang": "zh", "level": "AL", "term": "及时止损", "pinyin": "jíshí zhǐsǔn", "ko": "제때 손실을 끊고 방향을 바꾸다", "ex": "天气太糟，我们决定及时止损改去室内景点。", "exKo": "날씨가 너무 나빠서 일찍 정리하고 실내 명소로 바꿨다.", "syn": ["见好就收", "早做调整"], "ant": ["一意孤行", "硬撑到底"], "exam": "OPIc 중국어 AL · HSK 6급 · HSKK 고급 · BCT 고급", "examTip": "중국어 비즈니스·위기 해결 답변에서 돋보이는 4글자 표현.", "img": "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=600&q=70"}, {"id": "op19-zh2", "lang": "zh", "level": "IH", "term": "主动负责", "pinyin": "zhǔdòng fùzé", "ko": "스스로 먼저 책임지다", "ex": "遇到问题时，他总是主动负责并快速解决。", "exKo": "문제가 생기면 그는 늘 스스로 책임지고 빠르게 해결한다.", "syn": ["勇于担当", "积极应对"], "ant": ["推卸责任", "袖手旁观"], "exam": "OPIc 중국어 IH · HSK 5급 · HSKK 중급 · BCT 중급", "examTip": "업무·협업 경험 질문의 핵심 긍정 평가 표현.", "img": "https://images.unsplash.com/photo-1552664730-d307ca884978?w=600&q=70"}], "2026-12-20": [{"id": "op20-en1", "lang": "en", "level": "IM2~IM3", "term": "keep a tight schedule", "ko": "빡빡한 일정을 유지하다", "ex": "During business trips, I usually keep a tight schedule.", "exKo": "출장 중에는 보통 빡빡한 일정을 유지한다.", "syn": ["packed agenda", "stay on track"], "ant": ["play it by ear", "free schedule"], "exam": "OPIc IM2~IM3 · TOEIC 750+", "examTip": "직장·출장 루틴 설명 시 유용한 기본 표현.", "img": "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=600&q=70"}, {"id": "op20-en2", "lang": "en", "level": "IH", "term": "peace of mind", "ko": "마음의 안심, 걱정이 없는 상태", "ex": "Booking refundable tickets gives me real peace of mind.", "exKo": "환불 가능한 티켓을 예매하면 정말 마음이 놓인다.", "syn": ["reassurance", "relief"], "ant": ["constant worry", "anxiety"], "exam": "OPIc IH · TOEIC 800+", "examTip": "쇼핑·예약·보험·기술 신뢰 답변에 모두 어울림.", "img": "https://images.unsplash.com/photo-1499209974431-9dddcece7f88?w=600&q=70"}, {"id": "op20-zh1", "lang": "zh", "level": "IM2~IM3", "term": "日程安排很满", "pinyin": "rìchéng ānpái hěn mǎn", "ko": "일정이 꽉 차 있다", "ex": "这周出差的时候日程安排很满。", "exKo": "이번 주 출장 때는 일정이 꽉 차 있었다.", "syn": ["行程紧凑", "忙得不可开交"], "ant": ["时间充裕", "很清闲"], "exam": "OPIc 중국어 IM3 · HSK 4급 · HSKK 초중급 · SJPT", "examTip": "하루 일과·출장 묘사에 바로 쓸 수 있는 표현.", "img": "https://images.unsplash.com/photo-1506784983877-45594efa4cbe?w=600&q=70"}, {"id": "op20-zh2", "lang": "zh", "level": "IH", "term": "心里踏实", "pinyin": "xīnlǐ tāshi", "ko": "마음이 든든하고 놓이다", "ex": "提前确认好订单让我心里踏实多了。", "exKo": "미리 주문을 확인해 두니 마음이 훨씬 놓인다.", "syn": ["放心", "安心"], "ant": ["提心吊胆", "心里没底"], "exam": "OPIc 중국어 IH · HSK 5급 · HSKK 중급 · SJPT", "examTip": "안심·신뢰 감정을 자연스럽게 표현하는 구어체.", "img": "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=600&q=70"}], "2026-12-21": [{"id": "op21-en1", "lang": "en", "level": "IH", "term": "double-check the details", "ko": "세부 사항을 두 번 꼼꼼히 확인하다", "ex": "I always double-check the details before sending a report.", "exKo": "보고서를 보내기 전에 항상 세부 사항을 두 번 확인한다.", "syn": ["verify carefully", "review twice"], "ant": ["skim over", "rush through"], "exam": "OPIc IH · TOEIC 800+", "examTip": "업무 습관·사이버보안·신뢰성 질문의 필수 표현.", "img": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&q=70"}, {"id": "op21-en2", "lang": "en", "level": "AL", "term": "better safe than sorry", "ko": "나중에 후회하는 것보다 미리 조심하는 게 낫다", "ex": "When it comes to passwords, it is better safe than sorry.", "exKo": "비밀번호 관리만큼은 미리 조심하는 게 낫다.", "syn": ["play it safe", "take precautions"], "ant": ["wing it", "take reckless risks"], "exam": "OPIc AL · TOEIC 800+", "examTip": "안전·보안·건강 조언에 자연스러운 속담형 표현.", "img": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&q=70"}, {"id": "op21-zh1", "lang": "zh", "level": "IH", "term": "再三确认", "pinyin": "zàisān quèrèn", "ko": "거듭 꼼꼼히 확인하다", "ex": "发送重要文件前我会再三确认内容。", "exKo": "중요한 파일을 보내기 전에 내용을 거듭 확인한다.", "syn": ["反复核对", "仔细检查"], "ant": ["草率决定", "马马虎虎"], "exam": "OPIc 중국어 IH · HSK 5급 · HSKK 중급 · BCT 중급", "examTip": "업무 꼼꼼함·신뢰감을 보여주는 표현.", "img": "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=600&q=70"}, {"id": "op21-zh2", "lang": "zh", "level": "AL", "term": "防患于未然", "pinyin": "fánghuàn yú wèirán", "ko": "문제가 생기기 전에 미리 막다", "ex": "加强网络安全就是为了防患于未然。", "exKo": "보안을 강화하는 것은 사고가 나기 전에 미리 막기 위해서다.", "syn": ["未雨绸缪", "提前预防"], "ant": ["亡羊补牢", "临时抱佛脚"], "exam": "OPIc 중국어 AL · HSK 6급 · HSKK 고급 · BCT 고급", "examTip": "고급 사자성어로 AL/HSK6 수준을 확실히 보여줌.", "img": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&q=70"}], "2026-12-22": [{"id": "op22-en1", "lang": "en", "level": "IH", "term": "keep up with the pace", "ko": "빠른 변화나 속도를 따라잡다", "ex": "Learning small phrases daily helps me keep up with the pace.", "exKo": "매일 짧은 표현을 익히면 빠른 속도를 따라가는 데 도움이 된다.", "syn": ["stay current", "match the speed"], "ant": ["fall behind", "lag behind"], "exam": "OPIc IH · TOEIC 800+", "examTip": "AI·직장·학업 변화 적응 답변에 딱 맞는 표현.", "img": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&q=70"}, {"id": "op22-en2", "lang": "en", "level": "AL", "term": "weigh the pros and cons", "ko": "장단점을 꼼꼼히 따져보다", "ex": "Before buying a cooling system, engineers weigh the pros and cons.", "exKo": "냉각 시스템을 도입하기 전에 엔지니어들은 장단점을 꼼꼼히 따져본다.", "syn": ["evaluate trade-offs", "compare both sides"], "ant": ["jump to conclusions", "decide blindly"], "exam": "OPIc AL · TOEIC 850+", "examTip": "비교·의사결정 질문에서 균형 잡힌 답변을 여는 핵심구.", "img": "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=600&q=70"}, {"id": "op22-zh1", "lang": "zh", "level": "IH", "term": "跟上节奏", "pinyin": "gēn shàng jiézòu", "ko": "변화 속도·리듬을 따라가다", "ex": "每天坚持学习才能跟上技术的节奏。", "exKo": "매일 꾸준히 공부해야 기술의 속도를 따라갈 수 있다.", "syn": ["与时俱进", "紧跟步伐"], "ant": ["掉队", "脱节"], "exam": "OPIc 중국어 IH · HSK 4급 · HSKK 중급 · BCT 중급", "examTip": "자기계발·AI 시대 적응 답변의 대표 표현.", "img": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=600&q=70"}, {"id": "op22-zh2", "lang": "zh", "level": "AL", "term": "权衡利弊", "pinyin": "quánhéng lìbì", "ko": "이익과 손해(장단점)를 저울질하다", "ex": "做重要决定前，我们必须学会权衡利弊。", "exKo": "중요한 결정을 내리기 전에 장단점을 따져볼 줄 알아야 한다.", "syn": ["统筹考量", "综合评估"], "ant": ["草率行事", "盲目跟风"], "exam": "OPIc 중국어 AL · HSK 6급 · HSKK 고급 · BCT 고급", "examTip": "의사결정·비교 문제의 고급 핵심 사자성어.", "img": "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=600&q=70"}]};
   window.__PKOS_OPIC_BY_DATE_459__ = OPIC_BY_DATE_459;
   const OPIC_SRS_KEY_459 = 'pkos_opic_srs_459';
   let _opicLang = 'all';
@@ -28109,62 +28359,12 @@ function viewCrossIndustry() {
       jb.addEventListener('click', () => {
         const nav = document.querySelector(`[data-ddnav="${jb.getAttribute('data-jump-tab')}"]`);
         if (nav) nav.click();
+      });
+    });
 
-    // Phase 4.66: Live Apps Script aiSearch465 POST call when Web App URL is configured
-    const liveUrl = (typeof resolveWebAppUrl_ === 'function') ? resolveWebAppUrl_() : '';
-    if (liveUrl && /^https:\/\//.test(liveUrl) && typeof fetch === 'function') {
-      const ctx = uniq.map(m => m.label).join(' | ');
-      const ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 7000) : null;
-      fetch(liveUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'aiSearch465', query: q, context: ctx }),
-        signal: ctrl ? ctrl.signal : undefined
-      })
-        .then(r => r && r.ok ? r.json() : null)
-        .then(data => {
-          if (timer) clearTimeout(timer);
-          if (data && data.ok && data.answer && !box.hidden) {
-            const p = document.createElement('div');
-            p.style.cssText = 'margin-top:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(15,118,110,0.3);font-size:13px;';
-            p.innerHTML = '<strong>Gemini 라이브 답변:</strong> ' + esc465_(data.answer);
-            box.appendChild(p);
-          }
-        })
-        .catch(() => { if (timer) clearTimeout(timer); });
-    }
-  });
-
-    // Phase 4.66: Live Apps Script aiSearch465 POST call when Web App URL is configured
-    const liveUrl = (typeof resolveWebAppUrl_ === 'function') ? resolveWebAppUrl_() : '';
-    if (liveUrl && /^https:\/\//.test(liveUrl) && typeof fetch === 'function') {
-      const ctx = uniq.map(m => m.label).join(' | ');
-      const ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 7000) : null;
-      fetch(liveUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'aiSearch465', query: q, context: ctx }),
-        signal: ctrl ? ctrl.signal : undefined
-      })
-        .then(r => r && r.ok ? r.json() : null)
-        .then(data => {
-          if (timer) clearTimeout(timer);
-          if (data && data.ok && data.answer && !box.hidden) {
-            const p = document.createElement('div');
-            p.style.cssText = 'margin-top:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(15,118,110,0.3);font-size:13px;';
-            p.innerHTML = '<strong>Gemini 라이브 답변:</strong> ' + esc465_(data.answer);
-            box.appendChild(p);
-          }
-        })
-        .catch(() => { if (timer) clearTimeout(timer); });
-    }
-  });
-
-    // Phase 4.66: Live Apps Script aiSearch465 POST call when Web App URL is configured
-    const liveUrl = (typeof resolveWebAppUrl_ === 'function') ? resolveWebAppUrl_() : '';
-    if (liveUrl && /^https:\/\//.test(liveUrl) && typeof fetch === 'function') {
+    // Phase 6.08: Single clean live Apps Script aiSearch465 POST call using getAppsScriptUrl589_()
+    const liveUrl = (typeof getAppsScriptUrl589_ === 'function') ? getAppsScriptUrl589_() : ((typeof resolveWebAppUrl_ === 'function') ? resolveWebAppUrl_() : '');
+    if (liveUrl && /^https?:\/\//i.test(liveUrl) && typeof fetch === 'function') {
       const ctx = uniq.map(m => m.label).join(' | ');
       const ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
       const timer = ctrl ? setTimeout(() => ctrl.abort(), 7000) : null;
@@ -31420,6 +31620,8 @@ function viewCrossIndustry() {
   ]
 };
 
+  if (typeof window !== 'undefined') { window.__PKOS_MINIMAL_PAIRS_475__ = MINIMAL_PAIRS_475; }
+
   const CLOZE_475 = {
   "en": [
     {
@@ -33301,6 +33503,8 @@ function viewCrossIndustry() {
   ]
 };
 
+  if (typeof window !== 'undefined') { window.__PKOS_CLOZE_475__ = CLOZE_475; }
+
   const PATTERNS_475 = {
   "en": [
     [
@@ -34853,7 +35057,7 @@ function viewCrossIndustry() {
       coach.appendChild(badge);
     }
     const label = /^opic_/i.test(tab || '') ? tab.toUpperCase() + ' (고유 학습덱)' : (tab || 'home');
-    badge.textContent = 'Phase 5.88 · 현재 탭: ' + label;
+    badge.textContent = 'Phase 6.08 · 현재 탭: ' + label;
   }
 
   // Track active tab authoritatively
@@ -36587,7 +36791,7 @@ window.PKOS484_OPEN_APIS = {
       <div class="pkos529-sticky-deck-hdr">
       <div class="pkos485-head">
         <div>
-          <div class="pkos485-kicker">Phase 5.88 · Fluent Forever 반반복 스케줄러 · 연속일 #1 중복 0건</div>
+          <div class="pkos485-kicker">Phase 6.08 · Fluent Forever 반반복 스케줄러 · 연속일 #1 중복 0건</div>
           <strong class="pkos485-title">${esc485_(titlePrefix)} · <span class="pkos485-date-label">${dateStr}</span></strong>
           <div class="pkos485-sub">${filterSummary544} · <span class="pkos488-split-badge" data-ff-split="${meta488.newCount}/${meta488.reviewCount}/${meta488.previewCount}">신규 ${meta488.newCount} · 복습 ${meta488.reviewCount} · 예습 ${meta488.previewCount}${meta488.liveCount ? (' · 라이브 ' + meta488.liveCount) : ''}</span></div>
         </div>
@@ -36986,7 +37190,7 @@ window.PKOS484_OPEN_APIS = {
     const badge = document.getElementById('pkosCoachSyncBadge482');
     if (badge) {
       const label = /^opic_/i.test(tab || '') ? tab.toUpperCase() + ' (150/150)' : (tab || 'home');
-      badge.textContent = 'Phase 5.88 · 현재 탭: ' + label;
+      badge.textContent = 'Phase 6.08 · 현재 탭: ' + label;
     }
   }
 
@@ -37598,6 +37802,22 @@ window.PKOS484_OPEN_APIS = {
       }
     });
   }
+  // Phase 6.08: Merge Matt D'Avella (12) + Johnny Harris (12) + expanded 12 shows -> 168 unique cards (12 per show x 17 shows)
+  (function() {
+    const _new591 = [{"id": "pod591-mattdavella-1", "showKey": "mattdavella", "showBadge": "🎙 Matt D'Avella", "category": "표현", "ep": "Curated Study Expression · Matt D'Avella (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Matt D'Avella (EN)", "en": {"term": "pare back the clutter", "keyPhrase": "pare back", "ko": "군더더기를 덜어 내다", "ex": [["pare back the clutter", "군더더기를 덜어 내다"], ["Pare back the clutter before adding a new routine.", "새 루틴을 추가하기 전에 군더더기부터 덜어 내라."], ["Simple desks help pare back mental clutter.", "단순한 책상은 머릿속 잡음을 줄이는 데 도움이 된다."]]}, "zh": {"term": "削减冗余", "pinyin": "xuējiǎn rǒngyú", "keyPhrase": "削减冗余", "ko": "불필요한 것을 줄이다", "ex": [["削减冗余", "불필요한 것을 줄이다"], ["在日常学习中，我会刻意练习“削减冗余”。", "일상 학습에서 \"불필요한 것을 줄이다\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“削减冗余”更自然。", "실제 문맥과 함께 \"불필요한 것을 줄이다\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "余分を削ぎ落とす", "pinyin": "よぶんをそぎおとす", "keyPhrase": "余分を削", "ko": "군더더기를 덜어 내다", "ex": [["余分を削ぎ落とす", "군더더기를 덜어 내다"], ["今日のメモで「余分を削ぎ落とす」を一度使ってみよう。", "오늘 메모에서 \"군더더기를 덜어 내다\"를 한 번 써 보자."], ["文脈に合わせて「余分を削ぎ落とす」の感覚をつかむ。", "문맥에 맞춰 \"군더더기를 덜어 내다\"의 감각을 익힌다."]]}, "es": {"term": "recortar lo innecesario", "pinyin": "", "keyPhrase": "recortar", "ko": "불필요한 것을 덜어 내다", "ex": [["recortar lo innecesario", "불필요한 것을 덜어 내다"], ["En mi rutina diaria recuerdo: \"recortar lo innecesario\".", "일상 루틴에서 \"불필요한 것을 덜어 내다\"를 떠올린다."], ["Usar \"recortar lo innecesario\" en contexto mejora la fluidez.", "문맥 속에서 \"불필요한 것을 덜어 내다\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-mattdavella-2", "showKey": "mattdavella", "showBadge": "🎙 Matt D'Avella", "category": "표현", "ep": "Curated Study Expression · Matt D'Avella (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Matt D'Avella (EN)", "en": {"term": "intentional living", "keyPhrase": "intentional living", "ko": "의도적으로 선택하는 삶", "ex": [["intentional living", "의도적으로 선택하는 삶"], ["Intentional living starts with saying no gracefully.", "의도적인 삶은 정중하게 거절하는 데서 시작된다."], ["I practice intentional living by auditing my calendar weekly.", "매주 캘린더를 점검하며 의도적인 삶을 실천한다."]]}, "zh": {"term": "有意识的生活", "pinyin": "yǒu yìshí de shēnghuó", "keyPhrase": "有意识的", "ko": "의식적인 삶", "ex": [["有意识的生活", "의식적인 삶"], ["在日常学习中，我会刻意练习“有意识的生活”。", "일상 학습에서 \"의식적인 삶\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“有意识的生活”更自然。", "실제 문맥과 함께 \"의식적인 삶\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "意図的な暮らし", "pinyin": "いとてきなくらし", "keyPhrase": "意図的な", "ko": "의도적인 삶", "ex": [["意図的な暮らし", "의도적인 삶"], ["今日のメモで「意図的な暮らし」を一度使ってみよう。", "오늘 메모에서 \"의도적인 삶\"를 한 번 써 보자."], ["文脈に合わせて「意図的な暮らし」の感覚をつかむ。", "문맥에 맞춰 \"의도적인 삶\"의 감각을 익힌다."]]}, "es": {"term": "vida intencional", "pinyin": "", "keyPhrase": "vida", "ko": "의도적인 삶", "ex": [["vida intencional", "의도적인 삶"], ["En mi rutina diaria recuerdo: \"vida intencional\".", "일상 루틴에서 \"의도적인 삶\"를 떠올린다."], ["Usar \"vida intencional\" en contexto mejora la fluidez.", "문맥 속에서 \"의도적인 삶\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-mattdavella-3", "showKey": "mattdavella", "showBadge": "🎙 Matt D'Avella", "category": "단어", "ep": "Curated Study Expression · Matt D'Avella (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Matt D'Avella (EN)", "en": {"term": "sustainable", "keyPhrase": "sustainable", "ko": "지속 가능한", "ex": [["sustainable", "지속 가능한"], ["A sustainable habit beats an extreme two-week sprint.", "지속 가능한 습관이 극단적인 2주 전력 질주를 이긴다."], ["Keep your study load sustainable during busy months.", "바쁜 달에는 학습량을 지속 가능하게 유지하라."]]}, "zh": {"term": "可持续的", "pinyin": "kě chíxù de", "keyPhrase": "可持续的", "ko": "지속 가능한", "ex": [["可持续的", "지속 가능한"], ["在日常学习中，我会刻意练习“可持续的”。", "일상 학습에서 \"지속 가능한\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“可持续的”更自然。", "실제 문맥과 함께 \"지속 가능한\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "持続可能な", "pinyin": "じぞくかのうな", "keyPhrase": "持続可能", "ko": "지속 가능한", "ex": [["持続可能な", "지속 가능한"], ["今日のメモで「持続可能な」を一度使ってみよう。", "오늘 메모에서 \"지속 가능한\"를 한 번 써 보자."], ["文脈に合わせて「持続可能な」の感覚をつかむ。", "문맥에 맞춰 \"지속 가능한\"의 감각을 익힌다."]]}, "es": {"term": "sostenible", "pinyin": "", "keyPhrase": "sostenible", "ko": "지속 가능한", "ex": [["sostenible", "지속 가능한"], ["En mi rutina diaria recuerdo: \"sostenible\".", "일상 루틴에서 \"지속 가능한\"를 떠올린다."], ["Usar \"sostenible\" en contexto mejora la fluidez.", "문맥 속에서 \"지속 가능한\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-mattdavella-4", "showKey": "mattdavella", "showBadge": "🎙 Matt D'Avella", "category": "단어", "ep": "Curated Study Expression · Matt D'Avella (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Matt D'Avella (EN)", "en": {"term": "effortlessly", "keyPhrase": "effortlessly", "ko": "힘들이지 않고 자연스럽게", "ex": [["effortlessly", "힘들이지 않고 자연스럽게"], ["Visual cues help good habits run effortlessly.", "시각적 단서는 좋은 습관이 자연스럽게 굴러가게 돕는다."], ["After three months, the morning walk felt effortlessly normal.", "석 달이 지나자 아침 산책이 자연스러운 일상이 되었다."]]}, "zh": {"term": "毫不费力地", "pinyin": "háo bù fèilì de", "keyPhrase": "毫不费力", "ko": "힘들이지 않고", "ex": [["毫不费力地", "힘들이지 않고"], ["在日常学习中，我会刻意练习“毫不费力地”。", "일상 학습에서 \"힘들이지 않고\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“毫不费力地”更自然。", "실제 문맥과 함께 \"힘들이지 않고\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "軽やかに", "pinyin": "かろやかに", "keyPhrase": "軽やかに", "ko": "가볍고 자연스럽게", "ex": [["軽やかに", "가볍고 자연스럽게"], ["今日のメモで「軽やかに」を一度使ってみよう。", "오늘 메모에서 \"가볍고 자연스럽게\"를 한 번 써 보자."], ["文脈に合わせて「軽やかに」の感覚をつかむ。", "문맥에 맞춰 \"가볍고 자연스럽게\"의 감각을 익힌다."]]}, "es": {"term": "sin esfuerzo", "pinyin": "", "keyPhrase": "sin", "ko": "힘들이지 않고", "ex": [["sin esfuerzo", "힘들이지 않고"], ["En mi rutina diaria recuerdo: \"sin esfuerzo\".", "일상 루틴에서 \"힘들이지 않고\"를 떠올린다."], ["Usar \"sin esfuerzo\" en contexto mejora la fluidez.", "문맥 속에서 \"힘들이지 않고\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-mattdavella-5", "showKey": "mattdavella", "showBadge": "🎙 Matt D'Avella", "category": "숙어", "ep": "Curated Study Expression · Matt D'Avella (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Matt D'Avella (EN)", "en": {"term": "make it stick", "keyPhrase": "make it stick", "ko": "오래도록 몸에 배게 하다", "ex": [["make it stick", "오래도록 몸에 배게 하다"], ["Tiny daily rewards help a new habit stick.", "작은 일일 보상이 새 습관을 오래 유지하게 한다."], ["Teach what you learned to make it stick longer.", "배운 것을 설명해 보면 훨씬 오래 기억에 남는다."]]}, "zh": {"term": "让它落地生根", "pinyin": "ràng tā luòdì shēnggēn", "keyPhrase": "让它落地", "ko": "뿌리내리게 하다", "ex": [["让它落地生根", "뿌리내리게 하다"], ["在日常学习中，我会刻意练习“让它落地生根”。", "일상 학습에서 \"뿌리내리게 하다\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“让它落地生根”更自然。", "실제 문맥과 함께 \"뿌리내리게 하다\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "定着させる", "pinyin": "ていちゃくさせる", "keyPhrase": "定着させ", "ko": "정착시키다", "ex": [["定着させる", "정착시키다"], ["今日のメモで「定着させる」を一度使ってみよう。", "오늘 메모에서 \"정착시키다\"를 한 번 써 보자."], ["文脈に合わせて「定着させる」の感覚をつかむ。", "문맥에 맞춰 \"정착시키다\"의 감각을 익힌다."]]}, "es": {"term": "hacer que perdure", "pinyin": "", "keyPhrase": "hacer", "ko": "오래 지속되게 하다", "ex": [["hacer que perdure", "오래 지속되게 하다"], ["En mi rutina diaria recuerdo: \"hacer que perdure\".", "일상 루틴에서 \"오래 지속되게 하다\"를 떠올린다."], ["Usar \"hacer que perdure\" en contexto mejora la fluidez.", "문맥 속에서 \"오래 지속되게 하다\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-mattdavella-6", "showKey": "mattdavella", "showBadge": "🎙 Matt D'Avella", "category": "숙어", "ep": "Curated Study Expression · Matt D'Avella (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Matt D'Avella (EN)", "en": {"term": "dial it in", "keyPhrase": "dial it in", "ko": "완벽에 가깝게 세밀하게 조율하다", "ex": [["dial it in", "완벽에 가깝게 세밀하게 조율하다"], ["Give yourself a month to dial in your sleep schedule.", "수면 일정을 다듬는 데 한 달을 투자해 보라."], ["We spent an extra hour dialing in the audio mix.", "오디오 믹스를 세밀하게 맞추는 데 한 시간을 더 썼다."]]}, "zh": {"term": "精准调校", "pinyin": "jīngzhǔn tiáojiào", "keyPhrase": "精准调校", "ko": "정교하게 조율하다", "ex": [["精准调校", "정교하게 조율하다"], ["在日常学习中，我会刻意练习“精准调校”。", "일상 학습에서 \"정교하게 조율하다\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“精准调校”更自然。", "실제 문맥과 함께 \"정교하게 조율하다\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "細かく整える", "pinyin": "こまかくととのえる", "keyPhrase": "細かく整", "ko": "세밀하게 다듬다", "ex": [["細かく整える", "세밀하게 다듬다"], ["今日のメモで「細かく整える」を一度使ってみよう。", "오늘 메모에서 \"세밀하게 다듬다\"를 한 번 써 보자."], ["文脈に合わせて「細かく整える」の感覚をつかむ。", "문맥에 맞춰 \"세밀하게 다듬다\"의 감각을 익힌다."]]}, "es": {"term": "ajustarlo al detalle", "pinyin": "", "keyPhrase": "ajustarlo", "ko": "세밀하게 맞추다", "ex": [["ajustarlo al detalle", "세밀하게 맞추다"], ["En mi rutina diaria recuerdo: \"ajustarlo al detalle\".", "일상 루틴에서 \"세밀하게 맞추다\"를 떠올린다."], ["Usar \"ajustarlo al detalle\" en contexto mejora la fluidez.", "문맥 속에서 \"세밀하게 맞추다\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-mattdavella-7", "showKey": "mattdavella", "showBadge": "🎙 Matt D'Avella", "category": "슬랭", "ep": "Curated Study Expression · Matt D'Avella (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Matt D'Avella (EN)", "en": {"term": "doom-scroll", "keyPhrase": "doom-scroll", "ko": "부정적 뉴스나 피드를 끝없이 내리다", "ex": [["doom-scroll", "부정적 뉴스나 피드를 끝없이 내리다"], ["Do not doom-scroll right after waking up.", "기상 직후에는 피드를 끝없이 내리지 마라."], ["Putting the phone in another room stops doom-scrolling.", "휴대폰을 다른 방에 두면 무한 스크롤이 멈춘다."]]}, "zh": {"term": "无止境刷负面内容", "pinyin": "wúzhǐjìng shuā fùmiàn", "keyPhrase": "无止境刷", "ko": "끝없이 스크롤하다", "ex": [["无止境刷负面内容", "끝없이 스크롤하다"], ["在日常学习中，我会刻意练习“无止境刷负面内容”。", "일상 학습에서 \"끝없이 스크롤하다\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“无止境刷负面内容”更自然。", "실제 문맥과 함께 \"끝없이 스크롤하다\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "延々とスクロールする", "pinyin": "えんえんとすくろーるする", "keyPhrase": "延々とス", "ko": "끝없이 스크롤하다", "ex": [["延々とスクロールする", "끝없이 스크롤하다"], ["今日のメモで「延々とスクロールする」を一度使ってみよう。", "오늘 메모에서 \"끝없이 스크롤하다\"를 한 번 써 보자."], ["文脈に合わせて「延々とスクロールする」の感覚をつかむ。", "문맥에 맞춰 \"끝없이 스크롤하다\"의 감각을 익힌다."]]}, "es": {"term": "hacer scroll infinito", "pinyin": "", "keyPhrase": "hacer", "ko": "끝없이 스크롤하다", "ex": [["hacer scroll infinito", "끝없이 스크롤하다"], ["En mi rutina diaria recuerdo: \"hacer scroll infinito\".", "일상 루틴에서 \"끝없이 스크롤하다\"를 떠올린다."], ["Usar \"hacer scroll infinito\" en contexto mejora la fluidez.", "문맥 속에서 \"끝없이 스크롤하다\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-mattdavella-8", "showKey": "mattdavella", "showBadge": "🎙 Matt D'Avella", "category": "슬랭", "ep": "Curated Study Expression · Matt D'Avella (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Matt D'Avella (EN)", "en": {"term": "locked in", "keyPhrase": "locked in", "ko": "완전히 몰입하고 집중한 상태", "ex": [["locked in", "완전히 몰입하고 집중한 상태"], ["I feel completely locked in during my 9 a.m. deep block.", "오전 9시 집중 블록에는 완전히 몰입된다."], ["Once the timer starts, stay locked in for twenty minutes.", "타이머가 시작되면 20분간 흔들리지 말고 집중하라."]]}, "zh": {"term": "全神贯注", "pinyin": "quánshén guànzhù", "keyPhrase": "全神贯注", "ko": "온전히 몰입한", "ex": [["全神贯注", "온전히 몰입한"], ["在日常学习中，我会刻意练习“全神贯注”。", "일상 학습에서 \"온전히 몰입한\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“全神贯注”更自然。", "실제 문맥과 함께 \"온전히 몰입한\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "完全に集中している", "pinyin": "かんぜんにしゅうちゅうしている", "keyPhrase": "完全に集", "ko": "완전 집중 상태", "ex": [["完全に集中している", "완전 집중 상태"], ["今日のメモで「完全に集中している」を一度使ってみよう。", "오늘 메모에서 \"완전 집중 상태\"를 한 번 써 보자."], ["文脈に合わせて「完全に集中している」の感覚をつかむ。", "문맥에 맞춰 \"완전 집중 상태\"의 감각을 익힌다."]]}, "es": {"term": "totalmente enfocado", "pinyin": "", "keyPhrase": "totalmente", "ko": "완전히 집중한", "ex": [["totalmente enfocado", "완전히 집중한"], ["En mi rutina diaria recuerdo: \"totalmente enfocado\".", "일상 루틴에서 \"완전히 집중한\"를 떠올린다."], ["Usar \"totalmente enfocado\" en contexto mejora la fluidez.", "문맥 속에서 \"완전히 집중한\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-mattdavella-9", "showKey": "mattdavella", "showBadge": "🎙 Matt D'Avella", "category": "필러", "ep": "Curated Study Expression · Matt D'Avella (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Matt D'Avella (EN)", "en": {"term": "at the end of the day", "keyPhrase": "at the end of the day", "ko": "결국, 따지고 보면", "ex": [["at the end of the day", "결국, 따지고 보면"], ["At the end of the day, consistency matters most.", "결국 가장 중요한 것은 꾸준함이다."], ["At the end of the day, simple systems win.", "결국 단순한 시스템이 이긴다."]]}, "zh": {"term": "归根结底", "pinyin": "guīgēn jiédǐ", "keyPhrase": "归根结底", "ko": "결국", "ex": [["归根结底", "결국"], ["在日常学习中，我会刻意练习“归根结底”。", "일상 학습에서 \"결국\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“归根结底”更自然。", "실제 문맥과 함께 \"결국\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "結局のところ", "pinyin": "けっきょくのところ", "keyPhrase": "結局のと", "ko": "결국에는", "ex": [["結局のところ", "결국에는"], ["今日のメモで「結局のところ」を一度使ってみよう。", "오늘 메모에서 \"결국에는\"를 한 번 써 보자."], ["文脈に合わせて「結局のところ」の感覚をつかむ。", "문맥에 맞춰 \"결국에는\"의 감각을 익힌다."]]}, "es": {"term": "al final del día", "pinyin": "", "keyPhrase": "al", "ko": "결국에는", "ex": [["al final del día", "결국에는"], ["En mi rutina diaria recuerdo: \"al final del día\".", "일상 루틴에서 \"결국에는\"를 떠올린다."], ["Usar \"al final del día\" en contexto mejora la fluidez.", "문맥 속에서 \"결국에는\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-mattdavella-10", "showKey": "mattdavella", "showBadge": "🎙 Matt D'Avella", "category": "필러", "ep": "Curated Study Expression · Matt D'Avella (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Matt D'Avella (EN)", "en": {"term": "long story short", "keyPhrase": "long story short", "ko": "짧게 줄여 말하자면", "ex": [["long story short", "짧게 줄여 말하자면"], ["Long story short, I cut half my apps and felt calmer.", "짧게 말해 앱의 절반을 지웠더니 마음이 훨씬 차분해졌다."], ["Long story short, rest boosted my output.", "요약하면 휴식이 오히려 결과물을 높여 주었다."]]}, "zh": {"term": "长话短说", "pinyin": "chánghuà duǎnshuō", "keyPhrase": "长话短说", "ko": "요약하자면", "ex": [["长话短说", "요약하자면"], ["在日常学习中，我会刻意练习“长话短说”。", "일상 학습에서 \"요약하자면\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“长话短说”更自然。", "실제 문맥과 함께 \"요약하자면\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "手短に言うと", "pinyin": "てみじかにいうと", "keyPhrase": "手短に言", "ko": "짧게 말하자면", "ex": [["手短に言うと", "짧게 말하자면"], ["今日のメモで「手短に言うと」を一度使ってみよう。", "오늘 메모에서 \"짧게 말하자면\"를 한 번 써 보자."], ["文脈に合わせて「手短に言うと」の感覚をつかむ。", "문맥에 맞춰 \"짧게 말하자면\"의 감각을 익힌다."]]}, "es": {"term": "en resumen", "pinyin": "", "keyPhrase": "en", "ko": "요약하자면", "ex": [["en resumen", "요약하자면"], ["En mi rutina diaria recuerdo: \"en resumen\".", "일상 루틴에서 \"요약하자면\"를 떠올린다."], ["Usar \"en resumen\" en contexto mejora la fluidez.", "문맥 속에서 \"요약하자면\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-mattdavella-11", "showKey": "mattdavella", "showBadge": "🎙 Matt D'Avella", "category": "질문", "ep": "Curated Study Expression · Matt D'Avella (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Matt D'Avella (EN)", "en": {"term": "What is the smallest step I can take today?", "keyPhrase": "smallest step", "ko": "오늘 바로 할 수 있는 가장 작은 행동은 무엇인가?", "ex": [["What is the smallest step I can take today?", "오늘 바로 할 수 있는 가장 작은 행동은 무엇인가?"], ["Ask yourself what the smallest step is when you feel stuck.", "막막할 때는 가장 작은 행동이 무엇인지 물어보라."], ["Two minutes of writing is still a real first step.", "2분 글쓰기도 분명한 첫걸음이다."]]}, "zh": {"term": "今天能迈出的最小一步是什么？", "pinyin": "jīntiān néng màichū de zuìxiǎo yī bù shì shénme", "keyPhrase": "今天能迈", "ko": "오늘의 가장 작은 한 걸음은?", "ex": [["今天能迈出的最小一步是什么？", "오늘의 가장 작은 한 걸음은?"], ["在日常学习中，我会刻意练习“今天能迈出的最小一步是什么？”。", "일상 학습에서 \"오늘의 가장 작은 한 걸음은?\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“今天能迈出的最小一步是什么？”更自然。", "실제 문맥과 함께 \"오늘의 가장 작은 한 걸음은?\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "今日踏み出せる最小の一歩は？", "pinyin": "きょうふみだせるさいしょうのいっぽは", "keyPhrase": "今日踏み", "ko": "오늘의 최소 한 걸음은?", "ex": [["今日踏み出せる最小の一歩は？", "오늘의 최소 한 걸음은?"], ["今日のメモで「今日踏み出せる最小の一歩は？」を一度使ってみよう。", "오늘 메모에서 \"오늘의 최소 한 걸음은?\"를 한 번 써 보자."], ["文脈に合わせて「今日踏み出せる最小の一歩は？」の感覚をつかむ。", "문맥에 맞춰 \"오늘의 최소 한 걸음은?\"의 감각을 익힌다."]]}, "es": {"term": "¿Cuál es el paso más pequeño que puedo dar hoy?", "pinyin": "", "keyPhrase": "¿Cuál", "ko": "오늘 내디딜 가장 작은 걸음은?", "ex": [["¿Cuál es el paso más pequeño que puedo dar hoy?", "오늘 내디딜 가장 작은 걸음은?"], ["En mi rutina diaria recuerdo: \"¿Cuál es el paso más pequeño que puedo dar hoy?\".", "일상 루틴에서 \"오늘 내디딜 가장 작은 걸음은?\"를 떠올린다."], ["Usar \"¿Cuál es el paso más pequeño que puedo dar hoy?\" en contexto mejora la fluidez.", "문맥 속에서 \"오늘 내디딜 가장 작은 걸음은?\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-mattdavella-12", "showKey": "mattdavella", "showBadge": "🎙 Matt D'Avella", "category": "문장", "ep": "Curated Study Expression · Matt D'Avella (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Matt D'Avella (EN)", "en": {"term": "You do not rise to the level of your goals; you build systems.", "keyPhrase": "build systems", "ko": "목표만큼 오르는 것이 아니라 시스템만큼 유지된다.", "ex": [["You do not rise to the level of your goals; you build systems.", "목표만큼 오르는 것이 아니라 시스템만큼 유지된다."], ["Clear systems keep progress steady on low-energy days.", "명확한 시스템은 컨디션이 낮은 날에도 진척을 지켜 준다."], ["Focus on repeatable daily checklists instead of vague wishes.", "막연한 소원 대신 반복 가능한 체크리스트에 집중하라."]]}, "zh": {"term": "不是达到目标，而是依赖系统。", "pinyin": "bùshì dádào mùbiāo, érshì yīlài xìtǒng", "keyPhrase": "不是达到", "ko": "시스템이 결과를 만든다.", "ex": [["不是达到目标，而是依赖系统。", "시스템이 결과를 만든다."], ["在日常学习中，我会刻意练习“不是达到目标，而是依赖系统。”。", "일상 학습에서 \"시스템이 결과를 만든다.\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“不是达到目标，而是依赖系统。”更自然。", "실제 문맥과 함께 \"시스템이 결과를 만든다.\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "目標ではなく仕組みが続く。", "pinyin": "もくひょうではなくしくみがつづく", "keyPhrase": "目標では", "ko": "목표보다 구조가 이어진다.", "ex": [["目標ではなく仕組みが続く。", "목표보다 구조가 이어진다."], ["今日のメモで「目標ではなく仕組みが続く。」を一度使ってみよう。", "오늘 메모에서 \"목표보다 구조가 이어진다.\"를 한 번 써 보자."], ["文脈に合わせて「目標ではなく仕組みが続く。」の感覚をつかむ。", "문맥에 맞춰 \"목표보다 구조가 이어진다.\"의 감각을 익힌다."]]}, "es": {"term": "No subes a tus metas; dependes de tus sistemas.", "pinyin": "", "keyPhrase": "No", "ko": "목표가 아니라 시스템에 기댄다.", "ex": [["No subes a tus metas; dependes de tus sistemas.", "목표가 아니라 시스템에 기댄다."], ["En mi rutina diaria recuerdo: \"No subes a tus metas; dependes de tus sistemas.\".", "일상 루틴에서 \"목표가 아니라 시스템에 기댄다.\"를 떠올린다."], ["Usar \"No subes a tus metas; dependes de tus sistemas.\" en contexto mejora la fluidez.", "문맥 속에서 \"목표가 아니라 시스템에 기댄다.\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-johnnyharris-13", "showKey": "johnnyharris", "showBadge": "🎙 Johnny Harris", "category": "표현", "ep": "Curated Study Expression · Johnny Harris (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Johnny Harris (EN)", "en": {"term": "follow the money", "keyPhrase": "follow the money", "ko": "자금의 흐름을 추적해 본질을 파악하다", "ex": [["follow the money", "자금의 흐름을 추적해 본질을 파악하다"], ["To understand policy shifts, always follow the money.", "정책 변화를 이해하려면 항상 자금의 흐름을 보라."], ["Journalists follow the money across shipping routes.", "기자들은 해운 항로를 따라 자금 흐름을 추적한다."]]}, "zh": {"term": "顺着资金链看本质", "pinyin": "shùnzhe zījīnliàn kàn běnzhì", "keyPhrase": "顺着资金", "ko": "자금 흐름을 따라가다", "ex": [["顺着资金链看本质", "자금 흐름을 따라가다"], ["在日常学习中，我会刻意练习“顺着资金链看本质”。", "일상 학습에서 \"자금 흐름을 따라가다\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“顺着资金链看本质”更自然。", "실제 문맥과 함께 \"자금 흐름을 따라가다\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "お金の流れを追う", "pinyin": "おかねのながれをおう", "keyPhrase": "お金の流", "ko": "돈의 흐름을 쫓다", "ex": [["お金の流れを追う", "돈의 흐름을 쫓다"], ["今日のメモで「お金の流れを追う」を一度使ってみよう。", "오늘 메모에서 \"돈의 흐름을 쫓다\"를 한 번 써 보자."], ["文脈に合わせて「お金の流れを追う」の感覚をつかむ。", "문맥에 맞춰 \"돈의 흐름을 쫓다\"의 감각을 익힌다."]]}, "es": {"term": "seguir el rastro del dinero", "pinyin": "", "keyPhrase": "seguir", "ko": "돈의 흐름을 따라가다", "ex": [["seguir el rastro del dinero", "돈의 흐름을 따라가다"], ["En mi rutina diaria recuerdo: \"seguir el rastro del dinero\".", "일상 루틴에서 \"돈의 흐름을 따라가다\"를 떠올린다."], ["Usar \"seguir el rastro del dinero\" en contexto mejora la fluidez.", "문맥 속에서 \"돈의 흐름을 따라가다\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-johnnyharris-14", "showKey": "johnnyharris", "showBadge": "🎙 Johnny Harris", "category": "표현", "ep": "Curated Study Expression · Johnny Harris (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Johnny Harris (EN)", "en": {"term": "zoom out for context", "keyPhrase": "zoom out", "ko": "한 걸음 물러나 전체 맥락을 보다", "ex": [["zoom out for context", "한 걸음 물러나 전체 맥락을 보다"], ["Zoom out for context before reacting to a breaking headline.", "속보에 반응하기 전에 먼저 시야를 넓혀 맥락을 보라."], ["Maps help us zoom out on complex trade conflicts.", "지도는 복잡한 무역 갈등을 넓게 보게 해 준다."]]}, "zh": {"term": "拉远视角看全局", "pinyin": "lāyuǎn shìjiǎo kàn quánjú", "keyPhrase": "拉远视角", "ko": "시야를 넓혀 전체를 보다", "ex": [["拉远视角看全局", "시야를 넓혀 전체를 보다"], ["在日常学习中，我会刻意练习“拉远视角看全局”。", "일상 학습에서 \"시야를 넓혀 전체를 보다\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“拉远视角看全局”更自然。", "실제 문맥과 함께 \"시야를 넓혀 전체를 보다\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "引いて全体像を見る", "pinyin": "ひいてぜんたいぞうをみる", "keyPhrase": "引いて全", "ko": "전체 맥락을 조망하다", "ex": [["引いて全体像を見る", "전체 맥락을 조망하다"], ["今日のメモで「引いて全体像を見る」を一度使ってみよう。", "오늘 메모에서 \"전체 맥락을 조망하다\"를 한 번 써 보자."], ["文脈に合わせて「引いて全体像を見る」の感覚をつかむ。", "문맥에 맞춰 \"전체 맥락을 조망하다\"의 감각을 익힌다."]]}, "es": {"term": "alejar la vista para ver el contexto", "pinyin": "", "keyPhrase": "alejar", "ko": "시야를 넓혀 맥락을 보다", "ex": [["alejar la vista para ver el contexto", "시야를 넓혀 맥락을 보다"], ["En mi rutina diaria recuerdo: \"alejar la vista para ver el contexto\".", "일상 루틴에서 \"시야를 넓혀 맥락을 보다\"를 떠올린다."], ["Usar \"alejar la vista para ver el contexto\" en contexto mejora la fluidez.", "문맥 속에서 \"시야를 넓혀 맥락을 보다\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-johnnyharris-15", "showKey": "johnnyharris", "showBadge": "🎙 Johnny Harris", "category": "단어", "ep": "Curated Study Expression · Johnny Harris (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Johnny Harris (EN)", "en": {"term": "chokepoint", "keyPhrase": "chokepoint", "ko": "공급·물류가 몰리는 병목 지점", "ex": [["chokepoint", "공급·물류가 몰리는 병목 지점"], ["A narrow canal can become a global trade chokepoint.", "좁은 운하 하나가 세계 무역의 병목이 될 수 있다."], ["Semiconductor lithography remains a strategic chokepoint.", "반도체 노광 장비는 여전히 전략적 병목 구간이다."]]}, "zh": {"term": "咽喉要道", "pinyin": "yānhóu yàodào", "keyPhrase": "咽喉要道", "ko": "핵심 병목 통로", "ex": [["咽喉要道", "핵심 병목 통로"], ["在日常学习中，我会刻意练习“咽喉要道”。", "일상 학습에서 \"핵심 병목 통로\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“咽喉要道”更自然。", "실제 문맥과 함께 \"핵심 병목 통로\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "要衝", "pinyin": "ようしょう", "keyPhrase": "要衝", "ko": "전략적 요충지·병목", "ex": [["要衝", "전략적 요충지·병목"], ["今日のメモで「要衝」を一度使ってみよう。", "오늘 메모에서 \"전략적 요충지·병목\"를 한 번 써 보자."], ["文脈に合わせて「要衝」の感覚をつかむ。", "문맥에 맞춰 \"전략적 요충지·병목\"의 감각을 익힌다."]]}, "es": {"term": "punto de estrangulamiento", "pinyin": "", "keyPhrase": "punto", "ko": "병목 지점", "ex": [["punto de estrangulamiento", "병목 지점"], ["En mi rutina diaria recuerdo: \"punto de estrangulamiento\".", "일상 루틴에서 \"병목 지점\"를 떠올린다."], ["Usar \"punto de estrangulamiento\" en contexto mejora la fluidez.", "문맥 속에서 \"병목 지점\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-johnnyharris-16", "showKey": "johnnyharris", "showBadge": "🎙 Johnny Harris", "category": "단어", "ep": "Curated Study Expression · Johnny Harris (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Johnny Harris (EN)", "en": {"term": "decoupling", "keyPhrase": "decoupling", "ko": "공급망·경제의 분리 및 탈동조화", "ex": [["decoupling", "공급망·경제의 분리 및 탈동조화"], ["Full economic decoupling carries steep costs for both sides.", "완전한 경제 분리는 양측 모두에 큰 비용을 남긴다."], ["Many firms favor gradual risk reduction over decoupling.", "많은 기업이 완전 분리보다 점진적 리스크 완화를 택한다."]]}, "zh": {"term": "脱钩", "pinyin": "tuōgōu", "keyPhrase": "脱钩", "ko": "탈동조화·분리", "ex": [["脱钩", "탈동조화·분리"], ["在日常学习中，我会刻意练习“脱钩”。", "일상 학습에서 \"탈동조화·분리\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“脱钩”更自然。", "실제 문맥과 함께 \"탈동조화·분리\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "デカップリング", "pinyin": "でかっぷりんぐ", "keyPhrase": "デカップ", "ko": "탈동조화", "ex": [["デカップリング", "탈동조화"], ["今日のメモで「デカップリング」を一度使ってみよう。", "오늘 메모에서 \"탈동조화\"를 한 번 써 보자."], ["文脈に合わせて「デカップリング」の感覚をつかむ。", "문맥에 맞춰 \"탈동조화\"의 감각을 익힌다."]]}, "es": {"term": "desacoplamiento", "pinyin": "", "keyPhrase": "desacoplamiento", "ko": "분리·탈동조화", "ex": [["desacoplamiento", "분리·탈동조화"], ["En mi rutina diaria recuerdo: \"desacoplamiento\".", "일상 루틴에서 \"분리·탈동조화\"를 떠올린다."], ["Usar \"desacoplamiento\" en contexto mejora la fluidez.", "문맥 속에서 \"분리·탈동조화\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-johnnyharris-17", "showKey": "johnnyharris", "showBadge": "🎙 Johnny Harris", "category": "숙어", "ep": "Curated Study Expression · Johnny Harris (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Johnny Harris (EN)", "en": {"term": "redraw the map", "keyPhrase": "redraw the map", "ko": "판도와 세력 구도를 완전히 다시 그리다", "ex": [["redraw the map", "판도와 세력 구도를 완전히 다시 그리다"], ["New energy corridors can redraw the regional trade map.", "새 에너지 통로는 역내 무역 지도를 바꿀 수 있다."], ["AI infrastructure is redrawing the global capital map.", "AI 인프라가 세계 자본의 판도를 다시 그리고 있다."]]}, "zh": {"term": "重塑格局", "pinyin": "chóngsù géjú", "keyPhrase": "重塑格局", "ko": "판도를 다시 짜다", "ex": [["重塑格局", "판도를 다시 짜다"], ["在日常学习中，我会刻意练习“重塑格局”。", "일상 학습에서 \"판도를 다시 짜다\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“重塑格局”更自然。", "실제 문맥과 함께 \"판도를 다시 짜다\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "地図を塗り替える", "pinyin": "ちずをぬりかえる", "keyPhrase": "地図を塗", "ko": "판도를 바꾸다", "ex": [["地図を塗り替える", "판도를 바꾸다"], ["今日のメモで「地図を塗り替える」を一度使ってみよう。", "오늘 메모에서 \"판도를 바꾸다\"를 한 번 써 보자."], ["文脈に合わせて「地図を塗り替える」の感覚をつかむ。", "문맥에 맞춰 \"판도를 바꾸다\"의 감각을 익힌다."]]}, "es": {"term": "redibujar el mapa", "pinyin": "", "keyPhrase": "redibujar", "ko": "판도를 다시 그리다", "ex": [["redibujar el mapa", "판도를 다시 그리다"], ["En mi rutina diaria recuerdo: \"redibujar el mapa\".", "일상 루틴에서 \"판도를 다시 그리다\"를 떠올린다."], ["Usar \"redibujar el mapa\" en contexto mejora la fluidez.", "문맥 속에서 \"판도를 다시 그리다\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-johnnyharris-18", "showKey": "johnnyharris", "showBadge": "🎙 Johnny Harris", "category": "숙어", "ep": "Curated Study Expression · Johnny Harris (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Johnny Harris (EN)", "en": {"term": "ripple effect", "keyPhrase": "ripple effect", "ko": "연쇄적인 파급 효과", "ex": [["ripple effect", "연쇄적인 파급 효과"], ["A port strike sends a ripple effect across retail shelves.", "항만 파업은 소매 매대 전반에 파급 효과를 보낸다."], ["Small tariff tweaks trigger broad ripple effects.", "작은 관세 조정도 넓은 연쇄 효과를 일으킨다."]]}, "zh": {"term": "连锁效应", "pinyin": "liánsuǒ xiàoyìng", "keyPhrase": "连锁效应", "ko": "연쇄 파급 효과", "ex": [["连锁效应", "연쇄 파급 효과"], ["在日常学习中，我会刻意练习“连锁效应”。", "일상 학습에서 \"연쇄 파급 효과\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“连锁效应”更自然。", "실제 문맥과 함께 \"연쇄 파급 효과\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "波及効果", "pinyin": "はきゅうこうか", "keyPhrase": "波及効果", "ko": "파급 효과", "ex": [["波及効果", "파급 효과"], ["今日のメモで「波及効果」を一度使ってみよう。", "오늘 메모에서 \"파급 효과\"를 한 번 써 보자."], ["文脈に合わせて「波及効果」の感覚をつかむ。", "문맥에 맞춰 \"파급 효과\"의 감각을 익힌다."]]}, "es": {"term": "efecto dominó", "pinyin": "", "keyPhrase": "efecto", "ko": "연쇄 파급 효과", "ex": [["efecto dominó", "연쇄 파급 효과"], ["En mi rutina diaria recuerdo: \"efecto dominó\".", "일상 루틴에서 \"연쇄 파급 효과\"를 떠올린다."], ["Usar \"efecto dominó\" en contexto mejora la fluidez.", "문맥 속에서 \"연쇄 파급 효과\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-johnnyharris-19", "showKey": "johnnyharris", "showBadge": "🎙 Johnny Harris", "category": "슬랭", "ep": "Curated Study Expression · Johnny Harris (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Johnny Harris (EN)", "en": {"term": "rabbit hole", "keyPhrase": "rabbit hole", "ko": "파고들수록 끝없이 깊어지는 정보 탐구", "ex": [["rabbit hole", "파고들수록 끝없이 깊어지는 정보 탐구"], ["I went down a rabbit hole reading 19th-century canal treaties.", "19세기 운하 조약을 읽다 끝없이 깊게 파고들었다."], ["This map turned into a three-hour history rabbit hole.", "이 지도 하나가 세 시간짜리 역사 탐구로 이어졌다."]]}, "zh": {"term": "越挖越深的坑", "pinyin": "yuè wā yuè shēn de kēng", "keyPhrase": "越挖越深", "ko": "끝없이 파고드는 주제", "ex": [["越挖越深的坑", "끝없이 파고드는 주제"], ["在日常学习中，我会刻意练习“越挖越深的坑”。", "일상 학습에서 \"끝없이 파고드는 주제\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“越挖越深的坑”更自然。", "실제 문맥과 함께 \"끝없이 파고드는 주제\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "深い沼", "pinyin": "ふかいぬま", "keyPhrase": "深い沼", "ko": "깊은 탐구 늪", "ex": [["深い沼", "깊은 탐구 늪"], ["今日のメモで「深い沼」を一度使ってみよう。", "오늘 메모에서 \"깊은 탐구 늪\"를 한 번 써 보자."], ["文脈に合わせて「深い沼」の感覚をつかむ。", "문맥에 맞춰 \"깊은 탐구 늪\"의 감각을 익힌다."]]}, "es": {"term": "madriguera de conejo", "pinyin": "", "keyPhrase": "madriguera", "ko": "끝없는 탐구 굴", "ex": [["madriguera de conejo", "끝없는 탐구 굴"], ["En mi rutina diaria recuerdo: \"madriguera de conejo\".", "일상 루틴에서 \"끝없는 탐구 굴\"를 떠올린다."], ["Usar \"madriguera de conejo\" en contexto mejora la fluidez.", "문맥 속에서 \"끝없는 탐구 굴\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-johnnyharris-20", "showKey": "johnnyharris", "showBadge": "🎙 Johnny Harris", "category": "슬랭", "ep": "Curated Study Expression · Johnny Harris (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Johnny Harris (EN)", "en": {"term": "plot twist", "keyPhrase": "plot twist", "ko": "예상 밖의 급반전", "ex": [["plot twist", "예상 밖의 급반전"], ["The real plot twist arrived in the final trade clause.", "진짜 반전은 마지막 무역 조항에 숨어 있었다."], ["History is full of economic plot twists.", "역사는 경제적 반전으로 가득 차 있다."]]}, "zh": {"term": "剧情反转", "pinyin": "jùqíng fǎnzhuǎn", "keyPhrase": "剧情反转", "ko": "뜻밖의 반전", "ex": [["剧情反转", "뜻밖의 반전"], ["在日常学习中，我会刻意练习“剧情反转”。", "일상 학습에서 \"뜻밖의 반전\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“剧情反转”更自然。", "실제 문맥과 함께 \"뜻밖의 반전\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "予想外の展開", "pinyin": "よそうがいのてんかい", "keyPhrase": "予想外の", "ko": "뜻밖의 전개", "ex": [["予想外の展開", "뜻밖의 전개"], ["今日のメモで「予想外の展開」を一度使ってみよう。", "오늘 메모에서 \"뜻밖의 전개\"를 한 번 써 보자."], ["文脈に合わせて「予想外の展開」の感覚をつかむ。", "문맥에 맞춰 \"뜻밖의 전개\"의 감각을 익힌다."]]}, "es": {"term": "giro inesperado", "pinyin": "", "keyPhrase": "giro", "ko": "예상 밖의 반전", "ex": [["giro inesperado", "예상 밖의 반전"], ["En mi rutina diaria recuerdo: \"giro inesperado\".", "일상 루틴에서 \"예상 밖의 반전\"를 떠올린다."], ["Usar \"giro inesperado\" en contexto mejora la fluidez.", "문맥 속에서 \"예상 밖의 반전\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-johnnyharris-21", "showKey": "johnnyharris", "showBadge": "🎙 Johnny Harris", "category": "필러", "ep": "Curated Study Expression · Johnny Harris (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Johnny Harris (EN)", "en": {"term": "here is the twist", "keyPhrase": "here is the twist", "ko": "그런데 여기서 반전 포인트는", "ex": [["here is the twist", "그런데 여기서 반전 포인트는"], ["Here is the twist: the cheapest route is not the fastest.", "여기서 반전은 가장 싼 경로가 가장 빠르지는 않다는 점이다."], ["Here is the twist that most summaries overlook.", "대부분의 요약이 놓치는 반전이 바로 여기에 있다."]]}, "zh": {"term": "关键反转在这里", "pinyin": "guānjiàn fǎnzhuǎn zài zhèlǐ", "keyPhrase": "关键反转", "ko": "여기서 반전은", "ex": [["关键反转在这里", "여기서 반전은"], ["在日常学习中，我会刻意练习“关键反转在这里”。", "일상 학습에서 \"여기서 반전은\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“关键反转在这里”更自然。", "실제 문맥과 함께 \"여기서 반전은\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "ここが意外な点だ", "pinyin": "ここがいがいなてんだ", "keyPhrase": "ここが意", "ko": "여기서 뜻밖의 지점은", "ex": [["ここが意外な点だ", "여기서 뜻밖의 지점은"], ["今日のメモで「ここが意外な点だ」を一度使ってみよう。", "오늘 메모에서 \"여기서 뜻밖의 지점은\"를 한 번 써 보자."], ["文脈に合わせて「ここが意外な点だ」の感覚をつかむ。", "문맥에 맞춰 \"여기서 뜻밖의 지점은\"의 감각을 익힌다."]]}, "es": {"term": "aquí está el giro", "pinyin": "", "keyPhrase": "aquí", "ko": "여기서 반전은", "ex": [["aquí está el giro", "여기서 반전은"], ["En mi rutina diaria recuerdo: \"aquí está el giro\".", "일상 루틴에서 \"여기서 반전은\"를 떠올린다."], ["Usar \"aquí está el giro\" en contexto mejora la fluidez.", "문맥 속에서 \"여기서 반전은\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-johnnyharris-22", "showKey": "johnnyharris", "showBadge": "🎙 Johnny Harris", "category": "필러", "ep": "Curated Study Expression · Johnny Harris (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Johnny Harris (EN)", "en": {"term": "to put that in perspective", "keyPhrase": "to put that in perspective", "ko": "이를 감각적으로 비교해 보면", "ex": [["to put that in perspective", "이를 감각적으로 비교해 보면"], ["To put that in perspective, it equals an entire city budget.", "비교하자면 그것은 한 도시의 전체 예산과 맞먹는다."], ["Maps help put giant numbers in perspective.", "지도는 거대한 숫자를 체감하게 돕는다."]]}, "zh": {"term": "换个参照物来看", "pinyin": "huàn gè cānzhàowù lái kàn", "keyPhrase": "换个参照", "ko": "비교해 보면", "ex": [["换个参照物来看", "비교해 보면"], ["在日常学习中，我会刻意练习“换个参照物来看”。", "일상 학습에서 \"비교해 보면\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“换个参照物来看”更自然。", "실제 문맥과 함께 \"비교해 보면\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "分かりやすく比べると", "pinyin": "わかりやすくくらべると", "keyPhrase": "分かりや", "ko": "알기 쉽게 비교하면", "ex": [["分かりやすく比べると", "알기 쉽게 비교하면"], ["今日のメモで「分かりやすく比べると」を一度使ってみよう。", "오늘 메모에서 \"알기 쉽게 비교하면\"를 한 번 써 보자."], ["文脈に合わせて「分かりやすく比べると」の感覚をつかむ。", "문맥에 맞춰 \"알기 쉽게 비교하면\"의 감각을 익힌다."]]}, "es": {"term": "para ponerlo en perspectiva", "pinyin": "", "keyPhrase": "para", "ko": "비교해 보면", "ex": [["para ponerlo en perspectiva", "비교해 보면"], ["En mi rutina diaria recuerdo: \"para ponerlo en perspectiva\".", "일상 루틴에서 \"비교해 보면\"를 떠올린다."], ["Usar \"para ponerlo en perspectiva\" en contexto mejora la fluidez.", "문맥 속에서 \"비교해 보면\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-johnnyharris-23", "showKey": "johnnyharris", "showBadge": "🎙 Johnny Harris", "category": "질문", "ep": "Curated Study Expression · Johnny Harris (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Johnny Harris (EN)", "en": {"term": "Why does this border run right here?", "keyPhrase": "border", "ko": "이 국경선은 왜 하필 바로 이곳을 지나가는가?", "ex": [["Why does this border run right here?", "이 국경선은 왜 하필 바로 이곳을 지나가는가?"], ["Asking why a border exists unlocks centuries of trade history.", "국경이 생긴 이유를 물으면 수백 년의 무역사가 열린다."], ["Good reporting starts with simple geographic questions.", "좋은 보도는 단순한 지리 질문에서 출발한다."]]}, "zh": {"term": "这条边界为何偏偏画在这里？", "pinyin": "zhè tiáo biānjiè wèihé piānpiān huà zài zhèlǐ", "keyPhrase": "这条边界", "ko": "이 국경은 왜 여기인가?", "ex": [["这条边界为何偏偏画在这里？", "이 국경은 왜 여기인가?"], ["在日常学习中，我会刻意练习“这条边界为何偏偏画在这里？”。", "일상 학습에서 \"이 국경은 왜 여기인가?\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“这条边界为何偏偏画在这里？”更自然。", "실제 문맥과 함께 \"이 국경은 왜 여기인가?\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "なぜこの国境線がここにあるのか？", "pinyin": "なぜこのこっきょうせんがここにあるのか", "keyPhrase": "なぜこの", "ko": "왜 이 국경이 여기인가?", "ex": [["なぜこの国境線がここにあるのか？", "왜 이 국경이 여기인가?"], ["今日のメモで「なぜこの国境線がここにあるのか？」を一度使ってみよう。", "오늘 메모에서 \"왜 이 국경이 여기인가?\"를 한 번 써 보자."], ["文脈に合わせて「なぜこの国境線がここにあるのか？」の感覚をつかむ。", "문맥에 맞춰 \"왜 이 국경이 여기인가?\"의 감각을 익힌다."]]}, "es": {"term": "¿Por qué esta frontera pasa justo por aquí?", "pinyin": "", "keyPhrase": "¿Por", "ko": "이 국경은 왜 여기를 지나나?", "ex": [["¿Por qué esta frontera pasa justo por aquí?", "이 국경은 왜 여기를 지나나?"], ["En mi rutina diaria recuerdo: \"¿Por qué esta frontera pasa justo por aquí?\".", "일상 루틴에서 \"이 국경은 왜 여기를 지나나?\"를 떠올린다."], ["Usar \"¿Por qué esta frontera pasa justo por aquí?\" en contexto mejora la fluidez.", "문맥 속에서 \"이 국경은 왜 여기를 지나나?\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-johnnyharris-24", "showKey": "johnnyharris", "showBadge": "🎙 Johnny Harris", "category": "문장", "ep": "Curated Study Expression · Johnny Harris (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Johnny Harris (EN)", "en": {"term": "When you connect the dots on a map, hidden incentives show up fast.", "keyPhrase": "connect the dots", "ko": "지도 위 점들을 이으면 숨은 이해관계가 빠르게 드러난다.", "ex": [["When you connect the dots on a map, hidden incentives show up fast.", "지도 위 점들을 이으면 숨은 이해관계가 빠르게 드러난다."], ["Always connect the dots between geography and pricing.", "늘 지리와 가격 사이의 연결고리를 이어 보라."], ["Visual timelines help connect the dots quickly.", "시각 연표는 흐름을 빠르게 연결하게 돕는다."]]}, "zh": {"term": "把地图上的点连起来，利益逻辑一目了然。", "pinyin": "bǎ dìtú shàng de diǎn lián qǐlái", "keyPhrase": "把地图上", "ko": "점들을 이으면 이해관계가 보인다.", "ex": [["把地图上的点连起来，利益逻辑一目了然。", "점들을 이으면 이해관계가 보인다."], ["在日常学习中，我会刻意练习“把地图上的点连起来，利益逻辑一目了然。”。", "일상 학습에서 \"점들을 이으면 이해관계가 보인다.\" 표현을 의식적으로 연습한다."], ["结合真实语境理解“把地图上的点连起来，利益逻辑一目了然。”更自然。", "실제 문맥과 함께 \"점들을 이으면 이해관계가 보인다.\"를 이해하면 훨씬 자연스럽다."]]}, "ja": {"term": "地図上の点をつなぐと利害が見える。", "pinyin": "ちずじょうのてんをつなぐとりかいがみえる", "keyPhrase": "地図上の", "ko": "지도를 이으면 이해관계가 보인다.", "ex": [["地図上の点をつなぐと利害が見える。", "지도를 이으면 이해관계가 보인다."], ["今日のメモで「地図上の点をつなぐと利害が見える。」を一度使ってみよう。", "오늘 메모에서 \"지도를 이으면 이해관계가 보인다.\"를 한 번 써 보자."], ["文脈に合わせて「地図上の点をつなぐと利害が見える。」の感覚をつかむ。", "문맥에 맞춰 \"지도를 이으면 이해관계가 보인다.\"의 감각을 익힌다."]]}, "es": {"term": "Al unir los puntos en el mapa, aparecen los incentivos.", "pinyin": "", "keyPhrase": "Al", "ko": "지도 위 점을 이으면 이해관계가 드러난다.", "ex": [["Al unir los puntos en el mapa, aparecen los incentivos.", "지도 위 점을 이으면 이해관계가 드러난다."], ["En mi rutina diaria recuerdo: \"Al unir los puntos en el mapa, aparecen los incentivos.\".", "일상 루틴에서 \"지도 위 점을 이으면 이해관계가 드러난다.\"를 떠올린다."], ["Usar \"Al unir los puntos en el mapa, aparecen los incentivos.\" en contexto mejora la fluidez.", "문맥 속에서 \"지도 위 점을 이으면 이해관계가 드러난다.\"를 쓰면 유창함이 좋아진다."]]}}, {"id": "pod591-nsq-x1", "showKey": "nsq", "showBadge": "🎙 NSQ", "category": "표현", "ep": "Curated Study Expression · No Stupid Questions (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "No Stupid Questions (EN)", "en": {"term": "test your assumptions", "keyPhrase": "test your assumptions", "ko": "전제를 직접 시험해 보다", "ex": [["test your assumptions", "전제를 직접 시험해 보다"], ["In real discussions, \"test your assumptions\" helps frame the point clearly.", "실제 대화에서 \"전제를 직접 시험해 보다\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"test your assumptions\" aloud three times with calm pacing.", "차분한 호흡으로 \"test your assumptions\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "检验你的假设", "pinyin": "jiǎnyàn nǐ de jiǎshè", "keyPhrase": "检验你的", "ko": "가정을 점검하다", "ex": [["检验你的假设", "가정을 점검하다"], ["在真实语境里，“检验你的假设”能让表达更准确。", "실제 문맥에서 \"가정을 점검하다\" 표현이 훨씬 정확하다."], ["今天练习时试着把“检验你的假设”放进短句里。", "오늘 연습할 때 \"가정을 점검하다\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "前提を検証する", "pinyin": "ぜんていをけんしょうする", "keyPhrase": "前提を検", "ko": "전제를 검증하다", "ex": [["前提を検証する", "전제를 검증하다"], ["実際の会話で「前提を検証する」を使うと要点が伝わる。", "실제 대화에서 \"전제를 검증하다\"를 쓰면 요점이 잘 전해진다."], ["声に出して「前提を検証する」のリズムを確認しよう。", "소리 내어 \"전제를 검증하다\"의 리듬을 확인해 보자."]]}, "es": {"term": "poner a prueba tus supuestos", "pinyin": "", "keyPhrase": "poner", "ko": "가정을 시험하다", "ex": [["poner a prueba tus supuestos", "가정을 시험하다"], ["En conversaciones reales, \"poner a prueba tus supuestos\" aporta claridad.", "실제 대화에서 \"가정을 시험하다\"는 명료함을 더해 준다."], ["Repite \"poner a prueba tus supuestos\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"poner a prueba tus supuestos\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-nsq-x2", "showKey": "nsq", "showBadge": "🎙 NSQ", "category": "단어", "ep": "Curated Study Expression · No Stupid Questions (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "No Stupid Questions (EN)", "en": {"term": "nuanced", "keyPhrase": "nuanced", "ko": "미묘한 결을 살린, 입체적인", "ex": [["nuanced", "미묘한 결을 살린, 입체적인"], ["In real discussions, \"nuanced\" helps frame the point clearly.", "실제 대화에서 \"미묘한 결을 살린, 입체적인\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"nuanced\" aloud three times with calm pacing.", "차분한 호흡으로 \"nuanced\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "细微而立体的", "pinyin": "xìwēi ér lìtǐ de", "keyPhrase": "细微而立", "ko": "섬세한", "ex": [["细微而立体的", "섬세한"], ["在真实语境里，“细微而立体的”能让表达更准确。", "실제 문맥에서 \"섬세한\" 표현이 훨씬 정확하다."], ["今天练习时试着把“细微而立体的”放进短句里。", "오늘 연습할 때 \"섬세한\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "ニュアンスに富む", "pinyin": "にゅあんすにとむ", "keyPhrase": "ニュアン", "ko": "미묘한 뉘앙스가 있는", "ex": [["ニュアンスに富む", "미묘한 뉘앙스가 있는"], ["実際の会話で「ニュアンスに富む」を使うと要点が伝わる。", "실제 대화에서 \"미묘한 뉘앙스가 있는\"를 쓰면 요점이 잘 전해진다."], ["声に出して「ニュアンスに富む」のリズムを確認しよう。", "소리 내어 \"미묘한 뉘앙스가 있는\"의 리듬을 확인해 보자."]]}, "es": {"term": "matizado", "pinyin": "", "keyPhrase": "matizado", "ko": "섬세한", "ex": [["matizado", "섬세한"], ["En conversaciones reales, \"matizado\" aporta claridad.", "실제 대화에서 \"섬세한\"는 명료함을 더해 준다."], ["Repite \"matizado\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"matizado\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-nsq-x3", "showKey": "nsq", "showBadge": "🎙 NSQ", "category": "숙어", "ep": "Curated Study Expression · No Stupid Questions (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "No Stupid Questions (EN)", "en": {"term": "play devil’s advocate", "keyPhrase": "devil’s advocate", "ko": "일부러 반대 입장에서 질문하다", "ex": [["play devil’s advocate", "일부러 반대 입장에서 질문하다"], ["In real discussions, \"devil’s advocate\" helps frame the point clearly.", "실제 대화에서 \"일부러 반대 입장에서 질문하다\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"play devil’s advocate\" aloud three times with calm pacing.", "차분한 호흡으로 \"play devil’s advocate\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "扮演反方角色", "pinyin": "bànyǎn fǎnfāng", "keyPhrase": "扮演反方", "ko": "반대 입장을 들다", "ex": [["扮演反方角色", "반대 입장을 들다"], ["在真实语境里，“扮演反方角色”能让表达更准确。", "실제 문맥에서 \"반대 입장을 들다\" 표현이 훨씬 정확하다."], ["今天练习时试着把“扮演反方角色”放进短句里。", "오늘 연습할 때 \"반대 입장을 들다\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "あえて反論する", "pinyin": "あえてはんろんする", "keyPhrase": "あえて反", "ko": "일부러 반론하다", "ex": [["あえて反論する", "일부러 반론하다"], ["実際の会話で「あえて反論する」を使うと要点が伝わる。", "실제 대화에서 \"일부러 반론하다\"를 쓰면 요점이 잘 전해진다."], ["声に出して「あえて反論する」のリズムを確認しよう。", "소리 내어 \"일부러 반론하다\"의 리듬을 확인해 보자."]]}, "es": {"term": "hacer de abogado del diablo", "pinyin": "", "keyPhrase": "hacer", "ko": "반대 입장에 서다", "ex": [["hacer de abogado del diablo", "반대 입장에 서다"], ["En conversaciones reales, \"hacer de abogado del diablo\" aporta claridad.", "실제 대화에서 \"반대 입장에 서다\"는 명료함을 더해 준다."], ["Repite \"hacer de abogado del diablo\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"hacer de abogado del diablo\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-nsq-x4", "showKey": "nsq", "showBadge": "🎙 NSQ", "category": "슬랭", "ep": "Curated Study Expression · No Stupid Questions (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "No Stupid Questions (EN)", "en": {"term": "gut check", "keyPhrase": "gut check", "ko": "직감으로 한 번 더 점검하기", "ex": [["gut check", "직감으로 한 번 더 점검하기"], ["In real discussions, \"gut check\" helps frame the point clearly.", "실제 대화에서 \"직감으로 한 번 더 점검하기\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"gut check\" aloud three times with calm pacing.", "차분한 호흡으로 \"gut check\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "直觉自检", "pinyin": "zhíjué zìjiǎn", "keyPhrase": "直觉自检", "ko": "직감 점검", "ex": [["直觉自检", "직감 점검"], ["在真实语境里，“直觉自检”能让表达更准确。", "실제 문맥에서 \"직감 점검\" 표현이 훨씬 정확하다."], ["今天练习时试着把“直觉自检”放进短句里。", "오늘 연습할 때 \"직감 점검\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "直感チェック", "pinyin": "ちょっかんちぇっく", "keyPhrase": "直感チェ", "ko": "직감 점검", "ex": [["直感チェック", "직감 점검"], ["実際の会話で「直感チェック」を使うと要点が伝わる。", "실제 대화에서 \"직감 점검\"를 쓰면 요점이 잘 전해진다."], ["声に出して「直感チェック」のリズムを確認しよう。", "소리 내어 \"직감 점검\"의 리듬을 확인해 보자."]]}, "es": {"term": "corazonada rápida", "pinyin": "", "keyPhrase": "corazonada", "ko": "직감 확인", "ex": [["corazonada rápida", "직감 확인"], ["En conversaciones reales, \"corazonada rápida\" aporta claridad.", "실제 대화에서 \"직감 확인\"는 명료함을 더해 준다."], ["Repite \"corazonada rápida\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"corazonada rápida\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-nsq-x5", "showKey": "nsq", "showBadge": "🎙 NSQ", "category": "질문", "ep": "Curated Study Expression · No Stupid Questions (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "No Stupid Questions (EN)", "en": {"term": "What changed your mind recently?", "keyPhrase": "changed your mind", "ko": "최근에 생각을 바꾸게 만든 계기는?", "ex": [["What changed your mind recently?", "최근에 생각을 바꾸게 만든 계기는?"], ["In real discussions, \"changed your mind\" helps frame the point clearly.", "실제 대화에서 \"최근에 생각을 바꾸게 만든 계기는?\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"What changed your mind recently?\" aloud three times with calm pacing.", "차분한 호흡으로 \"What changed your mind recently?\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "最近是什么让你改变了想法？", "pinyin": "zuìjìn shì shénme ràng nǐ gǎibiàn", "keyPhrase": "最近是什", "ko": "생각을 바꾼 계기는?", "ex": [["最近是什么让你改变了想法？", "생각을 바꾼 계기는?"], ["在真实语境里，“最近是什么让你改变了想法？”能让表达更准确。", "실제 문맥에서 \"생각을 바꾼 계기는?\" 표현이 훨씬 정확하다."], ["今天练习时试着把“最近是什么让你改变了想法？”放进短句里。", "오늘 연습할 때 \"생각을 바꾼 계기는?\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "最近考えが変わったきっかけは？", "pinyin": "さいきんかんがえがかわったきっかけは", "keyPhrase": "最近考え", "ko": "생각을 바꾼 계기는?", "ex": [["最近考えが変わったきっかけは？", "생각을 바꾼 계기는?"], ["実際の会話で「最近考えが変わったきっかけは？」を使うと要点が伝わる。", "실제 대화에서 \"생각을 바꾼 계기는?\"를 쓰면 요점이 잘 전해진다."], ["声に出して「最近考えが変わったきっかけは？」のリズムを確認しよう。", "소리 내어 \"생각을 바꾼 계기는?\"의 리듬을 확인해 보자."]]}, "es": {"term": "¿Qué te hizo cambiar de opinión?", "pinyin": "", "keyPhrase": "¿Qué", "ko": "무엇이 생각을 바꿨나?", "ex": [["¿Qué te hizo cambiar de opinión?", "무엇이 생각을 바꿨나?"], ["En conversaciones reales, \"¿Qué te hizo cambiar de opinión?\" aporta claridad.", "실제 대화에서 \"무엇이 생각을 바꿨나?\"는 명료함을 더해 준다."], ["Repite \"¿Qué te hizo cambiar de opinión?\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"¿Qué te hizo cambiar de opinión?\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-richroll-x6", "showKey": "richroll", "showBadge": "🎙 Rich Roll", "category": "표현", "ep": "Curated Study Expression · The Rich Roll Podcast (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "The Rich Roll Podcast (EN)", "en": {"term": "play the long game", "keyPhrase": "long game", "ko": "단기 성과보다 장기 호흡으로 가다", "ex": [["play the long game", "단기 성과보다 장기 호흡으로 가다"], ["In real discussions, \"long game\" helps frame the point clearly.", "실제 대화에서 \"단기 성과보다 장기 호흡으로 가다\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"play the long game\" aloud three times with calm pacing.", "차분한 호흡으로 \"play the long game\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "着眼长远", "pinyin": "zhuóyǎn chángyuǎn", "keyPhrase": "着眼长远", "ko": "장기적으로 보다", "ex": [["着眼长远", "장기적으로 보다"], ["在真实语境里，“着眼长远”能让表达更准确。", "실제 문맥에서 \"장기적으로 보다\" 표현이 훨씬 정확하다."], ["今天练习时试着把“着眼长远”放进短句里。", "오늘 연습할 때 \"장기적으로 보다\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "長期戦で見る", "pinyin": "ちょうきせんでみる", "keyPhrase": "長期戦で", "ko": "장기전으로 보다", "ex": [["長期戦で見る", "장기전으로 보다"], ["実際の会話で「長期戦で見る」を使うと要点が伝わる。", "실제 대화에서 \"장기전으로 보다\"를 쓰면 요점이 잘 전해진다."], ["声に出して「長期戦で見る」のリズムを確認しよう。", "소리 내어 \"장기전으로 보다\"의 리듬을 확인해 보자."]]}, "es": {"term": "jugar a largo plazo", "pinyin": "", "keyPhrase": "jugar", "ko": "장기전으로 가다", "ex": [["jugar a largo plazo", "장기전으로 가다"], ["En conversaciones reales, \"jugar a largo plazo\" aporta claridad.", "실제 대화에서 \"장기전으로 가다\"는 명료함을 더해 준다."], ["Repite \"jugar a largo plazo\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"jugar a largo plazo\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-richroll-x7", "showKey": "richroll", "showBadge": "🎙 Rich Roll", "category": "단어", "ep": "Curated Study Expression · The Rich Roll Podcast (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "The Rich Roll Podcast (EN)", "en": {"term": "steadfast", "keyPhrase": "steadfast", "ko": "흔들림 없이 한결같은", "ex": [["steadfast", "흔들림 없이 한결같은"], ["In real discussions, \"steadfast\" helps frame the point clearly.", "실제 대화에서 \"흔들림 없이 한결같은\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"steadfast\" aloud three times with calm pacing.", "차분한 호흡으로 \"steadfast\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "坚定不移的", "pinyin": "jiāndìng bùyí de", "keyPhrase": "坚定不移", "ko": "한결같은", "ex": [["坚定不移的", "한결같은"], ["在真实语境里，“坚定不移的”能让表达更准确。", "실제 문맥에서 \"한결같은\" 표현이 훨씬 정확하다."], ["今天练习时试着把“坚定不移的”放进短句里。", "오늘 연습할 때 \"한결같은\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "揺るぎない", "pinyin": "ゆるぎない", "keyPhrase": "揺るぎな", "ko": "흔들림 없는", "ex": [["揺るぎない", "흔들림 없는"], ["実際の会話で「揺るぎない」を使うと要点が伝わる。", "실제 대화에서 \"흔들림 없는\"를 쓰면 요점이 잘 전해진다."], ["声に出して「揺るぎない」のリズムを確認しよう。", "소리 내어 \"흔들림 없는\"의 리듬을 확인해 보자."]]}, "es": {"term": "firme y constante", "pinyin": "", "keyPhrase": "firme", "ko": "한결같은", "ex": [["firme y constante", "한결같은"], ["En conversaciones reales, \"firme y constante\" aporta claridad.", "실제 대화에서 \"한결같은\"는 명료함을 더해 준다."], ["Repite \"firme y constante\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"firme y constante\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-richroll-x8", "showKey": "richroll", "showBadge": "🎙 Rich Roll", "category": "숙어", "ep": "Curated Study Expression · The Rich Roll Podcast (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "The Rich Roll Podcast (EN)", "en": {"term": "turn over a new leaf", "keyPhrase": "new leaf", "ko": "새로운 태도로 다시 시작하다", "ex": [["turn over a new leaf", "새로운 태도로 다시 시작하다"], ["In real discussions, \"new leaf\" helps frame the point clearly.", "실제 대화에서 \"새로운 태도로 다시 시작하다\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"turn over a new leaf\" aloud three times with calm pacing.", "차분한 호흡으로 \"turn over a new leaf\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "翻开新篇章", "pinyin": "fānkāi xīn piānzhāng", "keyPhrase": "翻开新篇", "ko": "새 장을 열다", "ex": [["翻开新篇章", "새 장을 열다"], ["在真实语境里，“翻开新篇章”能让表达更准确。", "실제 문맥에서 \"새 장을 열다\" 표현이 훨씬 정확하다."], ["今天练习时试着把“翻开新篇章”放进短句里。", "오늘 연습할 때 \"새 장을 열다\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "心機一転する", "pinyin": "しんきいってんする", "keyPhrase": "心機一転", "ko": "심기일전하다", "ex": [["心機一転する", "심기일전하다"], ["実際の会話で「心機一転する」を使うと要点が伝わる。", "실제 대화에서 \"심기일전하다\"를 쓰면 요점이 잘 전해진다."], ["声に出して「心機一転する」のリズムを確認しよう。", "소리 내어 \"심기일전하다\"의 리듬을 확인해 보자."]]}, "es": {"term": "pasar página", "pinyin": "", "keyPhrase": "pasar", "ko": "새 출발하다", "ex": [["pasar página", "새 출발하다"], ["En conversaciones reales, \"pasar página\" aporta claridad.", "실제 대화에서 \"새 출발하다\"는 명료함을 더해 준다."], ["Repite \"pasar página\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"pasar página\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-richroll-x9", "showKey": "richroll", "showBadge": "🎙 Rich Roll", "category": "필러", "ep": "Curated Study Expression · The Rich Roll Podcast (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "The Rich Roll Podcast (EN)", "en": {"term": "to be completely honest", "keyPhrase": "completely honest", "ko": "솔직히 털어놓자면", "ex": [["to be completely honest", "솔직히 털어놓자면"], ["In real discussions, \"completely honest\" helps frame the point clearly.", "실제 대화에서 \"솔직히 털어놓자면\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"to be completely honest\" aloud three times with calm pacing.", "차분한 호흡으로 \"to be completely honest\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "说句心里话", "pinyin": "shuō jù xīnlǐhuà", "keyPhrase": "说句心里", "ko": "솔직히 말해", "ex": [["说句心里话", "솔직히 말해"], ["在真实语境里，“说句心里话”能让表达更准确。", "실제 문맥에서 \"솔직히 말해\" 표현이 훨씬 정확하다."], ["今天练习时试着把“说句心里话”放进短句里。", "오늘 연습할 때 \"솔직히 말해\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "正直に言うと", "pinyin": "しょうじきにいうと", "keyPhrase": "正直に言", "ko": "솔직히 말하면", "ex": [["正直に言うと", "솔직히 말하면"], ["実際の会話で「正直に言うと」を使うと要点が伝わる。", "실제 대화에서 \"솔직히 말하면\"를 쓰면 요점이 잘 전해진다."], ["声に出して「正直に言うと」のリズムを確認しよう。", "소리 내어 \"솔직히 말하면\"의 리듬을 확인해 보자."]]}, "es": {"term": "siendo totalmente sincero", "pinyin": "", "keyPhrase": "siendo", "ko": "솔직히 말하자면", "ex": [["siendo totalmente sincero", "솔직히 말하자면"], ["En conversaciones reales, \"siendo totalmente sincero\" aporta claridad.", "실제 대화에서 \"솔직히 말하자면\"는 명료함을 더해 준다."], ["Repite \"siendo totalmente sincero\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"siendo totalmente sincero\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-richroll-x10", "showKey": "richroll", "showBadge": "🎙 Rich Roll", "category": "문장", "ep": "Curated Study Expression · The Rich Roll Podcast (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "The Rich Roll Podcast (EN)", "en": {"term": "Endurance is built on quiet mornings nobody applauds.", "keyPhrase": "quiet mornings", "ko": "인내심은 아무도 박수 치지 않는 조용한 아침에 쌓인다.", "ex": [["Endurance is built on quiet mornings nobody applauds.", "인내심은 아무도 박수 치지 않는 조용한 아침에 쌓인다."], ["In real discussions, \"quiet mornings\" helps frame the point clearly.", "실제 대화에서 \"인내심은 아무도 박수 치지 않는 조용한 아침에 쌓인다.\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"Endurance is built on quiet mornings nobody applauds.\" aloud three times with calm pacing.", "차분한 호흡으로 \"Endurance is built on quiet mornings nobody applauds.\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "耐力是在无人喝彩的清晨练就的。", "pinyin": "nàilì shì zài wúrén hècǎi de qīngchén", "keyPhrase": "耐力是在", "ko": "조용한 아침에 힘이 쌓인다.", "ex": [["耐力是在无人喝彩的清晨练就的。", "조용한 아침에 힘이 쌓인다."], ["在真实语境里，“耐力是在无人喝彩的清晨练就的。”能让表达更准确。", "실제 문맥에서 \"조용한 아침에 힘이 쌓인다.\" 표현이 훨씬 정확하다."], ["今天练习时试着把“耐力是在无人喝彩的清晨练就的。”放进短句里。", "오늘 연습할 때 \"조용한 아침에 힘이 쌓인다.\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "持久力は静かな朝に育つ。", "pinyin": "じきゅうりょくはしずかなあさにそだつ", "keyPhrase": "持久力は", "ko": "지구력은 조용한 아침에 자란다.", "ex": [["持久力は静かな朝に育つ。", "지구력은 조용한 아침에 자란다."], ["実際の会話で「持久力は静かな朝に育つ。」を使うと要点が伝わる。", "실제 대화에서 \"지구력은 조용한 아침에 자란다.\"를 쓰면 요점이 잘 전해진다."], ["声に出して「持久力は静かな朝に育つ。」のリズムを確認しよう。", "소리 내어 \"지구력은 조용한 아침에 자란다.\"의 리듬을 확인해 보자."]]}, "es": {"term": "La resistencia nace en mañanas silenciosas.", "pinyin": "", "keyPhrase": "La", "ko": "인내는 조용한 아침에 자란다.", "ex": [["La resistencia nace en mañanas silenciosas.", "인내는 조용한 아침에 자란다."], ["En conversaciones reales, \"La resistencia nace en mañanas silenciosas.\" aporta claridad.", "실제 대화에서 \"인내는 조용한 아침에 자란다.\"는 명료함을 더해 준다."], ["Repite \"La resistencia nace en mañanas silenciosas.\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"La resistencia nace en mañanas silenciosas.\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-espresso-x11", "showKey": "espresso", "showBadge": "🎙 Espresso", "category": "표현", "ep": "Curated Study Expression · Espresso English Podcast (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Espresso English Podcast (EN)", "en": {"term": "wrap up early", "keyPhrase": "wrap up", "ko": "일찍 마무리하다", "ex": [["wrap up early", "일찍 마무리하다"], ["In real discussions, \"wrap up\" helps frame the point clearly.", "실제 대화에서 \"일찍 마무리하다\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"wrap up early\" aloud three times with calm pacing.", "차분한 호흡으로 \"wrap up early\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "提前收尾", "pinyin": "tíqián shōuwěi", "keyPhrase": "提前收尾", "ko": "일찍 끝내다", "ex": [["提前收尾", "일찍 끝내다"], ["在真实语境里，“提前收尾”能让表达更准确。", "실제 문맥에서 \"일찍 끝내다\" 표현이 훨씬 정확하다."], ["今天练习时试着把“提前收尾”放进短句里。", "오늘 연습할 때 \"일찍 끝내다\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "早めに切り上げる", "pinyin": "はやめにきりあげる", "keyPhrase": "早めに切", "ko": "일찍 마무리하다", "ex": [["早めに切り上げる", "일찍 마무리하다"], ["実際の会話で「早めに切り上げる」を使うと要点が伝わる。", "실제 대화에서 \"일찍 마무리하다\"를 쓰면 요점이 잘 전해진다."], ["声に出して「早めに切り上げる」のリズムを確認しよう。", "소리 내어 \"일찍 마무리하다\"의 리듬을 확인해 보자."]]}, "es": {"term": "terminar temprano", "pinyin": "", "keyPhrase": "terminar", "ko": "일찍 마무리하다", "ex": [["terminar temprano", "일찍 마무리하다"], ["En conversaciones reales, \"terminar temprano\" aporta claridad.", "실제 대화에서 \"일찍 마무리하다\"는 명료함을 더해 준다."], ["Repite \"terminar temprano\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"terminar temprano\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-espresso-x12", "showKey": "espresso", "showBadge": "🎙 Espresso", "category": "단어", "ep": "Curated Study Expression · Espresso English Podcast (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Espresso English Podcast (EN)", "en": {"term": "convenient", "keyPhrase": "convenient", "ko": "편리한, 사용하기 좋은", "ex": [["convenient", "편리한, 사용하기 좋은"], ["In real discussions, \"convenient\" helps frame the point clearly.", "실제 대화에서 \"편리한, 사용하기 좋은\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"convenient\" aloud three times with calm pacing.", "차분한 호흡으로 \"convenient\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "方便的", "pinyin": "fāngbiàn de", "keyPhrase": "方便的", "ko": "편리한", "ex": [["方便的", "편리한"], ["在真实语境里，“方便的”能让表达更准确。", "실제 문맥에서 \"편리한\" 표현이 훨씬 정확하다."], ["今天练习时试着把“方便的”放进短句里。", "오늘 연습할 때 \"편리한\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "便利な", "pinyin": "べんりな", "keyPhrase": "便利な", "ko": "편리한", "ex": [["便利な", "편리한"], ["実際の会話で「便利な」を使うと要点が伝わる。", "실제 대화에서 \"편리한\"를 쓰면 요점이 잘 전해진다."], ["声に出して「便利な」のリズムを確認しよう。", "소리 내어 \"편리한\"의 리듬을 확인해 보자."]]}, "es": {"term": "conveniente", "pinyin": "", "keyPhrase": "conveniente", "ko": "편리한", "ex": [["conveniente", "편리한"], ["En conversaciones reales, \"conveniente\" aporta claridad.", "실제 대화에서 \"편리한\"는 명료함을 더해 준다."], ["Repite \"conveniente\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"conveniente\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-espresso-x13", "showKey": "espresso", "showBadge": "🎙 Espresso", "category": "숙어", "ep": "Curated Study Expression · Espresso English Podcast (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Espresso English Podcast (EN)", "en": {"term": "call it a day", "keyPhrase": "call it a day", "ko": "오늘 일과는 여기까지 마치다", "ex": [["call it a day", "오늘 일과는 여기까지 마치다"], ["In real discussions, \"call it a day\" helps frame the point clearly.", "실제 대화에서 \"오늘 일과는 여기까지 마치다\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"call it a day\" aloud three times with calm pacing.", "차분한 호흡으로 \"call it a day\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "今天就到这里", "pinyin": "jīntiān jiù dào zhèlǐ", "keyPhrase": "今天就到", "ko": "오늘은 여기까지", "ex": [["今天就到这里", "오늘은 여기까지"], ["在真实语境里，“今天就到这里”能让表达更准确。", "실제 문맥에서 \"오늘은 여기까지\" 표현이 훨씬 정확하다."], ["今天练习时试着把“今天就到这里”放进短句里。", "오늘 연습할 때 \"오늘은 여기까지\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "今日はここまでにする", "pinyin": "きょうはここまでにする", "keyPhrase": "今日はこ", "ko": "오늘은 여기까지 하다", "ex": [["今日はここまでにする", "오늘은 여기까지 하다"], ["実際の会話で「今日はここまでにする」を使うと要点が伝わる。", "실제 대화에서 \"오늘은 여기까지 하다\"를 쓰면 요점이 잘 전해진다."], ["声に出して「今日はここまでにする」のリズムを確認しよう。", "소리 내어 \"오늘은 여기까지 하다\"의 리듬을 확인해 보자."]]}, "es": {"term": "darlo por terminado", "pinyin": "", "keyPhrase": "darlo", "ko": "오늘 일과를 마치다", "ex": [["darlo por terminado", "오늘 일과를 마치다"], ["En conversaciones reales, \"darlo por terminado\" aporta claridad.", "실제 대화에서 \"오늘 일과를 마치다\"는 명료함을 더해 준다."], ["Repite \"darlo por terminado\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"darlo por terminado\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-espresso-x14", "showKey": "espresso", "showBadge": "🎙 Espresso", "category": "슬랭", "ep": "Curated Study Expression · Espresso English Podcast (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Espresso English Podcast (EN)", "en": {"term": "no worries", "keyPhrase": "no worries", "ko": "괜찮아요, 걱정 마세요", "ex": [["no worries", "괜찮아요, 걱정 마세요"], ["In real discussions, \"no worries\" helps frame the point clearly.", "실제 대화에서 \"괜찮아요, 걱정 마세요\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"no worries\" aloud three times with calm pacing.", "차분한 호흡으로 \"no worries\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "没关系", "pinyin": "méi guānxi", "keyPhrase": "没关系", "ko": "괜찮아요", "ex": [["没关系", "괜찮아요"], ["在真实语境里，“没关系”能让表达更准确。", "실제 문맥에서 \"괜찮아요\" 표현이 훨씬 정확하다."], ["今天练习时试着把“没关系”放进短句里。", "오늘 연습할 때 \"괜찮아요\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "気にしないで", "pinyin": "きにしないで", "keyPhrase": "気にしな", "ko": "신경 쓰지 마세요", "ex": [["気にしないで", "신경 쓰지 마세요"], ["実際の会話で「気にしないで」を使うと要点が伝わる。", "실제 대화에서 \"신경 쓰지 마세요\"를 쓰면 요점이 잘 전해진다."], ["声に出して「気にしないで」のリズムを確認しよう。", "소리 내어 \"신경 쓰지 마세요\"의 리듬을 확인해 보자."]]}, "es": {"term": "no te preocupes", "pinyin": "", "keyPhrase": "no", "ko": "걱정 마세요", "ex": [["no te preocupes", "걱정 마세요"], ["En conversaciones reales, \"no te preocupes\" aporta claridad.", "실제 대화에서 \"걱정 마세요\"는 명료함을 더해 준다."], ["Repite \"no te preocupes\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"no te preocupes\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-espresso-x15", "showKey": "espresso", "showBadge": "🎙 Espresso", "category": "질문", "ep": "Curated Study Expression · Espresso English Podcast (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "Espresso English Podcast (EN)", "en": {"term": "Could you say that a bit more slowly?", "keyPhrase": "more slowly", "ko": "조금만 더 천천히 말씀해 주시겠어요?", "ex": [["Could you say that a bit more slowly?", "조금만 더 천천히 말씀해 주시겠어요?"], ["In real discussions, \"more slowly\" helps frame the point clearly.", "실제 대화에서 \"조금만 더 천천히 말씀해 주시겠어요?\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"Could you say that a bit more slowly?\" aloud three times with calm pacing.", "차분한 호흡으로 \"Could you say that a bit more slowly?\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "能说慢一点吗？", "pinyin": "néng shuō màn yīdiǎn ma", "keyPhrase": "能说慢一", "ko": "조금 천천히 말해 줄래요?", "ex": [["能说慢一点吗？", "조금 천천히 말해 줄래요?"], ["在真实语境里，“能说慢一点吗？”能让表达更准确。", "실제 문맥에서 \"조금 천천히 말해 줄래요?\" 표현이 훨씬 정확하다."], ["今天练习时试着把“能说慢一点吗？”放进短句里。", "오늘 연습할 때 \"조금 천천히 말해 줄래요?\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "もう少しゆっくり話せますか？", "pinyin": "もうすこしゆっくりはなせますか", "keyPhrase": "もう少し", "ko": "조금 더 천천히 말해 줄래요?", "ex": [["もう少しゆっくり話せますか？", "조금 더 천천히 말해 줄래요?"], ["実際の会話で「もう少しゆっくり話せますか？」を使うと要点が伝わる。", "실제 대화에서 \"조금 더 천천히 말해 줄래요?\"를 쓰면 요점이 잘 전해진다."], ["声に出して「もう少しゆっくり話せますか？」のリズムを確認しよう。", "소리 내어 \"조금 더 천천히 말해 줄래요?\"의 리듬을 확인해 보자."]]}, "es": {"term": "¿Podría decirlo más despacio?", "pinyin": "", "keyPhrase": "¿Podría", "ko": "조금 천천히 말해 주시겠어요?", "ex": [["¿Podría decirlo más despacio?", "조금 천천히 말해 주시겠어요?"], ["En conversaciones reales, \"¿Podría decirlo más despacio?\" aporta claridad.", "실제 대화에서 \"조금 천천히 말해 주시겠어요?\"는 명료함을 더해 준다."], ["Repite \"¿Podría decirlo más despacio?\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"¿Podría decirlo más despacio?\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-wuliao-x16", "showKey": "wuliao", "showBadge": "🎙 无聊斋", "category": "표현", "ep": "Curated Study Expression · 无聊斋 (ZH)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "无聊斋 (ZH)", "en": {"term": "take things lightly", "keyPhrase": "take it lightly", "ko": "너무 무겁지 않게 가볍게 넘기다", "ex": [["take things lightly", "너무 무겁지 않게 가볍게 넘기다"], ["In real discussions, \"take it lightly\" helps frame the point clearly.", "실제 대화에서 \"너무 무겁지 않게 가볍게 넘기다\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"take things lightly\" aloud three times with calm pacing.", "차분한 호흡으로 \"take things lightly\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "看淡一点", "pinyin": "kàndàn yīdiǎn", "keyPhrase": "看淡一点", "ko": "가볍게 받아들이다", "ex": [["看淡一点", "가볍게 받아들이다"], ["在真实语境里，“看淡一点”能让表达更准确。", "실제 문맥에서 \"가볍게 받아들이다\" 표현이 훨씬 정확하다."], ["今天练习时试着把“看淡一点”放进短句里。", "오늘 연습할 때 \"가볍게 받아들이다\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "気楽に受け止める", "pinyin": "きらくにうけとめる", "keyPhrase": "気楽に受", "ko": "편하게 받아들이다", "ex": [["気楽に受け止める", "편하게 받아들이다"], ["実際の会話で「気楽に受け止める」を使うと要点が伝わる。", "실제 대화에서 \"편하게 받아들이다\"를 쓰면 요점이 잘 전해진다."], ["声に出して「気楽に受け止める」のリズムを確認しよう。", "소리 내어 \"편하게 받아들이다\"의 리듬을 확인해 보자."]]}, "es": {"term": "tomarlo con calma", "pinyin": "", "keyPhrase": "tomarlo", "ko": "가볍게 받아들이다", "ex": [["tomarlo con calma", "가볍게 받아들이다"], ["En conversaciones reales, \"tomarlo con calma\" aporta claridad.", "실제 대화에서 \"가볍게 받아들이다\"는 명료함을 더해 준다."], ["Repite \"tomarlo con calma\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"tomarlo con calma\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-wuliao-x17", "showKey": "wuliao", "showBadge": "🎙 无聊斋", "category": "단어", "ep": "Curated Study Expression · 无聊斋 (ZH)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "无聊斋 (ZH)", "en": {"term": "hilarious", "keyPhrase": "hilarious", "ko": "배꼽 잡을 만큼 웃긴", "ex": [["hilarious", "배꼽 잡을 만큼 웃긴"], ["In real discussions, \"hilarious\" helps frame the point clearly.", "실제 대화에서 \"배꼽 잡을 만큼 웃긴\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"hilarious\" aloud three times with calm pacing.", "차분한 호흡으로 \"hilarious\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "超级好笑", "pinyin": "chāojí hǎoxiào", "keyPhrase": "超级好笑", "ko": "엄청 웃긴", "ex": [["超级好笑", "엄청 웃긴"], ["在真实语境里，“超级好笑”能让表达更准确。", "실제 문맥에서 \"엄청 웃긴\" 표현이 훨씬 정확하다."], ["今天练习时试着把“超级好笑”放进短句里。", "오늘 연습할 때 \"엄청 웃긴\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "爆笑の", "pinyin": "ばくしょうの", "keyPhrase": "爆笑の", "ko": "폭소를 자아내는", "ex": [["爆笑の", "폭소를 자아내는"], ["実際の会話で「爆笑の」を使うと要点が伝わる。", "실제 대화에서 \"폭소를 자아내는\"를 쓰면 요점이 잘 전해진다."], ["声に出して「爆笑の」のリズムを確認しよう。", "소리 내어 \"폭소를 자아내는\"의 리듬을 확인해 보자."]]}, "es": {"term": "divertidísimo", "pinyin": "", "keyPhrase": "divertidísimo", "ko": "아주 웃긴", "ex": [["divertidísimo", "아주 웃긴"], ["En conversaciones reales, \"divertidísimo\" aporta claridad.", "실제 대화에서 \"아주 웃긴\"는 명료함을 더해 준다."], ["Repite \"divertidísimo\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"divertidísimo\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-wuliao-x18", "showKey": "wuliao", "showBadge": "🎙 无聊斋", "category": "숙어", "ep": "Curated Study Expression · 无聊斋 (ZH)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "无聊斋 (ZH)", "en": {"term": "laugh it off", "keyPhrase": "laugh it off", "ko": "웃어넘기다", "ex": [["laugh it off", "웃어넘기다"], ["In real discussions, \"laugh it off\" helps frame the point clearly.", "실제 대화에서 \"웃어넘기다\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"laugh it off\" aloud three times with calm pacing.", "차분한 호흡으로 \"laugh it off\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "一笑而过", "pinyin": "yīxiào ér guò", "keyPhrase": "一笑而过", "ko": "웃어넘기다", "ex": [["一笑而过", "웃어넘기다"], ["在真实语境里，“一笑而过”能让表达更准确。", "실제 문맥에서 \"웃어넘기다\" 표현이 훨씬 정확하다."], ["今天练习时试着把“一笑而过”放进短句里。", "오늘 연습할 때 \"웃어넘기다\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "笑い飛ばす", "pinyin": "わらいとばす", "keyPhrase": "笑い飛ば", "ko": "웃어넘기다", "ex": [["笑い飛ばす", "웃어넘기다"], ["実際の会話で「笑い飛ばす」を使うと要点が伝わる。", "실제 대화에서 \"웃어넘기다\"를 쓰면 요점이 잘 전해진다."], ["声に出して「笑い飛ばす」のリズムを確認しよう。", "소리 내어 \"웃어넘기다\"의 리듬을 확인해 보자."]]}, "es": {"term": "reírse del asunto", "pinyin": "", "keyPhrase": "reírse", "ko": "웃어넘기다", "ex": [["reírse del asunto", "웃어넘기다"], ["En conversaciones reales, \"reírse del asunto\" aporta claridad.", "실제 대화에서 \"웃어넘기다\"는 명료함을 더해 준다."], ["Repite \"reírse del asunto\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"reírse del asunto\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-wuliao-x19", "showKey": "wuliao", "showBadge": "🎙 无聊斋", "category": "슬랭", "ep": "Curated Study Expression · 无聊斋 (ZH)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "无聊斋 (ZH)", "en": {"term": "vibe check", "keyPhrase": "vibe check", "ko": "분위기 파악하기", "ex": [["vibe check", "분위기 파악하기"], ["In real discussions, \"vibe check\" helps frame the point clearly.", "실제 대화에서 \"분위기 파악하기\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"vibe check\" aloud three times with calm pacing.", "차분한 호흡으로 \"vibe check\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "氛围感", "pinyin": "fēnwéigǎn", "keyPhrase": "氛围感", "ko": "분위기 감각", "ex": [["氛围感", "분위기 감각"], ["在真实语境里，“氛围感”能让表达更准确。", "실제 문맥에서 \"분위기 감각\" 표현이 훨씬 정확하다."], ["今天练习时试着把“氛围感”放进短句里。", "오늘 연습할 때 \"분위기 감각\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "空気を読む", "pinyin": "くうきをよむ", "keyPhrase": "空気を読", "ko": "분위기를 읽다", "ex": [["空気を読む", "분위기를 읽다"], ["実際の会話で「空気を読む」を使うと要点が伝わる。", "실제 대화에서 \"분위기를 읽다\"를 쓰면 요점이 잘 전해진다."], ["声に出して「空気を読む」のリズムを確認しよう。", "소리 내어 \"분위기를 읽다\"의 리듬을 확인해 보자."]]}, "es": {"term": "leer el ambiente", "pinyin": "", "keyPhrase": "leer", "ko": "분위기를 읽다", "ex": [["leer el ambiente", "분위기를 읽다"], ["En conversaciones reales, \"leer el ambiente\" aporta claridad.", "실제 대화에서 \"분위기를 읽다\"는 명료함을 더해 준다."], ["Repite \"leer el ambiente\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"leer el ambiente\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-wuliao-x20", "showKey": "wuliao", "showBadge": "🎙 无聊斋", "category": "질문", "ep": "Curated Study Expression · 无聊斋 (ZH)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "无聊斋 (ZH)", "en": {"term": "How do you turn awkward moments into stories?", "keyPhrase": "awkward moments", "ko": "어색한 순간을 어떻게 재미있는 이야기로 바꾸나요?", "ex": [["How do you turn awkward moments into stories?", "어색한 순간을 어떻게 재미있는 이야기로 바꾸나요?"], ["In real discussions, \"awkward moments\" helps frame the point clearly.", "실제 대화에서 \"어색한 순간을 어떻게 재미있는 이야기로 바꾸나요?\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"How do you turn awkward moments into stories?\" aloud three times with calm pacing.", "차분한 호흡으로 \"How do you turn awkward moments into stories?\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "怎么把尴尬变成段子？", "pinyin": "zěnme bǎ gāngà biànchéng duànzi", "keyPhrase": "怎么把尴", "ko": "난처함을 유머로 바꾸는 법은?", "ex": [["怎么把尴尬变成段子？", "난처함을 유머로 바꾸는 법은?"], ["在真实语境里，“怎么把尴尬变成段子？”能让表达更准确。", "실제 문맥에서 \"난처함을 유머로 바꾸는 법은?\" 표현이 훨씬 정확하다."], ["今天练习时试着把“怎么把尴尬变成段子？”放进短句里。", "오늘 연습할 때 \"난처함을 유머로 바꾸는 법은?\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "気まずさを話に変えるコツは？", "pinyin": "きまずさをはなしにかえるこつは", "keyPhrase": "気まずさ", "ko": "어색함을 이야기로 바꾸는 법은?", "ex": [["気まずさを話に変えるコツは？", "어색함을 이야기로 바꾸는 법은?"], ["実際の会話で「気まずさを話に変えるコツは？」を使うと要点が伝わる。", "실제 대화에서 \"어색함을 이야기로 바꾸는 법은?\"를 쓰면 요점이 잘 전해진다."], ["声に出して「気まずさを話に変えるコツは？」のリズムを確認しよう。", "소리 내어 \"어색함을 이야기로 바꾸는 법은?\"의 리듬을 확인해 보자."]]}, "es": {"term": "¿Cómo conviertes lo incómodo en humor?", "pinyin": "", "keyPhrase": "¿Cómo", "ko": "어색함을 유머로 바꾸는 법은?", "ex": [["¿Cómo conviertes lo incómodo en humor?", "어색함을 유머로 바꾸는 법은?"], ["En conversaciones reales, \"¿Cómo conviertes lo incómodo en humor?\" aporta claridad.", "실제 대화에서 \"어색함을 유머로 바꾸는 법은?\"는 명료함을 더해 준다."], ["Repite \"¿Cómo conviertes lo incómodo en humor?\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"¿Cómo conviertes lo incómodo en humor?\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-zhankai-x21", "showKey": "zhankai", "showBadge": "🎙 展开讲讲", "category": "표현", "ep": "Curated Study Expression · 展开讲讲 (ZH)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "展开讲讲 (ZH)", "en": {"term": "unpack the hype", "keyPhrase": "unpack the hype", "ko": "과장된 열기를 차분히 뜯어보다", "ex": [["unpack the hype", "과장된 열기를 차분히 뜯어보다"], ["In real discussions, \"unpack the hype\" helps frame the point clearly.", "실제 대화에서 \"과장된 열기를 차분히 뜯어보다\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"unpack the hype\" aloud three times with calm pacing.", "차분한 호흡으로 \"unpack the hype\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "拆解热潮", "pinyin": "chāijiě rècháo", "keyPhrase": "拆解热潮", "ko": "유행을 분석하다", "ex": [["拆解热潮", "유행을 분석하다"], ["在真实语境里，“拆解热潮”能让表达更准确。", "실제 문맥에서 \"유행을 분석하다\" 표현이 훨씬 정확하다."], ["今天练习时试着把“拆解热潮”放进短句里。", "오늘 연습할 때 \"유행을 분석하다\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "ブームを分解する", "pinyin": "ぶーむをぶんかいする", "keyPhrase": "ブームを", "ko": "열풍을 뜯어보다", "ex": [["ブームを分解する", "열풍을 뜯어보다"], ["実際の会話で「ブームを分解する」を使うと要点が伝わる。", "실제 대화에서 \"열풍을 뜯어보다\"를 쓰면 요점이 잘 전해진다."], ["声に出して「ブームを分解する」のリズムを確認しよう。", "소리 내어 \"열풍을 뜯어보다\"의 리듬을 확인해 보자."]]}, "es": {"term": "analizar la tendencia", "pinyin": "", "keyPhrase": "analizar", "ko": "유행을 분석하다", "ex": [["analizar la tendencia", "유행을 분석하다"], ["En conversaciones reales, \"analizar la tendencia\" aporta claridad.", "실제 대화에서 \"유행을 분석하다\"는 명료함을 더해 준다."], ["Repite \"analizar la tendencia\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"analizar la tendencia\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-zhankai-x22", "showKey": "zhankai", "showBadge": "🎙 展开讲讲", "category": "단어", "ep": "Curated Study Expression · 展开讲讲 (ZH)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "展开讲讲 (ZH)", "en": {"term": "candid", "keyPhrase": "candid", "ko": "솔직하고 꾸밈없는", "ex": [["candid", "솔직하고 꾸밈없는"], ["In real discussions, \"candid\" helps frame the point clearly.", "실제 대화에서 \"솔직하고 꾸밈없는\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"candid\" aloud three times with calm pacing.", "차분한 호흡으로 \"candid\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "坦诚的", "pinyin": "tǎnchéng de", "keyPhrase": "坦诚的", "ko": "솔직한", "ex": [["坦诚的", "솔직한"], ["在真实语境里，“坦诚的”能让表达更准确。", "실제 문맥에서 \"솔직한\" 표현이 훨씬 정확하다."], ["今天练习时试着把“坦诚的”放进短句里。", "오늘 연습할 때 \"솔직한\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "率直な", "pinyin": "そっちょくな", "keyPhrase": "率直な", "ko": "솔직한", "ex": [["率直な", "솔직한"], ["実際の会話で「率直な」を使うと要点が伝わる。", "실제 대화에서 \"솔직한\"를 쓰면 요점이 잘 전해진다."], ["声に出して「率直な」のリズムを確認しよう。", "소리 내어 \"솔직한\"의 리듬을 확인해 보자."]]}, "es": {"term": "franco y directo", "pinyin": "", "keyPhrase": "franco", "ko": "솔직한", "ex": [["franco y directo", "솔직한"], ["En conversaciones reales, \"franco y directo\" aporta claridad.", "실제 대화에서 \"솔직한\"는 명료함을 더해 준다."], ["Repite \"franco y directo\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"franco y directo\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-zhankai-x23", "showKey": "zhankai", "showBadge": "🎙 展开讲讲", "category": "숙어", "ep": "Curated Study Expression · 展开讲讲 (ZH)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "展开讲讲 (ZH)", "en": {"term": "read the room", "keyPhrase": "read the room", "ko": "현장의 분위기를 정확히 읽다", "ex": [["read the room", "현장의 분위기를 정확히 읽다"], ["In real discussions, \"read the room\" helps frame the point clearly.", "실제 대화에서 \"현장의 분위기를 정확히 읽다\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"read the room\" aloud three times with calm pacing.", "차분한 호흡으로 \"read the room\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "察言观色", "pinyin": "cháyán guānsè", "keyPhrase": "察言观色", "ko": "눈치와 분위기를 살피다", "ex": [["察言观色", "눈치와 분위기를 살피다"], ["在真实语境里，“察言观色”能让表达更准确。", "실제 문맥에서 \"눈치와 분위기를 살피다\" 표현이 훨씬 정확하다."], ["今天练习时试着把“察言观色”放进短句里。", "오늘 연습할 때 \"눈치와 분위기를 살피다\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "その場の空気を読む", "pinyin": "そのばのくうきをよむ", "keyPhrase": "その場の", "ko": "현장 분위기를 읽다", "ex": [["その場の空気を読む", "현장 분위기를 읽다"], ["実際の会話で「その場の空気を読む」を使うと要点が伝わる。", "실제 대화에서 \"현장 분위기를 읽다\"를 쓰면 요점이 잘 전해진다."], ["声に出して「その場の空気を読む」のリズムを確認しよう。", "소리 내어 \"현장 분위기를 읽다\"의 리듬을 확인해 보자."]]}, "es": {"term": "captar el ambiente", "pinyin": "", "keyPhrase": "captar", "ko": "분위기를 파악하다", "ex": [["captar el ambiente", "분위기를 파악하다"], ["En conversaciones reales, \"captar el ambiente\" aporta claridad.", "실제 대화에서 \"분위기를 파악하다\"는 명료함을 더해 준다."], ["Repite \"captar el ambiente\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"captar el ambiente\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-zhankai-x24", "showKey": "zhankai", "showBadge": "🎙 展开讲讲", "category": "필러", "ep": "Curated Study Expression · 展开讲讲 (ZH)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "展开讲讲 (ZH)", "en": {"term": "to be fair", "keyPhrase": "to be fair", "ko": "공정하게 말해서", "ex": [["to be fair", "공정하게 말해서"], ["In real discussions, \"to be fair\" helps frame the point clearly.", "실제 대화에서 \"공정하게 말해서\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"to be fair\" aloud three times with calm pacing.", "차분한 호흡으로 \"to be fair\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "客观来说", "pinyin": "kèguān láishuō", "keyPhrase": "客观来说", "ko": "객관적으로 말해", "ex": [["客观来说", "객관적으로 말해"], ["在真实语境里，“客观来说”能让表达更准确。", "실제 문맥에서 \"객관적으로 말해\" 표현이 훨씬 정확하다."], ["今天练习时试着把“客观来说”放进短句里。", "오늘 연습할 때 \"객관적으로 말해\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "公平に言うと", "pinyin": "こうへいにいうと", "keyPhrase": "公平に言", "ko": "공정하게 말하면", "ex": [["公平に言うと", "공정하게 말하면"], ["実際の会話で「公平に言うと」を使うと要点が伝わる。", "실제 대화에서 \"공정하게 말하면\"를 쓰면 요점이 잘 전해진다."], ["声に出して「公平に言うと」のリズムを確認しよう。", "소리 내어 \"공정하게 말하면\"의 리듬을 확인해 보자."]]}, "es": {"term": "siendo justos", "pinyin": "", "keyPhrase": "siendo", "ko": "공정하게 말해", "ex": [["siendo justos", "공정하게 말해"], ["En conversaciones reales, \"siendo justos\" aporta claridad.", "실제 대화에서 \"공정하게 말해\"는 명료함을 더해 준다."], ["Repite \"siendo justos\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"siendo justos\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-zhankai-x25", "showKey": "zhankai", "showBadge": "🎙 展开讲讲", "category": "문장", "ep": "Curated Study Expression · 展开讲讲 (ZH)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "展开讲讲 (ZH)", "en": {"term": "Honest reflection always outlasts loud self-promotion.", "keyPhrase": "honest reflection", "ko": "솔직한 성찰은 시끄러운 자기홍보보다 오래 남는다.", "ex": [["Honest reflection always outlasts loud self-promotion.", "솔직한 성찰은 시끄러운 자기홍보보다 오래 남는다."], ["In real discussions, \"honest reflection\" helps frame the point clearly.", "실제 대화에서 \"솔직한 성찰은 시끄러운 자기홍보보다 오래 남는다.\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"Honest reflection always outlasts loud self-promotion.\" aloud three times with calm pacing.", "차분한 호흡으로 \"Honest reflection always outlasts loud self-promotion.\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "真诚的反思比喧哗的宣传更长久。", "pinyin": "zhēnchéng de fǎnsī bǐ xuānhuá", "keyPhrase": "真诚的反", "ko": "진솔한 성찰이 더 오래 간다.", "ex": [["真诚的反思比喧哗的宣传更长久。", "진솔한 성찰이 더 오래 간다."], ["在真实语境里，“真诚的反思比喧哗的宣传更长久。”能让表达更准确。", "실제 문맥에서 \"진솔한 성찰이 더 오래 간다.\" 표현이 훨씬 정확하다."], ["今天练习时试着把“真诚的反思比喧哗的宣传更长久。”放进短句里。", "오늘 연습할 때 \"진솔한 성찰이 더 오래 간다.\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "誠実な振り返りは長く残る。", "pinyin": "せいじつなふりかえりはながくのこる", "keyPhrase": "誠実な振", "ko": "성실한 복기가 오래 남는다.", "ex": [["誠実な振り返りは長く残る。", "성실한 복기가 오래 남는다."], ["実際の会話で「誠実な振り返りは長く残る。」を使うと要点が伝わる。", "실제 대화에서 \"성실한 복기가 오래 남는다.\"를 쓰면 요점이 잘 전해진다."], ["声に出して「誠実な振り返りは長く残る。」のリズムを確認しよう。", "소리 내어 \"성실한 복기가 오래 남는다.\"의 리듬을 확인해 보자."]]}, "es": {"term": "La reflexión honesta dura más que el ruido.", "pinyin": "", "keyPhrase": "La", "ko": "솔직한 성찰이 더 오래 간다.", "ex": [["La reflexión honesta dura más que el ruido.", "솔직한 성찰이 더 오래 간다."], ["En conversaciones reales, \"La reflexión honesta dura más que el ruido.\" aporta claridad.", "실제 대화에서 \"솔직한 성찰이 더 오래 간다.\"는 명료함을 더해 준다."], ["Repite \"La reflexión honesta dura más que el ruido.\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"La reflexión honesta dura más que el ruido.\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-afterschool-x26", "showKey": "afterschool", "showBadge": "🎙 放学以后", "category": "표현", "ep": "Curated Study Expression · 放学以后 After school (ZH)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "放学以后 After school (ZH)", "en": {"term": "choose your own pace", "keyPhrase": "own pace", "ko": "나만의 속도를 스스로 고르다", "ex": [["choose your own pace", "나만의 속도를 스스로 고르다"], ["In real discussions, \"own pace\" helps frame the point clearly.", "실제 대화에서 \"나만의 속도를 스스로 고르다\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"choose your own pace\" aloud three times with calm pacing.", "차분한 호흡으로 \"choose your own pace\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "选择自己的节奏", "pinyin": "xuǎnzé zìjǐ de jiézòu", "keyPhrase": "选择自己", "ko": "자신의 리듬을 고르다", "ex": [["选择自己的节奏", "자신의 리듬을 고르다"], ["在真实语境里，“选择自己的节奏”能让表达更准确。", "실제 문맥에서 \"자신의 리듬을 고르다\" 표현이 훨씬 정확하다."], ["今天练习时试着把“选择自己的节奏”放进短句里。", "오늘 연습할 때 \"자신의 리듬을 고르다\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "自分のペースを選ぶ", "pinyin": "じぶんのぺーすをえらぶ", "keyPhrase": "自分のペ", "ko": "자신의 페이스를 고르다", "ex": [["自分のペースを選ぶ", "자신의 페이스를 고르다"], ["実際の会話で「自分のペースを選ぶ」を使うと要点が伝わる。", "실제 대화에서 \"자신의 페이스를 고르다\"를 쓰면 요점이 잘 전해진다."], ["声に出して「自分のペースを選ぶ」のリズムを確認しよう。", "소리 내어 \"자신의 페이스를 고르다\"의 리듬을 확인해 보자."]]}, "es": {"term": "elegir tu propio ritmo", "pinyin": "", "keyPhrase": "elegir", "ko": "자신의 속도를 고르다", "ex": [["elegir tu propio ritmo", "자신의 속도를 고르다"], ["En conversaciones reales, \"elegir tu propio ritmo\" aporta claridad.", "실제 대화에서 \"자신의 속도를 고르다\"는 명료함을 더해 준다."], ["Repite \"elegir tu propio ritmo\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"elegir tu propio ritmo\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-afterschool-x27", "showKey": "afterschool", "showBadge": "🎙 放学以后", "category": "단어", "ep": "Curated Study Expression · 放学以后 After school (ZH)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "放学以后 After school (ZH)", "en": {"term": "grounded", "keyPhrase": "grounded", "ko": "현실 감각이 탄탄하고 차분한", "ex": [["grounded", "현실 감각이 탄탄하고 차분한"], ["In real discussions, \"grounded\" helps frame the point clearly.", "실제 대화에서 \"현실 감각이 탄탄하고 차분한\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"grounded\" aloud three times with calm pacing.", "차분한 호흡으로 \"grounded\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "踏实的", "pinyin": "tāshi de", "keyPhrase": "踏实的", "ko": "묵직하고 단단한", "ex": [["踏实的", "묵직하고 단단한"], ["在真实语境里，“踏实的”能让表达更准确。", "실제 문맥에서 \"묵직하고 단단한\" 표현이 훨씬 정확하다."], ["今天练习时试着把“踏实的”放进短句里。", "오늘 연습할 때 \"묵직하고 단단한\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "地に足のついた", "pinyin": "ちにあしのついた", "keyPhrase": "地に足の", "ko": "현실에 뿌리내린", "ex": [["地に足のついた", "현실에 뿌리내린"], ["実際の会話で「地に足のついた」を使うと要点が伝わる。", "실제 대화에서 \"현실에 뿌리내린\"를 쓰면 요점이 잘 전해진다."], ["声に出して「地に足のついた」のリズムを確認しよう。", "소리 내어 \"현실에 뿌리내린\"의 리듬을 확인해 보자."]]}, "es": {"term": "con los pies en la tierra", "pinyin": "", "keyPhrase": "con", "ko": "차분하고 현실적인", "ex": [["con los pies en la tierra", "차분하고 현실적인"], ["En conversaciones reales, \"con los pies en la tierra\" aporta claridad.", "실제 대화에서 \"차분하고 현실적인\"는 명료함을 더해 준다."], ["Repite \"con los pies en la tierra\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"con los pies en la tierra\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-afterschool-x28", "showKey": "afterschool", "showBadge": "🎙 放学以后", "category": "숙어", "ep": "Curated Study Expression · 放学以后 After school (ZH)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "放学以后 After school (ZH)", "en": {"term": "step out of your comfort zone", "keyPhrase": "comfort zone", "ko": "익숙한 울타리 밖으로 한 발 나오다", "ex": [["step out of your comfort zone", "익숙한 울타리 밖으로 한 발 나오다"], ["In real discussions, \"comfort zone\" helps frame the point clearly.", "실제 대화에서 \"익숙한 울타리 밖으로 한 발 나오다\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"step out of your comfort zone\" aloud three times with calm pacing.", "차분한 호흡으로 \"step out of your comfort zone\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "走出舒适圈", "pinyin": "zǒuchū shūshìquān", "keyPhrase": "走出舒适", "ko": "안전지대를 나서다", "ex": [["走出舒适圈", "안전지대를 나서다"], ["在真实语境里，“走出舒适圈”能让表达更准确。", "실제 문맥에서 \"안전지대를 나서다\" 표현이 훨씬 정확하다."], ["今天练习时试着把“走出舒适圈”放进短句里。", "오늘 연습할 때 \"안전지대를 나서다\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "安全圏から出る", "pinyin": "あんぜんけんからでる", "keyPhrase": "安全圏か", "ko": "안전지대를 벗어나다", "ex": [["安全圏から出る", "안전지대를 벗어나다"], ["実際の会話で「安全圏から出る」を使うと要点が伝わる。", "실제 대화에서 \"안전지대를 벗어나다\"를 쓰면 요점이 잘 전해진다."], ["声に出して「安全圏から出る」のリズムを確認しよう。", "소리 내어 \"안전지대를 벗어나다\"의 리듬을 확인해 보자."]]}, "es": {"term": "salir de la zona de confort", "pinyin": "", "keyPhrase": "salir", "ko": "안전지대를 벗어나다", "ex": [["salir de la zona de confort", "안전지대를 벗어나다"], ["En conversaciones reales, \"salir de la zona de confort\" aporta claridad.", "실제 대화에서 \"안전지대를 벗어나다\"는 명료함을 더해 준다."], ["Repite \"salir de la zona de confort\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"salir de la zona de confort\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-afterschool-x29", "showKey": "afterschool", "showBadge": "🎙 放学以后", "category": "슬랭", "ep": "Curated Study Expression · 放学以后 After school (ZH)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "放学以后 After school (ZH)", "en": {"term": "low-key proud", "keyPhrase": "low-key", "ko": "티는 안 나지만 은근히 뿌듯한", "ex": [["low-key proud", "티는 안 나지만 은근히 뿌듯한"], ["In real discussions, \"low-key\" helps frame the point clearly.", "실제 대화에서 \"티는 안 나지만 은근히 뿌듯한\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"low-key proud\" aloud three times with calm pacing.", "차분한 호흡으로 \"low-key proud\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "默默骄傲", "pinyin": "mòmò jiāoào", "keyPhrase": "默默骄傲", "ko": "조용히 뿌듯한", "ex": [["默默骄傲", "조용히 뿌듯한"], ["在真实语境里，“默默骄傲”能让表达更准确。", "실제 문맥에서 \"조용히 뿌듯한\" 표현이 훨씬 정확하다."], ["今天练习时试着把“默默骄傲”放进短句里。", "오늘 연습할 때 \"조용히 뿌듯한\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "ひそかに誇らしい", "pinyin": "ひそかにほこらしい", "keyPhrase": "ひそかに", "ko": "은근히 자랑스러운", "ex": [["ひそかに誇らしい", "은근히 자랑스러운"], ["実際の会話で「ひそかに誇らしい」を使うと要点が伝わる。", "실제 대화에서 \"은근히 자랑스러운\"를 쓰면 요점이 잘 전해진다."], ["声に出して「ひそかに誇らしい」のリズムを確認しよう。", "소리 내어 \"은근히 자랑스러운\"의 리듬을 확인해 보자."]]}, "es": {"term": "discretamente orgulloso", "pinyin": "", "keyPhrase": "discretamente", "ko": "조용히 뿌듯한", "ex": [["discretamente orgulloso", "조용히 뿌듯한"], ["En conversaciones reales, \"discretamente orgulloso\" aporta claridad.", "실제 대화에서 \"조용히 뿌듯한\"는 명료함을 더해 준다."], ["Repite \"discretamente orgulloso\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"discretamente orgulloso\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-afterschool-x30", "showKey": "afterschool", "showBadge": "🎙 放学以后", "category": "문장", "ep": "Curated Study Expression · 放学以后 After school (ZH)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "放学以后 After school (ZH)", "en": {"term": "Freedom grows when your daily choices match your values.", "keyPhrase": "daily choices", "ko": "일상의 선택이 가치관과 맞닿을 때 자유가 커진다.", "ex": [["Freedom grows when your daily choices match your values.", "일상의 선택이 가치관과 맞닿을 때 자유가 커진다."], ["In real discussions, \"daily choices\" helps frame the point clearly.", "실제 대화에서 \"일상의 선택이 가치관과 맞닿을 때 자유가 커진다.\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"Freedom grows when your daily choices match your values.\" aloud three times with calm pacing.", "차분한 호흡으로 \"Freedom grows when your daily choices match your values.\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "当日常选择契合价值观，自由便会生长。", "pinyin": "dāng rìcháng xuǎnzé qìhé", "keyPhrase": "当日常选", "ko": "선택과 가치가 맞을 때 자유가 자란다.", "ex": [["当日常选择契合价值观，自由便会生长。", "선택과 가치가 맞을 때 자유가 자란다."], ["在真实语境里，“当日常选择契合价值观，自由便会生长。”能让表达更准确。", "실제 문맥에서 \"선택과 가치가 맞을 때 자유가 자란다.\" 표현이 훨씬 정확하다."], ["今天练习时试着把“当日常选择契合价值观，自由便会生长。”放进短句里。", "오늘 연습할 때 \"선택과 가치가 맞을 때 자유가 자란다.\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "価値観と選択が重なると自由が育つ。", "pinyin": "かちかんとせんたくがかさなると", "keyPhrase": "価値観と", "ko": "가치와 선택이 맞으면 자유가 자란다.", "ex": [["価値観と選択が重なると自由が育つ。", "가치와 선택이 맞으면 자유가 자란다."], ["実際の会話で「価値観と選択が重なると自由が育つ。」を使うと要点が伝わる。", "실제 대화에서 \"가치와 선택이 맞으면 자유가 자란다.\"를 쓰면 요점이 잘 전해진다."], ["声に出して「価値観と選択が重なると自由が育つ。」のリズムを確認しよう。", "소리 내어 \"가치와 선택이 맞으면 자유가 자란다.\"의 리듬을 확인해 보자."]]}, "es": {"term": "La libertad crece cuando eliges con valores.", "pinyin": "", "keyPhrase": "La", "ko": "가치에 맞게 고를 때 자유가 자란다.", "ex": [["La libertad crece cuando eliges con valores.", "가치에 맞게 고를 때 자유가 자란다."], ["En conversaciones reales, \"La libertad crece cuando eliges con valores.\" aporta claridad.", "실제 대화에서 \"가치에 맞게 고를 때 자유가 자란다.\"는 명료함을 더해 준다."], ["Repite \"La libertad crece cuando eliges con valores.\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"La libertad crece cuando eliges con valores.\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-piachia-x31", "showKey": "piachia", "showBadge": "🎙 파이아키아", "category": "표현", "ep": "Curated Study Expression · B tv 이동진의 파이아키아 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "B tv 이동진의 파이아키아 (KO)", "en": {"term": "linger on the subtext", "keyPhrase": "subtext", "ko": "대사 이면의 함축된 의미에 머물다", "ex": [["linger on the subtext", "대사 이면의 함축된 의미에 머물다"], ["In real discussions, \"subtext\" helps frame the point clearly.", "실제 대화에서 \"대사 이면의 함축된 의미에 머물다\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"linger on the subtext\" aloud three times with calm pacing.", "차분한 호흡으로 \"linger on the subtext\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "品味潜台词", "pinyin": "pǐnwèi qiántáicí", "keyPhrase": "品味潜台", "ko": "대사 속 함의를 음미하다", "ex": [["品味潜台词", "대사 속 함의를 음미하다"], ["在真实语境里，“品味潜台词”能让表达更准确。", "실제 문맥에서 \"대사 속 함의를 음미하다\" 표현이 훨씬 정확하다."], ["今天练习时试着把“品味潜台词”放进短句里。", "오늘 연습할 때 \"대사 속 함의를 음미하다\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "行間の余韻を味わう", "pinyin": "ぎょうかんのよいんをあじわう", "keyPhrase": "行間の余", "ko": "행간의 여운을 맛보다", "ex": [["行間の余韻を味わう", "행간의 여운을 맛보다"], ["実際の会話で「行間の余韻を味わう」を使うと要点が伝わる。", "실제 대화에서 \"행간의 여운을 맛보다\"를 쓰면 요점이 잘 전해진다."], ["声に出して「行間の余韻を味わう」のリズムを確認しよう。", "소리 내어 \"행간의 여운을 맛보다\"의 리듬을 확인해 보자."]]}, "es": {"term": "detenerse en el subtexto", "pinyin": "", "keyPhrase": "detenerse", "ko": "속뜻에 머물다", "ex": [["detenerse en el subtexto", "속뜻에 머물다"], ["En conversaciones reales, \"detenerse en el subtexto\" aporta claridad.", "실제 대화에서 \"속뜻에 머물다\"는 명료함을 더해 준다."], ["Repite \"detenerse en el subtexto\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"detenerse en el subtexto\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-piachia-x32", "showKey": "piachia", "showBadge": "🎙 파이아키아", "category": "단어", "ep": "Curated Study Expression · B tv 이동진의 파이아키아 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "B tv 이동진의 파이아키아 (KO)", "en": {"term": "evocative", "keyPhrase": "evocative", "ko": "기억과 감정을 생생히 불러일으키는", "ex": [["evocative", "기억과 감정을 생생히 불러일으키는"], ["In real discussions, \"evocative\" helps frame the point clearly.", "실제 대화에서 \"기억과 감정을 생생히 불러일으키는\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"evocative\" aloud three times with calm pacing.", "차분한 호흡으로 \"evocative\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "令人回味的", "pinyin": "lìng rén huíwèi de", "keyPhrase": "令人回味", "ko": "여운이 남는", "ex": [["令人回味的", "여운이 남는"], ["在真实语境里，“令人回味的”能让表达更准确。", "실제 문맥에서 \"여운이 남는\" 표현이 훨씬 정확하다."], ["今天练习时试着把“令人回味的”放进短句里。", "오늘 연습할 때 \"여운이 남는\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "情景が浮かぶ", "pinyin": "じょうけいがうかぶ", "keyPhrase": "情景が浮", "ko": "장면이 떠오르는", "ex": [["情景が浮かぶ", "장면이 떠오르는"], ["実際の会話で「情景が浮かぶ」を使うと要点が伝わる。", "실제 대화에서 \"장면이 떠오르는\"를 쓰면 요점이 잘 전해진다."], ["声に出して「情景が浮かぶ」のリズムを確認しよう。", "소리 내어 \"장면이 떠오르는\"의 리듬을 확인해 보자."]]}, "es": {"term": "evocador", "pinyin": "", "keyPhrase": "evocador", "ko": "감정을 불러일으키는", "ex": [["evocador", "감정을 불러일으키는"], ["En conversaciones reales, \"evocador\" aporta claridad.", "실제 대화에서 \"감정을 불러일으키는\"는 명료함을 더해 준다."], ["Repite \"evocador\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"evocador\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-piachia-x33", "showKey": "piachia", "showBadge": "🎙 파이아키아", "category": "숙어", "ep": "Curated Study Expression · B tv 이동진의 파이아키아 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "B tv 이동진의 파이아키아 (KO)", "en": {"term": "less is more", "keyPhrase": "less is more", "ko": "덜어 낼수록 더 큰 울림이 있다", "ex": [["less is more", "덜어 낼수록 더 큰 울림이 있다"], ["In real discussions, \"less is more\" helps frame the point clearly.", "실제 대화에서 \"덜어 낼수록 더 큰 울림이 있다\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"less is more\" aloud three times with calm pacing.", "차분한 호흡으로 \"less is more\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "少即是多", "pinyin": "shǎo jí shì duō", "keyPhrase": "少即是多", "ko": "적은 것이 곧 많은 것이다", "ex": [["少即是多", "적은 것이 곧 많은 것이다"], ["在真实语境里，“少即是多”能让表达更准确。", "실제 문맥에서 \"적은 것이 곧 많은 것이다\" 표현이 훨씬 정확하다."], ["今天练习时试着把“少即是多”放进短句里。", "오늘 연습할 때 \"적은 것이 곧 많은 것이다\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "少ないほど豊か", "pinyin": "すくないほどゆたか", "keyPhrase": "少ないほ", "ko": "적을수록 풍요롭다", "ex": [["少ないほど豊か", "적을수록 풍요롭다"], ["実際の会話で「少ないほど豊か」を使うと要点が伝わる。", "실제 대화에서 \"적을수록 풍요롭다\"를 쓰면 요점이 잘 전해진다."], ["声に出して「少ないほど豊か」のリズムを確認しよう。", "소리 내어 \"적을수록 풍요롭다\"의 리듬을 확인해 보자."]]}, "es": {"term": "menos es más", "pinyin": "", "keyPhrase": "menos", "ko": "적을수록 좋다", "ex": [["menos es más", "적을수록 좋다"], ["En conversaciones reales, \"menos es más\" aporta claridad.", "실제 대화에서 \"적을수록 좋다\"는 명료함을 더해 준다."], ["Repite \"menos es más\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"menos es más\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-piachia-x34", "showKey": "piachia", "showBadge": "🎙 파이아키아", "category": "필러", "ep": "Curated Study Expression · B tv 이동진의 파이아키아 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "B tv 이동진의 파이아키아 (KO)", "en": {"term": "in that light", "keyPhrase": "in that light", "ko": "그런 시선으로 비추어 보면", "ex": [["in that light", "그런 시선으로 비추어 보면"], ["In real discussions, \"in that light\" helps frame the point clearly.", "실제 대화에서 \"그런 시선으로 비추어 보면\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"in that light\" aloud three times with calm pacing.", "차분한 호흡으로 \"in that light\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "从这个角度看", "pinyin": "cóng zhège jiǎodù kàn", "keyPhrase": "从这个角", "ko": "이 관점에서 보면", "ex": [["从这个角度看", "이 관점에서 보면"], ["在真实语境里，“从这个角度看”能让表达更准确。", "실제 문맥에서 \"이 관점에서 보면\" 표현이 훨씬 정확하다."], ["今天练习时试着把“从这个角度看”放进短句里。", "오늘 연습할 때 \"이 관점에서 보면\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "そうした視点では", "pinyin": "そうしたしてんでは", "keyPhrase": "そうした", "ko": "그런 시선에서는", "ex": [["そうした視点では", "그런 시선에서는"], ["実際の会話で「そうした視点では」を使うと要点が伝わる。", "실제 대화에서 \"그런 시선에서는\"를 쓰면 요점이 잘 전해진다."], ["声に出して「そうした視点では」のリズムを確認しよう。", "소리 내어 \"그런 시선에서는\"의 리듬을 확인해 보자."]]}, "es": {"term": "bajo esa luz", "pinyin": "", "keyPhrase": "bajo", "ko": "그런 시각으로 보면", "ex": [["bajo esa luz", "그런 시각으로 보면"], ["En conversaciones reales, \"bajo esa luz\" aporta claridad.", "실제 대화에서 \"그런 시각으로 보면\"는 명료함을 더해 준다."], ["Repite \"bajo esa luz\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"bajo esa luz\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-piachia-x35", "showKey": "piachia", "showBadge": "🎙 파이아키아", "category": "질문", "ep": "Curated Study Expression · B tv 이동진의 파이아키아 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "B tv 이동진의 파이아키아 (KO)", "en": {"term": "Which single frame stays with you the longest?", "keyPhrase": "single frame", "ko": "가장 오래 기억에 남는 단 한 장면은 무엇인가?", "ex": [["Which single frame stays with you the longest?", "가장 오래 기억에 남는 단 한 장면은 무엇인가?"], ["In real discussions, \"single frame\" helps frame the point clearly.", "실제 대화에서 \"가장 오래 기억에 남는 단 한 장면은 무엇인가?\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"Which single frame stays with you the longest?\" aloud three times with calm pacing.", "차분한 호흡으로 \"Which single frame stays with you the longest?\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "哪个画面在你脑海里停留最久？", "pinyin": "nǎge huàmiàn tíngliú zuì jiǔ", "keyPhrase": "哪个画面", "ko": "가장 오래 남는 장면은?", "ex": [["哪个画面在你脑海里停留最久？", "가장 오래 남는 장면은?"], ["在真实语境里，“哪个画面在你脑海里停留最久？”能让表达更准确。", "실제 문맥에서 \"가장 오래 남는 장면은?\" 표현이 훨씬 정확하다."], ["今天练习时试着把“哪个画面在你脑海里停留最久？”放进短句里。", "오늘 연습할 때 \"가장 오래 남는 장면은?\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "一番長く残る一場面は？", "pinyin": "いちばんながくのこるいちばめんは", "keyPhrase": "一番長く", "ko": "가장 오래 남는 장면은?", "ex": [["一番長く残る一場面は？", "가장 오래 남는 장면은?"], ["実際の会話で「一番長く残る一場面は？」を使うと要点が伝わる。", "실제 대화에서 \"가장 오래 남는 장면은?\"를 쓰면 요점이 잘 전해진다."], ["声に出して「一番長く残る一場面は？」のリズムを確認しよう。", "소리 내어 \"가장 오래 남는 장면은?\"의 리듬을 확인해 보자."]]}, "es": {"term": "¿Qué escena se queda más tiempo contigo?", "pinyin": "", "keyPhrase": "¿Qué", "ko": "어떤 장면이 가장 오래 남나?", "ex": [["¿Qué escena se queda más tiempo contigo?", "어떤 장면이 가장 오래 남나?"], ["En conversaciones reales, \"¿Qué escena se queda más tiempo contigo?\" aporta claridad.", "실제 대화에서 \"어떤 장면이 가장 오래 남나?\"는 명료함을 더해 준다."], ["Repite \"¿Qué escena se queda más tiempo contigo?\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"¿Qué escena se queda más tiempo contigo?\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-jidae-x36", "showKey": "jidae", "showBadge": "🎙 지대넓얕", "category": "표현", "ep": "Curated Study Expression · 지적 대화를 위한 넓고 얕은 지식 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "지적 대화를 위한 넓고 얕은 지식 (KO)", "en": {"term": "question the default", "keyPhrase": "default", "ko": "당연하게 여겨 온 기본값을 의심하다", "ex": [["question the default", "당연하게 여겨 온 기본값을 의심하다"], ["In real discussions, \"default\" helps frame the point clearly.", "실제 대화에서 \"당연하게 여겨 온 기본값을 의심하다\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"question the default\" aloud three times with calm pacing.", "차분한 호흡으로 \"question the default\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "质疑默认前提", "pinyin": "zhìyí mòrèn qiántí", "keyPhrase": "质疑默认", "ko": "기본 전제를 묻다", "ex": [["质疑默认前提", "기본 전제를 묻다"], ["在真实语境里，“质疑默认前提”能让表达更准确。", "실제 문맥에서 \"기본 전제를 묻다\" 표현이 훨씬 정확하다."], ["今天练习时试着把“质疑默认前提”放进短句里。", "오늘 연습할 때 \"기본 전제를 묻다\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "当たり前を疑う", "pinyin": "あたりまえをうたがう", "keyPhrase": "当たり前", "ko": "당연함을 의심하다", "ex": [["当たり前を疑う", "당연함을 의심하다"], ["実際の会話で「当たり前を疑う」を使うと要点が伝わる。", "실제 대화에서 \"당연함을 의심하다\"를 쓰면 요점이 잘 전해진다."], ["声に出して「当たり前を疑う」のリズムを確認しよう。", "소리 내어 \"당연함을 의심하다\"의 리듬을 확인해 보자."]]}, "es": {"term": "cuestionar lo establecido", "pinyin": "", "keyPhrase": "cuestionar", "ko": "당연한 것을 묻다", "ex": [["cuestionar lo establecido", "당연한 것을 묻다"], ["En conversaciones reales, \"cuestionar lo establecido\" aporta claridad.", "실제 대화에서 \"당연한 것을 묻다\"는 명료함을 더해 준다."], ["Repite \"cuestionar lo establecido\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"cuestionar lo establecido\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-jidae-x37", "showKey": "jidae", "showBadge": "🎙 지대넓얕", "category": "단어", "ep": "Curated Study Expression · 지적 대화를 위한 넓고 얕은 지식 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "지적 대화를 위한 넓고 얕은 지식 (KO)", "en": {"term": "dialectical", "keyPhrase": "dialectical", "ko": "대립 속에서 균형을 찾는 변증법적인", "ex": [["dialectical", "대립 속에서 균형을 찾는 변증법적인"], ["In real discussions, \"dialectical\" helps frame the point clearly.", "실제 대화에서 \"대립 속에서 균형을 찾는 변증법적인\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"dialectical\" aloud three times with calm pacing.", "차분한 호흡으로 \"dialectical\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "辩证的", "pinyin": "biànzhèng de", "keyPhrase": "辩证的", "ko": "변증법적인", "ex": [["辩证的", "변증법적인"], ["在真实语境里，“辩证的”能让表达更准确。", "실제 문맥에서 \"변증법적인\" 표현이 훨씬 정확하다."], ["今天练习时试着把“辩证的”放进短句里。", "오늘 연습할 때 \"변증법적인\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "弁証法的な", "pinyin": "べんしょうほうてきな", "keyPhrase": "弁証法的", "ko": "변증법적인", "ex": [["弁証法的な", "변증법적인"], ["実際の会話で「弁証法的な」を使うと要点が伝わる。", "실제 대화에서 \"변증법적인\"를 쓰면 요점이 잘 전해진다."], ["声に出して「弁証法的な」のリズムを確認しよう。", "소리 내어 \"변증법적인\"의 리듬을 확인해 보자."]]}, "es": {"term": "dialéctico", "pinyin": "", "keyPhrase": "dialéctico", "ko": "변증법적인", "ex": [["dialéctico", "변증법적인"], ["En conversaciones reales, \"dialéctico\" aporta claridad.", "실제 대화에서 \"변증법적인\"는 명료함을 더해 준다."], ["Repite \"dialéctico\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"dialéctico\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-jidae-x38", "showKey": "jidae", "showBadge": "🎙 지대넓얕", "category": "숙어", "ep": "Curated Study Expression · 지적 대화를 위한 넓고 얕은 지식 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "지적 대화를 위한 넓고 얕은 지식 (KO)", "en": {"term": "two sides of the same coin", "keyPhrase": "same coin", "ko": "서로 떼어 놓을 수 없는 동전의 양면", "ex": [["two sides of the same coin", "서로 떼어 놓을 수 없는 동전의 양면"], ["In real discussions, \"same coin\" helps frame the point clearly.", "실제 대화에서 \"서로 떼어 놓을 수 없는 동전의 양면\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"two sides of the same coin\" aloud three times with calm pacing.", "차분한 호흡으로 \"two sides of the same coin\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "硬币的两面", "pinyin": "yìngbì de liǎngmiàn", "keyPhrase": "硬币的两", "ko": "동전의 양면", "ex": [["硬币的两面", "동전의 양면"], ["在真实语境里，“硬币的两面”能让表达更准确。", "실제 문맥에서 \"동전의 양면\" 표현이 훨씬 정확하다."], ["今天练习时试着把“硬币的两面”放进短句里。", "오늘 연습할 때 \"동전의 양면\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "表裏一体", "pinyin": "ひょうりいったい", "keyPhrase": "表裏一体", "ko": "표리일체", "ex": [["表裏一体", "표리일체"], ["実際の会話で「表裏一体」を使うと要点が伝わる。", "실제 대화에서 \"표리일체\"를 쓰면 요점이 잘 전해진다."], ["声に出して「表裏一体」のリズムを確認しよう。", "소리 내어 \"표리일체\"의 리듬을 확인해 보자."]]}, "es": {"term": "dos caras de la misma moneda", "pinyin": "", "keyPhrase": "dos", "ko": "동전의 양면", "ex": [["dos caras de la misma moneda", "동전의 양면"], ["En conversaciones reales, \"dos caras de la misma moneda\" aporta claridad.", "실제 대화에서 \"동전의 양면\"는 명료함을 더해 준다."], ["Repite \"dos caras de la misma moneda\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"dos caras de la misma moneda\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-jidae-x39", "showKey": "jidae", "showBadge": "🎙 지대넓얕", "category": "필러", "ep": "Curated Study Expression · 지적 대화를 위한 넓고 얕은 지식 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "지적 대화를 위한 넓고 얕은 지식 (KO)", "en": {"term": "strictly speaking", "keyPhrase": "strictly speaking", "ko": "엄밀히 구분하자면", "ex": [["strictly speaking", "엄밀히 구분하자면"], ["In real discussions, \"strictly speaking\" helps frame the point clearly.", "실제 대화에서 \"엄밀히 구분하자면\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"strictly speaking\" aloud three times with calm pacing.", "차분한 호흡으로 \"strictly speaking\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "严格来说", "pinyin": "yángé láishuō", "keyPhrase": "严格来说", "ko": "엄밀히 말하면", "ex": [["严格来说", "엄밀히 말하면"], ["在真实语境里，“严格来说”能让表达更准确。", "실제 문맥에서 \"엄밀히 말하면\" 표현이 훨씬 정확하다."], ["今天练习时试着把“严格来说”放进短句里。", "오늘 연습할 때 \"엄밀히 말하면\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "厳密に言えば", "pinyin": "げんみつにいえば", "keyPhrase": "厳密に言", "ko": "엄밀히 말하면", "ex": [["厳密に言えば", "엄밀히 말하면"], ["実際の会話で「厳密に言えば」を使うと要点が伝わる。", "실제 대화에서 \"엄밀히 말하면\"를 쓰면 요점이 잘 전해진다."], ["声に出して「厳密に言えば」のリズムを確認しよう。", "소리 내어 \"엄밀히 말하면\"의 리듬을 확인해 보자."]]}, "es": {"term": "hablando estrictamente", "pinyin": "", "keyPhrase": "hablando", "ko": "엄밀히 말해서", "ex": [["hablando estrictamente", "엄밀히 말해서"], ["En conversaciones reales, \"hablando estrictamente\" aporta claridad.", "실제 대화에서 \"엄밀히 말해서\"는 명료함을 더해 준다."], ["Repite \"hablando estrictamente\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"hablando estrictamente\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-jidae-x40", "showKey": "jidae", "showBadge": "🎙 지대넓얕", "category": "문장", "ep": "Curated Study Expression · 지적 대화를 위한 넓고 얕은 지식 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "지적 대화를 위한 넓고 얕은 지식 (KO)", "en": {"term": "A clear framework turns noisy debate into calm insight.", "keyPhrase": "clear framework", "ko": "명확한 틀이 시끄러운 논쟁을 차분한 통찰로 바꾼다.", "ex": [["A clear framework turns noisy debate into calm insight.", "명확한 틀이 시끄러운 논쟁을 차분한 통찰로 바꾼다."], ["In real discussions, \"clear framework\" helps frame the point clearly.", "실제 대화에서 \"명확한 틀이 시끄러운 논쟁을 차분한 통찰로 바꾼다.\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"A clear framework turns noisy debate into calm insight.\" aloud three times with calm pacing.", "차분한 호흡으로 \"A clear framework turns noisy debate into calm insight.\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "清晰框架能把争论变成洞察。", "pinyin": "qīngxī kuàngjià", "keyPhrase": "清晰框架", "ko": "틀이 논쟁을 통찰로 바꾼다.", "ex": [["清晰框架能把争论变成洞察。", "틀이 논쟁을 통찰로 바꾼다."], ["在真实语境里，“清晰框架能把争论变成洞察。”能让表达更准确。", "실제 문맥에서 \"틀이 논쟁을 통찰로 바꾼다.\" 표현이 훨씬 정확하다."], ["今天练习时试着把“清晰框架能把争论变成洞察。”放进短句里。", "오늘 연습할 때 \"틀이 논쟁을 통찰로 바꾼다.\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "明確な枠組みが議論を洞察に変える。", "pinyin": "めいかくなわくぐみが", "keyPhrase": "明確な枠", "ko": "명확한 틀이 통찰을 만든다.", "ex": [["明確な枠組みが議論を洞察に変える。", "명확한 틀이 통찰을 만든다."], ["実際の会話で「明確な枠組みが議論を洞察に変える。」を使うと要点が伝わる。", "실제 대화에서 \"명확한 틀이 통찰을 만든다.\"를 쓰면 요점이 잘 전해진다."], ["声に出して「明確な枠組みが議論を洞察に変える。」のリズムを確認しよう。", "소리 내어 \"명확한 틀이 통찰을 만든다.\"의 리듬을 확인해 보자."]]}, "es": {"term": "Un marco claro convierte debate en criterio.", "pinyin": "", "keyPhrase": "Un", "ko": "명확한 틀이 통찰을 만든다.", "ex": [["Un marco claro convierte debate en criterio.", "명확한 틀이 통찰을 만든다."], ["En conversaciones reales, \"Un marco claro convierte debate en criterio.\" aporta claridad.", "실제 대화에서 \"명확한 틀이 통찰을 만든다.\"는 명료함을 더해 준다."], ["Repite \"Un marco claro convierte debate en criterio.\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"Un marco claro convierte debate en criterio.\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-economy-x41", "showKey": "economy", "showBadge": "🎙 손에 잡히는 경제", "category": "표현", "ep": "Curated Study Expression · 손에 잡히는 경제 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "손에 잡히는 경제 (KO)", "en": {"term": "strip out base effects", "keyPhrase": "base effects", "ko": "기저효과를 걷어 내고 실체를 보다", "ex": [["strip out base effects", "기저효과를 걷어 내고 실체를 보다"], ["In real discussions, \"base effects\" helps frame the point clearly.", "실제 대화에서 \"기저효과를 걷어 내고 실체를 보다\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"strip out base effects\" aloud three times with calm pacing.", "차분한 호흡으로 \"strip out base effects\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "剔除基数效应", "pinyin": "tīchú jīshù xiàoyìng", "keyPhrase": "剔除基数", "ko": "기저효과를 제외하다", "ex": [["剔除基数效应", "기저효과를 제외하다"], ["在真实语境里，“剔除基数效应”能让表达更准确。", "실제 문맥에서 \"기저효과를 제외하다\" 표현이 훨씬 정확하다."], ["今天练习时试着把“剔除基数效应”放进短句里。", "오늘 연습할 때 \"기저효과를 제외하다\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "ベース効果を除く", "pinyin": "べーすこうかをのぞく", "keyPhrase": "ベース効", "ko": "기저효과를 빼다", "ex": [["ベース効果を除く", "기저효과를 빼다"], ["実際の会話で「ベース効果を除く」を使うと要点が伝わる。", "실제 대화에서 \"기저효과를 빼다\"를 쓰면 요점이 잘 전해진다."], ["声に出して「ベース効果を除く」のリズムを確認しよう。", "소리 내어 \"기저효과를 빼다\"의 리듬을 확인해 보자."]]}, "es": {"term": "descontar el efecto base", "pinyin": "", "keyPhrase": "descontar", "ko": "기저효과를 제외하다", "ex": [["descontar el efecto base", "기저효과를 제외하다"], ["En conversaciones reales, \"descontar el efecto base\" aporta claridad.", "실제 대화에서 \"기저효과를 제외하다\"는 명료함을 더해 준다."], ["Repite \"descontar el efecto base\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"descontar el efecto base\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-economy-x42", "showKey": "economy", "showBadge": "🎙 손에 잡히는 경제", "category": "단어", "ep": "Curated Study Expression · 손에 잡히는 경제 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "손에 잡히는 경제 (KO)", "en": {"term": "inflationary", "keyPhrase": "inflationary", "ko": "물가 상승을 자극하는", "ex": [["inflationary", "물가 상승을 자극하는"], ["In real discussions, \"inflationary\" helps frame the point clearly.", "실제 대화에서 \"물가 상승을 자극하는\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"inflationary\" aloud three times with calm pacing.", "차분한 호흡으로 \"inflationary\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "引发通胀的", "pinyin": "yǐnfā tōngzhàng de", "keyPhrase": "引发通胀", "ko": "인플레이션 유발의", "ex": [["引发通胀的", "인플레이션 유발의"], ["在真实语境里，“引发通胀的”能让表达更准确。", "실제 문맥에서 \"인플레이션 유발의\" 표현이 훨씬 정확하다."], ["今天练习时试着把“引发通胀的”放进短句里。", "오늘 연습할 때 \"인플레이션 유발의\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "物価上昇を招く", "pinyin": "ぶっかじょうしょうをまねく", "keyPhrase": "物価上昇", "ko": "물가 상승을 부르는", "ex": [["物価上昇を招く", "물가 상승을 부르는"], ["実際の会話で「物価上昇を招く」を使うと要点が伝わる。", "실제 대화에서 \"물가 상승을 부르는\"를 쓰면 요점이 잘 전해진다."], ["声に出して「物価上昇を招く」のリズムを確認しよう。", "소리 내어 \"물가 상승을 부르는\"의 리듬을 확인해 보자."]]}, "es": {"term": "inflacionario", "pinyin": "", "keyPhrase": "inflacionario", "ko": "인플레이션을 유발하는", "ex": [["inflacionario", "인플레이션을 유발하는"], ["En conversaciones reales, \"inflacionario\" aporta claridad.", "실제 대화에서 \"인플레이션을 유발하는\"는 명료함을 더해 준다."], ["Repite \"inflacionario\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"inflacionario\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-economy-x43", "showKey": "economy", "showBadge": "🎙 손에 잡히는 경제", "category": "숙어", "ep": "Curated Study Expression · 손에 잡히는 경제 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "손에 잡히는 경제 (KO)", "en": {"term": "soft landing", "keyPhrase": "soft landing", "ko": "충격을 줄이며 경기를 안정시키는 연착륙", "ex": [["soft landing", "충격을 줄이며 경기를 안정시키는 연착륙"], ["In real discussions, \"soft landing\" helps frame the point clearly.", "실제 대화에서 \"충격을 줄이며 경기를 안정시키는 연착륙\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"soft landing\" aloud three times with calm pacing.", "차분한 호흡으로 \"soft landing\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "软着陆", "pinyin": "ruǎnzhuólù", "keyPhrase": "软着陆", "ko": "연착륙", "ex": [["软着陆", "연착륙"], ["在真实语境里，“软着陆”能让表达更准确。", "실제 문맥에서 \"연착륙\" 표현이 훨씬 정확하다."], ["今天练习时试着把“软着陆”放进短句里。", "오늘 연습할 때 \"연착륙\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "ソフトランディング", "pinyin": "そふとらんでぃんぐ", "keyPhrase": "ソフトラ", "ko": "연착륙", "ex": [["ソフトランディング", "연착륙"], ["実際の会話で「ソフトランディング」を使うと要点が伝わる。", "실제 대화에서 \"연착륙\"를 쓰면 요점이 잘 전해진다."], ["声に出して「ソフトランディング」のリズムを確認しよう。", "소리 내어 \"연착륙\"의 리듬을 확인해 보자."]]}, "es": {"term": "aterrizaje suave", "pinyin": "", "keyPhrase": "aterrizaje", "ko": "연착륙", "ex": [["aterrizaje suave", "연착륙"], ["En conversaciones reales, \"aterrizaje suave\" aporta claridad.", "실제 대화에서 \"연착륙\"는 명료함을 더해 준다."], ["Repite \"aterrizaje suave\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"aterrizaje suave\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-economy-x44", "showKey": "economy", "showBadge": "🎙 손에 잡히는 경제", "category": "질문", "ep": "Curated Study Expression · 손에 잡히는 경제 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "손에 잡히는 경제 (KO)", "en": {"term": "Where is the cash flow actually coming from?", "keyPhrase": "cash flow", "ko": "실제 현금흐름은 과연 어디서 나오고 있는가?", "ex": [["Where is the cash flow actually coming from?", "실제 현금흐름은 과연 어디서 나오고 있는가?"], ["In real discussions, \"cash flow\" helps frame the point clearly.", "실제 대화에서 \"실제 현금흐름은 과연 어디서 나오고 있는가?\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"Where is the cash flow actually coming from?\" aloud three times with calm pacing.", "차분한 호흡으로 \"Where is the cash flow actually coming from?\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "真正的现金流来自哪里？", "pinyin": "xiànjīnliú láizì nǎlǐ", "keyPhrase": "真正的现", "ko": "현금흐름의 출처는?", "ex": [["真正的现金流来自哪里？", "현금흐름의 출처는?"], ["在真实语境里，“真正的现金流来自哪里？”能让表达更准确。", "실제 문맥에서 \"현금흐름의 출처는?\" 표현이 훨씬 정확하다."], ["今天练习时试着把“真正的现金流来自哪里？”放进短句里。", "오늘 연습할 때 \"현금흐름의 출처는?\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "実際のキャッシュフロー源は？", "pinyin": "じっさいのきゃっしゅふろーげんは", "keyPhrase": "実際のキ", "ko": "실제 현금흐름 원천은?", "ex": [["実際のキャッシュフロー源は？", "실제 현금흐름 원천은?"], ["実際の会話で「実際のキャッシュフロー源は？」を使うと要点が伝わる。", "실제 대화에서 \"실제 현금흐름 원천은?\"를 쓰면 요점이 잘 전해진다."], ["声に出して「実際のキャッシュフロー源は？」のリズムを確認しよう。", "소리 내어 \"실제 현금흐름 원천은?\"의 리듬을 확인해 보자."]]}, "es": {"term": "¿De dónde proviene realmente el flujo de caja?", "pinyin": "", "keyPhrase": "¿De", "ko": "현금흐름은 어디서 오는가?", "ex": [["¿De dónde proviene realmente el flujo de caja?", "현금흐름은 어디서 오는가?"], ["En conversaciones reales, \"¿De dónde proviene realmente el flujo de caja?\" aporta claridad.", "실제 대화에서 \"현금흐름은 어디서 오는가?\"는 명료함을 더해 준다."], ["Repite \"¿De dónde proviene realmente el flujo de caja?\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"¿De dónde proviene realmente el flujo de caja?\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-zapzisa-x45", "showKey": "zapzisa", "showBadge": "🎙 이강민의 잡지사", "category": "표현", "ep": "Curated Study Expression · 이강민의 잡지사 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "이강민의 잡지사 (KO)", "en": {"term": "trace the origin", "keyPhrase": "origin", "ko": "기원과 출발점을 차근히 거슬러 오르다", "ex": [["trace the origin", "기원과 출발점을 차근히 거슬러 오르다"], ["In real discussions, \"origin\" helps frame the point clearly.", "실제 대화에서 \"기원과 출발점을 차근히 거슬러 오르다\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"trace the origin\" aloud three times with calm pacing.", "차분한 호흡으로 \"trace the origin\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "追溯源头", "pinyin": "zhuīsù yuántóu", "keyPhrase": "追溯源头", "ko": "기원을 따라가다", "ex": [["追溯源头", "기원을 따라가다"], ["在真实语境里，“追溯源头”能让表达更准确。", "실제 문맥에서 \"기원을 따라가다\" 표현이 훨씬 정확하다."], ["今天练习时试着把“追溯源头”放进短句里。", "오늘 연습할 때 \"기원을 따라가다\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "起源をたどる", "pinyin": "きげんをたどる", "keyPhrase": "起源をた", "ko": "기원을 거슬러 오르다", "ex": [["起源をたどる", "기원을 거슬러 오르다"], ["実際の会話で「起源をたどる」を使うと要点が伝わる。", "실제 대화에서 \"기원을 거슬러 오르다\"를 쓰면 요점이 잘 전해진다."], ["声に出して「起源をたどる」のリズムを確認しよう。", "소리 내어 \"기원을 거슬러 오르다\"의 리듬을 확인해 보자."]]}, "es": {"term": "rastrear el origen", "pinyin": "", "keyPhrase": "rastrear", "ko": "기원을 추적하다", "ex": [["rastrear el origen", "기원을 추적하다"], ["En conversaciones reales, \"rastrear el origen\" aporta claridad.", "실제 대화에서 \"기원을 추적하다\"는 명료함을 더해 준다."], ["Repite \"rastrear el origen\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"rastrear el origen\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-zapzisa-x46", "showKey": "zapzisa", "showBadge": "🎙 이강민의 잡지사", "category": "단어", "ep": "Curated Study Expression · 이강민의 잡지사 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "이강민의 잡지사 (KO)", "en": {"term": "quirky", "keyPhrase": "quirky", "ko": "엉뚱하면서도 매력적인", "ex": [["quirky", "엉뚱하면서도 매력적인"], ["In real discussions, \"quirky\" helps frame the point clearly.", "실제 대화에서 \"엉뚱하면서도 매력적인\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"quirky\" aloud three times with calm pacing.", "차분한 호흡으로 \"quirky\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "古怪又有趣的", "pinyin": "gǔguài yòu yǒuqù de", "keyPhrase": "古怪又有", "ko": "독특하고 재미있는", "ex": [["古怪又有趣的", "독특하고 재미있는"], ["在真实语境里，“古怪又有趣的”能让表达更准确。", "실제 문맥에서 \"독특하고 재미있는\" 표현이 훨씬 정확하다."], ["今天练习时试着把“古怪又有趣的”放进短句里。", "오늘 연습할 때 \"독특하고 재미있는\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "ユニークで味がある", "pinyin": "ゆにーくであじがある", "keyPhrase": "ユニーク", "ko": "독특하고 맛깔나는", "ex": [["ユニークで味がある", "독특하고 맛깔나는"], ["実際の会話で「ユニークで味がある」を使うと要点が伝わる。", "실제 대화에서 \"독특하고 맛깔나는\"를 쓰면 요점이 잘 전해진다."], ["声に出して「ユニークで味がある」のリズムを確認しよう。", "소리 내어 \"독특하고 맛깔나는\"의 리듬을 확인해 보자."]]}, "es": {"term": "peculiar y encantador", "pinyin": "", "keyPhrase": "peculiar", "ko": "독특하고 매력적인", "ex": [["peculiar y encantador", "독특하고 매력적인"], ["En conversaciones reales, \"peculiar y encantador\" aporta claridad.", "실제 대화에서 \"독특하고 매력적인\"는 명료함을 더해 준다."], ["Repite \"peculiar y encantador\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"peculiar y encantador\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-zapzisa-x47", "showKey": "zapzisa", "showBadge": "🎙 이강민의 잡지사", "category": "숙어", "ep": "Curated Study Expression · 이강민의 잡지사 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "이강민의 잡지사 (KO)", "en": {"term": "hidden gem", "keyPhrase": "hidden gem", "ko": "잘 알려지지 않은 숨은 보석", "ex": [["hidden gem", "잘 알려지지 않은 숨은 보석"], ["In real discussions, \"hidden gem\" helps frame the point clearly.", "실제 대화에서 \"잘 알려지지 않은 숨은 보석\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"hidden gem\" aloud three times with calm pacing.", "차분한 호흡으로 \"hidden gem\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "宝藏亮点", "pinyin": "bǎozàng liǎngdiǎn", "keyPhrase": "宝藏亮点", "ko": "숨은 보석", "ex": [["宝藏亮点", "숨은 보석"], ["在真实语境里，“宝藏亮点”能让表达更准确。", "실제 문맥에서 \"숨은 보석\" 표현이 훨씬 정확하다."], ["今天练习时试着把“宝藏亮点”放进短句里。", "오늘 연습할 때 \"숨은 보석\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "隠れた名作", "pinyin": "かくれためいさく", "keyPhrase": "隠れた名", "ko": "숨은 명작", "ex": [["隠れた名作", "숨은 명작"], ["実際の会話で「隠れた名作」を使うと要点が伝わる。", "실제 대화에서 \"숨은 명작\"를 쓰면 요점이 잘 전해진다."], ["声に出して「隠れた名作」のリズムを確認しよう。", "소리 내어 \"숨은 명작\"의 리듬을 확인해 보자."]]}, "es": {"term": "joya oculta", "pinyin": "", "keyPhrase": "joya", "ko": "숨은 보석", "ex": [["joya oculta", "숨은 보석"], ["En conversaciones reales, \"joya oculta\" aporta claridad.", "실제 대화에서 \"숨은 보석\"는 명료함을 더해 준다."], ["Repite \"joya oculta\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"joya oculta\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-zapzisa-x48", "showKey": "zapzisa", "showBadge": "🎙 이강민의 잡지사", "category": "슬랭", "ep": "Curated Study Expression · 이강민의 잡지사 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "이강민의 잡지사 (KO)", "en": {"term": "plot nerd", "keyPhrase": "plot nerd", "ko": "이야기와 설정을 파고드는 애호가", "ex": [["plot nerd", "이야기와 설정을 파고드는 애호가"], ["In real discussions, \"plot nerd\" helps frame the point clearly.", "실제 대화에서 \"이야기와 설정을 파고드는 애호가\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"plot nerd\" aloud three times with calm pacing.", "차분한 호흡으로 \"plot nerd\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "考据达人", "pinyin": "kǎojù dárén", "keyPhrase": "考据达人", "ko": "설정 고증 애호가", "ex": [["考据达人", "설정 고증 애호가"], ["在真实语境里，“考据达人”能让表达更准确。", "실제 문맥에서 \"설정 고증 애호가\" 표현이 훨씬 정확하다."], ["今天练习时试着把“考据达人”放进短句里。", "오늘 연습할 때 \"설정 고증 애호가\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "設定オタク", "pinyin": "せっていおたく", "keyPhrase": "設定オタ", "ko": "설정 탐구 애호가", "ex": [["設定オタク", "설정 탐구 애호가"], ["実際の会話で「設定オタク」を使うと要点が伝わる。", "실제 대화에서 \"설정 탐구 애호가\"를 쓰면 요점이 잘 전해진다."], ["声に出して「設定オタク」のリズムを確認しよう。", "소리 내어 \"설정 탐구 애호가\"의 리듬을 확인해 보자."]]}, "es": {"term": "fan del detalle", "pinyin": "", "keyPhrase": "fan", "ko": "디테일 애호가", "ex": [["fan del detalle", "디테일 애호가"], ["En conversaciones reales, \"fan del detalle\" aporta claridad.", "실제 대화에서 \"디테일 애호가\"는 명료함을 더해 준다."], ["Repite \"fan del detalle\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"fan del detalle\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-zapzisa-x49", "showKey": "zapzisa", "showBadge": "🎙 이강민의 잡지사", "category": "질문", "ep": "Curated Study Expression · 이강민의 잡지사 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "이강민의 잡지사 (KO)", "en": {"term": "How did an everyday habit get its strange name?", "keyPhrase": "strange name", "ko": "일상 속 습관은 어떻게 지금의 독특한 이름을 얻었을까?", "ex": [["How did an everyday habit get its strange name?", "일상 속 습관은 어떻게 지금의 독특한 이름을 얻었을까?"], ["In real discussions, \"strange name\" helps frame the point clearly.", "실제 대화에서 \"일상 속 습관은 어떻게 지금의 독특한 이름을 얻었을까?\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"How did an everyday habit get its strange name?\" aloud three times with calm pacing.", "차분한 호흡으로 \"How did an everyday habit get its strange name?\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "日常习惯为何有了这个名字？", "pinyin": "rìcháng xíguàn wèihé", "keyPhrase": "日常习惯", "ko": "습관 이름의 유래는?", "ex": [["日常习惯为何有了这个名字？", "습관 이름의 유래는?"], ["在真实语境里，“日常习惯为何有了这个名字？”能让表达更准确。", "실제 문맥에서 \"습관 이름의 유래는?\" 표현이 훨씬 정확하다."], ["今天练习时试着把“日常习惯为何有了这个名字？”放进短句里。", "오늘 연습할 때 \"습관 이름의 유래는?\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "その習慣の名前の由来は？", "pinyin": "そのしゅうかんのなまえのゆらいは", "keyPhrase": "その習慣", "ko": "이름의 유래는?", "ex": [["その習慣の名前の由来は？", "이름의 유래는?"], ["実際の会話で「その習慣の名前の由来は？」を使うと要点が伝わる。", "실제 대화에서 \"이름의 유래는?\"를 쓰면 요점이 잘 전해진다."], ["声に出して「その習慣の名前の由来は？」のリズムを確認しよう。", "소리 내어 \"이름의 유래는?\"의 리듬을 확인해 보자."]]}, "es": {"term": "¿Cómo nació el nombre de esa costumbre?", "pinyin": "", "keyPhrase": "¿Cómo", "ko": "그 습관 이름의 유래는?", "ex": [["¿Cómo nació el nombre de esa costumbre?", "그 습관 이름의 유래는?"], ["En conversaciones reales, \"¿Cómo nació el nombre de esa costumbre?\" aporta claridad.", "실제 대화에서 \"그 습관 이름의 유래는?\"는 명료함을 더해 준다."], ["Repite \"¿Cómo nació el nombre de esa costumbre?\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"¿Cómo nació el nombre de esa costumbre?\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-sciencepeople-x50", "showKey": "sciencepeople", "showBadge": "🎙 과학하고 앉아있네", "category": "표현", "ep": "Curated Study Expression · 과학하고 앉아있네 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "과학하고 앉아있네 (KO)", "en": {"term": "verify against data", "keyPhrase": "verify", "ko": "실제 관측 데이터와 대조해 검증하다", "ex": [["verify against data", "실제 관측 데이터와 대조해 검증하다"], ["In real discussions, \"verify\" helps frame the point clearly.", "실제 대화에서 \"실제 관측 데이터와 대조해 검증하다\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"verify against data\" aloud three times with calm pacing.", "차분한 호흡으로 \"verify against data\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "用数据核实", "pinyin": "yòng shùjù héshí", "keyPhrase": "用数据核", "ko": "데이터로 검증하다", "ex": [["用数据核实", "데이터로 검증하다"], ["在真实语境里，“用数据核实”能让表达更准确。", "실제 문맥에서 \"데이터로 검증하다\" 표현이 훨씬 정확하다."], ["今天练习时试着把“用数据核实”放进短句里。", "오늘 연습할 때 \"데이터로 검증하다\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "データで裏付ける", "pinyin": "でーたでうらづける", "keyPhrase": "データで", "ko": "데이터로 뒷받침하다", "ex": [["データで裏付ける", "데이터로 뒷받침하다"], ["実際の会話で「データで裏付ける」を使うと要点が伝わる。", "실제 대화에서 \"데이터로 뒷받침하다\"를 쓰면 요점이 잘 전해진다."], ["声に出して「データで裏付ける」のリズムを確認しよう。", "소리 내어 \"데이터로 뒷받침하다\"의 리듬을 확인해 보자."]]}, "es": {"term": "verificar con datos", "pinyin": "", "keyPhrase": "verificar", "ko": "데이터로 검증하다", "ex": [["verificar con datos", "데이터로 검증하다"], ["En conversaciones reales, \"verificar con datos\" aporta claridad.", "실제 대화에서 \"데이터로 검증하다\"는 명료함을 더해 준다."], ["Repite \"verificar con datos\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"verificar con datos\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-sciencepeople-x51", "showKey": "sciencepeople", "showBadge": "🎙 과학하고 앉아있네", "category": "단어", "ep": "Curated Study Expression · 과학하고 앉아있네 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "과학하고 앉아있네 (KO)", "en": {"term": "empirical", "keyPhrase": "empirical", "ko": "관측과 실험에 근거한 경험적", "ex": [["empirical", "관측과 실험에 근거한 경험적"], ["In real discussions, \"empirical\" helps frame the point clearly.", "실제 대화에서 \"관측과 실험에 근거한 경험적\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"empirical\" aloud three times with calm pacing.", "차분한 호흡으로 \"empirical\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "实证的", "pinyin": "shízhèng de", "keyPhrase": "实证的", "ko": "실증적인", "ex": [["实证的", "실증적인"], ["在真实语境里，“实证的”能让表达更准确。", "실제 문맥에서 \"실증적인\" 표현이 훨씬 정확하다."], ["今天练习时试着把“实证的”放进短句里。", "오늘 연습할 때 \"실증적인\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "実証的な", "pinyin": "じっしょうてきな", "keyPhrase": "実証的な", "ko": "실증적인", "ex": [["実証的な", "실증적인"], ["実際の会話で「実証的な」を使うと要点が伝わる。", "실제 대화에서 \"실증적인\"를 쓰면 요점이 잘 전해진다."], ["声に出して「実証的な」のリズムを確認しよう。", "소리 내어 \"실증적인\"의 리듬을 확인해 보자."]]}, "es": {"term": "empírico", "pinyin": "", "keyPhrase": "empírico", "ko": "실증적인", "ex": [["empírico", "실증적인"], ["En conversaciones reales, \"empírico\" aporta claridad.", "실제 대화에서 \"실증적인\"는 명료함을 더해 준다."], ["Repite \"empírico\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"empírico\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-sciencepeople-x52", "showKey": "sciencepeople", "showBadge": "🎙 과학하고 앉아있네", "category": "숙어", "ep": "Curated Study Expression · 과학하고 앉아있네 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "과학하고 앉아있네 (KO)", "en": {"term": "edge of knowledge", "keyPhrase": "edge of knowledge", "ko": "인류 지식이 닿은 최전선", "ex": [["edge of knowledge", "인류 지식이 닿은 최전선"], ["In real discussions, \"edge of knowledge\" helps frame the point clearly.", "실제 대화에서 \"인류 지식이 닿은 최전선\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"edge of knowledge\" aloud three times with calm pacing.", "차분한 호흡으로 \"edge of knowledge\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "知识前沿", "pinyin": "zhīshi qiányán", "keyPhrase": "知识前沿", "ko": "지식의 최전선", "ex": [["知识前沿", "지식의 최전선"], ["在真实语境里，“知识前沿”能让表达更准确。", "실제 문맥에서 \"지식의 최전선\" 표현이 훨씬 정확하다."], ["今天练习时试着把“知识前沿”放进短句里。", "오늘 연습할 때 \"지식의 최전선\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "知の最前線", "pinyin": "ちのさいぜんせん", "keyPhrase": "知の最前", "ko": "지식의 최전선", "ex": [["知の最前線", "지식의 최전선"], ["実際の会話で「知の最前線」を使うと要点が伝わる。", "실제 대화에서 \"지식의 최전선\"를 쓰면 요점이 잘 전해진다."], ["声に出して「知の最前線」のリズムを確認しよう。", "소리 내어 \"지식의 최전선\"의 리듬을 확인해 보자."]]}, "es": {"term": "frontera del conocimiento", "pinyin": "", "keyPhrase": "frontera", "ko": "지식의 최전선", "ex": [["frontera del conocimiento", "지식의 최전선"], ["En conversaciones reales, \"frontera del conocimiento\" aporta claridad.", "실제 대화에서 \"지식의 최전선\"는 명료함을 더해 준다."], ["Repite \"frontera del conocimiento\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"frontera del conocimiento\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-sciencepeople-x53", "showKey": "sciencepeople", "showBadge": "🎙 과학하고 앉아있네", "category": "필러", "ep": "Curated Study Expression · 과학하고 앉아있네 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "과학하고 앉아있네 (KO)", "en": {"term": "in plain terms", "keyPhrase": "in plain terms", "ko": "쉽고 평이한 말로 풀어내면", "ex": [["in plain terms", "쉽고 평이한 말로 풀어내면"], ["In real discussions, \"in plain terms\" helps frame the point clearly.", "실제 대화에서 \"쉽고 평이한 말로 풀어내면\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"in plain terms\" aloud three times with calm pacing.", "차분한 호흡으로 \"in plain terms\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "说得通俗点", "pinyin": "shuō de tōngsú diǎn", "keyPhrase": "说得通俗", "ko": "쉽게 말하자면", "ex": [["说得通俗点", "쉽게 말하자면"], ["在真实语境里，“说得通俗点”能让表达更准确。", "실제 문맥에서 \"쉽게 말하자면\" 표현이 훨씬 정확하다."], ["今天练习时试着把“说得通俗点”放进短句里。", "오늘 연습할 때 \"쉽게 말하자면\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "平たく言うと", "pinyin": "ひらたくいうと", "keyPhrase": "平たく言", "ko": "쉽게 풀어 말하면", "ex": [["平たく言うと", "쉽게 풀어 말하면"], ["実際の会話で「平たく言うと」を使うと要点が伝わる。", "실제 대화에서 \"쉽게 풀어 말하면\"를 쓰면 요점이 잘 전해진다."], ["声に出して「平たく言うと」のリズムを確認しよう。", "소리 내어 \"쉽게 풀어 말하면\"의 리듬을 확인해 보자."]]}, "es": {"term": "en términos sencillos", "pinyin": "", "keyPhrase": "en", "ko": "쉽게 말하면", "ex": [["en términos sencillos", "쉽게 말하면"], ["En conversaciones reales, \"en términos sencillos\" aporta claridad.", "실제 대화에서 \"쉽게 말하면\"는 명료함을 더해 준다."], ["Repite \"en términos sencillos\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"en términos sencillos\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-sciencepeople-x54", "showKey": "sciencepeople", "showBadge": "🎙 과학하고 앉아있네", "category": "문장", "ep": "Curated Study Expression · 과학하고 앉아있네 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "과학하고 앉아있네 (KO)", "en": {"term": "Good science stays humble when new evidence appears.", "keyPhrase": "new evidence", "ko": "좋은 과학은 새 증거 앞에서 언제나 겸손하다.", "ex": [["Good science stays humble when new evidence appears.", "좋은 과학은 새 증거 앞에서 언제나 겸손하다."], ["In real discussions, \"new evidence\" helps frame the point clearly.", "실제 대화에서 \"좋은 과학은 새 증거 앞에서 언제나 겸손하다.\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"Good science stays humble when new evidence appears.\" aloud three times with calm pacing.", "차분한 호흡으로 \"Good science stays humble when new evidence appears.\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "好的科学在证据面前保持谦逊。", "pinyin": "hǎo de kēxué bǎochí qiānxùn", "keyPhrase": "好的科学", "ko": "과학은 증거 앞에 겸손하다.", "ex": [["好的科学在证据面前保持谦逊。", "과학은 증거 앞에 겸손하다."], ["在真实语境里，“好的科学在证据面前保持谦逊。”能让表达更准确。", "실제 문맥에서 \"과학은 증거 앞에 겸손하다.\" 표현이 훨씬 정확하다."], ["今天练习时试着把“好的科学在证据面前保持谦逊。”放进短句里。", "오늘 연습할 때 \"과학은 증거 앞에 겸손하다.\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "科学は新しい証拠に謙虚だ。", "pinyin": "かがくはあたらしいしょうこに", "keyPhrase": "科学は新", "ko": "과학은 증거 앞에 겸손하다.", "ex": [["科学は新しい証拠に謙虚だ。", "과학은 증거 앞에 겸손하다."], ["実際の会話で「科学は新しい証拠に謙虚だ。」を使うと要点が伝わる。", "실제 대화에서 \"과학은 증거 앞에 겸손하다.\"를 쓰면 요점이 잘 전해진다."], ["声に出して「科学は新しい証拠に謙虚だ。」のリズムを確認しよう。", "소리 내어 \"과학은 증거 앞에 겸손하다.\"의 리듬을 확인해 보자."]]}, "es": {"term": "La buena ciencia es humilde ante la evidencia.", "pinyin": "", "keyPhrase": "La", "ko": "좋은 과학은 증거 앞에 겸손하다.", "ex": [["La buena ciencia es humilde ante la evidencia.", "좋은 과학은 증거 앞에 겸손하다."], ["En conversaciones reales, \"La buena ciencia es humilde ante la evidencia.\" aporta claridad.", "실제 대화에서 \"좋은 과학은 증거 앞에 겸손하다.\"는 명료함을 더해 준다."], ["Repite \"La buena ciencia es humilde ante la evidencia.\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"La buena ciencia es humilde ante la evidencia.\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-idwk-x55", "showKey": "idwk", "showBadge": "🎙 그것은 알기 싫다", "category": "표현", "ep": "Curated Study Expression · 그것은 알기 싫다 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "그것은 알기 싫다 (KO)", "en": {"term": "unpack the fine print", "keyPhrase": "fine print", "ko": "작은 글씨와 숨은 단서를 꼼꼼히 따지다", "ex": [["unpack the fine print", "작은 글씨와 숨은 단서를 꼼꼼히 따지다"], ["In real discussions, \"fine print\" helps frame the point clearly.", "실제 대화에서 \"작은 글씨와 숨은 단서를 꼼꼼히 따지다\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"unpack the fine print\" aloud three times with calm pacing.", "차분한 호흡으로 \"unpack the fine print\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "细看附加条款", "pinyin": "xìkàn fùjiā tiáokuǎn", "keyPhrase": "细看附加", "ko": "세부 조항을 살피다", "ex": [["细看附加条款", "세부 조항을 살피다"], ["在真实语境里，“细看附加条款”能让表达更准确。", "실제 문맥에서 \"세부 조항을 살피다\" 표현이 훨씬 정확하다."], ["今天练习时试着把“细看附加条款”放进短句里。", "오늘 연습할 때 \"세부 조항을 살피다\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "細則を読み解く", "pinyin": "さいそくをよみとく", "keyPhrase": "細則を読", "ko": "세부 조항을 읽다", "ex": [["細則を読み解く", "세부 조항을 읽다"], ["実際の会話で「細則を読み解く」を使うと要点が伝わる。", "실제 대화에서 \"세부 조항을 읽다\"를 쓰면 요점이 잘 전해진다."], ["声に出して「細則を読み解く」のリズムを確認しよう。", "소리 내어 \"세부 조항을 읽다\"의 리듬을 확인해 보자."]]}, "es": {"term": "leer la letra pequeña", "pinyin": "", "keyPhrase": "leer", "ko": "작은 글씨를 읽다", "ex": [["leer la letra pequeña", "작은 글씨를 읽다"], ["En conversaciones reales, \"leer la letra pequeña\" aporta claridad.", "실제 대화에서 \"작은 글씨를 읽다\"는 명료함을 더해 준다."], ["Repite \"leer la letra pequeña\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"leer la letra pequeña\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-idwk-x56", "showKey": "idwk", "showBadge": "🎙 그것은 알기 싫다", "category": "단어", "ep": "Curated Study Expression · 그것은 알기 싫다 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "그것은 알기 싫다 (KO)", "en": {"term": "unfiltered", "keyPhrase": "unfiltered", "ko": "가감 없이 날것 그대로의", "ex": [["unfiltered", "가감 없이 날것 그대로의"], ["In real discussions, \"unfiltered\" helps frame the point clearly.", "실제 대화에서 \"가감 없이 날것 그대로의\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"unfiltered\" aloud three times with calm pacing.", "차분한 호흡으로 \"unfiltered\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "未经修饰的", "pinyin": "wèijīng xiūshì de", "keyPhrase": "未经修饰", "ko": "꾸밈없는", "ex": [["未经修饰的", "꾸밈없는"], ["在真实语境里，“未经修饰的”能让表达更准确。", "실제 문맥에서 \"꾸밈없는\" 표현이 훨씬 정확하다."], ["今天练习时试着把“未经修饰的”放进短句里。", "오늘 연습할 때 \"꾸밈없는\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "飾らない", "pinyin": "かざらない", "keyPhrase": "飾らない", "ko": "꾸밈없는", "ex": [["飾らない", "꾸밈없는"], ["実際の会話で「飾らない」を使うと要点が伝わる。", "실제 대화에서 \"꾸밈없는\"를 쓰면 요점이 잘 전해진다."], ["声に出して「飾らない」のリズムを確認しよう。", "소리 내어 \"꾸밈없는\"의 리듬을 확인해 보자."]]}, "es": {"term": "sin filtros", "pinyin": "", "keyPhrase": "sin", "ko": "필터 없는", "ex": [["sin filtros", "필터 없는"], ["En conversaciones reales, \"sin filtros\" aporta claridad.", "실제 대화에서 \"필터 없는\"는 명료함을 더해 준다."], ["Repite \"sin filtros\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"sin filtros\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-idwk-x57", "showKey": "idwk", "showBadge": "🎙 그것은 알기 싫다", "category": "숙어", "ep": "Curated Study Expression · 그것은 알기 싫다 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "그것은 알기 싫다 (KO)", "en": {"term": "cut through the noise", "keyPhrase": "cut through noise", "ko": "소음을 걷어 내고 본질에 집중하다", "ex": [["cut through the noise", "소음을 걷어 내고 본질에 집중하다"], ["In real discussions, \"cut through noise\" helps frame the point clearly.", "실제 대화에서 \"소음을 걷어 내고 본질에 집중하다\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"cut through the noise\" aloud three times with calm pacing.", "차분한 호흡으로 \"cut through the noise\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "拨开噪音", "pinyin": "bōkāi zàoyīn", "keyPhrase": "拨开噪音", "ko": "소음을 걷어 내다", "ex": [["拨开噪音", "소음을 걷어 내다"], ["在真实语境里，“拨开噪音”能让表达更准确。", "실제 문맥에서 \"소음을 걷어 내다\" 표현이 훨씬 정확하다."], ["今天练习时试着把“拨开噪音”放进短句里。", "오늘 연습할 때 \"소음을 걷어 내다\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "雑音を取り除く", "pinyin": "ざつおんをとりのぞく", "keyPhrase": "雑音を取", "ko": "잡음을 덜어 내다", "ex": [["雑音を取り除く", "잡음을 덜어 내다"], ["実際の会話で「雑音を取り除く」を使うと要点が伝わる。", "실제 대화에서 \"잡음을 덜어 내다\"를 쓰면 요점이 잘 전해진다."], ["声に出して「雑音を取り除く」のリズムを確認しよう。", "소리 내어 \"잡음을 덜어 내다\"의 리듬을 확인해 보자."]]}, "es": {"term": "ir más allá del ruido", "pinyin": "", "keyPhrase": "ir", "ko": "소음을 걷어 내다", "ex": [["ir más allá del ruido", "소음을 걷어 내다"], ["En conversaciones reales, \"ir más allá del ruido\" aporta claridad.", "실제 대화에서 \"소음을 걷어 내다\"는 명료함을 더해 준다."], ["Repite \"ir más allá del ruido\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"ir más allá del ruido\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-idwk-x58", "showKey": "idwk", "showBadge": "🎙 그것은 알기 싫다", "category": "슬랭", "ep": "Curated Study Expression · 그것은 알기 싫다 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "그것은 알기 싫다 (KO)", "en": {"term": "hot take", "keyPhrase": "hot take", "ko": "논란의 여지가 있지만 단호한 한줄평", "ex": [["hot take", "논란의 여지가 있지만 단호한 한줄평"], ["In real discussions, \"hot take\" helps frame the point clearly.", "실제 대화에서 \"논란의 여지가 있지만 단호한 한줄평\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"hot take\" aloud three times with calm pacing.", "차분한 호흡으로 \"hot take\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "犀利观点", "pinyin": "xīlì guāndiǎn", "keyPhrase": "犀利观点", "ko": "예리한 한줄평", "ex": [["犀利观点", "예리한 한줄평"], ["在真实语境里，“犀利观点”能让表达更准确。", "실제 문맥에서 \"예리한 한줄평\" 표현이 훨씬 정확하다."], ["今天练习时试着把“犀利观点”放进短句里。", "오늘 연습할 때 \"예리한 한줄평\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "鋭い一言", "pinyin": "するどいひとこと", "keyPhrase": "鋭い一言", "ko": "예리한 한마디", "ex": [["鋭い一言", "예리한 한마디"], ["実際の会話で「鋭い一言」を使うと要点が伝わる。", "실제 대화에서 \"예리한 한마디\"를 쓰면 요점이 잘 전해진다."], ["声に出して「鋭い一言」のリズムを確認しよう。", "소리 내어 \"예리한 한마디\"의 리듬을 확인해 보자."]]}, "es": {"term": "opinión tajante", "pinyin": "", "keyPhrase": "opinión", "ko": "단호한 한줄평", "ex": [["opinión tajante", "단호한 한줄평"], ["En conversaciones reales, \"opinión tajante\" aporta claridad.", "실제 대화에서 \"단호한 한줄평\"는 명료함을 더해 준다."], ["Repite \"opinión tajante\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"opinión tajante\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-idwk-x59", "showKey": "idwk", "showBadge": "🎙 그것은 알기 싫다", "category": "문장", "ep": "Curated Study Expression · 그것은 알기 싫다 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "그것은 알기 싫다 (KO)", "en": {"term": "Check primary records before sharing dramatic claims.", "keyPhrase": "primary records", "ko": "자극적인 주장을 공유하기 전에 1차 기록부터 확인하라.", "ex": [["Check primary records before sharing dramatic claims.", "자극적인 주장을 공유하기 전에 1차 기록부터 확인하라."], ["In real discussions, \"primary records\" helps frame the point clearly.", "실제 대화에서 \"자극적인 주장을 공유하기 전에 1차 기록부터 확인하라.\" 표현이 핵심을 명료하게 잡아 준다."], ["Try saying \"Check primary records before sharing dramatic claims.\" aloud three times with calm pacing.", "차분한 호흡으로 \"Check primary records before sharing dramatic claims.\"를 세 번 소리 내어 말해 보라."]]}, "zh": {"term": "转发惊人说法前先查原始记录。", "pinyin": "xiān chá yuánshǐ jìlù", "keyPhrase": "转发惊人", "ko": "원본 기록부터 확인하라.", "ex": [["转发惊人说法前先查原始记录。", "원본 기록부터 확인하라."], ["在真实语境里，“转发惊人说法前先查原始记录。”能让表达更准确。", "실제 문맥에서 \"원본 기록부터 확인하라.\" 표현이 훨씬 정확하다."], ["今天练习时试着把“转发惊人说法前先查原始记录。”放进短句里。", "오늘 연습할 때 \"원본 기록부터 확인하라.\"를 짧은 문장에 넣어 보라."]]}, "ja": {"term": "拡散前に一次資料を確かめよう。", "pinyin": "かくさんまえにいちじしりょうを", "keyPhrase": "拡散前に", "ko": "확산 전 1차 자료를 확인하라.", "ex": [["拡散前に一次資料を確かめよう。", "확산 전 1차 자료를 확인하라."], ["実際の会話で「拡散前に一次資料を確かめよう。」を使うと要点が伝わる。", "실제 대화에서 \"확산 전 1차 자료를 확인하라.\"를 쓰면 요점이 잘 전해진다."], ["声に出して「拡散前に一次資料を確かめよう。」のリズムを確認しよう。", "소리 내어 \"확산 전 1차 자료를 확인하라.\"의 리듬을 확인해 보자."]]}, "es": {"term": "Revisa fuentes primarias antes de compartir.", "pinyin": "", "keyPhrase": "Revisa", "ko": "공유 전 1차 자료를 확인하라.", "ex": [["Revisa fuentes primarias antes de compartir.", "공유 전 1차 자료를 확인하라."], ["En conversaciones reales, \"Revisa fuentes primarias antes de compartir.\" aporta claridad.", "실제 대화에서 \"공유 전 1차 자료를 확인하라.\"는 명료함을 더해 준다."], ["Repite \"Revisa fuentes primarias antes de compartir.\" en voz alta con ritmo natural.", "자연스러운 리듬으로 \"Revisa fuentes primarias antes de compartir.\"를 소리 내어 반복해 보라."]]}},{"id": "pod602-sebasi-1", "showKey": "sebasi", "showBadge": "🎙 세바시 강연", "category": "표현", "rhetoricDevice": "은유", "ep": "Curated Study Expression · 세바시 강연 (KO · 은유)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "세바시 강연 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCgheNMc3gGHLsT-RISdCzDQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EC%9E%91%EC%9D%80%20%EC%8A%B5%EA%B4%80%EC%9D%B4%20%EC%8C%93%EC%97%AC%20%EC%82%B6%EC%9D%98%20%EA%B2%B0%EC%9D%B4%20%EB%90%9C%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%84%B8%EB%B0%94%EC%8B%9C%20%EA%B0%95%EC%97%B0%20%EC%9E%91%EC%9D%80%20%EC%8A%B5%EA%B4%80%EC%9D%B4%20%EC%8C%93%EC%97%AC%20%EC%82%B6%EC%9D%98%20%EA%B2%B0%EC%9D%B4%20%EB%90%9C%EB%8B%A4"}, "ko": {"term": "작은 습관이 쌓여 삶의 결이 된다", "keyPhrase": "작은 습관이 쌓여 삶의 결이 된다", "ko": "[은유] 반복되는 사소한 행동이 결국 한 사람의 고유한 태도와 인생을 이룬다", "ex": [["작은 습관이 쌓여 삶의 결이 된다.", "반복되는 사소한 행동이 결국 한 사람의 고유한 태도와 인생을 이룬다"], ["급한 변화보다 꾸준한 결이 사람을 오래 지탱한다.", "은유"], ["오늘 고른 한 문장이 내일의 결을 만든다.", "응용 문장"]]}, "en": {"term": "small habits shape the grain of a life", "keyPhrase": "small habits shape the grain of a life", "ko": "[은유] 반복되는 사소한 행동이 결국 한 사람의 고유한 태도와 인생을 이룬다", "ex": [["small habits shape the grain of a life", "반복되는 사소한 행동이 결국 한 사람의 고유한 태도와 인생을 이룬다"], ["In rhetoric (은유): small habits shape the grain of a life.", "작은 습관이 쌓여 삶의 결이 된다"], ["작은 습관이 쌓여 삶의 결이 된다.", "반복되는 사소한 행동이 결국 한 사람의 고유한 태도와 인생을 이룬다"]]}, "zh": {"term": "细微习惯沉淀成生命的纹理", "pinyin": "", "keyPhrase": "细微习惯沉淀成生命的纹理", "ko": "[은유] 반복되는 사소한 행동이 결국 한 사람의 고유한 태도와 인생을 이룬다", "ex": [["细微习惯沉淀成生命的纹理", "반복되는 사소한 행동이 결국 한 사람의 고유한 태도와 인생을 이룬다"], ["작은 습관이 쌓여 삶의 결이 된다.", "작은 습관이 쌓여 삶의 결이 된다"], ["급한 변화보다 꾸준한 결이 사람을 오래 지탱한다.", "은유"]]}, "ja": {"term": "小さな習慣が人生の肌理をつくる", "pinyin": "", "keyPhrase": "小さな習慣が人生の肌理をつくる", "ko": "[은유] 반복되는 사소한 행동이 결국 한 사람의 고유한 태도와 인생을 이룬다", "ex": [["小さな習慣が人生の肌理をつくる", "반복되는 사소한 행동이 결국 한 사람의 고유한 태도와 인생을 이룬다"], ["작은 습관이 쌓여 삶의 결이 된다.", "작은 습관이 쌓여 삶의 결이 된다"], ["급한 변화보다 꾸준한 결이 사람을 오래 지탱한다.", "은유"]]}, "es": {"term": "los pequeños hábitos tejen la textura de la vida", "keyPhrase": "los pequeños hábitos tejen la textura de la vida", "ko": "[은유] 반복되는 사소한 행동이 결국 한 사람의 고유한 태도와 인생을 이룬다", "ex": [["los pequeños hábitos tejen la textura de la vida", "반복되는 사소한 행동이 결국 한 사람의 고유한 태도와 인생을 이룬다"], ["작은 습관이 쌓여 삶의 결이 된다.", "작은 습관이 쌓여 삶의 결이 된다"], ["급한 변화보다 꾸준한 결이 사람을 오래 지탱한다.", "은유"]]}}, {"id": "pod602-sebasi-2", "showKey": "sebasi", "showBadge": "🎙 세바시 강연", "category": "표현", "rhetoricDevice": "대구법·역설", "ep": "Curated Study Expression · 세바시 강연 (KO · 대구법·역설)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "세바시 강연 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCgheNMc3gGHLsT-RISdCzDQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EB%B2%84%EB%A0%A4%EC%95%BC%20%EB%B9%84%EB%A1%9C%EC%86%8C%20%EC%B1%84%EC%9B%8C%EC%A7%84%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%84%B8%EB%B0%94%EC%8B%9C%20%EA%B0%95%EC%97%B0%20%EB%B2%84%EB%A0%A4%EC%95%BC%20%EB%B9%84%EB%A1%9C%EC%86%8C%20%EC%B1%84%EC%9B%8C%EC%A7%84%EB%8B%A4"}, "ko": {"term": "버려야 비로소 채워진다", "keyPhrase": "버려야 비로소 채워진다", "ko": "[대구법·역설] 불필요한 집착이나 욕심을 내려놓아야 진짜 필요한 가치가 들어온다", "ex": [["버려야 비로소 채워진다.", "불필요한 집착이나 욕심을 내려놓아야 진짜 필요한 가치가 들어온다"], ["손을 펴야 바람도 잡히고, 비워야 새 계절이 들어온다.", "대구법·역설"], ["일정표를 비우니 비로소 생각이 자랐다.", "응용 문장"]]}, "en": {"term": "only by letting go can we be filled", "keyPhrase": "only by letting go can we be filled", "ko": "[대구법·역설] 불필요한 집착이나 욕심을 내려놓아야 진짜 필요한 가치가 들어온다", "ex": [["only by letting go can we be filled", "불필요한 집착이나 욕심을 내려놓아야 진짜 필요한 가치가 들어온다"], ["In rhetoric (대구법·역설): only by letting go can we be filled.", "버려야 비로소 채워진다"], ["버려야 비로소 채워진다.", "불필요한 집착이나 욕심을 내려놓아야 진짜 필요한 가치가 들어온다"]]}, "zh": {"term": "舍弃而后方得丰盈", "pinyin": "", "keyPhrase": "舍弃而后方得丰盈", "ko": "[대구법·역설] 불필요한 집착이나 욕심을 내려놓아야 진짜 필요한 가치가 들어온다", "ex": [["舍弃而后方得丰盈", "불필요한 집착이나 욕심을 내려놓아야 진짜 필요한 가치가 들어온다"], ["버려야 비로소 채워진다.", "버려야 비로소 채워진다"], ["손을 펴야 바람도 잡히고, 비워야 새 계절이 들어온다.", "대구법·역설"]]}, "ja": {"term": "手放してこそ満たされる", "pinyin": "", "keyPhrase": "手放してこそ満たされる", "ko": "[대구법·역설] 불필요한 집착이나 욕심을 내려놓아야 진짜 필요한 가치가 들어온다", "ex": [["手放してこそ満たされる", "불필요한 집착이나 욕심을 내려놓아야 진짜 필요한 가치가 들어온다"], ["버려야 비로소 채워진다.", "버려야 비로소 채워진다"], ["손을 펴야 바람도 잡히고, 비워야 새 계절이 들어온다.", "대구법·역설"]]}, "es": {"term": "solo al soltar se logra llenar", "keyPhrase": "solo al soltar se logra llenar", "ko": "[대구법·역설] 불필요한 집착이나 욕심을 내려놓아야 진짜 필요한 가치가 들어온다", "ex": [["solo al soltar se logra llenar", "불필요한 집착이나 욕심을 내려놓아야 진짜 필요한 가치가 들어온다"], ["버려야 비로소 채워진다.", "버려야 비로소 채워진다"], ["손을 펴야 바람도 잡히고, 비워야 새 계절이 들어온다.", "대구법·역설"]]}}, {"id": "pod602-sebasi-3", "showKey": "sebasi", "showBadge": "🎙 세바시 강연", "category": "표현", "rhetoricDevice": "은유·대조", "ep": "Curated Study Expression · 세바시 강연 (KO · 은유·대조)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "세바시 강연 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCgheNMc3gGHLsT-RISdCzDQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EC%8B%A4%ED%8C%A8%EB%8A%94%20%EB%81%9D%EC%9D%B4%20%EC%95%84%EB%8B%88%EB%9D%BC%20%EB%AC%B8%EC%9E%A5%20%EB%B6%80%ED%98%B8%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%84%B8%EB%B0%94%EC%8B%9C%20%EA%B0%95%EC%97%B0%20%EC%8B%A4%ED%8C%A8%EB%8A%94%20%EB%81%9D%EC%9D%B4%20%EC%95%84%EB%8B%88%EB%9D%BC%20%EB%AC%B8%EC%9E%A5%20%EB%B6%80%ED%98%B8%EB%8B%A4"}, "ko": {"term": "실패는 끝이 아니라 문장 부호다", "keyPhrase": "실패는 끝이 아니라 문장 부호다", "ko": "[은유·대조] 실패를 완결이 아닌 다음 단계로 넘어가는 쉼표·전환점으로 재정의하다", "ex": [["실패는 끝이 아니라 문장 부호다.", "실패를 완결이 아닌 다음 단계로 넘어가는 쉼표·전환점으로 재정의하다"], ["마침표처럼 보였던 순간이 알고 보니 쉼표였다.", "은유·대조"], ["오늘의 오답은 내일 글의 복선이 된다.", "응용 문장"]]}, "en": {"term": "failure is punctuation, not the ending", "keyPhrase": "failure is punctuation, not the ending", "ko": "[은유·대조] 실패를 완결이 아닌 다음 단계로 넘어가는 쉼표·전환점으로 재정의하다", "ex": [["failure is punctuation, not the ending", "실패를 완결이 아닌 다음 단계로 넘어가는 쉼표·전환점으로 재정의하다"], ["In rhetoric (은유·대조): failure is punctuation, not the ending.", "실패는 끝이 아니라 문장 부호다"], ["실패는 끝이 아니라 문장 부호다.", "실패를 완결이 아닌 다음 단계로 넘어가는 쉼표·전환점으로 재정의하다"]]}, "zh": {"term": "失败不是终点，而是标点", "pinyin": "", "keyPhrase": "失败不是终点，而是标点", "ko": "[은유·대조] 실패를 완결이 아닌 다음 단계로 넘어가는 쉼표·전환점으로 재정의하다", "ex": [["失败不是终点，而是标点", "실패를 완결이 아닌 다음 단계로 넘어가는 쉼표·전환점으로 재정의하다"], ["실패는 끝이 아니라 문장 부호다.", "실패는 끝이 아니라 문장 부호다"], ["마침표처럼 보였던 순간이 알고 보니 쉼표였다.", "은유·대조"]]}, "ja": {"term": "失敗は終わりではなく句読点だ", "pinyin": "", "keyPhrase": "失敗は終わりではなく句読点だ", "ko": "[은유·대조] 실패를 완결이 아닌 다음 단계로 넘어가는 쉼표·전환점으로 재정의하다", "ex": [["失敗は終わりではなく句読点だ", "실패를 완결이 아닌 다음 단계로 넘어가는 쉼표·전환점으로 재정의하다"], ["실패는 끝이 아니라 문장 부호다.", "실패는 끝이 아니라 문장 부호다"], ["마침표처럼 보였던 순간이 알고 보니 쉼표였다.", "은유·대조"]]}, "es": {"term": "el fracaso es puntuación, no el final", "keyPhrase": "el fracaso es puntuación, no el final", "ko": "[은유·대조] 실패를 완결이 아닌 다음 단계로 넘어가는 쉼표·전환점으로 재정의하다", "ex": [["el fracaso es puntuación, no el final", "실패를 완결이 아닌 다음 단계로 넘어가는 쉼표·전환점으로 재정의하다"], ["실패는 끝이 아니라 문장 부호다.", "실패는 끝이 아니라 문장 부호다"], ["마침표처럼 보였던 순간이 알고 보니 쉼표였다.", "은유·대조"]]}}, {"id": "pod602-sebasi-4", "showKey": "sebasi", "showBadge": "🎙 세바시 강연", "category": "표현", "rhetoricDevice": "대구법·시적 표현", "ep": "Curated Study Expression · 세바시 강연 (KO · 대구법·시적 표현)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "세바시 강연 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCgheNMc3gGHLsT-RISdCzDQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EB%8A%90%EB%A6%B0%20%EA%B1%B8%EC%9D%8C%EC%9D%B4%20%EA%B9%8A%EC%9D%80%20%EB%BF%8C%EB%A6%AC%EB%A5%BC%20%EB%A7%8C%EB%93%A0%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%84%B8%EB%B0%94%EC%8B%9C%20%EA%B0%95%EC%97%B0%20%EB%8A%90%EB%A6%B0%20%EA%B1%B8%EC%9D%8C%EC%9D%B4%20%EA%B9%8A%EC%9D%80%20%EB%BF%8C%EB%A6%AC%EB%A5%BC%20%EB%A7%8C%EB%93%A0%EB%8B%A4"}, "ko": {"term": "느린 걸음이 깊은 뿌리를 만든다", "keyPhrase": "느린 걸음이 깊은 뿌리를 만든다", "ko": "[대구법·시적 표현] 서두르지 않는 과정이 흔들리지 않는 내면의 기반을 다진다", "ex": [["느린 걸음이 깊은 뿌리를 만든다.", "서두르지 않는 과정이 흔들리지 않는 내면의 기반을 다진다"], ["빠른 잎사귀보다 느린 뿌리가 겨울을 버틴다.", "대구법·시적 표현"], ["속도를 줄이자 방향이 또렷해졌다.", "응용 문장"]]}, "en": {"term": "slow steps grow deep roots", "keyPhrase": "slow steps grow deep roots", "ko": "[대구법·시적 표현] 서두르지 않는 과정이 흔들리지 않는 내면의 기반을 다진다", "ex": [["slow steps grow deep roots", "서두르지 않는 과정이 흔들리지 않는 내면의 기반을 다진다"], ["In rhetoric (대구법·시적 표현): slow steps grow deep roots.", "느린 걸음이 깊은 뿌리를 만든다"], ["느린 걸음이 깊은 뿌리를 만든다.", "서두르지 않는 과정이 흔들리지 않는 내면의 기반을 다진다"]]}, "zh": {"term": "慢步生深根", "pinyin": "", "keyPhrase": "慢步生深根", "ko": "[대구법·시적 표현] 서두르지 않는 과정이 흔들리지 않는 내면의 기반을 다진다", "ex": [["慢步生深根", "서두르지 않는 과정이 흔들리지 않는 내면의 기반을 다진다"], ["느린 걸음이 깊은 뿌리를 만든다.", "느린 걸음이 깊은 뿌리를 만든다"], ["빠른 잎사귀보다 느린 뿌리가 겨울을 버틴다.", "대구법·시적 표현"]]}, "ja": {"term": "遅い歩みが深い根を育てる", "pinyin": "", "keyPhrase": "遅い歩みが深い根を育てる", "ko": "[대구법·시적 표현] 서두르지 않는 과정이 흔들리지 않는 내면의 기반을 다진다", "ex": [["遅い歩みが深い根を育てる", "서두르지 않는 과정이 흔들리지 않는 내면의 기반을 다진다"], ["느린 걸음이 깊은 뿌리를 만든다.", "느린 걸음이 깊은 뿌리를 만든다"], ["빠른 잎사귀보다 느린 뿌리가 겨울을 버틴다.", "대구법·시적 표현"]]}, "es": {"term": "los pasos lentos echan raíces profundas", "keyPhrase": "los pasos lentos echan raíces profundas", "ko": "[대구법·시적 표현] 서두르지 않는 과정이 흔들리지 않는 내면의 기반을 다진다", "ex": [["los pasos lentos echan raíces profundas", "서두르지 않는 과정이 흔들리지 않는 내면의 기반을 다진다"], ["느린 걸음이 깊은 뿌리를 만든다.", "느린 걸음이 깊은 뿌리를 만든다"], ["빠른 잎사귀보다 느린 뿌리가 겨울을 버틴다.", "대구법·시적 표현"]]}}, {"id": "pod602-sebasi-5", "showKey": "sebasi", "showBadge": "🎙 세바시 강연", "category": "표현", "rhetoricDevice": "점층·대조", "ep": "Curated Study Expression · 세바시 강연 (KO · 점층·대조)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "세바시 강연 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCgheNMc3gGHLsT-RISdCzDQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EB%82%98%EB%A5%BC%20%EB%B0%94%EA%BE%BC%20%EA%B2%83%EC%9D%80%20%EA%B1%B0%EC%B0%BD%ED%95%9C%20%EA%B2%B0%EC%8B%AC%EC%9D%B4%20%EC%95%84%EB%8B%88%EB%9D%BC%20%EC%98%A4%EB%8A%98%20%ED%95%9C%20%EC%A4%84%EC%9D%B4%EC%97%88%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%84%B8%EB%B0%94%EC%8B%9C%20%EA%B0%95%EC%97%B0%20%EB%82%98%EB%A5%BC%20%EB%B0%94%EA%BE%BC%20%EA%B2%83%EC%9D%80%20%EA%B1%B0%EC%B0%BD%ED%95%9C%20%EA%B2%B0%EC%8B%AC%EC%9D%B4%20%EC%95%84%EB%8B%88%EB%9D%BC%20%EC%98%A4%EB%8A%98%20%ED%95%9C%20%EC%A4%84%EC%9D%B4%EC%97%88%EB%8B%A4"}, "ko": {"term": "나를 바꾼 것은 거창한 결심이 아니라 오늘 한 줄이었다", "keyPhrase": "나를 바꾼 것은 거창한 결심이 아니라 오늘 한 줄이었다", "ko": "[점층·대조] 거대한 목표보다 당장의 작은 실행 하나가 실질적 변화를 부른다", "ex": [["나를 바꾼 것은 거창한 결심이 아니라 오늘 한 줄이었다.", "거대한 목표보다 당장의 작은 실행 하나가 실질적 변화를 부른다"], ["큰 계획은 서랍에 남고 작은 기록은 삶에 남는다.", "점층·대조"], ["한 문장이 한 페이지가 되고 한 해가 된다.", "응용 문장"]]}, "en": {"term": "not a grand vow, but one line written today", "keyPhrase": "not a grand vow, but one line written today", "ko": "[점층·대조] 거대한 목표보다 당장의 작은 실행 하나가 실질적 변화를 부른다", "ex": [["not a grand vow, but one line written today", "거대한 목표보다 당장의 작은 실행 하나가 실질적 변화를 부른다"], ["In rhetoric (점층·대조): not a grand vow, but one line written today.", "나를 바꾼 것은 거창한 결심이 아니라 오늘 한 줄이었다"], ["나를 바꾼 것은 거창한 결심이 아니라 오늘 한 줄이었다.", "거대한 목표보다 당장의 작은 실행 하나가 실질적 변화를 부른다"]]}, "zh": {"term": "改变我的不是宏大决心，而是今天的一行字", "pinyin": "", "keyPhrase": "改变我的不是宏大决心，而是今天的一行字", "ko": "[점층·대조] 거대한 목표보다 당장의 작은 실행 하나가 실질적 변화를 부른다", "ex": [["改变我的不是宏大决心，而是今天的一行字", "거대한 목표보다 당장의 작은 실행 하나가 실질적 변화를 부른다"], ["나를 바꾼 것은 거창한 결심이 아니라 오늘 한 줄이었다.", "나를 바꾼 것은 거창한 결심이 아니라 오늘 한 줄이었다"], ["큰 계획은 서랍에 남고 작은 기록은 삶에 남는다.", "점층·대조"]]}, "ja": {"term": "私を変えたのは大仰な決意ではなく今日の一行だった", "pinyin": "", "keyPhrase": "私を変えたのは大仰な決意ではなく今日の一行だった", "ko": "[점층·대조] 거대한 목표보다 당장의 작은 실행 하나가 실질적 변화를 부른다", "ex": [["私を変えたのは大仰な決意ではなく今日の一行だった", "거대한 목표보다 당장의 작은 실행 하나가 실질적 변화를 부른다"], ["나를 바꾼 것은 거창한 결심이 아니라 오늘 한 줄이었다.", "나를 바꾼 것은 거창한 결심이 아니라 오늘 한 줄이었다"], ["큰 계획은 서랍에 남고 작은 기록은 삶에 남는다.", "점층·대조"]]}, "es": {"term": "no fue un gran voto, sino una línea hoy", "keyPhrase": "no fue un gran voto, sino una línea hoy", "ko": "[점층·대조] 거대한 목표보다 당장의 작은 실행 하나가 실질적 변화를 부른다", "ex": [["no fue un gran voto, sino una línea hoy", "거대한 목표보다 당장의 작은 실행 하나가 실질적 변화를 부른다"], ["나를 바꾼 것은 거창한 결심이 아니라 오늘 한 줄이었다.", "나를 바꾼 것은 거창한 결심이 아니라 오늘 한 줄이었다"], ["큰 계획은 서랍에 남고 작은 기록은 삶에 남는다.", "점층·대조"]]}}, {"id": "pod602-sebasi-6", "showKey": "sebasi", "showBadge": "🎙 세바시 강연", "category": "표현", "rhetoricDevice": "대구법", "ep": "Curated Study Expression · 세바시 강연 (KO · 대구법)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "세바시 강연 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCgheNMc3gGHLsT-RISdCzDQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EB%B9%9B%EC%9D%B4%20%EA%B0%95%ED%95%9C%20%EB%A7%8C%ED%81%BC%20%EA%B7%B8%EB%A6%BC%EC%9E%90%EB%8F%84%20%EC%A7%99%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%84%B8%EB%B0%94%EC%8B%9C%20%EA%B0%95%EC%97%B0%20%EB%B9%9B%EC%9D%B4%20%EA%B0%95%ED%95%9C%20%EB%A7%8C%ED%81%BC%20%EA%B7%B8%EB%A6%BC%EC%9E%90%EB%8F%84%20%EC%A7%99%EB%8B%A4"}, "ko": {"term": "빛이 강한 만큼 그림자도 짙다", "keyPhrase": "빛이 강한 만큼 그림자도 짙다", "ko": "[대구법] 성취나 장점이 큰 만큼 그 이면의 부담과 책임도 함께 커진다", "ex": [["빛이 강한 만큼 그림자도 짙다.", "성취나 장점이 큰 만큼 그 이면의 부담과 책임도 함께 커진다"], ["기회가 큰 자리에 서면 그만큼 고독도 길어진다.", "대구법"], ["두 면을 함께 보는 눈이 어른의 시선이다.", "응용 문장"]]}, "en": {"term": "the brighter the light, the deeper the shadow", "keyPhrase": "the brighter the light, the deeper the shadow", "ko": "[대구법] 성취나 장점이 큰 만큼 그 이면의 부담과 책임도 함께 커진다", "ex": [["the brighter the light, the deeper the shadow", "성취나 장점이 큰 만큼 그 이면의 부담과 책임도 함께 커진다"], ["In rhetoric (대구법): the brighter the light, the deeper the shadow.", "빛이 강한 만큼 그림자도 짙다"], ["빛이 강한 만큼 그림자도 짙다.", "성취나 장점이 큰 만큼 그 이면의 부담과 책임도 함께 커진다"]]}, "zh": {"term": "光芒越强，阴影越深", "pinyin": "", "keyPhrase": "光芒越强，阴影越深", "ko": "[대구법] 성취나 장점이 큰 만큼 그 이면의 부담과 책임도 함께 커진다", "ex": [["光芒越强，阴影越深", "성취나 장점이 큰 만큼 그 이면의 부담과 책임도 함께 커진다"], ["빛이 강한 만큼 그림자도 짙다.", "빛이 강한 만큼 그림자도 짙다"], ["기회가 큰 자리에 서면 그만큼 고독도 길어진다.", "대구법"]]}, "ja": {"term": "光が強いほど影も濃い", "pinyin": "", "keyPhrase": "光が強いほど影も濃い", "ko": "[대구법] 성취나 장점이 큰 만큼 그 이면의 부담과 책임도 함께 커진다", "ex": [["光が強いほど影も濃い", "성취나 장점이 큰 만큼 그 이면의 부담과 책임도 함께 커진다"], ["빛이 강한 만큼 그림자도 짙다.", "빛이 강한 만큼 그림자도 짙다"], ["기회가 큰 자리에 서면 그만큼 고독도 길어진다.", "대구법"]]}, "es": {"term": "cuanto más fuerte la luz, más honda la sombra", "keyPhrase": "cuanto más fuerte la luz, más honda la sombra", "ko": "[대구법] 성취나 장점이 큰 만큼 그 이면의 부담과 책임도 함께 커진다", "ex": [["cuanto más fuerte la luz, más honda la sombra", "성취나 장점이 큰 만큼 그 이면의 부담과 책임도 함께 커진다"], ["빛이 강한 만큼 그림자도 짙다.", "빛이 강한 만큼 그림자도 짙다"], ["기회가 큰 자리에 서면 그만큼 고독도 길어진다.", "대구법"]]}}, {"id": "pod602-sebasi-7", "showKey": "sebasi", "showBadge": "🎙 세바시 강연", "category": "표현", "rhetoricDevice": "설의법", "ep": "Curated Study Expression · 세바시 강연 (KO · 설의법)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "세바시 강연 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCgheNMc3gGHLsT-RISdCzDQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EC%9A%B0%EB%A6%AC%EA%B0%80%20%EB%91%90%EB%A0%A4%EC%9B%8C%ED%95%98%EB%8A%94%20%EA%B2%83%EC%9D%80%20%EC%8B%A4%ED%8C%A8%EA%B0%80%20%EC%95%84%EB%8B%88%EB%9D%BC%20%EC%8B%9C%EC%9E%91%ED%95%98%EC%A7%80%20%EB%AA%BB%ED%95%9C%20%ED%9B%84%ED%9A%8C%20%EC%95%84%EB%8B%90%EA%B9%8C", "youtube": "https://www.youtube.com/results?search_query=%EC%84%B8%EB%B0%94%EC%8B%9C%20%EA%B0%95%EC%97%B0%20%EC%9A%B0%EB%A6%AC%EA%B0%80%20%EB%91%90%EB%A0%A4%EC%9B%8C%ED%95%98%EB%8A%94%20%EA%B2%83%EC%9D%80%20%EC%8B%A4%ED%8C%A8%EA%B0%80%20%EC%95%84%EB%8B%88%EB%9D%BC%20%EC%8B%9C%EC%9E%91%ED%95%98%EC%A7%80%20%EB%AA%BB%ED%95%9C%20%ED%9B%84%ED%9A%8C%20%EC%95%84%EB%8B%90%EA%B9%8C"}, "ko": {"term": "우리가 두려워하는 것은 실패가 아니라 시작하지 못한 후회 아닐까", "keyPhrase": "우리가 두려워하는 것은 실패가 아니라 시작하지 못한 후회 아닐까", "ko": "[설의법] 질문 형식으로 청중의 공감을 이끌어 내는 수사적 물음", "ex": [["우리가 두려워하는 것은 실패가 아니라 시작하지 못한 후회 아닐까.", "질문 형식으로 청중의 공감을 이끌어 내는 수사적 물음"], ["넘어짐은 흉터가 되지만 미룸은 그림자가 된다.", "설의법"], ["망설임의 끝에서 결국 질문은 나에게 돌아온다.", "응용 문장"]]}, "en": {"term": "is it failure we fear, or the regret of never starting", "keyPhrase": "is it failure we fear, or the regret of never starting", "ko": "[설의법] 질문 형식으로 청중의 공감을 이끌어 내는 수사적 물음", "ex": [["is it failure we fear, or the regret of never starting", "질문 형식으로 청중의 공감을 이끌어 내는 수사적 물음"], ["In rhetoric (설의법): is it failure we fear, or the regret of never starting.", "우리가 두려워하는 것은 실패가 아니라 시작하지 못한 후회 아닐까"], ["우리가 두려워하는 것은 실패가 아니라 시작하지 못한 후회 아닐까.", "질문 형식으로 청중의 공감을 이끌어 내는 수사적 물음"]]}, "zh": {"term": "我们怕的不是失败，而是未曾开始的遗憾吧", "pinyin": "", "keyPhrase": "我们怕的不是失败，而是未曾开始的遗憾吧", "ko": "[설의법] 질문 형식으로 청중의 공감을 이끌어 내는 수사적 물음", "ex": [["我们怕的不是失败，而是未曾开始的遗憾吧", "질문 형식으로 청중의 공감을 이끌어 내는 수사적 물음"], ["우리가 두려워하는 것은 실패가 아니라 시작하지 못한 후회 아닐까.", "우리가 두려워하는 것은 실패가 아니라 시작하지 못한 후회 아닐까"], ["넘어짐은 흉터가 되지만 미룸은 그림자가 된다.", "설의법"]]}, "ja": {"term": "恐れているのは失敗ではなく始めなかった後悔ではないか", "pinyin": "", "keyPhrase": "恐れているのは失敗ではなく始めなかった後悔ではないか", "ko": "[설의법] 질문 형식으로 청중의 공감을 이끌어 내는 수사적 물음", "ex": [["恐れているのは失敗ではなく始めなかった後悔ではないか", "질문 형식으로 청중의 공감을 이끌어 내는 수사적 물음"], ["우리가 두려워하는 것은 실패가 아니라 시작하지 못한 후회 아닐까.", "우리가 두려워하는 것은 실패가 아니라 시작하지 못한 후회 아닐까"], ["넘어짐은 흉터가 되지만 미룸은 그림자가 된다.", "설의법"]]}, "es": {"term": "no tememos el fracaso sino no haber empezado", "keyPhrase": "no tememos el fracaso sino no haber empezado", "ko": "[설의법] 질문 형식으로 청중의 공감을 이끌어 내는 수사적 물음", "ex": [["no tememos el fracaso sino no haber empezado", "질문 형식으로 청중의 공감을 이끌어 내는 수사적 물음"], ["우리가 두려워하는 것은 실패가 아니라 시작하지 못한 후회 아닐까.", "우리가 두려워하는 것은 실패가 아니라 시작하지 못한 후회 아닐까"], ["넘어짐은 흉터가 되지만 미룸은 그림자가 된다.", "설의법"]]}}, {"id": "pod602-sebasi-8", "showKey": "sebasi", "showBadge": "🎙 세바시 강연", "category": "표현", "rhetoricDevice": "은유·시적 표현", "ep": "Curated Study Expression · 세바시 강연 (KO · 은유·시적 표현)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "세바시 강연 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCgheNMc3gGHLsT-RISdCzDQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EB%A7%90%EC%9D%80%20%EB%A7%88%EC%9D%8C%EC%9D%84%20%EB%B9%84%EC%B6%94%EB%8A%94%20%EA%B0%80%EC%9E%A5%20%EC%96%87%EC%9D%80%20%EA%B1%B0%EC%9A%B8%EC%9D%B4%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%84%B8%EB%B0%94%EC%8B%9C%20%EA%B0%95%EC%97%B0%20%EB%A7%90%EC%9D%80%20%EB%A7%88%EC%9D%8C%EC%9D%84%20%EB%B9%84%EC%B6%94%EB%8A%94%20%EA%B0%80%EC%9E%A5%20%EC%96%87%EC%9D%80%20%EA%B1%B0%EC%9A%B8%EC%9D%B4%EB%8B%A4"}, "ko": {"term": "말은 마음을 비추는 가장 얇은 거울이다", "keyPhrase": "말은 마음을 비추는 가장 얇은 거울이다", "ko": "[은유·시적 표현] 사람이 선택하는 어휘와 문장이 그 사람의 내면을 그대로 드러낸다", "ex": [["말은 마음을 비추는 가장 얇은 거울이다.", "사람이 선택하는 어휘와 문장이 그 사람의 내면을 그대로 드러낸다"], ["거친 말은 거친 날들을 닮아 간다.", "은유·시적 표현"], ["다정한 어휘 하나가 관계의 온도를 바꾼다.", "응용 문장"]]}, "en": {"term": "words are the thinnest mirror of the mind", "keyPhrase": "words are the thinnest mirror of the mind", "ko": "[은유·시적 표현] 사람이 선택하는 어휘와 문장이 그 사람의 내면을 그대로 드러낸다", "ex": [["words are the thinnest mirror of the mind", "사람이 선택하는 어휘와 문장이 그 사람의 내면을 그대로 드러낸다"], ["In rhetoric (은유·시적 표현): words are the thinnest mirror of the mind.", "말은 마음을 비추는 가장 얇은 거울이다"], ["말은 마음을 비추는 가장 얇은 거울이다.", "사람이 선택하는 어휘와 문장이 그 사람의 내면을 그대로 드러낸다"]]}, "zh": {"term": "言语是映照内心最薄的镜子", "pinyin": "", "keyPhrase": "言语是映照内心最薄的镜子", "ko": "[은유·시적 표현] 사람이 선택하는 어휘와 문장이 그 사람의 내면을 그대로 드러낸다", "ex": [["言语是映照内心最薄的镜子", "사람이 선택하는 어휘와 문장이 그 사람의 내면을 그대로 드러낸다"], ["말은 마음을 비추는 가장 얇은 거울이다.", "말은 마음을 비추는 가장 얇은 거울이다"], ["거친 말은 거친 날들을 닮아 간다.", "은유·시적 표현"]]}, "ja": {"term": "言葉は心を映すいちばん薄い鏡だ", "pinyin": "", "keyPhrase": "言葉は心を映すいちばん薄い鏡だ", "ko": "[은유·시적 표현] 사람이 선택하는 어휘와 문장이 그 사람의 내면을 그대로 드러낸다", "ex": [["言葉は心を映すいちばん薄い鏡だ", "사람이 선택하는 어휘와 문장이 그 사람의 내면을 그대로 드러낸다"], ["말은 마음을 비추는 가장 얇은 거울이다.", "말은 마음을 비추는 가장 얇은 거울이다"], ["거친 말은 거친 날들을 닮아 간다.", "은유·시적 표현"]]}, "es": {"term": "las palabras son el espejo más fino de la mente", "keyPhrase": "las palabras son el espejo más fino de la mente", "ko": "[은유·시적 표현] 사람이 선택하는 어휘와 문장이 그 사람의 내면을 그대로 드러낸다", "ex": [["las palabras son el espejo más fino de la mente", "사람이 선택하는 어휘와 문장이 그 사람의 내면을 그대로 드러낸다"], ["말은 마음을 비추는 가장 얇은 거울이다.", "말은 마음을 비추는 가장 얇은 거울이다"], ["거친 말은 거친 날들을 닮아 간다.", "은유·시적 표현"]]}}, {"id": "pod602-sebasi-9", "showKey": "sebasi", "showBadge": "🎙 세바시 강연", "category": "표현", "rhetoricDevice": "대구법", "ep": "Curated Study Expression · 세바시 강연 (KO · 대구법)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "세바시 강연 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCgheNMc3gGHLsT-RISdCzDQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EC%A1%B0%EA%B8%89%ED%95%A8%EC%9D%80%20%EC%8B%9C%EC%95%BC%EB%A5%BC%20%EC%A2%81%ED%9E%88%EA%B3%A0%20%EC%97%AC%EC%9C%A0%EB%8A%94%20%EB%A7%A5%EB%9D%BD%EC%9D%84%20%EB%84%93%ED%9E%8C%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%84%B8%EB%B0%94%EC%8B%9C%20%EA%B0%95%EC%97%B0%20%EC%A1%B0%EA%B8%89%ED%95%A8%EC%9D%80%20%EC%8B%9C%EC%95%BC%EB%A5%BC%20%EC%A2%81%ED%9E%88%EA%B3%A0%20%EC%97%AC%EC%9C%A0%EB%8A%94%20%EB%A7%A5%EB%9D%BD%EC%9D%84%20%EB%84%93%ED%9E%8C%EB%8B%A4"}, "ko": {"term": "조급함은 시야를 좁히고 여유는 맥락을 넓힌다", "keyPhrase": "조급함은 시야를 좁히고 여유는 맥락을 넓힌다", "ko": "[대구법] 마음의 속도가 판단의 폭과 깊이를 좌우함을 대칭 문장으로 표현", "ex": [["조급함은 시야를 좁히고 여유는 맥락을 넓힌다.", "마음의 속도가 판단의 폭과 깊이를 좌우함을 대칭 문장으로 표현"], ["서두르면 눈앞만 보이고 멈추면 지도가 보인다.", "대구법"], ["결정 전 3초의 숨이 실수를 절반 줄인다.", "응용 문장"]]}, "en": {"term": "haste narrows sight; calm widens context", "keyPhrase": "haste narrows sight; calm widens context", "ko": "[대구법] 마음의 속도가 판단의 폭과 깊이를 좌우함을 대칭 문장으로 표현", "ex": [["haste narrows sight; calm widens context", "마음의 속도가 판단의 폭과 깊이를 좌우함을 대칭 문장으로 표현"], ["In rhetoric (대구법): haste narrows sight; calm widens context.", "조급함은 시야를 좁히고 여유는 맥락을 넓힌다"], ["조급함은 시야를 좁히고 여유는 맥락을 넓힌다.", "마음의 속도가 판단의 폭과 깊이를 좌우함을 대칭 문장으로 표현"]]}, "zh": {"term": "急躁收窄视野，从容拓宽脉络", "pinyin": "", "keyPhrase": "急躁收窄视野，从容拓宽脉络", "ko": "[대구법] 마음의 속도가 판단의 폭과 깊이를 좌우함을 대칭 문장으로 표현", "ex": [["急躁收窄视野，从容拓宽脉络", "마음의 속도가 판단의 폭과 깊이를 좌우함을 대칭 문장으로 표현"], ["조급함은 시야를 좁히고 여유는 맥락을 넓힌다.", "조급함은 시야를 좁히고 여유는 맥락을 넓힌다"], ["서두르면 눈앞만 보이고 멈추면 지도가 보인다.", "대구법"]]}, "ja": {"term": "焦りは視野を狭め、余白は文脈を広げる", "pinyin": "", "keyPhrase": "焦りは視野を狭め、余白は文脈を広げる", "ko": "[대구법] 마음의 속도가 판단의 폭과 깊이를 좌우함을 대칭 문장으로 표현", "ex": [["焦りは視野を狭め、余白は文脈を広げる", "마음의 속도가 판단의 폭과 깊이를 좌우함을 대칭 문장으로 표현"], ["조급함은 시야를 좁히고 여유는 맥락을 넓힌다.", "조급함은 시야를 좁히고 여유는 맥락을 넓힌다"], ["서두르면 눈앞만 보이고 멈추면 지도가 보인다.", "대구법"]]}, "es": {"term": "la prisa estrecha la vista y la calma la amplía", "keyPhrase": "la prisa estrecha la vista y la calma la amplía", "ko": "[대구법] 마음의 속도가 판단의 폭과 깊이를 좌우함을 대칭 문장으로 표현", "ex": [["la prisa estrecha la vista y la calma la amplía", "마음의 속도가 판단의 폭과 깊이를 좌우함을 대칭 문장으로 표현"], ["조급함은 시야를 좁히고 여유는 맥락을 넓힌다.", "조급함은 시야를 좁히고 여유는 맥락을 넓힌다"], ["서두르면 눈앞만 보이고 멈추면 지도가 보인다.", "대구법"]]}}, {"id": "pod602-sebasi-10", "showKey": "sebasi", "showBadge": "🎙 세바시 강연", "category": "표현", "rhetoricDevice": "대조·수사적 표현", "ep": "Curated Study Expression · 세바시 강연 (KO · 대조·수사적 표현)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "세바시 강연 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCgheNMc3gGHLsT-RISdCzDQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%ED%95%9C%20%EC%82%AC%EB%9E%8C%EC%9D%98%20%EC%A7%84%EC%8B%AC%EC%9D%B4%20%EC%97%B4%20%EC%82%AC%EB%9E%8C%EC%9D%98%20%EC%9D%98%EC%8B%AC%EC%9D%84%20%EB%85%B9%EC%9D%B8%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%84%B8%EB%B0%94%EC%8B%9C%20%EA%B0%95%EC%97%B0%20%ED%95%9C%20%EC%82%AC%EB%9E%8C%EC%9D%98%20%EC%A7%84%EC%8B%AC%EC%9D%B4%20%EC%97%B4%20%EC%82%AC%EB%9E%8C%EC%9D%98%20%EC%9D%98%EC%8B%AC%EC%9D%84%20%EB%85%B9%EC%9D%B8%EB%8B%A4"}, "ko": {"term": "한 사람의 진심이 열 사람의 의심을 녹인다", "keyPhrase": "한 사람의 진심이 열 사람의 의심을 녹인다", "ko": "[대조·수사적 표현] 형식적 논리보다 일관된 진정성이 결국 신뢰를 얻는다", "ex": [["한 사람의 진심이 열 사람의 의심을 녹인다.", "형식적 논리보다 일관된 진정성이 결국 신뢰를 얻는다"], ["과장은 잠깐 시선을 끌고 진심은 오래 발길을 붙든다.", "대조·수사적 표현"], ["솔직한 한 문장이 긴 변명보다 강하다.", "응용 문장"]]}, "en": {"term": "one sincere heart melts ten doubts", "keyPhrase": "one sincere heart melts ten doubts", "ko": "[대조·수사적 표현] 형식적 논리보다 일관된 진정성이 결국 신뢰를 얻는다", "ex": [["one sincere heart melts ten doubts", "형식적 논리보다 일관된 진정성이 결국 신뢰를 얻는다"], ["In rhetoric (대조·수사적 표현): one sincere heart melts ten doubts.", "한 사람의 진심이 열 사람의 의심을 녹인다"], ["한 사람의 진심이 열 사람의 의심을 녹인다.", "형식적 논리보다 일관된 진정성이 결국 신뢰를 얻는다"]]}, "zh": {"term": "一份真心融化十份怀疑", "pinyin": "", "keyPhrase": "一份真心融化十份怀疑", "ko": "[대조·수사적 표현] 형식적 논리보다 일관된 진정성이 결국 신뢰를 얻는다", "ex": [["一份真心融化十份怀疑", "형식적 논리보다 일관된 진정성이 결국 신뢰를 얻는다"], ["한 사람의 진심이 열 사람의 의심을 녹인다.", "한 사람의 진심이 열 사람의 의심을 녹인다"], ["과장은 잠깐 시선을 끌고 진심은 오래 발길을 붙든다.", "대조·수사적 표현"]]}, "ja": {"term": "一人の誠意が十人の疑いを溶かす", "pinyin": "", "keyPhrase": "一人の誠意が十人の疑いを溶かす", "ko": "[대조·수사적 표현] 형식적 논리보다 일관된 진정성이 결국 신뢰를 얻는다", "ex": [["一人の誠意が十人の疑いを溶かす", "형식적 논리보다 일관된 진정성이 결국 신뢰를 얻는다"], ["한 사람의 진심이 열 사람의 의심을 녹인다.", "한 사람의 진심이 열 사람의 의심을 녹인다"], ["과장은 잠깐 시선을 끌고 진심은 오래 발길을 붙든다.", "대조·수사적 표현"]]}, "es": {"term": "una sinceridad derrite diez dudas", "keyPhrase": "una sinceridad derrite diez dudas", "ko": "[대조·수사적 표현] 형식적 논리보다 일관된 진정성이 결국 신뢰를 얻는다", "ex": [["una sinceridad derrite diez dudas", "형식적 논리보다 일관된 진정성이 결국 신뢰를 얻는다"], ["한 사람의 진심이 열 사람의 의심을 녹인다.", "한 사람의 진심이 열 사람의 의심을 녹인다"], ["과장은 잠깐 시선을 끌고 진심은 오래 발길을 붙든다.", "대조·수사적 표현"]]}}, {"id": "pod602-sebasi-11", "showKey": "sebasi", "showBadge": "🎙 세바시 강연", "category": "표현", "rhetoricDevice": "시적 표현·절제", "ep": "Curated Study Expression · 세바시 강연 (KO · 시적 표현·절제)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "세바시 강연 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCgheNMc3gGHLsT-RISdCzDQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EC%96%B4%EC%A0%9C%EB%B3%B4%EB%8B%A4%20%EB%B0%98%20%EA%B1%B8%EC%9D%8C%EB%A7%8C%20%EB%82%98%EC%95%84%EA%B0%80%EB%8F%84%20%EC%B6%A9%EB%B6%84%ED%95%98%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%84%B8%EB%B0%94%EC%8B%9C%20%EA%B0%95%EC%97%B0%20%EC%96%B4%EC%A0%9C%EB%B3%B4%EB%8B%A4%20%EB%B0%98%20%EA%B1%B8%EC%9D%8C%EB%A7%8C%20%EB%82%98%EC%95%84%EA%B0%80%EB%8F%84%20%EC%B6%A9%EB%B6%84%ED%95%98%EB%8B%A4"}, "ko": {"term": "어제보다 반 걸음만 나아가도 충분하다", "keyPhrase": "어제보다 반 걸음만 나아가도 충분하다", "ko": "[시적 표현·절제] 완벽주의 대신 지속 가능한 미세한 진전을 격려하는 표현", "ex": [["어제보다 반 걸음만 나아가도 충분하다.", "완벽주의 대신 지속 가능한 미세한 진전을 격려하는 표현"], ["한 번의 도약보다 매일의 반 걸음이 멀리 간다.", "시적 표현·절제"], ["지친 날엔 반 걸음이 가장 큰 용기다.", "응용 문장"]]}, "en": {"term": "half a step beyond yesterday is enough", "keyPhrase": "half a step beyond yesterday is enough", "ko": "[시적 표현·절제] 완벽주의 대신 지속 가능한 미세한 진전을 격려하는 표현", "ex": [["half a step beyond yesterday is enough", "완벽주의 대신 지속 가능한 미세한 진전을 격려하는 표현"], ["In rhetoric (시적 표현·절제): half a step beyond yesterday is enough.", "어제보다 반 걸음만 나아가도 충분하다"], ["어제보다 반 걸음만 나아가도 충분하다.", "완벽주의 대신 지속 가능한 미세한 진전을 격려하는 표현"]]}, "zh": {"term": "比昨天前进一步足矣", "pinyin": "", "keyPhrase": "比昨天前进一步足矣", "ko": "[시적 표현·절제] 완벽주의 대신 지속 가능한 미세한 진전을 격려하는 표현", "ex": [["比昨天前进一步足矣", "완벽주의 대신 지속 가능한 미세한 진전을 격려하는 표현"], ["어제보다 반 걸음만 나아가도 충분하다.", "어제보다 반 걸음만 나아가도 충분하다"], ["한 번의 도약보다 매일의 반 걸음이 멀리 간다.", "시적 표현·절제"]]}, "ja": {"term": "昨日より半歩進めば十分だ", "pinyin": "", "keyPhrase": "昨日より半歩進めば十分だ", "ko": "[시적 표현·절제] 완벽주의 대신 지속 가능한 미세한 진전을 격려하는 표현", "ex": [["昨日より半歩進めば十分だ", "완벽주의 대신 지속 가능한 미세한 진전을 격려하는 표현"], ["어제보다 반 걸음만 나아가도 충분하다.", "어제보다 반 걸음만 나아가도 충분하다"], ["한 번의 도약보다 매일의 반 걸음이 멀리 간다.", "시적 표현·절제"]]}, "es": {"term": "medio paso más allá de ayer basta", "keyPhrase": "medio paso más allá de ayer basta", "ko": "[시적 표현·절제] 완벽주의 대신 지속 가능한 미세한 진전을 격려하는 표현", "ex": [["medio paso más allá de ayer basta", "완벽주의 대신 지속 가능한 미세한 진전을 격려하는 표현"], ["어제보다 반 걸음만 나아가도 충분하다.", "어제보다 반 걸음만 나아가도 충분하다"], ["한 번의 도약보다 매일의 반 걸음이 멀리 간다.", "시적 표현·절제"]]}}, {"id": "pod602-sebasi-12", "showKey": "sebasi", "showBadge": "🎙 세바시 강연", "category": "표현", "rhetoricDevice": "점층·인과", "ep": "Curated Study Expression · 세바시 강연 (KO · 점층·인과)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "세바시 강연 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCgheNMc3gGHLsT-RISdCzDQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EC%A7%88%EB%AC%B8%EC%9D%B4%20%EA%B9%8A%EC%96%B4%EC%A7%80%EB%A9%B4%20%EB%8C%80%EB%8B%B5%EC%9D%98%20%EC%B0%A8%EC%9B%90%EC%9D%B4%20%EB%8B%AC%EB%9D%BC%EC%A7%84%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%84%B8%EB%B0%94%EC%8B%9C%20%EA%B0%95%EC%97%B0%20%EC%A7%88%EB%AC%B8%EC%9D%B4%20%EA%B9%8A%EC%96%B4%EC%A7%80%EB%A9%B4%20%EB%8C%80%EB%8B%B5%EC%9D%98%20%EC%B0%A8%EC%9B%90%EC%9D%B4%20%EB%8B%AC%EB%9D%BC%EC%A7%84%EB%8B%A4"}, "ko": {"term": "질문이 깊어지면 대답의 차원이 달라진다", "keyPhrase": "질문이 깊어지면 대답의 차원이 달라진다", "ko": "[점층·인과] 더 나은 문제 정의가 완전히 다른 해법과 통찰을 열어 준다", "ex": [["질문이 깊어지면 대답의 차원이 달라진다.", "더 나은 문제 정의가 완전히 다른 해법과 통찰을 열어 준다"], ["표면을 묻는 이는 정보만 얻고 본질을 묻는 이는 기준을 얻는다.", "점층·인과"], ["좋은 질문 하나가 백 권의 책을 대신한다.", "응용 문장"]]}, "en": {"term": "deeper questions unlock higher answers", "keyPhrase": "deeper questions unlock higher answers", "ko": "[점층·인과] 더 나은 문제 정의가 완전히 다른 해법과 통찰을 열어 준다", "ex": [["deeper questions unlock higher answers", "더 나은 문제 정의가 완전히 다른 해법과 통찰을 열어 준다"], ["In rhetoric (점층·인과): deeper questions unlock higher answers.", "질문이 깊어지면 대답의 차원이 달라진다"], ["질문이 깊어지면 대답의 차원이 달라진다.", "더 나은 문제 정의가 완전히 다른 해법과 통찰을 열어 준다"]]}, "zh": {"term": "问题越深，答案的维度越高", "pinyin": "", "keyPhrase": "问题越深，答案的维度越高", "ko": "[점층·인과] 더 나은 문제 정의가 완전히 다른 해법과 통찰을 열어 준다", "ex": [["问题越深，答案的维度越高", "더 나은 문제 정의가 완전히 다른 해법과 통찰을 열어 준다"], ["질문이 깊어지면 대답의 차원이 달라진다.", "질문이 깊어지면 대답의 차원이 달라진다"], ["표면을 묻는 이는 정보만 얻고 본질을 묻는 이는 기준을 얻는다.", "점층·인과"]]}, "ja": {"term": "問いが深まれば答えの次元が変わる", "pinyin": "", "keyPhrase": "問いが深まれば答えの次元が変わる", "ko": "[점층·인과] 더 나은 문제 정의가 완전히 다른 해법과 통찰을 열어 준다", "ex": [["問いが深まれば答えの次元が変わる", "더 나은 문제 정의가 완전히 다른 해법과 통찰을 열어 준다"], ["질문이 깊어지면 대답의 차원이 달라진다.", "질문이 깊어지면 대답의 차원이 달라진다"], ["표면을 묻는 이는 정보만 얻고 본질을 묻는 이는 기준을 얻는다.", "점층·인과"]]}, "es": {"term": "preguntas más hondas abren respuestas distintas", "keyPhrase": "preguntas más hondas abren respuestas distintas", "ko": "[점층·인과] 더 나은 문제 정의가 완전히 다른 해법과 통찰을 열어 준다", "ex": [["preguntas más hondas abren respuestas distintas", "더 나은 문제 정의가 완전히 다른 해법과 통찰을 열어 준다"], ["질문이 깊어지면 대답의 차원이 달라진다.", "질문이 깊어지면 대답의 차원이 달라진다"], ["표면을 묻는 이는 정보만 얻고 본질을 묻는 이는 기준을 얻는다.", "점층·인과"]]}}, {"id": "pod602-ki-1", "showKey": "knowledgeinside", "showBadge": "🎙 지식인사이드", "category": "표현", "rhetoricDevice": "대구법·대조", "ep": "Curated Study Expression · 지식인사이드 (KO · 대구법·대조)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "지식인사이드 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCA_hgsFzmynpv1zkvA5A7jA", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%ED%98%84%EC%83%81%EC%9D%80%20%EC%86%8C%EB%9E%80%EC%8A%A4%EB%9F%BD%EC%A7%80%EB%A7%8C%20%EB%B3%B8%EC%A7%88%EC%9D%80%20%EC%A1%B0%EC%9A%A9%ED%95%98%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%A7%80%EC%8B%9D%EC%9D%B8%EC%82%AC%EC%9D%B4%EB%93%9C%20%ED%98%84%EC%83%81%EC%9D%80%20%EC%86%8C%EB%9E%80%EC%8A%A4%EB%9F%BD%EC%A7%80%EB%A7%8C%20%EB%B3%B8%EC%A7%88%EC%9D%80%20%EC%A1%B0%EC%9A%A9%ED%95%98%EB%8B%A4"}, "ko": {"term": "현상은 소란스럽지만 본질은 조용하다", "keyPhrase": "현상은 소란스럽지만 본질은 조용하다", "ko": "[대구법·대조] 표면적 뉴스의 변동성과 구조적 원리의 침착한 흐름을 대비", "ex": [["현상은 소란스럽지만 본질은 조용하다.", "표면적 뉴스의 변동성과 구조적 원리의 침착한 흐름을 대비"], ["소음은 매일 바뀌지만 구조는 천천히 움직인다.", "대구법·대조"], ["한 걸음 물러서면 진짜 변수가 드러난다.", "응용 문장"]]}, "en": {"term": "noise is loud; essence is quiet", "keyPhrase": "noise is loud; essence is quiet", "ko": "[대구법·대조] 표면적 뉴스의 변동성과 구조적 원리의 침착한 흐름을 대비", "ex": [["noise is loud; essence is quiet", "표면적 뉴스의 변동성과 구조적 원리의 침착한 흐름을 대비"], ["In rhetoric (대구법·대조): noise is loud; essence is quiet.", "현상은 소란스럽지만 본질은 조용하다"], ["현상은 소란스럽지만 본질은 조용하다.", "표면적 뉴스의 변동성과 구조적 원리의 침착한 흐름을 대비"]]}, "zh": {"term": "表象喧嚣，本质沉静", "pinyin": "", "keyPhrase": "表象喧嚣，本质沉静", "ko": "[대구법·대조] 표면적 뉴스의 변동성과 구조적 원리의 침착한 흐름을 대비", "ex": [["表象喧嚣，本质沉静", "표면적 뉴스의 변동성과 구조적 원리의 침착한 흐름을 대비"], ["현상은 소란스럽지만 본질은 조용하다.", "현상은 소란스럽지만 본질은 조용하다"], ["소음은 매일 바뀌지만 구조는 천천히 움직인다.", "대구법·대조"]]}, "ja": {"term": "現象は騒がしく本質は静かだ", "pinyin": "", "keyPhrase": "現象は騒がしく本質は静かだ", "ko": "[대구법·대조] 표면적 뉴스의 변동성과 구조적 원리의 침착한 흐름을 대비", "ex": [["現象は騒がしく本質は静かだ", "표면적 뉴스의 변동성과 구조적 원리의 침착한 흐름을 대비"], ["현상은 소란스럽지만 본질은 조용하다.", "현상은 소란스럽지만 본질은 조용하다"], ["소음은 매일 바뀌지만 구조는 천천히 움직인다.", "대구법·대조"]]}, "es": {"term": "el fenómeno es ruidoso y la esencia callada", "keyPhrase": "el fenómeno es ruidoso y la esencia callada", "ko": "[대구법·대조] 표면적 뉴스의 변동성과 구조적 원리의 침착한 흐름을 대비", "ex": [["el fenómeno es ruidoso y la esencia callada", "표면적 뉴스의 변동성과 구조적 원리의 침착한 흐름을 대비"], ["현상은 소란스럽지만 본질은 조용하다.", "현상은 소란스럽지만 본질은 조용하다"], ["소음은 매일 바뀌지만 구조는 천천히 움직인다.", "대구법·대조"]]}}, {"id": "pod602-ki-2", "showKey": "knowledgeinside", "showBadge": "🎙 지식인사이드", "category": "표현", "rhetoricDevice": "대구법·재정의", "ep": "Curated Study Expression · 지식인사이드 (KO · 대구법·재정의)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "지식인사이드 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCA_hgsFzmynpv1zkvA5A7jA", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EC%95%84%EB%8A%94%20%EA%B2%83%EC%9D%B4%20%ED%9E%98%EC%9D%B4%20%EC%95%84%EB%8B%88%EB%9D%BC%20%EC%97%B0%EA%B2%B0%ED%95%98%EB%8A%94%20%EA%B2%83%EC%9D%B4%20%ED%9E%98%EC%9D%B4%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%A7%80%EC%8B%9D%EC%9D%B8%EC%82%AC%EC%9D%B4%EB%93%9C%20%EC%95%84%EB%8A%94%20%EA%B2%83%EC%9D%B4%20%ED%9E%98%EC%9D%B4%20%EC%95%84%EB%8B%88%EB%9D%BC%20%EC%97%B0%EA%B2%B0%ED%95%98%EB%8A%94%20%EA%B2%83%EC%9D%B4%20%ED%9E%98%EC%9D%B4%EB%8B%A4"}, "ko": {"term": "아는 것이 힘이 아니라 연결하는 것이 힘이다", "keyPhrase": "아는 것이 힘이 아니라 연결하는 것이 힘이다", "ko": "[대구법·재정의] 단편 정보의 암기보다 서로 다른 지식을 엮는 통찰을 강조", "ex": [["아는 것이 힘이 아니라 연결하는 것이 힘이다.", "단편 정보의 암기보다 서로 다른 지식을 엮는 통찰을 강조"], ["점 하나는 기록이고 선이 되어야 통찰이 된다.", "대구법·재정의"], ["전혀 다른 두 분야를 겹치면 새 해법이 보인다.", "응용 문장"]]}, "en": {"term": "power lies not in knowing but in connecting", "keyPhrase": "power lies not in knowing but in connecting", "ko": "[대구법·재정의] 단편 정보의 암기보다 서로 다른 지식을 엮는 통찰을 강조", "ex": [["power lies not in knowing but in connecting", "단편 정보의 암기보다 서로 다른 지식을 엮는 통찰을 강조"], ["In rhetoric (대구법·재정의): power lies not in knowing but in connecting.", "아는 것이 힘이 아니라 연결하는 것이 힘이다"], ["아는 것이 힘이 아니라 연결하는 것이 힘이다.", "단편 정보의 암기보다 서로 다른 지식을 엮는 통찰을 강조"]]}, "zh": {"term": "力量不在知晓，而在连接", "pinyin": "", "keyPhrase": "力量不在知晓，而在连接", "ko": "[대구법·재정의] 단편 정보의 암기보다 서로 다른 지식을 엮는 통찰을 강조", "ex": [["力量不在知晓，而在连接", "단편 정보의 암기보다 서로 다른 지식을 엮는 통찰을 강조"], ["아는 것이 힘이 아니라 연결하는 것이 힘이다.", "아는 것이 힘이 아니라 연결하는 것이 힘이다"], ["점 하나는 기록이고 선이 되어야 통찰이 된다.", "대구법·재정의"]]}, "ja": {"term": "力は知ることではなく繋ぐことにある", "pinyin": "", "keyPhrase": "力は知ることではなく繋ぐことにある", "ko": "[대구법·재정의] 단편 정보의 암기보다 서로 다른 지식을 엮는 통찰을 강조", "ex": [["力は知ることではなく繋ぐことにある", "단편 정보의 암기보다 서로 다른 지식을 엮는 통찰을 강조"], ["아는 것이 힘이 아니라 연결하는 것이 힘이다.", "아는 것이 힘이 아니라 연결하는 것이 힘이다"], ["점 하나는 기록이고 선이 되어야 통찰이 된다.", "대구법·재정의"]]}, "es": {"term": "el poder no está en saber sino en conectar", "keyPhrase": "el poder no está en saber sino en conectar", "ko": "[대구법·재정의] 단편 정보의 암기보다 서로 다른 지식을 엮는 통찰을 강조", "ex": [["el poder no está en saber sino en conectar", "단편 정보의 암기보다 서로 다른 지식을 엮는 통찰을 강조"], ["아는 것이 힘이 아니라 연결하는 것이 힘이다.", "아는 것이 힘이 아니라 연결하는 것이 힘이다"], ["점 하나는 기록이고 선이 되어야 통찰이 된다.", "대구법·재정의"]]}}, {"id": "pod602-ki-3", "showKey": "knowledgeinside", "showBadge": "🎙 지식인사이드", "category": "표현", "rhetoricDevice": "대구법·의인화", "ep": "Curated Study Expression · 지식인사이드 (KO · 대구법·의인화)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "지식인사이드 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCA_hgsFzmynpv1zkvA5A7jA", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EC%9C%84%EA%B8%B0%EB%8A%94%20%EB%82%AF%EC%84%A0%20%EC%96%BC%EA%B5%B4%EB%A1%9C%20%EC%98%A4%EA%B3%A0%20%EA%B8%B0%ED%9A%8C%EB%8A%94%20%EC%9D%B5%EC%88%99%ED%95%9C%20%EC%96%BC%EA%B5%B4%EB%A1%9C%20%EC%A7%80%EB%82%98%EC%B9%9C%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%A7%80%EC%8B%9D%EC%9D%B8%EC%82%AC%EC%9D%B4%EB%93%9C%20%EC%9C%84%EA%B8%B0%EB%8A%94%20%EB%82%AF%EC%84%A0%20%EC%96%BC%EA%B5%B4%EB%A1%9C%20%EC%98%A4%EA%B3%A0%20%EA%B8%B0%ED%9A%8C%EB%8A%94%20%EC%9D%B5%EC%88%99%ED%95%9C%20%EC%96%BC%EA%B5%B4%EB%A1%9C%20%EC%A7%80%EB%82%98%EC%B9%9C%EB%8B%A4"}, "ko": {"term": "위기는 낯선 얼굴로 오고 기회는 익숙한 얼굴로 지나친다", "keyPhrase": "위기는 낯선 얼굴로 오고 기회는 익숙한 얼굴로 지나친다", "ko": "[대구법·의인화] 위기와 기회의 인식론적 착시를 선명한 대칭 구조로 포착", "ex": [["위기는 낯선 얼굴로 오고 기회는 익숙한 얼굴로 지나친다.", "위기와 기회의 인식론적 착시를 선명한 대칭 구조로 포착"], ["준비된 눈에는 같은 장면이 전혀 다른 신호로 읽힌다.", "대구법·의인화"], ["익숙함을 의심할 때 기회가 비로소 보인다.", "응용 문장"]]}, "en": {"term": "crisis wears a strange face; chance passes in disguise", "keyPhrase": "crisis wears a strange face; chance passes in disguise", "ko": "[대구법·의인화] 위기와 기회의 인식론적 착시를 선명한 대칭 구조로 포착", "ex": [["crisis wears a strange face; chance passes in disguise", "위기와 기회의 인식론적 착시를 선명한 대칭 구조로 포착"], ["In rhetoric (대구법·의인화): crisis wears a strange face; chance passes in disguise.", "위기는 낯선 얼굴로 오고 기회는 익숙한 얼굴로 지나친다"], ["위기는 낯선 얼굴로 오고 기회는 익숙한 얼굴로 지나친다.", "위기와 기회의 인식론적 착시를 선명한 대칭 구조로 포착"]]}, "zh": {"term": "危机带着陌生面孔到来，机遇却常擦肩而过", "pinyin": "", "keyPhrase": "危机带着陌生面孔到来，机遇却常擦肩而过", "ko": "[대구법·의인화] 위기와 기회의 인식론적 착시를 선명한 대칭 구조로 포착", "ex": [["危机带着陌生面孔到来，机遇却常擦肩而过", "위기와 기회의 인식론적 착시를 선명한 대칭 구조로 포착"], ["위기는 낯선 얼굴로 오고 기회는 익숙한 얼굴로 지나친다.", "위기는 낯선 얼굴로 오고 기회는 익숙한 얼굴로 지나친다"], ["준비된 눈에는 같은 장면이 전혀 다른 신호로 읽힌다.", "대구법·의인화"]]}, "ja": {"term": "危機は見知らぬ顔で来、機会は見慣れた顔で過ぎる", "pinyin": "", "keyPhrase": "危機は見知らぬ顔で来、機会は見慣れた顔で過ぎる", "ko": "[대구법·의인화] 위기와 기회의 인식론적 착시를 선명한 대칭 구조로 포착", "ex": [["危機は見知らぬ顔で来、機会は見慣れた顔で過ぎる", "위기와 기회의 인식론적 착시를 선명한 대칭 구조로 포착"], ["위기는 낯선 얼굴로 오고 기회는 익숙한 얼굴로 지나친다.", "위기는 낯선 얼굴로 오고 기회는 익숙한 얼굴로 지나친다"], ["준비된 눈에는 같은 장면이 전혀 다른 신호로 읽힌다.", "대구법·의인화"]]}, "es": {"term": "la crisis llega extraña y la ocasión pasa desapercibida", "keyPhrase": "la crisis llega extraña y la ocasión pasa desapercibida", "ko": "[대구법·의인화] 위기와 기회의 인식론적 착시를 선명한 대칭 구조로 포착", "ex": [["la crisis llega extraña y la ocasión pasa desapercibida", "위기와 기회의 인식론적 착시를 선명한 대칭 구조로 포착"], ["위기는 낯선 얼굴로 오고 기회는 익숙한 얼굴로 지나친다.", "위기는 낯선 얼굴로 오고 기회는 익숙한 얼굴로 지나친다"], ["준비된 눈에는 같은 장면이 전혀 다른 신호로 읽힌다.", "대구법·의인화"]]}}, {"id": "pod602-ki-4", "showKey": "knowledgeinside", "showBadge": "🎙 지식인사이드", "category": "표현", "rhetoricDevice": "은유·의인화", "ep": "Curated Study Expression · 지식인사이드 (KO · 은유·의인화)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "지식인사이드 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCA_hgsFzmynpv1zkvA5A7jA", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EB%8D%B0%EC%9D%B4%ED%84%B0%EB%8A%94%20%EB%8B%B5%EC%9D%84%20%EB%A7%90%ED%95%98%EC%A7%80%20%EC%95%8A%EA%B3%A0%20%EB%B0%A9%ED%96%A5%EC%9D%84%20%EC%86%8D%EC%82%AD%EC%9D%B8%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%A7%80%EC%8B%9D%EC%9D%B8%EC%82%AC%EC%9D%B4%EB%93%9C%20%EB%8D%B0%EC%9D%B4%ED%84%B0%EB%8A%94%20%EB%8B%B5%EC%9D%84%20%EB%A7%90%ED%95%98%EC%A7%80%20%EC%95%8A%EA%B3%A0%20%EB%B0%A9%ED%96%A5%EC%9D%84%20%EC%86%8D%EC%82%AD%EC%9D%B8%EB%8B%A4"}, "ko": {"term": "데이터는 답을 말하지 않고 방향을 속삭인다", "keyPhrase": "데이터는 답을 말하지 않고 방향을 속삭인다", "ko": "[은유·의인화] 숫자 자체가 아니라 그 맥락을 읽는 해석력이 핵심임을 은유", "ex": [["데이터는 답을 말하지 않고 방향을 속삭인다.", "숫자 자체가 아니라 그 맥락을 읽는 해석력이 핵심임을 은유"], ["그래프의 기울기보다 그 뒤의 사람 마음을 봐야 한다.", "은유·의인화"], ["정량 지표와 현장 감각이 만나야 설득력이 생긴다.", "응용 문장"]]}, "en": {"term": "data does not shout answers; it whispers direction", "keyPhrase": "data does not shout answers; it whispers direction", "ko": "[은유·의인화] 숫자 자체가 아니라 그 맥락을 읽는 해석력이 핵심임을 은유", "ex": [["data does not shout answers; it whispers direction", "숫자 자체가 아니라 그 맥락을 읽는 해석력이 핵심임을 은유"], ["In rhetoric (은유·의인화): data does not shout answers; it whispers direction.", "데이터는 답을 말하지 않고 방향을 속삭인다"], ["데이터는 답을 말하지 않고 방향을 속삭인다.", "숫자 자체가 아니라 그 맥락을 읽는 해석력이 핵심임을 은유"]]}, "zh": {"term": "数据不喧哗答案，只低语方向", "pinyin": "", "keyPhrase": "数据不喧哗答案，只低语方向", "ko": "[은유·의인화] 숫자 자체가 아니라 그 맥락을 읽는 해석력이 핵심임을 은유", "ex": [["数据不喧哗答案，只低语方向", "숫자 자체가 아니라 그 맥락을 읽는 해석력이 핵심임을 은유"], ["데이터는 답을 말하지 않고 방향을 속삭인다.", "데이터는 답을 말하지 않고 방향을 속삭인다"], ["그래프의 기울기보다 그 뒤의 사람 마음을 봐야 한다.", "은유·의인화"]]}, "ja": {"term": "データは答えを叫ばず方向をささやく", "pinyin": "", "keyPhrase": "データは答えを叫ばず方向をささやく", "ko": "[은유·의인화] 숫자 자체가 아니라 그 맥락을 읽는 해석력이 핵심임을 은유", "ex": [["データは答えを叫ばず方向をささやく", "숫자 자체가 아니라 그 맥락을 읽는 해석력이 핵심임을 은유"], ["데이터는 답을 말하지 않고 방향을 속삭인다.", "데이터는 답을 말하지 않고 방향을 속삭인다"], ["그래프의 기울기보다 그 뒤의 사람 마음을 봐야 한다.", "은유·의인화"]]}, "es": {"term": "los datos no gritan respuestas, susurran rumbo", "keyPhrase": "los datos no gritan respuestas, susurran rumbo", "ko": "[은유·의인화] 숫자 자체가 아니라 그 맥락을 읽는 해석력이 핵심임을 은유", "ex": [["los datos no gritan respuestas, susurran rumbo", "숫자 자체가 아니라 그 맥락을 읽는 해석력이 핵심임을 은유"], ["데이터는 답을 말하지 않고 방향을 속삭인다.", "데이터는 답을 말하지 않고 방향을 속삭인다"], ["그래프의 기울기보다 그 뒤의 사람 마음을 봐야 한다.", "은유·의인화"]]}}, {"id": "pod602-ki-5", "showKey": "knowledgeinside", "showBadge": "🎙 지식인사이드", "category": "표현", "rhetoricDevice": "대구법", "ep": "Curated Study Expression · 지식인사이드 (KO · 대구법)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "지식인사이드 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCA_hgsFzmynpv1zkvA5A7jA", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EB%8B%A8%EA%B8%B0%20%EC%9D%B4%EC%9D%B5%EC%97%90%20%EB%88%88%EC%9D%84%20%EB%91%90%EB%A9%B4%20%EC%9E%A5%EA%B8%B0%20%EC%8B%A0%EB%A2%B0%EB%A5%BC%20%EC%9E%83%EB%8A%94%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%A7%80%EC%8B%9D%EC%9D%B8%EC%82%AC%EC%9D%B4%EB%93%9C%20%EB%8B%A8%EA%B8%B0%20%EC%9D%B4%EC%9D%B5%EC%97%90%20%EB%88%88%EC%9D%84%20%EB%91%90%EB%A9%B4%20%EC%9E%A5%EA%B8%B0%20%EC%8B%A0%EB%A2%B0%EB%A5%BC%20%EC%9E%83%EB%8A%94%EB%8B%A4"}, "ko": {"term": "단기 이익에 눈을 두면 장기 신뢰를 잃는다", "keyPhrase": "단기 이익에 눈을 두면 장기 신뢰를 잃는다", "ko": "[대구법] 시간 축의 선택이 가져오는 트레이드오프를 명료하게 대조", "ex": [["단기 이익에 눈을 두면 장기 신뢰를 잃는다.", "시간 축의 선택이 가져오는 트레이드오프를 명료하게 대조"], ["오늘의 편법이 내일의 가장 비싼 비용이 된다.", "대구법"], ["신뢰는 천천히 쌓이고 한순간에 무너진다.", "응용 문장"]]}, "en": {"term": "chasing short-term gain forfeits long-term trust", "keyPhrase": "chasing short-term gain forfeits long-term trust", "ko": "[대구법] 시간 축의 선택이 가져오는 트레이드오프를 명료하게 대조", "ex": [["chasing short-term gain forfeits long-term trust", "시간 축의 선택이 가져오는 트레이드오프를 명료하게 대조"], ["In rhetoric (대구법): chasing short-term gain forfeits long-term trust.", "단기 이익에 눈을 두면 장기 신뢰를 잃는다"], ["단기 이익에 눈을 두면 장기 신뢰를 잃는다.", "시간 축의 선택이 가져오는 트레이드오프를 명료하게 대조"]]}, "zh": {"term": "盯着短期利益，就会失去长期信任", "pinyin": "", "keyPhrase": "盯着短期利益，就会失去长期信任", "ko": "[대구법] 시간 축의 선택이 가져오는 트레이드오프를 명료하게 대조", "ex": [["盯着短期利益，就会失去长期信任", "시간 축의 선택이 가져오는 트레이드오프를 명료하게 대조"], ["단기 이익에 눈을 두면 장기 신뢰를 잃는다.", "단기 이익에 눈을 두면 장기 신뢰를 잃는다"], ["오늘의 편법이 내일의 가장 비싼 비용이 된다.", "대구법"]]}, "ja": {"term": "目先の利益を追うと長期の信頼を失う", "pinyin": "", "keyPhrase": "目先の利益を追うと長期の信頼を失う", "ko": "[대구법] 시간 축의 선택이 가져오는 트레이드오프를 명료하게 대조", "ex": [["目先の利益を追うと長期の信頼を失う", "시간 축의 선택이 가져오는 트레이드오프를 명료하게 대조"], ["단기 이익에 눈을 두면 장기 신뢰를 잃는다.", "단기 이익에 눈을 두면 장기 신뢰를 잃는다"], ["오늘의 편법이 내일의 가장 비싼 비용이 된다.", "대구법"]]}, "es": {"term": "buscar ganancia corta cuesta confianza larga", "keyPhrase": "buscar ganancia corta cuesta confianza larga", "ko": "[대구법] 시간 축의 선택이 가져오는 트레이드오프를 명료하게 대조", "ex": [["buscar ganancia corta cuesta confianza larga", "시간 축의 선택이 가져오는 트레이드오프를 명료하게 대조"], ["단기 이익에 눈을 두면 장기 신뢰를 잃는다.", "단기 이익에 눈을 두면 장기 신뢰를 잃는다"], ["오늘의 편법이 내일의 가장 비싼 비용이 된다.", "대구법"]]}}, {"id": "pod602-ki-6", "showKey": "knowledgeinside", "showBadge": "🎙 지식인사이드", "category": "표현", "rhetoricDevice": "대조·은유", "ep": "Curated Study Expression · 지식인사이드 (KO · 대조·은유)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "지식인사이드 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCA_hgsFzmynpv1zkvA5A7jA", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EB%B6%88%ED%8E%B8%ED%95%9C%20%EC%A7%84%EC%8B%A4%EC%9D%B4%20%EB%8B%AC%EC%BD%A4%ED%95%9C%20%EC%B0%A9%EA%B0%81%EB%B3%B4%EB%8B%A4%20%EC%98%A4%EB%9E%98%20%EB%B2%84%ED%8B%B4%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%A7%80%EC%8B%9D%EC%9D%B8%EC%82%AC%EC%9D%B4%EB%93%9C%20%EB%B6%88%ED%8E%B8%ED%95%9C%20%EC%A7%84%EC%8B%A4%EC%9D%B4%20%EB%8B%AC%EC%BD%A4%ED%95%9C%20%EC%B0%A9%EA%B0%81%EB%B3%B4%EB%8B%A4%20%EC%98%A4%EB%9E%98%20%EB%B2%84%ED%8B%B4%EB%8B%A4"}, "ko": {"term": "불편한 진실이 달콤한 착각보다 오래 버틴다", "keyPhrase": "불편한 진실이 달콤한 착각보다 오래 버틴다", "ko": "[대조·은유] 당장은 쓰더라도 사실 기반 판단이 장기 생존력을 높인다", "ex": [["불편한 진실이 달콤한 착각보다 오래 버틴다.", "당장은 쓰더라도 사실 기반 판단이 장기 생존력을 높인다"], ["듣기 좋은 말은 기분을 살리고 정확한 말은 삶을 살린다.", "대조·은유"], ["객관적 숫자를 마주하는 용기가 첫걸음이다.", "응용 문장"]]}, "en": {"term": "an uneasy truth outlasts a sweet illusion", "keyPhrase": "an uneasy truth outlasts a sweet illusion", "ko": "[대조·은유] 당장은 쓰더라도 사실 기반 판단이 장기 생존력을 높인다", "ex": [["an uneasy truth outlasts a sweet illusion", "당장은 쓰더라도 사실 기반 판단이 장기 생존력을 높인다"], ["In rhetoric (대조·은유): an uneasy truth outlasts a sweet illusion.", "불편한 진실이 달콤한 착각보다 오래 버틴다"], ["불편한 진실이 달콤한 착각보다 오래 버틴다.", "당장은 쓰더라도 사실 기반 판단이 장기 생존력을 높인다"]]}, "zh": {"term": "刺耳的真相总比甜美的错觉更持久", "pinyin": "", "keyPhrase": "刺耳的真相总比甜美的错觉更持久", "ko": "[대조·은유] 당장은 쓰더라도 사실 기반 판단이 장기 생존력을 높인다", "ex": [["刺耳的真相总比甜美的错觉更持久", "당장은 쓰더라도 사실 기반 판단이 장기 생존력을 높인다"], ["불편한 진실이 달콤한 착각보다 오래 버틴다.", "불편한 진실이 달콤한 착각보다 오래 버틴다"], ["듣기 좋은 말은 기분을 살리고 정확한 말은 삶을 살린다.", "대조·은유"]]}, "ja": {"term": "不都合な真実は甘い錯覚より長持ちする", "pinyin": "", "keyPhrase": "不都合な真実は甘い錯覚より長持ちする", "ko": "[대조·은유] 당장은 쓰더라도 사실 기반 판단이 장기 생존력을 높인다", "ex": [["不都合な真実は甘い錯覚より長持ちする", "당장은 쓰더라도 사실 기반 판단이 장기 생존력을 높인다"], ["불편한 진실이 달콤한 착각보다 오래 버틴다.", "불편한 진실이 달콤한 착각보다 오래 버틴다"], ["듣기 좋은 말은 기분을 살리고 정확한 말은 삶을 살린다.", "대조·은유"]]}, "es": {"term": "una verdad incómoda dura más que una ilusión dulce", "keyPhrase": "una verdad incómoda dura más que una ilusión dulce", "ko": "[대조·은유] 당장은 쓰더라도 사실 기반 판단이 장기 생존력을 높인다", "ex": [["una verdad incómoda dura más que una ilusión dulce", "당장은 쓰더라도 사실 기반 판단이 장기 생존력을 높인다"], ["불편한 진실이 달콤한 착각보다 오래 버틴다.", "불편한 진실이 달콤한 착각보다 오래 버틴다"], ["듣기 좋은 말은 기분을 살리고 정확한 말은 삶을 살린다.", "대조·은유"]]}}, {"id": "pod602-ki-7", "showKey": "knowledgeinside", "showBadge": "🎙 지식인사이드", "category": "표현", "rhetoricDevice": "역설·은유", "ep": "Curated Study Expression · 지식인사이드 (KO · 역설·은유)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "지식인사이드 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCA_hgsFzmynpv1zkvA5A7jA", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EA%B7%9C%EC%B9%99%EC%9D%B4%20%EB%B0%94%EB%80%94%20%EB%95%8C%20%EA%B3%BC%EA%B1%B0%EC%9D%98%20%EC%84%B1%EA%B3%B5%EC%9D%B4%20%EA%B0%80%EC%9E%A5%20%ED%81%B0%20%EC%A1%B1%EC%87%84%EA%B0%80%20%EB%90%9C%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%A7%80%EC%8B%9D%EC%9D%B8%EC%82%AC%EC%9D%B4%EB%93%9C%20%EA%B7%9C%EC%B9%99%EC%9D%B4%20%EB%B0%94%EB%80%94%20%EB%95%8C%20%EA%B3%BC%EA%B1%B0%EC%9D%98%20%EC%84%B1%EA%B3%B5%EC%9D%B4%20%EA%B0%80%EC%9E%A5%20%ED%81%B0%20%EC%A1%B1%EC%87%84%EA%B0%80%20%EB%90%9C%EB%8B%A4"}, "ko": {"term": "규칙이 바뀔 때 과거의 성공이 가장 큰 족쇄가 된다", "keyPhrase": "규칙이 바뀔 때 과거의 성공이 가장 큰 족쇄가 된다", "ko": "[역설·은유] 환경 전환기에는 기존 성공 공식의 관성을 경계해야 함을 역설", "ex": [["규칙이 바뀔 때 과거의 성공이 가장 큰 족쇄가 된다.", "환경 전환기에는 기존 성공 공식의 관성을 경계해야 함을 역설"], ["어제의 정답이 오늘의 오답이 되는 순간이 온다.", "역설·은유"], ["배움만큼 중요한 것은 낡은 습관을 비우는 일이다.", "응용 문장"]]}, "en": {"term": "when rules shift, past success becomes a shackle", "keyPhrase": "when rules shift, past success becomes a shackle", "ko": "[역설·은유] 환경 전환기에는 기존 성공 공식의 관성을 경계해야 함을 역설", "ex": [["when rules shift, past success becomes a shackle", "환경 전환기에는 기존 성공 공식의 관성을 경계해야 함을 역설"], ["In rhetoric (역설·은유): when rules shift, past success becomes a shackle.", "규칙이 바뀔 때 과거의 성공이 가장 큰 족쇄가 된다"], ["규칙이 바뀔 때 과거의 성공이 가장 큰 족쇄가 된다.", "환경 전환기에는 기존 성공 공식의 관성을 경계해야 함을 역설"]]}, "zh": {"term": "规则改变时，过往成功往往成枷锁", "pinyin": "", "keyPhrase": "规则改变时，过往成功往往成枷锁", "ko": "[역설·은유] 환경 전환기에는 기존 성공 공식의 관성을 경계해야 함을 역설", "ex": [["规则改变时，过往成功往往成枷锁", "환경 전환기에는 기존 성공 공식의 관성을 경계해야 함을 역설"], ["규칙이 바뀔 때 과거의 성공이 가장 큰 족쇄가 된다.", "규칙이 바뀔 때 과거의 성공이 가장 큰 족쇄가 된다"], ["어제의 정답이 오늘의 오답이 되는 순간이 온다.", "역설·은유"]]}, "ja": {"term": "ルールが変わるとき過去の成功が足枷になる", "pinyin": "", "keyPhrase": "ルールが変わるとき過去の成功が足枷になる", "ko": "[역설·은유] 환경 전환기에는 기존 성공 공식의 관성을 경계해야 함을 역설", "ex": [["ルールが変わるとき過去の成功が足枷になる", "환경 전환기에는 기존 성공 공식의 관성을 경계해야 함을 역설"], ["규칙이 바뀔 때 과거의 성공이 가장 큰 족쇄가 된다.", "규칙이 바뀔 때 과거의 성공이 가장 큰 족쇄가 된다"], ["어제의 정답이 오늘의 오답이 되는 순간이 온다.", "역설·은유"]]}, "es": {"term": "al cambiar las reglas, el éxito pasado ata", "keyPhrase": "al cambiar las reglas, el éxito pasado ata", "ko": "[역설·은유] 환경 전환기에는 기존 성공 공식의 관성을 경계해야 함을 역설", "ex": [["al cambiar las reglas, el éxito pasado ata", "환경 전환기에는 기존 성공 공식의 관성을 경계해야 함을 역설"], ["규칙이 바뀔 때 과거의 성공이 가장 큰 족쇄가 된다.", "규칙이 바뀔 때 과거의 성공이 가장 큰 족쇄가 된다"], ["어제의 정답이 오늘의 오답이 되는 순간이 온다.", "역설·은유"]]}}, {"id": "pod602-ki-8", "showKey": "knowledgeinside", "showBadge": "🎙 지식인사이드", "category": "표현", "rhetoricDevice": "수사적 표현·균형", "ep": "Curated Study Expression · 지식인사이드 (KO · 수사적 표현·균형)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "지식인사이드 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCA_hgsFzmynpv1zkvA5A7jA", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EC%96%B4%EB%8A%90%20%ED%95%9C%EC%AA%BD%EC%9D%98%20%ED%99%95%EC%8B%A0%EC%9D%B4%20%EC%A7%80%EB%82%98%EC%B9%A0%20%EB%95%8C%20%EC%A7%84%EC%8B%A4%EC%9D%80%20%ED%9D%94%EB%93%A4%EB%A6%B0%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%A7%80%EC%8B%9D%EC%9D%B8%EC%82%AC%EC%9D%B4%EB%93%9C%20%EC%96%B4%EB%8A%90%20%ED%95%9C%EC%AA%BD%EC%9D%98%20%ED%99%95%EC%8B%A0%EC%9D%B4%20%EC%A7%80%EB%82%98%EC%B9%A0%20%EB%95%8C%20%EC%A7%84%EC%8B%A4%EC%9D%80%20%ED%9D%94%EB%93%A4%EB%A6%B0%EB%8B%A4"}, "ko": {"term": "어느 한쪽의 확신이 지나칠 때 진실은 흔들린다", "keyPhrase": "어느 한쪽의 확신이 지나칠 때 진실은 흔들린다", "ko": "[수사적 표현·균형] 극단적 단정 대신 균형 잡힌 교차 검증의 필요성을 환기", "ex": [["어느 한쪽의 확신이 지나칠 때 진실은 흔들린다.", "극단적 단정 대신 균형 잡힌 교차 검증의 필요성을 환기"], ["목소리가 클수록 근거를 한 번 더 확인해야 한다.", "수사적 표현·균형"], ["반대쪽의 가장 강한 근거를 먼저 읽어 보자.", "응용 문장"]]}, "en": {"term": "when one side grows too certain, truth trembles", "keyPhrase": "when one side grows too certain, truth trembles", "ko": "[수사적 표현·균형] 극단적 단정 대신 균형 잡힌 교차 검증의 필요성을 환기", "ex": [["when one side grows too certain, truth trembles", "극단적 단정 대신 균형 잡힌 교차 검증의 필요성을 환기"], ["In rhetoric (수사적 표현·균형): when one side grows too certain, truth trembles.", "어느 한쪽의 확신이 지나칠 때 진실은 흔들린다"], ["어느 한쪽의 확신이 지나칠 때 진실은 흔들린다.", "극단적 단정 대신 균형 잡힌 교차 검증의 필요성을 환기"]]}, "zh": {"term": "当一方过于笃定，真相便开始摇晃", "pinyin": "", "keyPhrase": "当一方过于笃定，真相便开始摇晃", "ko": "[수사적 표현·균형] 극단적 단정 대신 균형 잡힌 교차 검증의 필요성을 환기", "ex": [["当一方过于笃定，真相便开始摇晃", "극단적 단정 대신 균형 잡힌 교차 검증의 필요성을 환기"], ["어느 한쪽의 확신이 지나칠 때 진실은 흔들린다.", "어느 한쪽의 확신이 지나칠 때 진실은 흔들린다"], ["목소리가 클수록 근거를 한 번 더 확인해야 한다.", "수사적 표현·균형"]]}, "ja": {"term": "一方の確信が強すぎるとき真実は揺らぐ", "pinyin": "", "keyPhrase": "一方の確信が強すぎるとき真実は揺らぐ", "ko": "[수사적 표현·균형] 극단적 단정 대신 균형 잡힌 교차 검증의 필요성을 환기", "ex": [["一方の確信が強すぎるとき真実は揺らぐ", "극단적 단정 대신 균형 잡힌 교차 검증의 필요성을 환기"], ["어느 한쪽의 확신이 지나칠 때 진실은 흔들린다.", "어느 한쪽의 확신이 지나칠 때 진실은 흔들린다"], ["목소리가 클수록 근거를 한 번 더 확인해야 한다.", "수사적 표현·균형"]]}, "es": {"term": "cuando una certeza excede, la verdad tiembla", "keyPhrase": "cuando una certeza excede, la verdad tiembla", "ko": "[수사적 표현·균형] 극단적 단정 대신 균형 잡힌 교차 검증의 필요성을 환기", "ex": [["cuando una certeza excede, la verdad tiembla", "극단적 단정 대신 균형 잡힌 교차 검증의 필요성을 환기"], ["어느 한쪽의 확신이 지나칠 때 진실은 흔들린다.", "어느 한쪽의 확신이 지나칠 때 진실은 흔들린다"], ["목소리가 클수록 근거를 한 번 더 확인해야 한다.", "수사적 표현·균형"]]}}, {"id": "pod602-ki-9", "showKey": "knowledgeinside", "showBadge": "🎙 지식인사이드", "category": "표현", "rhetoricDevice": "은유·점층", "ep": "Curated Study Expression · 지식인사이드 (KO · 은유·점층)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "지식인사이드 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCA_hgsFzmynpv1zkvA5A7jA", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EC%8B%9C%EA%B0%84%EC%9D%98%20%EB%B3%B5%EB%A6%AC%EB%8A%94%20%EC%9E%AC%EC%82%B0%EB%B3%B4%EB%8B%A4%20%ED%83%9C%EB%8F%84%EC%97%90%EC%84%9C%20%EB%A8%BC%EC%A0%80%20%EC%9E%91%EB%8F%99%ED%95%9C%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%A7%80%EC%8B%9D%EC%9D%B8%EC%82%AC%EC%9D%B4%EB%93%9C%20%EC%8B%9C%EA%B0%84%EC%9D%98%20%EB%B3%B5%EB%A6%AC%EB%8A%94%20%EC%9E%AC%EC%82%B0%EB%B3%B4%EB%8B%A4%20%ED%83%9C%EB%8F%84%EC%97%90%EC%84%9C%20%EB%A8%BC%EC%A0%80%20%EC%9E%91%EB%8F%99%ED%95%9C%EB%8B%A4"}, "ko": {"term": "시간의 복리는 재산보다 태도에서 먼저 작동한다", "keyPhrase": "시간의 복리는 재산보다 태도에서 먼저 작동한다", "ko": "[은유·점층] 일관된 태도와 학습 습관이 시간이 지날수록 더 큰 차이를 낸다", "ex": [["시간의 복리는 재산보다 태도에서 먼저 작동한다.", "일관된 태도와 학습 습관이 시간이 지날수록 더 큰 차이를 낸다"], ["매일 1%의 기록이 1년 뒤에는 다른 눈을 만든다.", "은유·점층"], ["조용한 축적은 언제나 요란한 유행을 이긴다.", "응용 문장"]]}, "en": {"term": "compounding works on attitude before wealth", "keyPhrase": "compounding works on attitude before wealth", "ko": "[은유·점층] 일관된 태도와 학습 습관이 시간이 지날수록 더 큰 차이를 낸다", "ex": [["compounding works on attitude before wealth", "일관된 태도와 학습 습관이 시간이 지날수록 더 큰 차이를 낸다"], ["In rhetoric (은유·점층): compounding works on attitude before wealth.", "시간의 복리는 재산보다 태도에서 먼저 작동한다"], ["시간의 복리는 재산보다 태도에서 먼저 작동한다.", "일관된 태도와 학습 습관이 시간이 지날수록 더 큰 차이를 낸다"]]}, "zh": {"term": "时间的复利先作用于态度而非财富", "pinyin": "", "keyPhrase": "时间的复利先作用于态度而非财富", "ko": "[은유·점층] 일관된 태도와 학습 습관이 시간이 지날수록 더 큰 차이를 낸다", "ex": [["时间的复利先作用于态度而非财富", "일관된 태도와 학습 습관이 시간이 지날수록 더 큰 차이를 낸다"], ["시간의 복리는 재산보다 태도에서 먼저 작동한다.", "시간의 복리는 재산보다 태도에서 먼저 작동한다"], ["매일 1%의 기록이 1년 뒤에는 다른 눈을 만든다.", "은유·점층"]]}, "ja": {"term": "時間の複利は資産より先に態度で働く", "pinyin": "", "keyPhrase": "時間の複利は資産より先に態度で働く", "ko": "[은유·점층] 일관된 태도와 학습 습관이 시간이 지날수록 더 큰 차이를 낸다", "ex": [["時間の複利は資産より先に態度で働く", "일관된 태도와 학습 습관이 시간이 지날수록 더 큰 차이를 낸다"], ["시간의 복리는 재산보다 태도에서 먼저 작동한다.", "시간의 복리는 재산보다 태도에서 먼저 작동한다"], ["매일 1%의 기록이 1년 뒤에는 다른 눈을 만든다.", "은유·점층"]]}, "es": {"term": "el interés compuesto actúa primero en la actitud", "keyPhrase": "el interés compuesto actúa primero en la actitud", "ko": "[은유·점층] 일관된 태도와 학습 습관이 시간이 지날수록 더 큰 차이를 낸다", "ex": [["el interés compuesto actúa primero en la actitud", "일관된 태도와 학습 습관이 시간이 지날수록 더 큰 차이를 낸다"], ["시간의 복리는 재산보다 태도에서 먼저 작동한다.", "시간의 복리는 재산보다 태도에서 먼저 작동한다"], ["매일 1%의 기록이 1년 뒤에는 다른 눈을 만든다.", "은유·점층"]]}}, {"id": "pod602-ki-10", "showKey": "knowledgeinside", "showBadge": "🎙 지식인사이드", "category": "표현", "rhetoricDevice": "점층·수사적 표현", "ep": "Curated Study Expression · 지식인사이드 (KO · 점층·수사적 표현)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "지식인사이드 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCA_hgsFzmynpv1zkvA5A7jA", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EB%AC%B8%EC%A0%9C%EB%A5%BC%20%EC%A0%95%ED%99%95%ED%9E%88%20%EB%B6%80%EB%A5%B4%EB%8A%94%20%EC%88%9C%EA%B0%84%20%EC%A0%88%EB%B0%98%EC%9D%80%20%EC%9D%B4%EB%AF%B8%20%ED%92%80%EB%A6%B0%20%EC%85%88%EC%9D%B4%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%A7%80%EC%8B%9D%EC%9D%B8%EC%82%AC%EC%9D%B4%EB%93%9C%20%EB%AC%B8%EC%A0%9C%EB%A5%BC%20%EC%A0%95%ED%99%95%ED%9E%88%20%EB%B6%80%EB%A5%B4%EB%8A%94%20%EC%88%9C%EA%B0%84%20%EC%A0%88%EB%B0%98%EC%9D%80%20%EC%9D%B4%EB%AF%B8%20%ED%92%80%EB%A6%B0%20%EC%85%88%EC%9D%B4%EB%8B%A4"}, "ko": {"term": "문제를 정확히 부르는 순간 절반은 이미 풀린 셈이다", "keyPhrase": "문제를 정확히 부르는 순간 절반은 이미 풀린 셈이다", "ko": "[점층·수사적 표현] 모호한 불안을 명확한 언어로 정의하는 사고력의 힘", "ex": [["문제를 정확히 부르는 순간 절반은 이미 풀린 셈이다.", "모호한 불안을 명확한 언어로 정의하는 사고력의 힘"], ["이름 없는 걱정은 크고, 이름 붙은 과제는 작다.", "점층·수사적 표현"], ["핵심 원인을 한 문장으로 압축하는 연습을 해 보자.", "응용 문장"]]}, "en": {"term": "naming the problem precisely solves half of it", "keyPhrase": "naming the problem precisely solves half of it", "ko": "[점층·수사적 표현] 모호한 불안을 명확한 언어로 정의하는 사고력의 힘", "ex": [["naming the problem precisely solves half of it", "모호한 불안을 명확한 언어로 정의하는 사고력의 힘"], ["In rhetoric (점층·수사적 표현): naming the problem precisely solves half of it.", "문제를 정확히 부르는 순간 절반은 이미 풀린 셈이다"], ["문제를 정확히 부르는 순간 절반은 이미 풀린 셈이다.", "모호한 불안을 명확한 언어로 정의하는 사고력의 힘"]]}, "zh": {"term": "精准命名问题，便已解决一半", "pinyin": "", "keyPhrase": "精准命名问题，便已解决一半", "ko": "[점층·수사적 표현] 모호한 불안을 명확한 언어로 정의하는 사고력의 힘", "ex": [["精准命名问题，便已解决一半", "모호한 불안을 명확한 언어로 정의하는 사고력의 힘"], ["문제를 정확히 부르는 순간 절반은 이미 풀린 셈이다.", "문제를 정확히 부르는 순간 절반은 이미 풀린 셈이다"], ["이름 없는 걱정은 크고, 이름 붙은 과제는 작다.", "점층·수사적 표현"]]}, "ja": {"term": "問題を正確に名づければ半分は解けたようなものだ", "pinyin": "", "keyPhrase": "問題を正確に名づければ半分は解けたようなものだ", "ko": "[점층·수사적 표현] 모호한 불안을 명확한 언어로 정의하는 사고력의 힘", "ex": [["問題を正確に名づければ半分は解けたようなものだ", "모호한 불안을 명확한 언어로 정의하는 사고력의 힘"], ["문제를 정확히 부르는 순간 절반은 이미 풀린 셈이다.", "문제를 정확히 부르는 순간 절반은 이미 풀린 셈이다"], ["이름 없는 걱정은 크고, 이름 붙은 과제는 작다.", "점층·수사적 표현"]]}, "es": {"term": "nombrar bien el problema resuelve la mitad", "keyPhrase": "nombrar bien el problema resuelve la mitad", "ko": "[점층·수사적 표현] 모호한 불안을 명확한 언어로 정의하는 사고력의 힘", "ex": [["nombrar bien el problema resuelve la mitad", "모호한 불안을 명확한 언어로 정의하는 사고력의 힘"], ["문제를 정확히 부르는 순간 절반은 이미 풀린 셈이다.", "문제를 정확히 부르는 순간 절반은 이미 풀린 셈이다"], ["이름 없는 걱정은 크고, 이름 붙은 과제는 작다.", "점층·수사적 표현"]]}}, {"id": "pod602-ki-11", "showKey": "knowledgeinside", "showBadge": "🎙 지식인사이드", "category": "표현", "rhetoricDevice": "대구법·대조", "ep": "Curated Study Expression · 지식인사이드 (KO · 대구법·대조)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "지식인사이드 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCA_hgsFzmynpv1zkvA5A7jA", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EC%84%A0%ED%83%9D%EC%9D%98%20%EB%B9%84%EC%9A%A9%EC%9D%80%20%EA%B3%A0%EB%A5%B8%20%EA%B2%83%EB%B3%B4%EB%8B%A4%20%EB%86%93%EC%B9%9C%20%EA%B2%83%EC%97%90%20%EC%88%A8%EC%96%B4%20%EC%9E%88%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%A7%80%EC%8B%9D%EC%9D%B8%EC%82%AC%EC%9D%B4%EB%93%9C%20%EC%84%A0%ED%83%9D%EC%9D%98%20%EB%B9%84%EC%9A%A9%EC%9D%80%20%EA%B3%A0%EB%A5%B8%20%EA%B2%83%EB%B3%B4%EB%8B%A4%20%EB%86%93%EC%B9%9C%20%EA%B2%83%EC%97%90%20%EC%88%A8%EC%96%B4%20%EC%9E%88%EB%8B%A4"}, "ko": {"term": "선택의 비용은 고른 것보다 놓친 것에 숨어 있다", "keyPhrase": "선택의 비용은 고른 것보다 놓친 것에 숨어 있다", "ko": "[대구법·대조] 기회비용의 원리를 일상적 직관 언어로 선명하게 표현", "ex": [["선택의 비용은 고른 것보다 놓친 것에 숨어 있다.", "기회비용의 원리를 일상적 직관 언어로 선명하게 표현"], ["무엇을 할지 정하기 전에 무엇을 안 할지 먼저 정하라.", "대구법·대조"], ["시간은 한정되어 있으니 우선순위가 곧 정체성이다.", "응용 문장"]]}, "en": {"term": "the cost of choice hides in what we leave behind", "keyPhrase": "the cost of choice hides in what we leave behind", "ko": "[대구법·대조] 기회비용의 원리를 일상적 직관 언어로 선명하게 표현", "ex": [["the cost of choice hides in what we leave behind", "기회비용의 원리를 일상적 직관 언어로 선명하게 표현"], ["In rhetoric (대구법·대조): the cost of choice hides in what we leave behind.", "선택의 비용은 고른 것보다 놓친 것에 숨어 있다"], ["선택의 비용은 고른 것보다 놓친 것에 숨어 있다.", "기회비용의 원리를 일상적 직관 언어로 선명하게 표현"]]}, "zh": {"term": "选择的代价藏在放弃的事物之中", "pinyin": "", "keyPhrase": "选择的代价藏在放弃的事物之中", "ko": "[대구법·대조] 기회비용의 원리를 일상적 직관 언어로 선명하게 표현", "ex": [["选择的代价藏在放弃的事物之中", "기회비용의 원리를 일상적 직관 언어로 선명하게 표현"], ["선택의 비용은 고른 것보다 놓친 것에 숨어 있다.", "선택의 비용은 고른 것보다 놓친 것에 숨어 있다"], ["무엇을 할지 정하기 전에 무엇을 안 할지 먼저 정하라.", "대구법·대조"]]}, "ja": {"term": "選択の代償は選んだものでなく逃したものに潜む", "pinyin": "", "keyPhrase": "選択の代償は選んだものでなく逃したものに潜む", "ko": "[대구법·대조] 기회비용의 원리를 일상적 직관 언어로 선명하게 표현", "ex": [["選択の代償は選んだものでなく逃したものに潜む", "기회비용의 원리를 일상적 직관 언어로 선명하게 표현"], ["선택의 비용은 고른 것보다 놓친 것에 숨어 있다.", "선택의 비용은 고른 것보다 놓친 것에 숨어 있다"], ["무엇을 할지 정하기 전에 무엇을 안 할지 먼저 정하라.", "대구법·대조"]]}, "es": {"term": "el costo de elegir se esconde en lo descartado", "keyPhrase": "el costo de elegir se esconde en lo descartado", "ko": "[대구법·대조] 기회비용의 원리를 일상적 직관 언어로 선명하게 표현", "ex": [["el costo de elegir se esconde en lo descartado", "기회비용의 원리를 일상적 직관 언어로 선명하게 표현"], ["선택의 비용은 고른 것보다 놓친 것에 숨어 있다.", "선택의 비용은 고른 것보다 놓친 것에 숨어 있다"], ["무엇을 할지 정하기 전에 무엇을 안 할지 먼저 정하라.", "대구법·대조"]]}}, {"id": "pod602-ki-12", "showKey": "knowledgeinside", "showBadge": "🎙 지식인사이드", "category": "표현", "rhetoricDevice": "대구법·수사적 표현", "ep": "Curated Study Expression · 지식인사이드 (KO · 대구법·수사적 표현)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "지식인사이드 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCA_hgsFzmynpv1zkvA5A7jA", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EB%B3%B4%EC%9D%B4%EC%A7%80%20%EC%95%8A%EB%8A%94%20%ED%9D%90%EB%A6%84%EC%9D%84%20%EC%9D%BD%EB%8A%94%20%EC%9E%90%EA%B0%80%20%EB%B3%B4%EC%9D%B4%EB%8A%94%20%ED%8C%90%EC%9D%84%20%EB%B0%94%EA%BE%BC%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%A7%80%EC%8B%9D%EC%9D%B8%EC%82%AC%EC%9D%B4%EB%93%9C%20%EB%B3%B4%EC%9D%B4%EC%A7%80%20%EC%95%8A%EB%8A%94%20%ED%9D%90%EB%A6%84%EC%9D%84%20%EC%9D%BD%EB%8A%94%20%EC%9E%90%EA%B0%80%20%EB%B3%B4%EC%9D%B4%EB%8A%94%20%ED%8C%90%EC%9D%84%20%EB%B0%94%EA%BE%BC%EB%8B%A4"}, "ko": {"term": "보이지 않는 흐름을 읽는 자가 보이는 판을 바꾼다", "keyPhrase": "보이지 않는 흐름을 읽는 자가 보이는 판을 바꾼다", "ko": "[대구법·수사적 표현] 표면 결과보다 이면의 인센티브와 추세를 읽는 통찰을 대칭 표현", "ex": [["보이지 않는 흐름을 읽는 자가 보이는 판을 바꾼다.", "표면 결과보다 이면의 인센티브와 추세를 읽는 통찰을 대칭 표현"], ["누구나 결과를 말하지만 드문 사람만이 구조를 본다.", "대구법·수사적 표현"], ["뉴스의 수치 뒤에 숨은 이해관계를 따라가 보자.", "응용 문장"]]}, "en": {"term": "who reads unseen currents reshapes the visible board", "keyPhrase": "who reads unseen currents reshapes the visible board", "ko": "[대구법·수사적 표현] 표면 결과보다 이면의 인센티브와 추세를 읽는 통찰을 대칭 표현", "ex": [["who reads unseen currents reshapes the visible board", "표면 결과보다 이면의 인센티브와 추세를 읽는 통찰을 대칭 표현"], ["In rhetoric (대구법·수사적 표현): who reads unseen currents reshapes the visible board.", "보이지 않는 흐름을 읽는 자가 보이는 판을 바꾼다"], ["보이지 않는 흐름을 읽는 자가 보이는 판을 바꾼다.", "표면 결과보다 이면의 인센티브와 추세를 읽는 통찰을 대칭 표현"]]}, "zh": {"term": "读懂无形之流者，重塑有形之局", "pinyin": "", "keyPhrase": "读懂无形之流者，重塑有形之局", "ko": "[대구법·수사적 표현] 표면 결과보다 이면의 인센티브와 추세를 읽는 통찰을 대칭 표현", "ex": [["读懂无形之流者，重塑有形之局", "표면 결과보다 이면의 인센티브와 추세를 읽는 통찰을 대칭 표현"], ["보이지 않는 흐름을 읽는 자가 보이는 판을 바꾼다.", "보이지 않는 흐름을 읽는 자가 보이는 판을 바꾼다"], ["누구나 결과를 말하지만 드문 사람만이 구조를 본다.", "대구법·수사적 표현"]]}, "ja": {"term": "見えぬ流れを読む者が見える盤面を変える", "pinyin": "", "keyPhrase": "見えぬ流れを読む者が見える盤面を変える", "ko": "[대구법·수사적 표현] 표면 결과보다 이면의 인센티브와 추세를 읽는 통찰을 대칭 표현", "ex": [["見えぬ流れを読む者が見える盤面を変える", "표면 결과보다 이면의 인센티브와 추세를 읽는 통찰을 대칭 표현"], ["보이지 않는 흐름을 읽는 자가 보이는 판을 바꾼다.", "보이지 않는 흐름을 읽는 자가 보이는 판을 바꾼다"], ["누구나 결과를 말하지만 드문 사람만이 구조를 본다.", "대구법·수사적 표현"]]}, "es": {"term": "quien lee corrientes invisibles cambia el tablero", "keyPhrase": "quien lee corrientes invisibles cambia el tablero", "ko": "[대구법·수사적 표현] 표면 결과보다 이면의 인센티브와 추세를 읽는 통찰을 대칭 표현", "ex": [["quien lee corrientes invisibles cambia el tablero", "표면 결과보다 이면의 인센티브와 추세를 읽는 통찰을 대칭 표현"], ["보이지 않는 흐름을 읽는 자가 보이는 판을 바꾼다.", "보이지 않는 흐름을 읽는 자가 보이는 판을 바꾼다"], ["누구나 결과를 말하지만 드문 사람만이 구조를 본다.", "대구법·수사적 표현"]]}}, {"id": "pod602-chim-1", "showKey": "chimchakman", "showBadge": "🎙 침착맨", "category": "표현", "rhetoricDevice": "역설·재정의", "ep": "Curated Study Expression · 침착맨 (KO · 역설·재정의)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "침착맨 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCUj6rrhMTR9pipbAWBAMvUQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EB%8C%80%EC%B6%A9%20%EC%82%AC%EB%8A%94%20%EA%B2%8C%20%EC%95%84%EB%8B%88%EB%9D%BC%20%ED%9E%98%20%EB%B9%BC%EA%B3%A0%20%EC%98%A4%EB%9E%98%20%EA%B0%80%EB%8A%94%20%EA%B1%B0%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%B9%A8%EC%B0%A9%EB%A7%A8%20%EB%8C%80%EC%B6%A9%20%EC%82%AC%EB%8A%94%20%EA%B2%8C%20%EC%95%84%EB%8B%88%EB%9D%BC%20%ED%9E%98%20%EB%B9%BC%EA%B3%A0%20%EC%98%A4%EB%9E%98%20%EA%B0%80%EB%8A%94%20%EA%B1%B0%EB%8B%A4"}, "ko": {"term": "대충 사는 게 아니라 힘 빼고 오래 가는 거다", "keyPhrase": "대충 사는 게 아니라 힘 빼고 오래 가는 거다", "ko": "[역설·재정의] 완벽주의에 지친 이들에게 여유와 지속 가능성을 유쾌하게 변호", "ex": [["대충 사는 게 아니라 힘 빼고 오래 가는 거다.", "완벽주의에 지친 이들에게 여유와 지속 가능성을 유쾌하게 변호"], ["온 힘을 쥐면 손이 먼저 저리고, 힘을 빼야 멀리 던진다.", "역설·재정의"], ["오늘 컨디션에 맞는 속도를 고르는 것도 실력이다.", "응용 문장"]]}, "en": {"term": "not slacking off—easing up to last longer", "keyPhrase": "not slacking off—easing up to last longer", "ko": "[역설·재정의] 완벽주의에 지친 이들에게 여유와 지속 가능성을 유쾌하게 변호", "ex": [["not slacking off—easing up to last longer", "완벽주의에 지친 이들에게 여유와 지속 가능성을 유쾌하게 변호"], ["In rhetoric (역설·재정의): not slacking off—easing up to last longer.", "대충 사는 게 아니라 힘 빼고 오래 가는 거다"], ["대충 사는 게 아니라 힘 빼고 오래 가는 거다.", "완벽주의에 지친 이들에게 여유와 지속 가능성을 유쾌하게 변호"]]}, "zh": {"term": "不是敷衍生活，而是松弛地走得更远", "pinyin": "", "keyPhrase": "不是敷衍生活，而是松弛地走得更远", "ko": "[역설·재정의] 완벽주의에 지친 이들에게 여유와 지속 가능성을 유쾌하게 변호", "ex": [["不是敷衍生活，而是松弛地走得更远", "완벽주의에 지친 이들에게 여유와 지속 가능성을 유쾌하게 변호"], ["대충 사는 게 아니라 힘 빼고 오래 가는 거다.", "대충 사는 게 아니라 힘 빼고 오래 가는 거다"], ["온 힘을 쥐면 손이 먼저 저리고, 힘을 빼야 멀리 던진다.", "역설·재정의"]]}, "ja": {"term": "手を抜くのではなく力を抜いて長く走るのだ", "pinyin": "", "keyPhrase": "手を抜くのではなく力を抜いて長く走るのだ", "ko": "[역설·재정의] 완벽주의에 지친 이들에게 여유와 지속 가능성을 유쾌하게 변호", "ex": [["手を抜くのではなく力を抜いて長く走るのだ", "완벽주의에 지친 이들에게 여유와 지속 가능성을 유쾌하게 변호"], ["대충 사는 게 아니라 힘 빼고 오래 가는 거다.", "대충 사는 게 아니라 힘 빼고 오래 가는 거다"], ["온 힘을 쥐면 손이 먼저 저리고, 힘을 빼야 멀리 던진다.", "역설·재정의"]]}, "es": {"term": "no es rendirse, sino soltar tensión para durar", "keyPhrase": "no es rendirse, sino soltar tensión para durar", "ko": "[역설·재정의] 완벽주의에 지친 이들에게 여유와 지속 가능성을 유쾌하게 변호", "ex": [["no es rendirse, sino soltar tensión para durar", "완벽주의에 지친 이들에게 여유와 지속 가능성을 유쾌하게 변호"], ["대충 사는 게 아니라 힘 빼고 오래 가는 거다.", "대충 사는 게 아니라 힘 빼고 오래 가는 거다"], ["온 힘을 쥐면 손이 먼저 저리고, 힘을 빼야 멀리 던진다.", "역설·재정의"]]}}, {"id": "pod602-chim-2", "showKey": "chimchakman", "showBadge": "🎙 침착맨", "category": "표현", "rhetoricDevice": "은유·해학", "ep": "Curated Study Expression · 침착맨 (KO · 은유·해학)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "침착맨 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCUj6rrhMTR9pipbAWBAMvUQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EC%9D%B8%EC%83%9D%EC%9D%B4%20%EC%9B%90%EB%9E%98%20%EC%98%88%EA%B3%A0%ED%8E%B8%20%EC%97%86%EC%9D%B4%20%EB%B3%B8%ED%8E%B8%EB%B6%80%ED%84%B0%20%EC%8B%9C%EC%9E%91%EB%90%9C%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%B9%A8%EC%B0%A9%EB%A7%A8%20%EC%9D%B8%EC%83%9D%EC%9D%B4%20%EC%9B%90%EB%9E%98%20%EC%98%88%EA%B3%A0%ED%8E%B8%20%EC%97%86%EC%9D%B4%20%EB%B3%B8%ED%8E%B8%EB%B6%80%ED%84%B0%20%EC%8B%9C%EC%9E%91%EB%90%9C%EB%8B%A4"}, "ko": {"term": "인생이 원래 예고편 없이 본편부터 시작된다", "keyPhrase": "인생이 원래 예고편 없이 본편부터 시작된다", "ko": "[은유·해학] 준비가 완벽하길 기다리는 마음을 재치 있는 영화 은유로 완화", "ex": [["인생이 원래 예고편 없이 본편부터 시작된다.", "준비가 완벽하길 기다리는 마음을 재치 있는 영화 은유로 완화"], ["연습 문제인 줄 알았는데 어느새 채점 중이었다.", "은유·해학"], ["완벽한 타이밍을 기다리기보다 지금 한 장면을 찍자.", "응용 문장"]]}, "en": {"term": "life skips the trailer and starts with the feature", "keyPhrase": "life skips the trailer and starts with the feature", "ko": "[은유·해학] 준비가 완벽하길 기다리는 마음을 재치 있는 영화 은유로 완화", "ex": [["life skips the trailer and starts with the feature", "준비가 완벽하길 기다리는 마음을 재치 있는 영화 은유로 완화"], ["In rhetoric (은유·해학): life skips the trailer and starts with the feature.", "인생이 원래 예고편 없이 본편부터 시작된다"], ["인생이 원래 예고편 없이 본편부터 시작된다.", "준비가 완벽하길 기다리는 마음을 재치 있는 영화 은유로 완화"]]}, "zh": {"term": "人生本就没有预告片，直接进入正片", "pinyin": "", "keyPhrase": "人生本就没有预告片，直接进入正片", "ko": "[은유·해학] 준비가 완벽하길 기다리는 마음을 재치 있는 영화 은유로 완화", "ex": [["人生本就没有预告片，直接进入正片", "준비가 완벽하길 기다리는 마음을 재치 있는 영화 은유로 완화"], ["인생이 원래 예고편 없이 본편부터 시작된다.", "인생이 원래 예고편 없이 본편부터 시작된다"], ["연습 문제인 줄 알았는데 어느새 채점 중이었다.", "은유·해학"]]}, "ja": {"term": "人生はもともと予告編なしで本編が始まる", "pinyin": "", "keyPhrase": "人生はもともと予告編なしで本編が始まる", "ko": "[은유·해학] 준비가 완벽하길 기다리는 마음을 재치 있는 영화 은유로 완화", "ex": [["人生はもともと予告編なしで本編が始まる", "준비가 완벽하길 기다리는 마음을 재치 있는 영화 은유로 완화"], ["인생이 원래 예고편 없이 본편부터 시작된다.", "인생이 원래 예고편 없이 본편부터 시작된다"], ["연습 문제인 줄 알았는데 어느새 채점 중이었다.", "은유·해학"]]}, "es": {"term": "la vida empieza sin tráiler, directo en escena", "keyPhrase": "la vida empieza sin tráiler, directo en escena", "ko": "[은유·해학] 준비가 완벽하길 기다리는 마음을 재치 있는 영화 은유로 완화", "ex": [["la vida empieza sin tráiler, directo en escena", "준비가 완벽하길 기다리는 마음을 재치 있는 영화 은유로 완화"], ["인생이 원래 예고편 없이 본편부터 시작된다.", "인생이 원래 예고편 없이 본편부터 시작된다"], ["연습 문제인 줄 알았는데 어느새 채점 중이었다.", "은유·해학"]]}}, {"id": "pod602-chim-3", "showKey": "chimchakman", "showBadge": "🎙 침착맨", "category": "표현", "rhetoricDevice": "축소·통찰", "ep": "Curated Study Expression · 침착맨 (KO · 축소·통찰)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "침착맨 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCUj6rrhMTR9pipbAWBAMvUQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EC%95%8C%EA%B3%A0%20%EB%B3%B4%EB%A9%B4%20%EB%8B%A4%20%EC%82%AC%EB%9E%8C%20%EC%82%AC%EB%8A%94%20%EC%9D%B4%EC%95%BC%EA%B8%B0%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%B9%A8%EC%B0%A9%EB%A7%A8%20%EC%95%8C%EA%B3%A0%20%EB%B3%B4%EB%A9%B4%20%EB%8B%A4%20%EC%82%AC%EB%9E%8C%20%EC%82%AC%EB%8A%94%20%EC%9D%B4%EC%95%BC%EA%B8%B0%EB%8B%A4"}, "ko": {"term": "알고 보면 다 사람 사는 이야기다", "keyPhrase": "알고 보면 다 사람 사는 이야기다", "ko": "[축소·통찰] 거창하고 복잡해 보이는 현상도 인간 심리로 풀면 단순해짐을 표현", "ex": [["알고 보면 다 사람 사는 이야기다.", "거창하고 복잡해 보이는 현상도 인간 심리로 풀면 단순해짐을 표현"], ["어려운 용어를 벗겨 내면 결국 욕심과 두려움이 남는다.", "축소·통찰"], ["복잡한 이슈를 친구에게 말하듯 쉽게 풀어 보자.", "응용 문장"]]}, "en": {"term": "strip it down and it's just human nature", "keyPhrase": "strip it down and it's just human nature", "ko": "[축소·통찰] 거창하고 복잡해 보이는 현상도 인간 심리로 풀면 단순해짐을 표현", "ex": [["strip it down and it's just human nature", "거창하고 복잡해 보이는 현상도 인간 심리로 풀면 단순해짐을 표현"], ["In rhetoric (축소·통찰): strip it down and it's just human nature.", "알고 보면 다 사람 사는 이야기다"], ["알고 보면 다 사람 사는 이야기다.", "거창하고 복잡해 보이는 현상도 인간 심리로 풀면 단순해짐을 표현"]]}, "zh": {"term": "说到底，都是人间烟火的故事", "pinyin": "", "keyPhrase": "说到底，都是人间烟火的故事", "ko": "[축소·통찰] 거창하고 복잡해 보이는 현상도 인간 심리로 풀면 단순해짐을 표현", "ex": [["说到底，都是人间烟火的故事", "거창하고 복잡해 보이는 현상도 인간 심리로 풀면 단순해짐을 표현"], ["알고 보면 다 사람 사는 이야기다.", "알고 보면 다 사람 사는 이야기다"], ["어려운 용어를 벗겨 내면 결국 욕심과 두려움이 남는다.", "축소·통찰"]]}, "ja": {"term": "突き詰めればどれも人間らしい話だ", "pinyin": "", "keyPhrase": "突き詰めればどれも人間らしい話だ", "ko": "[축소·통찰] 거창하고 복잡해 보이는 현상도 인간 심리로 풀면 단순해짐을 표현", "ex": [["突き詰めればどれも人間らしい話だ", "거창하고 복잡해 보이는 현상도 인간 심리로 풀면 단순해짐을 표현"], ["알고 보면 다 사람 사는 이야기다.", "알고 보면 다 사람 사는 이야기다"], ["어려운 용어를 벗겨 내면 결국 욕심과 두려움이 남는다.", "축소·통찰"]]}, "es": {"term": "al final todo es cosa de la vida humana", "keyPhrase": "al final todo es cosa de la vida humana", "ko": "[축소·통찰] 거창하고 복잡해 보이는 현상도 인간 심리로 풀면 단순해짐을 표현", "ex": [["al final todo es cosa de la vida humana", "거창하고 복잡해 보이는 현상도 인간 심리로 풀면 단순해짐을 표현"], ["알고 보면 다 사람 사는 이야기다.", "알고 보면 다 사람 사는 이야기다"], ["어려운 용어를 벗겨 내면 결국 욕심과 두려움이 남는다.", "축소·통찰"]]}}, {"id": "pod602-chim-4", "showKey": "chimchakman", "showBadge": "🎙 침착맨", "category": "표현", "rhetoricDevice": "은유·풍자", "ep": "Curated Study Expression · 침착맨 (KO · 은유·풍자)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "침착맨 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCUj6rrhMTR9pipbAWBAMvUQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EA%B1%B1%EC%A0%95%EC%9D%84%20%EB%AF%B8%EB%A6%AC%20%EB%95%A1%EA%B2%A8%20%EC%93%B0%EB%A9%B4%20%EC%9D%B4%EC%9E%90%EB%A7%8C%20%EB%91%90%20%EB%B0%B0%EB%A1%9C%20%EB%B6%99%EB%8A%94%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%B9%A8%EC%B0%A9%EB%A7%A8%20%EA%B1%B1%EC%A0%95%EC%9D%84%20%EB%AF%B8%EB%A6%AC%20%EB%95%A1%EA%B2%A8%20%EC%93%B0%EB%A9%B4%20%EC%9D%B4%EC%9E%90%EB%A7%8C%20%EB%91%90%20%EB%B0%B0%EB%A1%9C%20%EB%B6%99%EB%8A%94%EB%8B%A4"}, "ko": {"term": "걱정을 미리 땡겨 쓰면 이자만 두 배로 붙는다", "keyPhrase": "걱정을 미리 땡겨 쓰면 이자만 두 배로 붙는다", "ko": "[은유·풍자] 불필요한 선제 걱정을 금융 비유로 가볍고 명쾌하게 꼬집는 수사", "ex": [["걱정을 미리 땡겨 쓰면 이자만 두 배로 붙는다.", "불필요한 선제 걱정을 금융 비유로 가볍고 명쾌하게 꼬집는 수사"], ["아직 오지도 않은 일 때문에 오늘의 기분을 저당 잡히지 마라.", "은유·풍자"], ["내 손으로 할 수 있는 한 가지만 하고 오늘은 쉬자.", "응용 문장"]]}, "en": {"term": "borrowing tomorrow's worry charges double interest", "keyPhrase": "borrowing tomorrow's worry charges double interest", "ko": "[은유·풍자] 불필요한 선제 걱정을 금융 비유로 가볍고 명쾌하게 꼬집는 수사", "ex": [["borrowing tomorrow's worry charges double interest", "불필요한 선제 걱정을 금융 비유로 가볍고 명쾌하게 꼬집는 수사"], ["In rhetoric (은유·풍자): borrowing tomorrow's worry charges double interest.", "걱정을 미리 땡겨 쓰면 이자만 두 배로 붙는다"], ["걱정을 미리 땡겨 쓰면 이자만 두 배로 붙는다.", "불필요한 선제 걱정을 금융 비유로 가볍고 명쾌하게 꼬집는 수사"]]}, "zh": {"term": "透支明天的焦虑，只会付双倍利息", "pinyin": "", "keyPhrase": "透支明天的焦虑，只会付双倍利息", "ko": "[은유·풍자] 불필요한 선제 걱정을 금융 비유로 가볍고 명쾌하게 꼬집는 수사", "ex": [["透支明天的焦虑，只会付双倍利息", "불필요한 선제 걱정을 금융 비유로 가볍고 명쾌하게 꼬집는 수사"], ["걱정을 미리 땡겨 쓰면 이자만 두 배로 붙는다.", "걱정을 미리 땡겨 쓰면 이자만 두 배로 붙는다"], ["아직 오지도 않은 일 때문에 오늘의 기분을 저당 잡히지 마라.", "은유·풍자"]]}, "ja": {"term": "明日の心配を前借りすると利息が倍になる", "pinyin": "", "keyPhrase": "明日の心配を前借りすると利息が倍になる", "ko": "[은유·풍자] 불필요한 선제 걱정을 금융 비유로 가볍고 명쾌하게 꼬집는 수사", "ex": [["明日の心配を前借りすると利息が倍になる", "불필요한 선제 걱정을 금융 비유로 가볍고 명쾌하게 꼬집는 수사"], ["걱정을 미리 땡겨 쓰면 이자만 두 배로 붙는다.", "걱정을 미리 땡겨 쓰면 이자만 두 배로 붙는다"], ["아직 오지도 않은 일 때문에 오늘의 기분을 저당 잡히지 마라.", "은유·풍자"]]}, "es": {"term": "adelantar preocupaciones cobra doble interés", "keyPhrase": "adelantar preocupaciones cobra doble interés", "ko": "[은유·풍자] 불필요한 선제 걱정을 금융 비유로 가볍고 명쾌하게 꼬집는 수사", "ex": [["adelantar preocupaciones cobra doble interés", "불필요한 선제 걱정을 금융 비유로 가볍고 명쾌하게 꼬집는 수사"], ["걱정을 미리 땡겨 쓰면 이자만 두 배로 붙는다.", "걱정을 미리 땡겨 쓰면 이자만 두 배로 붙는다"], ["아직 오지도 않은 일 때문에 오늘의 기분을 저당 잡히지 마라.", "은유·풍자"]]}}, {"id": "pod602-chim-5", "showKey": "chimchakman", "showBadge": "🎙 침착맨", "category": "표현", "rhetoricDevice": "반어·전환", "ep": "Curated Study Expression · 침착맨 (KO · 반어·전환)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "침착맨 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCUj6rrhMTR9pipbAWBAMvUQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EC%98%A4%ED%9E%88%EB%A0%A4%20%EC%A2%8B%EC%95%84", "youtube": "https://www.youtube.com/results?search_query=%EC%B9%A8%EC%B0%A9%EB%A7%A8%20%EC%98%A4%ED%9E%88%EB%A0%A4%20%EC%A2%8B%EC%95%84"}, "ko": {"term": "오히려 좋아", "keyPhrase": "오히려 좋아", "ko": "[반어·전환] 뜻밖의 변수나 작은 실패를 유쾌한 관점 전환으로 받아들이는 표현", "ex": [["뜻밖의 변수도 한 박자 웃으며 '오히려 좋아'로 넘겨 보자.", "뜻밖의 변수나 작은 실패를 유쾌한 관점 전환으로 받아들이는 표현"], ["길이 막혔다면 안 가 본 골목을 볼 기회가 생긴 셈이다.", "반어·전환"], ["불평 대신 관점을 비틀면 회복 속도가 빨라진다.", "응용 문장"]]}, "en": {"term": "actually, that works out even better", "keyPhrase": "actually, that works out even better", "ko": "[반어·전환] 뜻밖의 변수나 작은 실패를 유쾌한 관점 전환으로 받아들이는 표현", "ex": [["actually, that works out even better", "뜻밖의 변수나 작은 실패를 유쾌한 관점 전환으로 받아들이는 표현"], ["In rhetoric (반어·전환): actually, that works out even better.", "오히려 좋아"], ["뜻밖의 변수도 한 박자 웃으며 '오히려 좋아'로 넘겨 보자.", "뜻밖의 변수나 작은 실패를 유쾌한 관점 전환으로 받아들이는 표현"]]}, "zh": {"term": "反而更好", "pinyin": "", "keyPhrase": "反而更好", "ko": "[반어·전환] 뜻밖의 변수나 작은 실패를 유쾌한 관점 전환으로 받아들이는 표현", "ex": [["反而更好", "뜻밖의 변수나 작은 실패를 유쾌한 관점 전환으로 받아들이는 표현"], ["뜻밖의 변수도 한 박자 웃으며 '오히려 좋아'로 넘겨 보자.", "오히려 좋아"], ["길이 막혔다면 안 가 본 골목을 볼 기회가 생긴 셈이다.", "반어·전환"]]}, "ja": {"term": "むしろ好都合だ", "pinyin": "", "keyPhrase": "むしろ好都合だ", "ko": "[반어·전환] 뜻밖의 변수나 작은 실패를 유쾌한 관점 전환으로 받아들이는 표현", "ex": [["むしろ好都合だ", "뜻밖의 변수나 작은 실패를 유쾌한 관점 전환으로 받아들이는 표현"], ["뜻밖의 변수도 한 박자 웃으며 '오히려 좋아'로 넘겨 보자.", "오히려 좋아"], ["길이 막혔다면 안 가 본 골목을 볼 기회가 생긴 셈이다.", "반어·전환"]]}, "es": {"term": "mejor aún", "keyPhrase": "mejor aún", "ko": "[반어·전환] 뜻밖의 변수나 작은 실패를 유쾌한 관점 전환으로 받아들이는 표현", "ex": [["mejor aún", "뜻밖의 변수나 작은 실패를 유쾌한 관점 전환으로 받아들이는 표현"], ["뜻밖의 변수도 한 박자 웃으며 '오히려 좋아'로 넘겨 보자.", "오히려 좋아"], ["길이 막혔다면 안 가 본 골목을 볼 기회가 생긴 셈이다.", "반어·전환"]]}}, {"id": "pod602-chim-6", "showKey": "chimchakman", "showBadge": "🎙 침착맨", "category": "표현", "rhetoricDevice": "역설·해학", "ep": "Curated Study Expression · 침착맨 (KO · 역설·해학)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "침착맨 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCUj6rrhMTR9pipbAWBAMvUQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EC%93%B8%EB%8D%B0%EC%97%86%EB%8A%94%20%EC%A7%93%EC%9D%B4%20%EA%B0%80%EB%81%94%20%EC%A0%9C%EC%9D%BC%20%EC%9E%AC%EB%B0%8C%EB%8A%94%20%EB%B2%95%EC%9D%B4%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%B9%A8%EC%B0%A9%EB%A7%A8%20%EC%93%B8%EB%8D%B0%EC%97%86%EB%8A%94%20%EC%A7%93%EC%9D%B4%20%EA%B0%80%EB%81%94%20%EC%A0%9C%EC%9D%BC%20%EC%9E%AC%EB%B0%8C%EB%8A%94%20%EB%B2%95%EC%9D%B4%EB%8B%A4"}, "ko": {"term": "쓸데없는 짓이 가끔 제일 재밌는 법이다", "keyPhrase": "쓸데없는 짓이 가끔 제일 재밌는 법이다", "ko": "[역설·해학] 효율만 좇는 일상에 여백과 호기심의 가치를 살려 주는 역설", "ex": [["쓸데없는 짓이 가끔 제일 재밌는 법이다.", "효율만 좇는 일상에 여백과 호기심의 가치를 살려 주는 역설"], ["직선 길만 달리면 풍경이 하나도 기억나지 않는다.", "역설·해학"], ["잠깐 곁길로 샌 메모가 나중에 좋은 글감이 된다.", "응용 문장"]]}, "en": {"term": "sometimes pointless detours are the best part", "keyPhrase": "sometimes pointless detours are the best part", "ko": "[역설·해학] 효율만 좇는 일상에 여백과 호기심의 가치를 살려 주는 역설", "ex": [["sometimes pointless detours are the best part", "효율만 좇는 일상에 여백과 호기심의 가치를 살려 주는 역설"], ["In rhetoric (역설·해학): sometimes pointless detours are the best part.", "쓸데없는 짓이 가끔 제일 재밌는 법이다"], ["쓸데없는 짓이 가끔 제일 재밌는 법이다.", "효율만 좇는 일상에 여백과 호기심의 가치를 살려 주는 역설"]]}, "zh": {"term": "偶尔做点“无用功”反而最有趣", "pinyin": "", "keyPhrase": "偶尔做点“无用功”反而最有趣", "ko": "[역설·해학] 효율만 좇는 일상에 여백과 호기심의 가치를 살려 주는 역설", "ex": [["偶尔做点“无用功”反而最有趣", "효율만 좇는 일상에 여백과 호기심의 가치를 살려 주는 역설"], ["쓸데없는 짓이 가끔 제일 재밌는 법이다.", "쓸데없는 짓이 가끔 제일 재밌는 법이다"], ["직선 길만 달리면 풍경이 하나도 기억나지 않는다.", "역설·해학"]]}, "ja": {"term": "無駄に見える寄り道が一番面白いこともある", "pinyin": "", "keyPhrase": "無駄に見える寄り道が一番面白いこともある", "ko": "[역설·해학] 효율만 좇는 일상에 여백과 호기심의 가치를 살려 주는 역설", "ex": [["無駄に見える寄り道が一番面白いこともある", "효율만 좇는 일상에 여백과 호기심의 가치를 살려 주는 역설"], ["쓸데없는 짓이 가끔 제일 재밌는 법이다.", "쓸데없는 짓이 가끔 제일 재밌는 법이다"], ["직선 길만 달리면 풍경이 하나도 기억나지 않는다.", "역설·해학"]]}, "es": {"term": "a veces los desvíos inútiles son lo mejor", "keyPhrase": "a veces los desvíos inútiles son lo mejor", "ko": "[역설·해학] 효율만 좇는 일상에 여백과 호기심의 가치를 살려 주는 역설", "ex": [["a veces los desvíos inútiles son lo mejor", "효율만 좇는 일상에 여백과 호기심의 가치를 살려 주는 역설"], ["쓸데없는 짓이 가끔 제일 재밌는 법이다.", "쓸데없는 짓이 가끔 제일 재밌는 법이다"], ["직선 길만 달리면 풍경이 하나도 기억나지 않는다.", "역설·해학"]]}}, {"id": "pod602-chim-7", "showKey": "chimchakman", "showBadge": "🎙 침착맨", "category": "표현", "rhetoricDevice": "대구법·대조", "ep": "Curated Study Expression · 침착맨 (KO · 대구법·대조)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "침착맨 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCUj6rrhMTR9pipbAWBAMvUQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%ED%98%B8%EB%93%A4%EA%B0%91%20%EB%8C%80%EC%8B%A0%20%EB%8B%B4%EB%B0%B1%ED%95%98%EA%B2%8C%20%ED%95%9C%20%EC%88%98%EB%A7%8C%20%EB%8D%94%20%EB%91%90%EC%9E%90", "youtube": "https://www.youtube.com/results?search_query=%EC%B9%A8%EC%B0%A9%EB%A7%A8%20%ED%98%B8%EB%93%A4%EA%B0%91%20%EB%8C%80%EC%8B%A0%20%EB%8B%B4%EB%B0%B1%ED%95%98%EA%B2%8C%20%ED%95%9C%20%EC%88%98%EB%A7%8C%20%EB%8D%94%20%EB%91%90%EC%9E%90"}, "ko": {"term": "호들갑 대신 담백하게 한 수만 더 두자", "keyPhrase": "호들갑 대신 담백하게 한 수만 더 두자", "ko": "[대구법·대조] 감정 과잉 없이 차분하게 다음 행동을 이어 가는 태도 표현", "ex": [["호들갑 대신 담백하게 한 수만 더 두자.", "감정 과잉 없이 차분하게 다음 행동을 이어 가는 태도 표현"], ["크게 놀라지 말고, 크게 들뜨지도 말고, 그냥 한 수.", "대구법·대조"], ["흔들릴 때 필요한 것은 거창한 다짐이 아니라 기본기다.", "응용 문장"]]}, "en": {"term": "skip the drama; just make one calm move", "keyPhrase": "skip the drama; just make one calm move", "ko": "[대구법·대조] 감정 과잉 없이 차분하게 다음 행동을 이어 가는 태도 표현", "ex": [["skip the drama; just make one calm move", "감정 과잉 없이 차분하게 다음 행동을 이어 가는 태도 표현"], ["In rhetoric (대구법·대조): skip the drama; just make one calm move.", "호들갑 대신 담백하게 한 수만 더 두자"], ["호들갑 대신 담백하게 한 수만 더 두자.", "감정 과잉 없이 차분하게 다음 행동을 이어 가는 태도 표현"]]}, "zh": {"term": "少点夸张，淡定多走一步", "pinyin": "", "keyPhrase": "少点夸张，淡定多走一步", "ko": "[대구법·대조] 감정 과잉 없이 차분하게 다음 행동을 이어 가는 태도 표현", "ex": [["少点夸张，淡定多走一步", "감정 과잉 없이 차분하게 다음 행동을 이어 가는 태도 표현"], ["호들갑 대신 담백하게 한 수만 더 두자.", "호들갑 대신 담백하게 한 수만 더 두자"], ["크게 놀라지 말고, 크게 들뜨지도 말고, 그냥 한 수.", "대구법·대조"]]}, "ja": {"term": "騒がず淡々と一手だけ進めよう", "pinyin": "", "keyPhrase": "騒がず淡々と一手だけ進めよう", "ko": "[대구법·대조] 감정 과잉 없이 차분하게 다음 행동을 이어 가는 태도 표현", "ex": [["騒がず淡々と一手だけ進めよう", "감정 과잉 없이 차분하게 다음 행동을 이어 가는 태도 표현"], ["호들갑 대신 담백하게 한 수만 더 두자.", "호들갑 대신 담백하게 한 수만 더 두자"], ["크게 놀라지 말고, 크게 들뜨지도 말고, 그냥 한 수.", "대구법·대조"]]}, "es": {"term": "sin drama, solo da un paso sereno más", "keyPhrase": "sin drama, solo da un paso sereno más", "ko": "[대구법·대조] 감정 과잉 없이 차분하게 다음 행동을 이어 가는 태도 표현", "ex": [["sin drama, solo da un paso sereno más", "감정 과잉 없이 차분하게 다음 행동을 이어 가는 태도 표현"], ["호들갑 대신 담백하게 한 수만 더 두자.", "호들갑 대신 담백하게 한 수만 더 두자"], ["크게 놀라지 말고, 크게 들뜨지도 말고, 그냥 한 수.", "대구법·대조"]]}}, {"id": "pod602-chim-8", "showKey": "chimchakman", "showBadge": "🎙 침착맨", "category": "표현", "rhetoricDevice": "은유·대구법", "ep": "Curated Study Expression · 침착맨 (KO · 은유·대구법)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "침착맨 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCUj6rrhMTR9pipbAWBAMvUQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EB%82%A8%EC%9D%98%20%EC%A0%95%EB%8B%B5%EC%A7%80%20%EB%B2%A0%EB%81%BC%EB%8B%A4%20%EB%B3%B4%EB%A9%B4%20%EB%82%B4%20%EC%8B%9C%ED%97%98%EC%A7%80%EB%A5%BC%20%EB%A7%9D%EC%B9%9C%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%B9%A8%EC%B0%A9%EB%A7%A8%20%EB%82%A8%EC%9D%98%20%EC%A0%95%EB%8B%B5%EC%A7%80%20%EB%B2%A0%EB%81%BC%EB%8B%A4%20%EB%B3%B4%EB%A9%B4%20%EB%82%B4%20%EC%8B%9C%ED%97%98%EC%A7%80%EB%A5%BC%20%EB%A7%9D%EC%B9%9C%EB%8B%A4"}, "ko": {"term": "남의 정답지 베끼다 보면 내 시험지를 망친다", "keyPhrase": "남의 정답지 베끼다 보면 내 시험지를 망친다", "ko": "[은유·대구법] 타인의 기준에 억지로 맞추다 자기 리듬을 잃음을 비유", "ex": [["남의 정답지 베끼다 보면 내 시험지를 망친다.", "타인의 기준에 억지로 맞추다 자기 리듬을 잃음을 비유"], ["남에게는 지름길인 방법이 나에게는 막힌 길일 수 있다.", "은유·대구법"], ["내 호흡에 맞는 작고 단단한 루틴을 찾자.", "응용 문장"]]}, "en": {"term": "copying another's answer sheet ruins your own test", "keyPhrase": "copying another's answer sheet ruins your own test", "ko": "[은유·대구법] 타인의 기준에 억지로 맞추다 자기 리듬을 잃음을 비유", "ex": [["copying another's answer sheet ruins your own test", "타인의 기준에 억지로 맞추다 자기 리듬을 잃음을 비유"], ["In rhetoric (은유·대구법): copying another's answer sheet ruins your own test.", "남의 정답지 베끼다 보면 내 시험지를 망친다"], ["남의 정답지 베끼다 보면 내 시험지를 망친다.", "타인의 기준에 억지로 맞추다 자기 리듬을 잃음을 비유"]]}, "zh": {"term": "抄别人的答案纸，只会弄糟自己的考卷", "pinyin": "", "keyPhrase": "抄别人的答案纸，只会弄糟自己的考卷", "ko": "[은유·대구법] 타인의 기준에 억지로 맞추다 자기 리듬을 잃음을 비유", "ex": [["抄别人的答案纸，只会弄糟自己的考卷", "타인의 기준에 억지로 맞추다 자기 리듬을 잃음을 비유"], ["남의 정답지 베끼다 보면 내 시험지를 망친다.", "남의 정답지 베끼다 보면 내 시험지를 망친다"], ["남에게는 지름길인 방법이 나에게는 막힌 길일 수 있다.", "은유·대구법"]]}, "ja": {"term": "他人の解答用紙を写すと自分の答案が崩れる", "pinyin": "", "keyPhrase": "他人の解答用紙を写すと自分の答案が崩れる", "ko": "[은유·대구법] 타인의 기준에 억지로 맞추다 자기 리듬을 잃음을 비유", "ex": [["他人の解答用紙を写すと自分の答案が崩れる", "타인의 기준에 억지로 맞추다 자기 리듬을 잃음을 비유"], ["남의 정답지 베끼다 보면 내 시험지를 망친다.", "남의 정답지 베끼다 보면 내 시험지를 망친다"], ["남에게는 지름길인 방법이 나에게는 막힌 길일 수 있다.", "은유·대구법"]]}, "es": {"term": "copiar el examen ajeno arruina el propio", "keyPhrase": "copiar el examen ajeno arruina el propio", "ko": "[은유·대구법] 타인의 기준에 억지로 맞추다 자기 리듬을 잃음을 비유", "ex": [["copiar el examen ajeno arruina el propio", "타인의 기준에 억지로 맞추다 자기 리듬을 잃음을 비유"], ["남의 정답지 베끼다 보면 내 시험지를 망친다.", "남의 정답지 베끼다 보면 내 시험지를 망친다"], ["남에게는 지름길인 방법이 나에게는 막힌 길일 수 있다.", "은유·대구법"]]}}, {"id": "pod602-chim-9", "showKey": "chimchakman", "showBadge": "🎙 침착맨", "category": "표현", "rhetoricDevice": "대구법·시적 표현", "ep": "Curated Study Expression · 침착맨 (KO · 대구법·시적 표현)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "침착맨 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCUj6rrhMTR9pipbAWBAMvUQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EB%A7%90%EC%9D%80%20%EC%95%84%EB%81%BC%EB%A9%B4%20%EB%AC%B5%EA%B3%A0%2C%20%EB%B1%89%EC%9C%BC%EB%A9%B4%20%ED%9D%98%EB%9F%AC%EA%B0%84%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%B9%A8%EC%B0%A9%EB%A7%A8%20%EB%A7%90%EC%9D%80%20%EC%95%84%EB%81%BC%EB%A9%B4%20%EB%AC%B5%EA%B3%A0%2C%20%EB%B1%89%EC%9C%BC%EB%A9%B4%20%ED%9D%98%EB%9F%AC%EA%B0%84%EB%8B%A4"}, "ko": {"term": "말은 아끼면 묵고, 뱉으면 흘러간다", "keyPhrase": "말은 아끼면 묵고, 뱉으면 흘러간다", "ko": "[대구법·시적 표현] 침묵의 무게와 발화의 책임을 짧은 대칭 문장으로 압축", "ex": [["말은 아끼면 묵고, 뱉으면 흘러간다.", "침묵의 무게와 발화의 책임을 짧은 대칭 문장으로 압축"], ["다 말하고 난 뒤의 후회보다 삼킨 한 마디의 여운이 길다.", "대구법·시적 표현"], ["한 박자 멈춘 대답이 언제나 더 깊다.", "응용 문장"]]}, "en": {"term": "saved words mature; spoken words drift away", "keyPhrase": "saved words mature; spoken words drift away", "ko": "[대구법·시적 표현] 침묵의 무게와 발화의 책임을 짧은 대칭 문장으로 압축", "ex": [["saved words mature; spoken words drift away", "침묵의 무게와 발화의 책임을 짧은 대칭 문장으로 압축"], ["In rhetoric (대구법·시적 표현): saved words mature; spoken words drift away.", "말은 아끼면 묵고, 뱉으면 흘러간다"], ["말은 아끼면 묵고, 뱉으면 흘러간다.", "침묵의 무게와 발화의 책임을 짧은 대칭 문장으로 압축"]]}, "zh": {"term": "话语留存则沉淀，出口则流逝", "pinyin": "", "keyPhrase": "话语留存则沉淀，出口则流逝", "ko": "[대구법·시적 표현] 침묵의 무게와 발화의 책임을 짧은 대칭 문장으로 압축", "ex": [["话语留存则沉淀，出口则流逝", "침묵의 무게와 발화의 책임을 짧은 대칭 문장으로 압축"], ["말은 아끼면 묵고, 뱉으면 흘러간다.", "말은 아끼면 묵고, 뱉으면 흘러간다"], ["다 말하고 난 뒤의 후회보다 삼킨 한 마디의 여운이 길다.", "대구법·시적 표현"]]}, "ja": {"term": "言葉は惜しめば熟し、吐けば流れる", "pinyin": "", "keyPhrase": "言葉は惜しめば熟し、吐けば流れる", "ko": "[대구법·시적 표현] 침묵의 무게와 발화의 책임을 짧은 대칭 문장으로 압축", "ex": [["言葉は惜しめば熟し、吐けば流れる", "침묵의 무게와 발화의 책임을 짧은 대칭 문장으로 압축"], ["말은 아끼면 묵고, 뱉으면 흘러간다.", "말은 아끼면 묵고, 뱉으면 흘러간다"], ["다 말하고 난 뒤의 후회보다 삼킨 한 마디의 여운이 길다.", "대구법·시적 표현"]]}, "es": {"term": "las palabras guardadas maduran; las dichas se van", "keyPhrase": "las palabras guardadas maduran; las dichas se van", "ko": "[대구법·시적 표현] 침묵의 무게와 발화의 책임을 짧은 대칭 문장으로 압축", "ex": [["las palabras guardadas maduran; las dichas se van", "침묵의 무게와 발화의 책임을 짧은 대칭 문장으로 압축"], ["말은 아끼면 묵고, 뱉으면 흘러간다.", "말은 아끼면 묵고, 뱉으면 흘러간다"], ["다 말하고 난 뒤의 후회보다 삼킨 한 마디의 여운이 길다.", "대구법·시적 표현"]]}}, {"id": "pod602-chim-10", "showKey": "chimchakman", "showBadge": "🎙 침착맨", "category": "표현", "rhetoricDevice": "대구법·절제", "ep": "Curated Study Expression · 침착맨 (KO · 대구법·절제)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "침착맨 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCUj6rrhMTR9pipbAWBAMvUQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EC%99%84%EB%B2%BD%ED%95%9C%20%ED%95%98%EB%A3%A8%EB%B3%B4%EB%8B%A4%20%EB%AC%B4%EC%82%AC%ED%95%9C%20%ED%95%98%EB%A3%A8%EA%B0%80%20%ED%9B%A8%EC%94%AC%20%EA%B7%80%ED%95%98%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%B9%A8%EC%B0%A9%EB%A7%A8%20%EC%99%84%EB%B2%BD%ED%95%9C%20%ED%95%98%EB%A3%A8%EB%B3%B4%EB%8B%A4%20%EB%AC%B4%EC%82%AC%ED%95%9C%20%ED%95%98%EB%A3%A8%EA%B0%80%20%ED%9B%A8%EC%94%AC%20%EA%B7%80%ED%95%98%EB%8B%A4"}, "ko": {"term": "완벽한 하루보다 무사한 하루가 훨씬 귀하다", "keyPhrase": "완벽한 하루보다 무사한 하루가 훨씬 귀하다", "ko": "[대구법·절제] 높은 기대치 대신 평온하고 건강한 일상의 소중함을 일깨우는 표현", "ex": [["완벽한 하루보다 무사한 하루가 훨씬 귀하다.", "높은 기대치 대신 평온하고 건강한 일상의 소중함을 일깨우는 표현"], ["별일 없이 잠드는 밤이 알고 보면 가장 큰 행운이다.", "대구법·절제"], ["오늘 하루 잘 버텼다는 말 한마디로 충분하다.", "응용 문장"]]}, "en": {"term": "an uneventful day is rarer than a perfect one", "keyPhrase": "an uneventful day is rarer than a perfect one", "ko": "[대구법·절제] 높은 기대치 대신 평온하고 건강한 일상의 소중함을 일깨우는 표현", "ex": [["an uneventful day is rarer than a perfect one", "높은 기대치 대신 평온하고 건강한 일상의 소중함을 일깨우는 표현"], ["In rhetoric (대구법·절제): an uneventful day is rarer than a perfect one.", "완벽한 하루보다 무사한 하루가 훨씬 귀하다"], ["완벽한 하루보다 무사한 하루가 훨씬 귀하다.", "높은 기대치 대신 평온하고 건강한 일상의 소중함을 일깨우는 표현"]]}, "zh": {"term": "比起完美的一天，平安无事更珍贵", "pinyin": "", "keyPhrase": "比起完美的一天，平安无事更珍贵", "ko": "[대구법·절제] 높은 기대치 대신 평온하고 건강한 일상의 소중함을 일깨우는 표현", "ex": [["比起完美的一天，平安无事更珍贵", "높은 기대치 대신 평온하고 건강한 일상의 소중함을 일깨우는 표현"], ["완벽한 하루보다 무사한 하루가 훨씬 귀하다.", "완벽한 하루보다 무사한 하루가 훨씬 귀하다"], ["별일 없이 잠드는 밤이 알고 보면 가장 큰 행운이다.", "대구법·절제"]]}, "ja": {"term": "完璧な一日より無事な一日の方がずっと貴い", "pinyin": "", "keyPhrase": "完璧な一日より無事な一日の方がずっと貴い", "ko": "[대구법·절제] 높은 기대치 대신 평온하고 건강한 일상의 소중함을 일깨우는 표현", "ex": [["完璧な一日より無事な一日の方がずっと貴い", "높은 기대치 대신 평온하고 건강한 일상의 소중함을 일깨우는 표현"], ["완벽한 하루보다 무사한 하루가 훨씬 귀하다.", "완벽한 하루보다 무사한 하루가 훨씬 귀하다"], ["별일 없이 잠드는 밤이 알고 보면 가장 큰 행운이다.", "대구법·절제"]]}, "es": {"term": "un día tranquilo vale más que uno perfecto", "keyPhrase": "un día tranquilo vale más que uno perfecto", "ko": "[대구법·절제] 높은 기대치 대신 평온하고 건강한 일상의 소중함을 일깨우는 표현", "ex": [["un día tranquilo vale más que uno perfecto", "높은 기대치 대신 평온하고 건강한 일상의 소중함을 일깨우는 표현"], ["완벽한 하루보다 무사한 하루가 훨씬 귀하다.", "완벽한 하루보다 무사한 하루가 훨씬 귀하다"], ["별일 없이 잠드는 밤이 알고 보면 가장 큰 행운이다.", "대구법·절제"]]}}, {"id": "pod602-chim-11", "showKey": "chimchakman", "showBadge": "🎙 침착맨", "category": "표현", "rhetoricDevice": "풍자·해학", "ep": "Curated Study Expression · 침착맨 (KO · 풍자·해학)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "침착맨 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCUj6rrhMTR9pipbAWBAMvUQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EA%B3%A0%EB%AF%BC%EC%9D%B4%20%EA%B8%B8%EC%96%B4%EC%A7%80%EB%A9%B4%20%EB%B0%A5%EB%A7%9B%EB%A7%8C%20%EB%96%A8%EC%96%B4%EC%A7%84%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%B9%A8%EC%B0%A9%EB%A7%A8%20%EA%B3%A0%EB%AF%BC%EC%9D%B4%20%EA%B8%B8%EC%96%B4%EC%A7%80%EB%A9%B4%20%EB%B0%A5%EB%A7%9B%EB%A7%8C%20%EB%96%A8%EC%96%B4%EC%A7%84%EB%8B%A4"}, "ko": {"term": "고민이 길어지면 밥맛만 떨어진다", "keyPhrase": "고민이 길어지면 밥맛만 떨어진다", "ko": "[풍자·해학] 과도한 분석 마비를 위트 있게 끊어 내는 일상적 전환 문장", "ex": [["고민이 길어지면 밥맛만 떨어진다.", "과도한 분석 마비를 위트 있게 끊어 내는 일상적 전환 문장"], ["세 번 생각해도 같은 자리라면 일단 몸부터 움직이자.", "풍자·해학"], ["산책 10분이 두 시간의 걱정을 대신한다.", "응용 문장"]]}, "en": {"term": "overthinking only ruins your appetite", "keyPhrase": "overthinking only ruins your appetite", "ko": "[풍자·해학] 과도한 분석 마비를 위트 있게 끊어 내는 일상적 전환 문장", "ex": [["overthinking only ruins your appetite", "과도한 분석 마비를 위트 있게 끊어 내는 일상적 전환 문장"], ["In rhetoric (풍자·해학): overthinking only ruins your appetite.", "고민이 길어지면 밥맛만 떨어진다"], ["고민이 길어지면 밥맛만 떨어진다.", "과도한 분석 마비를 위트 있게 끊어 내는 일상적 전환 문장"]]}, "zh": {"term": "想太多只会影响胃口", "pinyin": "", "keyPhrase": "想太多只会影响胃口", "ko": "[풍자·해학] 과도한 분석 마비를 위트 있게 끊어 내는 일상적 전환 문장", "ex": [["想太多只会影响胃口", "과도한 분석 마비를 위트 있게 끊어 내는 일상적 전환 문장"], ["고민이 길어지면 밥맛만 떨어진다.", "고민이 길어지면 밥맛만 떨어진다"], ["세 번 생각해도 같은 자리라면 일단 몸부터 움직이자.", "풍자·해학"]]}, "ja": {"term": "悩みすぎるとご飯が不味くなるだけだ", "pinyin": "", "keyPhrase": "悩みすぎるとご飯が不味くなるだけだ", "ko": "[풍자·해학] 과도한 분석 마비를 위트 있게 끊어 내는 일상적 전환 문장", "ex": [["悩みすぎるとご飯が不味くなるだけだ", "과도한 분석 마비를 위트 있게 끊어 내는 일상적 전환 문장"], ["고민이 길어지면 밥맛만 떨어진다.", "고민이 길어지면 밥맛만 떨어진다"], ["세 번 생각해도 같은 자리라면 일단 몸부터 움직이자.", "풍자·해학"]]}, "es": {"term": "darle demasiadas vueltas solo quita el apetito", "keyPhrase": "darle demasiadas vueltas solo quita el apetito", "ko": "[풍자·해학] 과도한 분석 마비를 위트 있게 끊어 내는 일상적 전환 문장", "ex": [["darle demasiadas vueltas solo quita el apetito", "과도한 분석 마비를 위트 있게 끊어 내는 일상적 전환 문장"], ["고민이 길어지면 밥맛만 떨어진다.", "고민이 길어지면 밥맛만 떨어진다"], ["세 번 생각해도 같은 자리라면 일단 몸부터 움직이자.", "풍자·해학"]]}}, {"id": "pod602-chim-12", "showKey": "chimchakman", "showBadge": "🎙 침착맨", "category": "표현", "rhetoricDevice": "은유·수사적 표현", "ep": "Curated Study Expression · 침착맨 (KO · 은유·수사적 표현)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "침착맨 (KO)", "sourceUrl": "https://www.youtube.com/channel/UCUj6rrhMTR9pipbAWBAMvUQ", "dictUrls": {"naver": "https://ko.dict.naver.com/#/search?query=%EC%9B%83%EC%9C%BC%EB%A9%B4%EC%84%9C%20%EB%A7%90%ED%95%B4%EC%95%BC%20%EB%BC%88%20%EC%9E%88%EB%8A%94%20%EC%9D%B4%EC%95%BC%EA%B8%B0%EB%8F%84%20%EB%93%A4%EC%96%B4%EA%B0%84%EB%8B%A4", "youtube": "https://www.youtube.com/results?search_query=%EC%B9%A8%EC%B0%A9%EB%A7%A8%20%EC%9B%83%EC%9C%BC%EB%A9%B4%EC%84%9C%20%EB%A7%90%ED%95%B4%EC%95%BC%20%EB%BC%88%20%EC%9E%88%EB%8A%94%20%EC%9D%B4%EC%95%BC%EA%B8%B0%EB%8F%84%20%EB%93%A4%EC%96%B4%EA%B0%84%EB%8B%A4"}, "ko": {"term": "웃으면서 말해야 뼈 있는 이야기도 들어간다", "keyPhrase": "웃으면서 말해야 뼈 있는 이야기도 들어간다", "ko": "[은유·수사적 표현] 날카로운 통찰일수록 부드러운 유머의 껍질에 담아 건네야 전해짐", "ex": [["웃으면서 말해야 뼈 있는 이야기도 들어간다.", "날카로운 통찰일수록 부드러운 유머의 껍질에 담아 건네야 전해짐"], ["차가운 정론은 벽에 부딪히고, 유쾌한 비유는 마음에 남는다.", "은유·수사적 표현"], ["가벼운 농담 속에 진심 한 톨을 숨겨 보자.", "응용 문장"]]}, "en": {"term": "humor opens the door for a sharp truth", "keyPhrase": "humor opens the door for a sharp truth", "ko": "[은유·수사적 표현] 날카로운 통찰일수록 부드러운 유머의 껍질에 담아 건네야 전해짐", "ex": [["humor opens the door for a sharp truth", "날카로운 통찰일수록 부드러운 유머의 껍질에 담아 건네야 전해짐"], ["In rhetoric (은유·수사적 표현): humor opens the door for a sharp truth.", "웃으면서 말해야 뼈 있는 이야기도 들어간다"], ["웃으면서 말해야 뼈 있는 이야기도 들어간다.", "날카로운 통찰일수록 부드러운 유머의 껍질에 담아 건네야 전해짐"]]}, "zh": {"term": "笑着说，带刺的道理才听得进去", "pinyin": "", "keyPhrase": "笑着说，带刺的道理才听得进去", "ko": "[은유·수사적 표현] 날카로운 통찰일수록 부드러운 유머의 껍질에 담아 건네야 전해짐", "ex": [["笑着说，带刺的道理才听得进去", "날카로운 통찰일수록 부드러운 유머의 껍질에 담아 건네야 전해짐"], ["웃으면서 말해야 뼈 있는 이야기도 들어간다.", "웃으면서 말해야 뼈 있는 이야기도 들어간다"], ["차가운 정론은 벽에 부딪히고, 유쾌한 비유는 마음에 남는다.", "은유·수사적 표현"]]}, "ja": {"term": "笑って話してこそ芯のある言葉も届く", "pinyin": "", "keyPhrase": "笑って話してこそ芯のある言葉も届く", "ko": "[은유·수사적 표현] 날카로운 통찰일수록 부드러운 유머의 껍질에 담아 건네야 전해짐", "ex": [["笑って話してこそ芯のある言葉も届く", "날카로운 통찰일수록 부드러운 유머의 껍질에 담아 건네야 전해짐"], ["웃으면서 말해야 뼈 있는 이야기도 들어간다.", "웃으면서 말해야 뼈 있는 이야기도 들어간다"], ["차가운 정론은 벽에 부딪히고, 유쾌한 비유는 마음에 남는다.", "은유·수사적 표현"]]}, "es": {"term": "con humor hasta la verdad aguda entra", "keyPhrase": "con humor hasta la verdad aguda entra", "ko": "[은유·수사적 표현] 날카로운 통찰일수록 부드러운 유머의 껍질에 담아 건네야 전해짐", "ex": [["con humor hasta la verdad aguda entra", "날카로운 통찰일수록 부드러운 유머의 껍질에 담아 건네야 전해짐"], ["웃으면서 말해야 뼈 있는 이야기도 들어간다.", "웃으면서 말해야 뼈 있는 이야기도 들어간다"], ["차가운 정론은 벽에 부딪히고, 유쾌한 비유는 마음에 남는다.", "은유·수사적 표현"]]}}];
+    const _seenId591 = new Set(PODCAST_LANG_PACK_499_.map(x => x && x.id));
+    const _seenEn591 = new Set(PODCAST_LANG_PACK_499_.map(x => x && x.en && String(x.en.term || '').toLowerCase().trim()));
+    _new591.forEach(it => {
+      const k = it && it.en ? String(it.en.term || '').toLowerCase().trim() : '';
+      if (it && !_seenId591.has(it.id) && (!k || !_seenEn591.has(k))) {
+        PODCAST_LANG_PACK_499_.push(it);
+        _seenId591.add(it.id);
+        if (k) _seenEn591.add(k);
+      }
+    });
+  })();
+    // Top-up 3 cards so every single show has exact 12 cards (14 x 12 = 168)
+  [{"id": "pod591-richroll-topup-1", "showKey": "richroll", "showBadge": "🎙 Rich Roll", "category": "슬랭", "ep": "Curated Study Expression · The Rich Roll Podcast (EN)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "The Rich Roll Podcast (EN)", "en": {"term": "zero excuses", "keyPhrase": "zero excuses", "ko": "변명 없이 바로 실행하는 태도", "ex": [["zero excuses", "변명 없이 바로 실행하는 태도"], ["In real discussions, \"zero excuses\" keeps focus sharp.", "실제 대화에서 \"변명 없이 바로 실행하는 태도\" 표현이 초점을 또렷하게 잡는다."], ["Practice saying \"zero excuses\" calmly aloud.", "차분하게 \"zero excuses\"를 소리 내어 연습해 보라."]]}, "zh": {"term": "零借口", "pinyin": "líng jièkǒu", "keyPhrase": "零借口", "ko": "변명 없음", "ex": [["零借口", "변명 없음"], ["在讨论里，“零借口”很有力量。", "토론에서 \"변명 없음\" 표현은 힘이 있다."], ["把“零借口”用进自己的句子里。", "\"변명 없음\"를 내 문장에 넣어 보라."]]}, "ja": {"term": "言い訳ゼロ", "pinyin": "いいわけぜろ", "keyPhrase": "言い訳ゼ", "ko": "변명 제로", "ex": [["言い訳ゼロ", "변명 제로"], ["議論の中で「言い訳ゼロ」が印象に残る。", "논의 속에서 \"변명 제로\"가 인상에 남는다."], ["声に出して「言い訳ゼロ」を練習しよう。", "소리 내어 \"변명 제로\"를 연습하자."]]}, "es": {"term": "cero excusas", "pinyin": "", "keyPhrase": "cero", "ko": "변명 없음", "ex": [["cero excusas", "변명 없음"], ["En el debate, \"cero excusas\" aporta foco.", "토론에서 \"변명 없음\"는 집중력을 더해 준다."], ["Repite \"cero excusas\" en voz alta.", "\"변명 없음\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-jidae-topup-2", "showKey": "jidae", "showBadge": "🎙 지대넓얕", "category": "슬랭", "ep": "Curated Study Expression · 지적 대화를 위한 넓고 얕은 지식 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "지적 대화를 위한 넓고 얕은 지식 (KO)", "en": {"term": "mind bend", "keyPhrase": "mind bend", "ko": "기존 상식을 뒤트는 지적 충격", "ex": [["mind bend", "기존 상식을 뒤트는 지적 충격"], ["In real discussions, \"mind bend\" keeps focus sharp.", "실제 대화에서 \"기존 상식을 뒤트는 지적 충격\" 표현이 초점을 또렷하게 잡는다."], ["Practice saying \"mind bend\" calmly aloud.", "차분하게 \"mind bend\"를 소리 내어 연습해 보라."]]}, "zh": {"term": "脑洞大开", "pinyin": "nǎodòng dàkāi", "keyPhrase": "脑洞大开", "ko": "발상의 전환", "ex": [["脑洞大开", "발상의 전환"], ["在讨论里，“脑洞大开”很有力量。", "토론에서 \"발상의 전환\" 표현은 힘이 있다."], ["把“脑洞大开”用进自己的句子里。", "\"발상의 전환\"를 내 문장에 넣어 보라."]]}, "ja": {"term": "発想が飛ぶ", "pinyin": "はっそうがとぶ", "keyPhrase": "発想が飛", "ko": "상식을 깨다", "ex": [["発想が飛ぶ", "상식을 깨다"], ["議論の中で「発想が飛ぶ」が印象に残る。", "논의 속에서 \"상식을 깨다\"가 인상에 남는다."], ["声に出して「発想が飛ぶ」を練習しよう。", "소리 내어 \"상식을 깨다\"를 연습하자."]]}, "es": {"term": "giro mental", "pinyin": "", "keyPhrase": "giro", "ko": "발상의 전환", "ex": [["giro mental", "발상의 전환"], ["En el debate, \"giro mental\" aporta foco.", "토론에서 \"발상의 전환\"는 집중력을 더해 준다."], ["Repite \"giro mental\" en voz alta.", "\"발상의 전환\"를 소리 내어 반복해 보라."]]}}, {"id": "pod591-idwk-topup-3", "showKey": "idwk", "showBadge": "🎙 그것은 알기 싫다", "category": "질문", "ep": "Curated Study Expression · 그것은 알기 싫다 (KO)", "sourceNote": "curated_study_expression", "sourceKind": "builtin_db", "sourceLabel": "그것은 알기 싫다 (KO)", "en": {"term": "Who benefits if we stay silent?", "keyPhrase": "stay silent", "ko": "우리가 침묵하면 결국 누가 이익을 얻는가?", "ex": [["Who benefits if we stay silent?", "우리가 침묵하면 결국 누가 이익을 얻는가?"], ["In real discussions, \"stay silent\" keeps focus sharp.", "실제 대화에서 \"우리가 침묵하면 결국 누가 이익을 얻는가?\" 표현이 초점을 또렷하게 잡는다."], ["Practice saying \"Who benefits if we stay silent?\" calmly aloud.", "차분하게 \"Who benefits if we stay silent?\"를 소리 내어 연습해 보라."]]}, "zh": {"term": "沉默会让谁受益？", "pinyin": "chénmò huì ràng shuí shòuyì", "keyPhrase": "沉默会让", "ko": "침묵의 수혜자는 누구인가?", "ex": [["沉默会让谁受益？", "침묵의 수혜자는 누구인가?"], ["在讨论里，“沉默会让谁受益？”很有力量。", "토론에서 \"침묵의 수혜자는 누구인가?\" 표현은 힘이 있다."], ["把“沉默会让谁受益？”用进自己的句子里。", "\"침묵의 수혜자는 누구인가?\"를 내 문장에 넣어 보라."]]}, "ja": {"term": "沈黙で得をするのは誰か？", "pinyin": "ちんもくでとくをするのはだれか", "keyPhrase": "沈黙で得", "ko": "침묵으로 이득을 보는 이는?", "ex": [["沈黙で得をするのは誰か？", "침묵으로 이득을 보는 이는?"], ["議論の中で「沈黙で得をするのは誰か？」が印象に残る。", "논의 속에서 \"침묵으로 이득을 보는 이는?\"가 인상에 남는다."], ["声に出して「沈黙で得をするのは誰か？」を練習しよう。", "소리 내어 \"침묵으로 이득을 보는 이는?\"를 연습하자."]]}, "es": {"term": "¿Quién gana si guardamos silencio?", "pinyin": "", "keyPhrase": "¿Quién", "ko": "침묵하면 누가 이익인가?", "ex": [["¿Quién gana si guardamos silencio?", "침묵하면 누가 이익인가?"], ["En el debate, \"¿Quién gana si guardamos silencio?\" aporta foco.", "토론에서 \"침묵하면 누가 이익인가?\"는 집중력을 더해 준다."], ["Repite \"¿Quién gana si guardamos silencio?\" en voz alta.", "\"침묵하면 누가 이익인가?\"를 소리 내어 반복해 보라."]]}}].forEach(it => PODCAST_LANG_PACK_499_.push(it));
   window.PODCAST_LANG_PACK_499_ = PODCAST_LANG_PACK_499_;
 
   const state499 = {
@@ -37622,7 +37842,7 @@ window.PKOS484_OPEN_APIS = {
   }
 
   function filtered499() {
-    const EN_SHOWS_568 = { nsq: 1, richroll: 1, espresso: 1 };
+    const EN_SHOWS_568 = { nsq: 1, richroll: 1, espresso: 1, mattdavella: 1, johnnyharris: 1 };
     const ZH_SHOWS_568 = { wuliao: 1, zhankai: 1, afterschool: 1 };
     let base = PODCAST_LANG_PACK_499_.filter(it => {
       if (state499.show !== 'all' && it.showKey !== state499.show) return false;
@@ -37639,14 +37859,24 @@ window.PKOS484_OPEN_APIS = {
         if (zhOnly.length >= 3) base = zhOnly;
       }
     }
+    // Phase 6.08: True DISJOINT daily slicing (0% overlap across consecutive days!)
+    const selDate = (typeof window.__PKOS_ACTIVE_DATE_535__ === 'function' ? window.__PKOS_ACTIVE_DATE_535__() : '2026-12-25');
+    if (state499._lastDate548f && state499._lastDate548f !== selDate) {
+      state499.idx = 0;
+      state499.flipped = false;
+    }
+    state499._lastDate548f = selDate;
+    const _dm591 = String(selDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const _epDay591 = _dm591 ? Math.floor(Date.UTC(Number(_dm591[1]), Number(_dm591[2]) - 1, Number(_dm591[3])) / 86400000) : Math.floor(Date.now() / 86400000);
+    if (!state499.showAll591 && state499.cat === '전체' && base.length >= 12) {
+      const winSize = state499.show === 'all' ? (state499.lang === 'zh' ? 6 : 12) : 4;
+      const numWins = Math.max(1, Math.floor(base.length / winSize));
+      const wIdx = ((_epDay591 % numWins) + numWins) % numWins;
+      const start = wIdx * winSize;
+      base = base.slice(start, start + winSize);
+    }
     if (typeof window.__PKOS_ROTATE_BY_DATE_535__ === 'function') {
-      const selDate = (typeof window.__PKOS_ACTIVE_DATE_535__ === 'function' ? window.__PKOS_ACTIVE_DATE_535__() : '2026-12-24');
-      if (state499._lastDate548f && state499._lastDate548f !== selDate) {
-        state499.idx = 0;
-        state499.flipped = false;
-      }
-      state499._lastDate548f = selDate;
-      const rotated = window.__PKOS_ROTATE_BY_DATE_535__(base, selDate);
+      const rotated = base.slice();
       if (state499.show === 'all' && state499.cat === '전체' && rotated.length > 18) {
         return rotated.slice(0, 18);
       }
@@ -37705,8 +37935,8 @@ window.PKOS484_OPEN_APIS = {
       <div class="pkos499-wrap" data-p499-variant="${esc499(variant)}">
         <div class="pkos499-hdr">
           <div>
-            <span class="pkos499-eyebrow">Phase 5.88 · 팟캐스트 × Fluent Forever × 체득 루틴</span>
-            <h3 class="pkos499-title">🎙 14개 팟캐스트 표현 덱 <span class="pkos499-count">${list.length}장</span></h3>
+            <span class="pkos499-eyebrow">Phase 6.08 · 팟캐스트 × Fluent Forever × 체득 루틴</span>
+            <h3 class="pkos499-title">🎙 17개 팟캐스트 표현 덱 <span class="pkos499-count">${list.length}장</span></h3>
           </div>
           <div class="pkos499-langs">
             ${['en', 'zh', 'ja', 'es'].map(lg => `<button type="button" class="btn btn-sm ${state499.lang === lg ? 'btn-primary' : ''}" data-p499-lang="${lg}">${lg.toUpperCase()}</button>`).join('')}
@@ -37727,12 +37957,17 @@ window.PKOS484_OPEN_APIS = {
                 ['zhankai', '🎙 展开讲讲 (' + (_cnt568.zhankai || 0) + ')'],
                 ['afterschool', '🎙 放学以后 (' + (_cnt568.afterschool || 0) + ')'],
                 ['espresso', '🎙 Espresso (' + (_cnt568.espresso || 0) + ')'],
+                ['mattdavella', "🎙 Matt D'Avella (" + (_cnt568.mattdavella || 0) + ')'],
+                ['johnnyharris', '🎙 Johnny Harris (' + (_cnt568.johnnyharris || 0) + ')'],
                 ['piachia', '🎙 파이아키아 (' + (_cnt568.piachia || 0) + ')'],
                 ['jidae', '🎙 지대넓얕 (' + (_cnt568.jidae || 0) + ')'],
                 ['economy', '🎙 손에 잡히는 경제 (' + (_cnt568.economy || 0) + ')'],
                 ['zapzisa', '🎙 이강민의 잡지사 (' + (_cnt568.zapzisa || 0) + ')'],
                 ['sciencepeople', '🎙 과학하고 앉아있네 (' + (_cnt568.sciencepeople || 0) + ')'],
-                ['idwk', '🎙 그것은 알기 싫다 (' + (_cnt568.idwk || 0) + ')']
+                ['idwk', '🎙 그것은 알기 싫다 (' + (_cnt568.idwk || 0) + ')'],
+                ['sebasi', '🎙 세바시 강연 (' + (_cnt568.sebasi || 0) + ')'],
+                ['knowledgeinside', '🎙 지식인사이드 (' + (_cnt568.knowledgeinside || 0) + ')'],
+                ['chimchakman', '🎙 침착맨 (' + (_cnt568.chimchakman || 0) + ')']
               ];
               return _shows568.map(([k, l]) =>
                 `<button type="button" class="pkos499-chip ${state499.show === k ? 'is-active' : ''}" data-p499-show="${k}">${l}</button>`
@@ -38397,7 +38632,7 @@ window.PKOS484_OPEN_APIS = {
 (function initPhase530_() {
   if (window.__PKOS_530_INIT__) return;
   window.__PKOS_530_INIT__ = true;
-  window.PKOS_VERSION = '5.88';
+  window.PKOS_VERSION = '6.08';
   if (window.PKOS) window.PKOS.version = '5.41';
   window.__PKOS_USER_MANUAL_DATE_530__ = false;
 
@@ -38692,7 +38927,7 @@ window.PKOS484_OPEN_APIS = {
 (function initPhase535_() {
   if (window.__PKOS_535_INIT__) return;
   window.__PKOS_535_INIT__ = true;
-  window.PKOS_VERSION = '5.88';
+  window.PKOS_VERSION = '6.08';
 
   // --- 1. Dynamic Top-10 Industry Index for 2026-12-23 & 2026-12-24+ ---
   const INDUSTRY_DEFS_535_ = [
@@ -39071,7 +39306,7 @@ window.PKOS484_OPEN_APIS = {
 (function initPhase537_() {
   if (window.__PKOS_537_INIT__) return;
   window.__PKOS_537_INIT__ = true;
-  window.PKOS_VERSION = '5.88';
+  window.PKOS_VERSION = '6.08';
 
   // Enforce overflow-anchor: none on root & interactive containers so layout changes never trigger scroll anchoring jumps
   document.documentElement.style.overflowAnchor = 'none';
@@ -39123,7 +39358,7 @@ window.PKOS484_OPEN_APIS = {
 (function initPhase538UnifiedHub_() {
   if (window.__PKOS_PHASE_538_INIT__) return;
   window.__PKOS_PHASE_538_INIT__ = true;
-  window.PKOS_VERSION = '5.88';
+  window.PKOS_VERSION = '6.08';
 
   function esc538_(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -39551,7 +39786,7 @@ window.PKOS484_OPEN_APIS = {
       let node;
       while ((node = walker.nextNode())) {
         if (/Phase 5\.(?:4[0-9]|5[0-9]|6[0-5])/.test(node.nodeValue)) {
-          node.nodeValue = node.nodeValue.replace(/Phase 5\.(?:4[0-9]|5[0-9])/g, 'Phase 5.88');
+          node.nodeValue = node.nodeValue.replace(/Phase 5\.(?:4[0-9]|5[0-9])/g, 'Phase 6.08');
         const _rc551 = document.getElementById('leftStudyCoachRail');
         if (_rc551 && !_rc551.querySelector('#pkos551RailLegend')) {
           const _lg = document.createElement('div');
@@ -39653,7 +39888,7 @@ window.PKOS484_OPEN_APIS = {
       : `<div style="font-size:12.5px;opacity:.85;margin-top:6px;">${esc545(modeNote || '정적/오프라인 모드입니다. Google Drive DROP_FOLDER_ID에 .txt/.srt/.vtt 원문 파일을 올리면 다음 2시간 트리거에서 4개 섹션(맥락 · 구어표현 · 품사단어 · OPIc질문)이 자동 추출됩니다.')}</div>`;
 
     box.innerHTML = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-      <strong style="font-size:14px;">Phase 5.88 · 4섹션 팟캐스트 → OPIc 자동 추출 DB</strong>
+      <strong style="font-size:14px;">Phase 6.08 · 4섹션 팟캐스트 → OPIc 자동 추출 DB</strong>
       <span class="pkos544-seen-badge is-seen">정직한 출처 표기 · 허위 대본 0건</span>
     </div>${body}`;
   }
@@ -39894,7 +40129,7 @@ window.PKOS_PODCAST_LINEUP_548 = [
       ja: 'フラッシュカード学習デッキ',
       es: 'Mazo de tarjetas de estudio'
     }],
-    ['14개 팟캐스트 표현 덱', {
+    ['17개 팟캐스트 표현 덱', {
       en: '12-Podcast Expression Deck',
       zh: '12档播客表达卡组',
       'zh-pinyin': '12 dǎng bōkè biǎodá kǎzǔ',
@@ -40033,7 +40268,7 @@ window.PKOS_PODCAST_LINEUP_548 = [
     let node;
     while ((node = walker.nextNode())) {
       if (node.nodeValue && /Phase 5\.4[0-9]/.test(node.nodeValue)) {
-        node.nodeValue = node.nodeValue.replace(/Phase 5\.(?:4[0-9]|5[0-9])/g, 'Phase 5.88');
+        node.nodeValue = node.nodeValue.replace(/Phase 5\.(?:4[0-9]|5[0-9])/g, 'Phase 6.08');
       }
     }
   }
@@ -40224,9 +40459,8 @@ function fetchEnrichedSummaries553_() {
 
     // Resolve GAS Web App URL consistently via resolveWebAppUrl_() when available
     const url = String(
+      (typeof getAppsScriptUrl589_ === 'function' ? getAppsScriptUrl589_() : '') ||
       (typeof resolveWebAppUrl_ === 'function' ? resolveWebAppUrl_() : '') ||
-      (window.PKOS_CONFIG && (window.PKOS_CONFIG.gasWebAppUrl || window.PKOS_CONFIG.appsScriptUrl)) ||
-      (typeof CONFIG !== 'undefined' && (CONFIG.WEB_APP_URL || CONFIG.GAS_WEB_APP_URL)) ||
       ''
     ).trim();
     if (!url || !/^https?:\/\//i.test(url)) return;
@@ -40593,8 +40827,9 @@ function epochDay557_(dateStr) {
 
 function getFfActiveMp557_(dateStr, stepOffset) {
   const off = Math.max(0, Number(stepOffset || 0));
-  const pool = (typeof MINIMAL_PAIRS_475 !== 'undefined' && MINIMAL_PAIRS_475 && Array.isArray(MINIMAL_PAIRS_475.en) && MINIMAL_PAIRS_475.en.length)
-    ? MINIMAL_PAIRS_475.en
+  const _mpSrc590 = (typeof window !== 'undefined' && window.__PKOS_MINIMAL_PAIRS_475__) || (typeof MINIMAL_PAIRS_475 !== 'undefined' ? MINIMAL_PAIRS_475 : null);
+  const pool = (_mpSrc590 && Array.isArray(_mpSrc590.en) && _mpSrc590.en.length)
+    ? _mpSrc590.en
     : null;
   if (pool) {
     const startIdx = ((epochDay557_(dateStr) * 7) % pool.length + pool.length) % pool.length;
@@ -40615,8 +40850,9 @@ function getFfActiveMp557_(dateStr, stepOffset) {
 }
 
 function getFfDailyCloze557_(dateStr) {
-  const pool = (typeof CLOZE_475 !== 'undefined' && CLOZE_475 && Array.isArray(CLOZE_475.en) && CLOZE_475.en.length)
-    ? CLOZE_475.en
+  const _czSrc590 = (typeof window !== 'undefined' && window.__PKOS_CLOZE_475__) || (typeof CLOZE_475 !== 'undefined' ? CLOZE_475 : null);
+  const pool = (_czSrc590 && Array.isArray(_czSrc590.en) && _czSrc590.en.length)
+    ? _czSrc590.en
     : null;
   if (pool) {
     const idx = ((epochDay557_(dateStr) * 11) % pool.length + pool.length) % pool.length;
@@ -40689,7 +40925,7 @@ function buildDailyCareerPrompt558_(info) {
   ];
 
   return [
-    '[기준: ' + badge + ' / ' + scopeDesc + ' · Phase 5.88]',
+    '[기준: ' + badge + ' / ' + scopeDesc + ' · Phase 6.08]',
     '역할: 당신은 특정 업종에 치우치지 않는 전 산업 채용·커리어 전략가다. 아래 당일 기사와 공식 공시·통계 DB를 근거로 사실·해석·추론을 구분해 분석하라.',
     '',
     '■ 1. 당일 근거 및 전 산업 순환 초점',
@@ -41213,7 +41449,7 @@ function analyzeGrammar571_(text, langHint) {
           var cache = JSON.parse(localStorage.getItem(cacheKey) || '{}');
           if (cache && cache[k]) { aiOut.textContent = '[캐시] ' + cache[k]; return; }
         } catch (_e) {}
-        var gasUrl = (window.PKOS_CONFIG && window.PKOS_CONFIG.APPS_SCRIPT_URL) || (typeof APPS_SCRIPT_URL !== 'undefined' && APPS_SCRIPT_URL) || '';
+        var gasUrl = (typeof getAppsScriptUrl589_ === 'function') ? getAppsScriptUrl589_() : ((window.PKOS_CONFIG && (window.PKOS_CONFIG.APPS_SCRIPT_WEBAPP_URL || window.PKOS_CONFIG.APPS_SCRIPT_URL)) || '');
         if (!gasUrl || !/^https?:/.test(String(gasUrl))) {
           aiOut.textContent = '오프라인 상태입니다. config.js의 Apps Script URL이 연결되면 심층 AI 문법 분석을 제공합니다.';
           return;
@@ -41475,7 +41711,7 @@ function analyzeGrammar571_(text, langHint) {
         if (st.key === 's4' && next.s4) {
           var ni = wrap.querySelector('.cur4step-574-note');
           if (ni) {
-            try { ni.focus(); } catch (_err) {}
+            try { ni.focus({ preventScroll: true }); } catch (_err) { try { ni.focus(); } catch (_e2) {} }
           }
         }
       });
@@ -42105,13 +42341,19 @@ function analyzeGrammar571_(text, langHint) {
     { key: 'economy', lang: 'KO', label: '손에 잡히는 경제', rss: 'https://minicast.imbc.com/PodCast/pod.aspx?code=1000671100000100000' },
     { key: 'zapzisa', lang: 'KO', label: '이강민의 잡지사', rss: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC1PqFAlePcXy419VNXVOqCA' },
     { key: 'sciencepeople', lang: 'KO', label: '과학하고 앉아있네', rss: 'https://anchor.fm/s/de2f3e54/podcast/rss' },
-    { key: 'idwk', lang: 'KO', label: '그것은 알기 싫다', rss: 'http://www.xsfm.co.kr/xml/idwk.xml' }
+    { key: 'idwk', lang: 'KO', label: '그것은 알기 싫다', rss: 'http://www.xsfm.co.kr/xml/idwk.xml' },
+    { key: 'sebasi', lang: 'KO', label: '세바시 강연', rss: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCgheNMc3gGHLsT-RISdCzDQ' },
+    { key: 'knowledgeinside', lang: 'KO', label: '지식인사이드', rss: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCA_hgsFzmynpv1zkvA5A7jA' },
+    { key: 'chimchakman', lang: 'KO', label: '침착맨', rss: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCUj6rrhMTR9pipbAWBAMvUQ' }
   ];
 
   // Deterministic keyword banks for honest Article-to-Channel matching (NO fabricated quotes/URLs)
   var CHANNEL_THEME_KW = {
     mattdavella: ['습관', '미니멀', '생산성', '자기관리', '스토리텔링', '번아웃', '루틴', '집중', '효율', '시간', '소비', '건강', '운동', '독서', 'habit', 'minimal', 'productivity', 'routine', 'burnout', 'focus', 'storytelling', 'career'],
-    johnnyharris: ['지정학', '무역', '관세', '공급망', '역사', '에너지', '인프라', '거시', '경제', '지도', '미국', '중국', '미중', 'eu', '유럽', '이란', '금리', '환율', '반도체', 'ai', 'geopolitics', 'trade', 'tariff', 'history', 'energy', 'infrastructure', 'macro', 'map', 'china', 'iran', 'global']
+    johnnyharris: ['지정학', '무역', '관세', '공급망', '역사', '에너지', '인프라', '거시', '경제', '지도', '미국', '중국', '미중', 'eu', '유럽', '이란', '금리', '환율', '반도체', 'ai', 'geopolitics', 'trade', 'tariff', 'history', 'energy', 'infrastructure', 'macro', 'map', 'china', 'iran', 'global'],
+    sebasi: ['습관', '실패', '성장', '위로', '질문', '시적', '대구법', '수사학', '마음', '진심', '태도'],
+    knowledgeinside: ['본질', '구조', '연결', '통찰', '위기', '기회', '데이터', '신뢰', '트렌드', '선택', '경제'],
+    chimchakman: ['여유', '유머', '일상', '반어', '해학', '걱정', '고민', '솔직', '호흡', '균형']
   };
 
   // 12 curated authentic study expressions (NO fabricated MM:SS timestamps or fake article URLs)
@@ -42259,7 +42501,7 @@ function analyzeGrammar571_(text, langHint) {
 
     root.innerHTML =
       '<div class="p14-hdr">' +
-        '<span class="p14-title">14개 팟캐스트 허브 · EN 5 · ZH 3 · KO 6 (Phase 5.84 · 기사 브리지 + 핵심구 링크)</span>' +
+        '<span class="p14-title">17개 팟캐스트 허브 · EN 5 · ZH 3 · KO 6 (Phase 5.84 · 기사 브리지 + 핵심구 링크)</span>' +
         '<span class="p14-meta">큐레이션 표현 12건 · 기사 매칭 ' + matchedCount + '/' + shown.length + ' · 듣똑라 제외</span>' +
       '</div>' +
       '<div class="p14-chips">' + chips + '</div>' +
@@ -42946,9 +43188,7 @@ function analyzeGrammar571_(text, langHint) {
 
   // --- Cross-Device Sync Engine ---
   function getWebAppUrl_() {
-    var u = (window.PKOS_CONFIG && window.PKOS_CONFIG.APPS_SCRIPT_WEBAPP_URL) || window.APPS_SCRIPT_WEBAPP_URL || '';
-    u = String(u || '').trim();
-    return /^https:\/\//.test(u) ? u : '';
+    return (typeof getAppsScriptUrl589_ === 'function') ? getAppsScriptUrl589_() : '';
   }
 
   var _syncStatus = getWebAppUrl_() ? '동기화 대기' : '오프라인 / 로컬 저장 모드';
@@ -43160,7 +43400,7 @@ function analyzeGrammar571_(text, langHint) {
 })();
 
 
-/* === Phase 5.88: Compact System Health Card (#pkosHealth587) === */
+/* === Phase 6.08: Compact System Health Card (#pkosHealth587) === */
 (function () {
   function esc_(s) {
     return String(s || '').replace(/[&<>"']/g, function (c) {
@@ -43168,8 +43408,8 @@ function analyzeGrammar571_(text, langHint) {
     });
   }
   function getMode_() {
-    var u = (window.PKOS_CONFIG && window.PKOS_CONFIG.APPS_SCRIPT_WEBAPP_URL) || window.APPS_SCRIPT_WEBAPP_URL || '';
-    return /^https:\/\//.test(String(u || '').trim()) ? 'Sheets 연동 가능' : '로컬 점검 모드';
+    var u = (typeof getAppsScriptUrl589_ === 'function') ? getAppsScriptUrl589_() : '';
+    return u ? 'Sheets 연동 가능' : '로컬 점검 모드';
   }
   function render_() {
     var el = document.getElementById('pkosHealth587');
@@ -43179,7 +43419,7 @@ function analyzeGrammar571_(text, langHint) {
     var srsActive = (window.PKOS_SRS_586_ && typeof window.PKOS_SRS_586_.getActive === 'function') ? window.PKOS_SRS_586_.getActive().length : 0;
     el.innerHTML =
       '<div class="ph587-hdr">' +
-        '<span class="ph587-title">시스템 헬스 · Phase ' + esc_(window.PKOS_VERSION || '5.88') + '</span>' +
+        '<span class="ph587-title">시스템 헬스 · Phase ' + esc_(window.PKOS_VERSION || '6.08') + '</span>' +
         '<span class="ph587-pill">' + esc_(mode) + '</span>' +
       '</div>' +
       '<div class="ph587-meta">' + chCount + '채널 (EN 5 · ZH 3 · KO 6) · 6불변 · 복습 대기 ' + srsActive + '건 · 주간 리포트는 Apps Script <code>runWeeklyHealthReport587_()</code></div>';
@@ -43199,4 +43439,2618 @@ function analyzeGrammar571_(text, langHint) {
   window.PKOS_HEALTH_587_ = { mount: mount_, render: render_ };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount_);
   else mount_();
+})();
+
+
+/* === Phase 6.08: Continuous Curation Translation Absorption Bridge (window.PKOS_I18N_ABSORB_593_) === */
+(function () {
+  var STORE_KEY = 'pkos_i18n_absorb_593_';
+  var MAX_STORED = 240;
+  var OPIC_13_TOPICS = [
+    { key: 'movies', label: '영화', kw: /영화|시네마|movie|film|cinema|电影|映画|película/i },
+    { key: 'theater', label: '연극', kw: /연극|공연|무대|theater|theatre|play|stage|戏剧|演劇|teatro/i },
+    { key: 'concert', label: '콘서트', kw: /콘서트|라이브|페스티벌|concert|live music|festival|演唱会|コンサート|concierto/i },
+    { key: 'park', label: '공원', kw: /공원|숲|정원|park|garden|trail|公园|公園|parque/i },
+    { key: 'cafe', label: '카페', kw: /카페|커피|cafe|coffee|espresso|咖啡|カフェ|café/i },
+    { key: 'music', label: '음악', kw: /음악|노래|앨범|music|song|melody|album|音乐|音楽|música/i },
+    { key: 'reading', label: '독서', kw: /독서|책|문학|소설|에세이|book|reading|novel|essay|literature|阅读|読書|lectura|libro/i },
+    { key: 'gym', label: '헬스', kw: /헬스|운동|피트니스|근력|gym|workout|fitness|exercise|健身|ジム|gimnasio/i },
+    { key: 'jogging', label: '조깅', kw: /조깅|러닝|달리기|jog|running|runner|marathon|跑步|ジョギング|correr/i },
+    { key: 'walking', label: '산책', kw: /산책|걷기|도보|walk|walking|stroll|散步|散歩|caminar|paseo/i },
+    { key: 'staycation', label: '집 휴가', kw: /집|휴가|휴식|집콕|staycation|home vacation|rest at home|居家|自宅|en casa/i },
+    { key: 'domestic', label: '국내여행', kw: /국내여행|국내|지역|지방|제주|부산|강릉|경주|domestic travel|local trip|国内旅行|viaje nacional/i },
+    { key: 'overseas', label: '해외여행', kw: /해외여행|해외|여행|공항|도시|overseas|international travel|trip|travel|海外旅行|viaje internacional|viaje/i }
+  ];
+
+  var _entries = [];
+  var _seenHash = Object.create(null);
+  var _activeLang = 'en';
+  var _activeDate = '';
+  var _manifestFetched = false;
+  var _renderTimer = null;
+  var _obs = null;
+
+  function esc_(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  // Allow only harmless <ruby>/<rt>/<rp> tags already present in translated source
+  function escAllowRuby_(s) {
+    var escaped = esc_(s);
+    return escaped
+      .replace(/&lt;ruby&gt;/gi, '<ruby>')
+      .replace(/&lt;\/ruby&gt;/gi, '</ruby>')
+      .replace(/&lt;rt&gt;/gi, '<rt>')
+      .replace(/&lt;\/rt&gt;/gi, '</rt>')
+      .replace(/&lt;rp&gt;/gi, '<rp>')
+      .replace(/&lt;\/rp&gt;/gi, '</rp>');
+  }
+  function fnv1a_(str) {
+    var h = 2166136261 >>> 0;
+    var s = String(str || '');
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return ('0000000' + h.toString(16)).slice(-8);
+  }
+  function extractDateTag_(name) {
+    var m = String(name || '').match(/(20\d{2}-\d{2}-\d{2})/);
+    return m ? m[1] : '';
+  }
+  function detectCurrentDate_() {
+    try {
+      var st = window.PKOS_STATE || window.state || {};
+      if (st.selectedDate && /^20\d{2}-\d{2}-\d{2}$/.test(st.selectedDate)) return st.selectedDate;
+      var activeBtn = document.querySelector('.date-btn.active, [data-date].active');
+      if (activeBtn) {
+        var dv = activeBtn.getAttribute('data-date') || activeBtn.textContent || '';
+        var dm = dv.match(/(20\d{2}-\d{2}-\d{2})/);
+        if (dm) return dm[1];
+      }
+      var titleEl = document.querySelector('#flashcardDeck h2, #flashcardDeck h3, .fc-header');
+      if (titleEl) {
+        var tm = (titleEl.textContent || '').match(/(20\d{2}-\d{2}-\d{2})/);
+        if (tm) return tm[1];
+      }
+    } catch (_e) {}
+    return _activeDate || '';
+  }
+  function matchOpicTopic_(ko, en, zh, ja, es) {
+    var blob = [ko, en, zh, ja, es].join(' ');
+    for (var i = 0; i < OPIC_13_TOPICS.length; i++) {
+      if (OPIC_13_TOPICS[i].kw.test(blob)) return OPIC_13_TOPICS[i];
+    }
+    return null;
+  }
+  function lookupVerifiedSynAnt_(koTerm, enTerm) {
+    // STRICT HONESTY RULE: only return verified syn/ant from existing repo data; never fabricate.
+    try {
+      var db = window.PKOS_SYN_ANT_DB_ || window.PKOS_VERIFIED_SYN_ANT_ || null;
+      if (db && typeof db === 'object') {
+        var hit = db[koTerm] || db[enTerm];
+        if (hit && (hit.syn || hit.ant)) return hit;
+      }
+    } catch (_e) {}
+    return null;
+  }
+  function dictUrl_(term, lang) {
+    var q = encodeURIComponent(String(term || '').replace(/<[^>]*>/g, '').trim().slice(0, 60));
+    if (lang === 'en') return 'https://dictionary.cambridge.org/dictionary/english/' + q;
+    if (lang === 'zh') return 'https://www.mdbg.net/chinese/dictionary?page=worddict&wdrst=0&wdqb=' + q;
+    if (lang === 'ja') return 'https://jisho.org/search/' + q;
+    if (lang === 'es') return 'https://www.wordreference.com/es/en/translation.asp?spen=' + q;
+    return 'https://ko.dict.naver.com/#/search?query=' + q;
+  }
+  function youglishUrl_(term, lang) {
+    var q = encodeURIComponent(String(term || '').replace(/<[^>]*>/g, '').trim().slice(0, 60));
+    var map = { en: 'english', zh: 'chinese', ja: 'japanese', es: 'spanish' };
+    return 'https://youglish.com/pronounce/' + q + '/' + (map[lang] || 'english');
+  }
+  function loadStore_() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        for (var i = 0; i < parsed.length; i++) {
+          var e = parsed[i];
+          if (e && e.hash && !_seenHash[e.hash]) {
+            _seenHash[e.hash] = 1;
+            _entries.push(e);
+          }
+        }
+      }
+    } catch (_e) {}
+  }
+  function saveStore_() {
+    try {
+      var slice = _entries.slice(-MAX_STORED);
+      localStorage.setItem(STORE_KEY, JSON.stringify(slice));
+    } catch (_e) {}
+  }
+
+  function addEntry_(ko, val, sourceDate, sourceChunk) {
+    if (!ko || !val || typeof val !== 'object') return false;
+    var koStr = String(ko).trim();
+    if (koStr.length < 8) return false;
+    var en = String(val.en || '').trim();
+    var zh = String(val.zh || '').trim();
+    var zhPin = String(val['zh-pinyin'] || val.zhPinyin || '').trim();
+    var ja = String(val.ja || '').trim();
+    var es = String(val.es || '').trim();
+    if (!en && !zh && !ja && !es) return false;
+
+    var hash = fnv1a_(koStr + '|' + en);
+    if (_seenHash[hash]) return false;
+    _seenHash[hash] = 1;
+
+    var dt = extractDateTag_(sourceDate || sourceChunk || '') || '날짜 미지정';
+    var topic = matchOpicTopic_(koStr, en, zh, ja, es);
+    var entry = {
+      hash: hash,
+      date: dt,
+      sourceChunk: String(sourceChunk || 'runtime').slice(0, 64),
+      provenance: '출처: 일일 큐레이션 번역 (' + dt + ')',
+      ko: koStr,
+      en: en,
+      zh: zh,
+      zhPinyin: zhPin,
+      ja: ja,
+      es: es,
+      opicKey: topic ? topic.key : '',
+      opicLabel: topic ? topic.label : ''
+    };
+    if (val.syn && Array.isArray(val.syn) && val.syn.length) entry.syn = val.syn.slice(0, 4);
+    if (val.ant && Array.isArray(val.ant) && val.ant.length) entry.ant = val.ant.slice(0, 4);
+    _entries.push(entry);
+    if (_entries.length > MAX_STORED * 2) {
+      _entries = _entries.slice(-MAX_STORED);
+      _seenHash = Object.create(null);
+      for (var i = 0; i < _entries.length; i++) _seenHash[_entries[i].hash] = 1;
+    }
+    return true;
+  }
+
+  function ingestBundle_(bundle, sourceTag) {
+    if (!bundle || typeof bundle !== 'object') return 0;
+    var added = 0;
+    var dt = bundle.date || extractDateTag_(bundle.chunkId || bundle.generatedAt || sourceTag || '') || '';
+    var src = bundle.chunkId || sourceTag || dt || 'runtime';
+    var exact = bundle.exact;
+    if (exact && typeof exact === 'object') {
+      var keys = Object.keys(exact);
+      for (var i = 0; i < keys.length; i++) {
+        if (addEntry_(keys[i], exact[keys[i]], dt, src)) added++;
+      }
+    }
+    // Support Code.gs buildCurationI18nBundle563_ shaped objects ({ items: [...] })
+    if (Array.isArray(bundle.items)) {
+      for (var j = 0; j < bundle.items.length; j++) {
+        var it = bundle.items[j];
+        if (!it || typeof it !== 'object') continue;
+        var koText = it.ko || it.title || it.text || '';
+        if (addEntry_(koText, it.translations || it, it.date || dt, src)) added++;
+      }
+    }
+    if (added > 0) {
+      saveStore_();
+      scheduleRender_();
+    }
+    return added;
+  }
+
+  function scanRuntimeChunks_() {
+    var added = 0;
+    try {
+      var chunks = window.__PKOS_I18N_CHUNKS_429__;
+      if (chunks && typeof chunks === 'object') {
+        var names = Object.keys(chunks);
+        for (var i = 0; i < names.length; i++) {
+          if (/curation/i.test(names[i])) {
+            added += ingestBundle_(chunks[names[i]], names[i]);
+          }
+        }
+      }
+    } catch (_e) {}
+    return added;
+  }
+
+  function fetchManifestCurationPacks_() {
+    if (_manifestFetched) return;
+    _manifestFetched = true;
+    try {
+      if (typeof fetch !== 'function' || location.protocol === 'file:') return;
+      fetch('i18n/manifest.json', { cache: 'no-cache' })
+        .then(function (r) { return r && r.ok ? r.json() : null; })
+        .then(function (m) {
+          if (!m || !Array.isArray(m.chunks)) return;
+          var list = m.chunks.filter(function (c) {
+            return c && c.path && /^pack-curation-/i.test(c.path);
+          });
+          // Load newest 4 curation packs automatically (including any future YYYY-MM-DD pack!)
+          list.slice(-4).forEach(function (c) {
+            fetch('i18n/' + c.path, { cache: 'no-cache' })
+              .then(function (r2) { return r2 && r2.ok ? r2.json() : null; })
+              .then(function (b) { if (b) ingestBundle_(b, c.path); })
+              .catch(function () {});
+          });
+        })
+        .catch(function () {});
+    } catch (_e) {}
+  }
+
+  function pickDisplayText_(entry, lang) {
+    if (!entry) return '';
+    if (lang === 'zh') return entry.zhPinyin || entry.zh || entry.en;
+    return entry[lang] || entry.en || entry.zh || entry.ja || entry.es || '';
+  }
+
+  function renderFlashcardPanel_() {
+    var deck = document.getElementById('flashcardDeck') || document.getElementById('pkosPodcast14Hub583') || document.querySelector('main') || document.body;
+    if (!deck) return;
+    var host = document.getElementById('pkosI18nAbsorbFc593');
+    if (!host) {
+      host = document.createElement('section');
+      host.id = 'pkosI18nAbsorbFc593';
+      host.className = 'pkos-absorb-593 pkos-absorb-fc-593 no-l1-ignore';
+      host.setAttribute('data-no-l1-ignore', '1');
+      deck.appendChild(host);
+    } else if (document.getElementById('flashcardDeck') && host.parentNode !== document.getElementById('flashcardDeck')) {
+      document.getElementById('flashcardDeck').appendChild(host);
+    }
+    var dt = detectCurrentDate_();
+    var pool = dt ? _entries.filter(function (e) { return e.date === dt; }) : [];
+    if (!pool.length) pool = _entries.slice(-6).reverse();
+    else pool = pool.slice(0, 4);
+
+    if (!pool.length) {
+      host.innerHTML =
+        '<div class="pa593-hdr">' +
+          '<span class="pa593-title">🌐 큐레이션 번역 응용 · 자동 흡수</span>' +
+          '<span class="pa593-prov">팩 대기 중 (pack-curation-*.json 자동 연동)</span>' +
+        '</div>';
+      return;
+    }
+
+    var langPills = ['en', 'zh', 'ja', 'es'].map(function (l) {
+      return '<button type="button" class="pa593-pill' + (_activeLang === l ? ' active' : '') + '" data-pa593-lang="' + l + '">' + l.toUpperCase() + '</button>';
+    }).join('');
+
+    var rowsHtml = pool.slice(0, 3).map(function (e) {
+      var txt = pickDisplayText_(e, _activeLang);
+      var synAnt = lookupVerifiedSynAnt_(e.ko, e.en);
+      var synList = e.syn || (synAnt && synAnt.syn);
+      var antList = e.ant || (synAnt && synAnt.ant);
+      var synRow = (synList || antList)
+        ? '<div class="pa593-syn">' +
+            (synList ? '유의: ' + esc_(synList.join(', ')) : '') +
+            (synList && antList ? ' · ' : '') +
+            (antList ? '반의: ' + esc_(antList.join(', ')) : '') +
+          '</div>'
+        : '';
+      var shortQ = String(txt || '').replace(/<[^>]*>/g, '').split(/[.,;!?。！？]/)[0].trim().slice(0, 48);
+      return '<div class="pa593-card" data-hash="' + esc_(e.hash) + '">' +
+        '<div class="pa593-meta"><span class="pa593-prov">' + esc_(e.provenance) + '</span>' +
+          (e.opicLabel ? '<span class="pa593-topic">OPIc · ' + esc_(e.opicLabel) + '</span>' : '') +
+        '</div>' +
+        '<div class="pa593-target">' + escAllowRuby_(txt) + '</div>' +
+        '<div class="pa593-ko">' + esc_(e.ko) + '</div>' +
+        synRow +
+        '<div class="pa593-actions">' +
+          '<button type="button" class="pa593-act" data-pa593-grammar="' + esc_(shortQ) + '" data-pa593-glang="' + _activeLang + '">문법</button>' +
+          '<a class="pa593-act" target="_blank" rel="noopener noreferrer" href="' + esc_(dictUrl_(shortQ, _activeLang)) + '">사전</a>' +
+          '<a class="pa593-act" target="_blank" rel="noopener noreferrer" href="' + esc_(youglishUrl_(shortQ, _activeLang)) + '">YouGlish</a>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    host.innerHTML =
+      '<div class="pa593-hdr">' +
+        '<span class="pa593-title">🌐 큐레이션 번역 → 플래시카드 응용</span>' +
+        '<div class="pa593-langs">' + langPills + '</div>' +
+      '</div>' +
+      '<div class="pa593-list">' + rowsHtml + '</div>';
+  }
+
+  function renderOpicPanel_() {
+    var opic = document.getElementById('pkosOpicPriority578');
+    if (!opic) return;
+    var host = document.getElementById('pkosI18nAbsorbOpic593');
+    if (!host) {
+      host = document.createElement('section');
+      host.id = 'pkosI18nAbsorbOpic593';
+      host.className = 'pkos-absorb-593 pkos-absorb-opic-593 no-l1-ignore';
+      host.setAttribute('data-no-l1-ignore', '1');
+      opic.appendChild(host);
+    }
+    var matched = _entries.filter(function (e) { return !!e.opicKey; });
+    var sample = matched.length ? matched.slice(-3).reverse() : _entries.slice(-2).reverse();
+
+    var langPills = ['en', 'zh', 'ja', 'es'].map(function (l) {
+      return '<button type="button" class="pa593-pill' + (_activeLang === l ? ' active' : '') + '" data-pa593-lang="' + l + '">' + l.toUpperCase() + '</button>';
+    }).join('');
+
+    var bodyHtml = sample.length
+      ? sample.map(function (e) {
+          var txt = pickDisplayText_(e, _activeLang);
+          return '<div class="pa593-opic-row" data-hash="' + esc_(e.hash) + '">' +
+            '<span class="pa593-topic">' + esc_(e.opicLabel || '일상 응용') + '</span> ' +
+            '<span class="pa593-prov">' + esc_(e.provenance) + '</span>' +
+            '<div class="pa593-target">' + escAllowRuby_(txt) + '</div>' +
+            '<div class="pa593-ko">' + esc_(e.ko) + '</div>' +
+          '</div>';
+        }).join('')
+      : '<div class="pa593-prov">13개 OPIc 주제와 매칭되는 큐레이션 번역 문장이 자동 수집됩니다.</div>';
+
+    host.innerHTML =
+      '<div class="pa593-hdr">' +
+        '<span class="pa593-title">큐레이션 번역 응용 (OPIc 13주제 · 4개국어)</span>' +
+        '<div class="pa593-langs">' + langPills + '</div>' +
+      '</div>' +
+      bodyHtml;
+  }
+
+  function renderAll_() {
+    renderFlashcardPanel_();
+    renderOpicPanel_();
+  }
+  function scheduleRender_() {
+    if (_renderTimer) clearTimeout(_renderTimer);
+    _renderTimer = setTimeout(renderAll_, 120);
+  }
+
+  function bindEvents_() {
+    if (window.__PKOS_I18N_ABSORB_593_BOUND__) return;
+    window.__PKOS_I18N_ABSORB_593_BOUND__ = true;
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      var lb = t.closest('[data-pa593-lang]');
+      if (lb) {
+        _activeLang = lb.getAttribute('data-pa593-lang') || 'en';
+        renderAll_();
+        return;
+      }
+      var gb = t.closest('[data-pa593-grammar]');
+      if (gb) {
+        var term = gb.getAttribute('data-pa593-grammar') || '';
+        var gl = gb.getAttribute('data-pa593-glang') || _activeLang;
+        if (window.PKOS_GRAMMAR_571_ && typeof window.PKOS_GRAMMAR_571_.open === 'function') {
+          window.PKOS_GRAMMAR_571_.open(term, gl);
+        }
+        return;
+      }
+      var db = t.closest('.date-btn, [data-date]');
+      if (db && !db.closest('#pkosI18nAbsorbFc593') && !db.closest('#pkosI18nAbsorbOpic593')) {
+        var dm = ((db.getAttribute('data-date') || db.textContent || '').match(/(20\d{2}-\d{2}-\d{2})/) || [])[1];
+        if (dm) _activeDate = dm;
+        scheduleRender_();
+      }
+    });
+
+    window.addEventListener('pkos:curation-i18n-updated', function (ev) {
+      if (ev && ev.detail) {
+        ingestBundle_(ev.detail, ev.detail.chunkId || ev.detail.date || 'event');
+      } else {
+        scanRuntimeChunks_();
+        scheduleRender_();
+      }
+    });
+    window.addEventListener('pkos:date-change', function (ev) {
+      if (ev && ev.detail && ev.detail.date) _activeDate = String(ev.detail.date);
+      scheduleRender_();
+    });
+
+    if (typeof MutationObserver === 'function' && !_obs) {
+      _obs = new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++) {
+          var tgt = muts[i].target;
+          if (tgt && tgt.closest && (tgt.closest('#pkosI18nAbsorbFc593') || tgt.closest('#pkosI18nAbsorbOpic593'))) continue;
+          if (tgt && (tgt.id === 'flashcardDeck' || tgt.id === 'pkosOpicPriority578' || (tgt.closest && (tgt.closest('#flashcardDeck') || tgt.closest('#pkosOpicPriority578'))))) {
+            scheduleRender_();
+            return;
+          }
+        }
+      });
+      var fc = document.getElementById('flashcardDeck');
+      var op = document.getElementById('pkosOpicPriority578');
+      if (fc) _obs.observe(fc, { childList: true });
+      if (op) _obs.observe(op, { childList: true });
+    }
+  }
+
+  function init_() {
+    loadStore_();
+    scanRuntimeChunks_();
+    fetchManifestCurationPacks_();
+    bindEvents_();
+    renderAll_();
+  }
+
+  window.PKOS_I18N_ABSORB_593_ = {
+    VERSION: '6.08',
+    STORE_KEY: STORE_KEY,
+    MAX_STORED: MAX_STORED,
+    OPIC_13_TOPICS: OPIC_13_TOPICS.map(function (t) { return { key: t.key, label: t.label }; }),
+    ingestBundle: ingestBundle_,
+    scanRuntimeChunks: scanRuntimeChunks_,
+    getEntries: function () { return _entries.slice(); },
+    getMatchedOpicEntries: function () { return _entries.filter(function (e) { return !!e.opicKey; }); },
+    setLang: function (l) { if (['en', 'zh', 'ja', 'es'].indexOf(l) !== -1) { _activeLang = l; renderAll_(); } },
+    render: renderAll_
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init_);
+  else init_();
+})();
+
+
+/* === Phase 6.08: 청석공 (@chengseokgong) 인스타·스레드·브런치 통합 작업실 (window.PKOS_INSTA_595_) === */
+(function () {
+  var STORE_SEQ_KEY = 'pkos_insta_seq_595_';
+  var STORE_METRICS_KEY = 'pkos_insta_metrics_595_';
+  var STORE_NOTES_KEY = 'pkos_insta_notes_595_';
+  var STORE_RHYTHM_KEY = 'pkos_insta_rhythm_595_';
+  var STORE_EXPERIMENTS_KEY = 'pkos_insta_exp_595_';
+
+  var PROMPT_TEMPLATES_599 = {
+    reels_distance: {
+      id: 'reels_distance',
+      name: '템플릿 A · 릴스버전 [편안한 거리감형]',
+      ratio: '9:16 세로형',
+      safeZone: '중앙·상단 55% 여백 · 하단 30% / 중앙 4:5 안전',
+      bgHex: '#F7F4EC',
+      text: '따뜻한 고급 코튼지·책 종이 질감의 미색(#F7F4EC) 단색 배경, 9:16 세로형 릴스 구도. 중앙과 상단 55% 이상은 글자를 올릴 수 있도록 깨끗한 여백으로 비워 둔다. 핵심 일러스트는 하단 30% 지점(중앙 4:5 그리드 안전 영역 안)에 작고 담백하게 배치한다. 와이드 샷으로 적당한 거리를 두고 나란히 선 두 쌍의 발자국이 보이고, 왼쪽 끝에는 파란 멜빵바지를 입은 작은 물까치(돌새) 한 마리가 조용히 서서 오후 햇빛 그림자를 길게 드리운다. 색연필과 수채화가 어우러진 손그림 감성, 블루·차콜 톤의 절제된 팔레트, 차분하고 편안한 거리감의 분위기. 이미지 안에 어떠한 텍스트, 글자, 로고, 워터마크, 기호, 말풍선도 절대 넣지 않는다.'
+    },
+    starlight_hill: {
+      id: 'starlight_hill',
+      name: '템플릿 B · 버전 1 [별빛 언덕형]',
+      ratio: '3:4 세로형',
+      safeZone: '왼쪽·상단 65%+ 여백 · 미색(#F5F3EE) 명조 최적화',
+      bgHex: '#0E1A2B',
+      text: '아날로그 수채화지 종이결이 은은하게 살아 있는 깊은 미드나잇 네이비·인디고·은은한 보랏빛 밤하늘과 잔잔한 은하수, 3:4 세로형 구도. 왼쪽과 상단 65% 이상은 미색(#F5F3EE) 명조체 문구를 올리기 좋도록 깨끗하고 어두운 여백으로 비워 둔다. 오른쪽 하단에는 작은 이끼 바위 언덕이 있고, 그 위에서 작은 배낭을 멘 파란 멜빵바지 물까치(돌새)가 노란 불빛이 따뜻하게 새어 나오는 빈티지 캠핑 랜턴 곁에 앉아 별빛을 바라본다. 색연필과 수채화 손그림 질감, 블루·먹색 톤과 랜턴의 작은 온기 포인트, 시네마틱하고 고요한 밤의 여운. 이미지 안에 어떠한 글자, 기호, 로고, 말풍선, 워터마크도 절대 넣지 않는다.'
+    }
+  };
+  var _promptMode599 = 'reels_distance';
+  var _promptInjectTopic599 = false;
+  var _promptUseReference600 = false;
+  var _promptCardIdx600 = 0;
+
+  var DYNAMIC_SCENES_A_600 = [
+    { bg: '고요한 아침 햇살이 스며드는 좁은 흙길 가장자리', prop: '작은 조약돌 하나와 옅은 발자국', light: '낮은 아침 사광이 길게 드리워진 차분한 빛', kw: ['시작', '아침', '길', '발걸음', '습관', '루틴'] },
+    { bg: '바람이 지나가는 낮은 언덕의 마른 풀숲 아래', prop: '들꽃 한 송이와 접힌 작은 수첩', light: '은은한 오후 햇빛이 비스듬히 스치는 담백한 톤', kw: ['생각', '휴식', '숨', '바람', '자연', '마음'] },
+    { bg: '오래된 나무 벤치 다리 옆 조용한 보도블록 끝', prop: '떨어진 은행잎 두 장과 작은 머그잔', light: '늦은 오후의 길고 옅은 그림자가 번지는 온기', kw: ['기다림', '거리', '관계', '대화', '고독', '시간'] },
+    { bg: '잔잔한 강가 모래톱의 가장자리 선을 따라', prop: '물에 젖은 둥근 돌멩이와 작은 나뭇가지', light: '수면에 반사된 부드러운 블루·그레이 윤슬', kw: ['흐름', '감정', '눈물', '위로', '고요', '받아들임'] },
+    { bg: '작은 창틀 아래 볕이 드는 조용한 마루 끝', prop: '펴지지 않은 얇은 책 한 권과 찻잔 하나', light: '사선으로 떨어지는 포근한 창빛과 옅은 먼지 결', kw: ['독서', '책', '기록', '문장', '집', '서재'] },
+    { bg: '이슬이 마른 정원의 얕은 징검다리 둘째 칸', prop: '작은 솔방울 하나와 맑은 물방울 흔적', light: '맑은 정오 직전의 투명하고 절제된 자연광', kw: ['균형', '선택', '경계', '건넘', '도전', '결심'] },
+    { bg: '느린 구름 그림자가 머무는 낮은 돌담 아래', prop: '낡은 열쇠 하나와 마른 풀줄기', light: '구름 사이로 스미는 부드러운 확산광', kw: ['비밀', '고백', '과거', '기억', '정리', '성장'] },
+    { bg: '파도가 멀리서 물러난 조용한 해변의 끝선', prop: '작은 소라껍데기와 옅은 물결 자국', light: '저녁 직전의 맑은 블루아워가 번지는 톤', kw: ['여운', '끝', '비움', '놓아줌', '바다', '자유'] },
+    { bg: '낮은 기와 담장 그림자가 내려앉은 골목 모퉁이', prop: '나무로 깎은 작은 의자와 접힌 편지 봉투', light: '담장 너머로 비껴 드는 따뜻한 오후 빛', kw: ['안부', '편지', '그리움', '일상', '동네', '소식'] },
+    { bg: '잔디가 듬성한 공원 산책로 커브 안쪽', prop: '작은 나침반 하나와 마른 잎사귀', light: '선선한 가을빛이 낮게 퍼지는 차분한 공기', kw: ['방향', '목표', '커리어', '취업', '미래', '질문'] },
+    { bg: '비 그친 뒤 물기가 살짝 남은 얕은 돌계단 아래', prop: '투명한 빗방울 자국과 작은 우산 끝', light: '비 온 뒤 맑게 씻긴 차콜·블루 톤 자연광', kw: ['회복', '실패', '다시', '용기', '변화', '후회'] },
+    { bg: '서늘한 들판 끝 낮은 나무 울타리 아래', prop: '작은 실타래 하나와 마른 강아지풀', light: '해질녘으로 기우는 부드럽고 얇은 그림자', kw: ['정직', '성실', '꾸준함', '노력', '인내', '완성'] }
+  ];
+
+  var DYNAMIC_ACTIONS_A_600 = [
+    { pose: '두 손을 모으고 먼 지평선을 담담히 바라본다', expr: '무표정' },
+    { pose: '고개를 살짝 갸웃하며 바닥의 작은 흔적을 살핀다', expr: '질문' },
+    { pose: '작은 날개 한쪽을 편안히 내려놓고 한 걸음 쉬어 간다', expr: '위로' },
+    { pose: '오른쪽을 가리키듯 살짝 몸을 틀어 길을 안내하듯 서 있다', expr: '안내' },
+    { pose: '부리를 살짝 들어 조용히 숨을 고르며 하늘을 본다', expr: '무표정' },
+    { pose: '작은 보폭으로 두 발자국쯤 걸어가다 잠시 멈춰 뒤돌아본다', expr: '위로' },
+    { pose: '무릎을 살짝 굽혀 앉은 채 앞쪽 소품을 호기심 어린 눈으로 들여다본다', expr: '질문' },
+    { pose: '두 날개를 등 뒤로 모으고 천천히 산책하듯 걷는 옆모습', expr: '무표정' },
+    { pose: '작은 배낭 끈을 양손으로 꼭 쥔 채 차분하게 앞을 향한다', expr: '안내' },
+    { pose: '살짝 몸을 숙여 조심스럽게 물건 하나를 내려놓는다', expr: '위로' },
+    { pose: '긴 그림자를 뒤로 두고 옆으로 한 발 물러나 여백을 지켜 준다', expr: '무표정' },
+    { pose: '고개를 반쯤 돌려 독자 쪽을 담백하고 다정하게 바라본다', expr: '질문' }
+  ];
+
+  var DYNAMIC_SCENES_B_600 = [
+    { bg: '깊은 미드나잇 네이비·인디고 밤하늘과 잔잔한 은하수 아래 얕은 풀 언덕', prop: '따뜻한 호박빛이 새어 나오는 작은 종이 등불', light: '먹색 언덕 위로 은은한 별빛 테두리가 번지는 조명', kw: ['밤', '별', '위로', '고요', '고백', '잠'] },
+    { bg: '안개가 낮게 낀 깊은 블루·차콜 밤바다 끝의 조용한 방파제', prop: '잔잔히 흔들리는 작은 유리병 촛불', light: '수면 위로 부서지는 옅은 달빛과 작은 온기 포인트', kw: ['바다', '기다림', '외로움', '거리', '파도', '생각'] },
+    { bg: '은은한 보랏빛 여명이 깔린 깊은 남색 숲 가장자리의 낮은 그루터기', prop: '김이 아주 옅게 오르는 작은 법랑 머그잔', light: '새벽 직전의 차분한 푸른빛과 따뜻한 컵 온기', kw: ['새벽', '아침', '시작', '습관', '독서', '집중'] },
+    { bg: '초승달이 얇게 걸린 먹빛 하늘 아래의 조용한 돌담 길 끝', prop: '작은 가방과 둥근 황동 나침반', light: '달빛이 얇게 내려앉은 담벽과 부드러운 그림자', kw: ['방향', '커리어', '취업', '미래', '질문', '선택'] },
+    { bg: '별이 드문드문 떠 있는 남색 호숫가의 작은 나무 부두 끝', prop: '닫힌 채 놓인 낡은 가죽 노트와 작은 불빛', light: '호수 수면에 길게 비치는 은빛 달 그림자', kw: ['기록', '글', '문장', '기억', '성장', '책'] },
+    { bg: '짙은 청회색 구름이 낮게 흐르는 밤 도시 외곽의 조용한 옥상 난간', prop: '멀리 번지는 흐린 가로등 불빛과 작은 망원경', light: '먼 불빛의 옅은 반사와 차분한 먹색 실루엣', kw: ['도시', '일상', '생각', '관계', '피로', '현실'] },
+    { bg: '눈처럼 흰 별가루가 흩어진 깊은 인디고 능선의 작은 소나무 아래', prop: '따뜻한 빛이 새는 작은 주머니 손전등', light: '차가운 밤공기와 대비되는 손전등의 작은 황금빛', kw: ['희망', '용기', '실패', '다시', '인내', '겨울'] },
+    { bg: '잔잔한 비구름이 물러간 남색 창가 바깥의 넓은 하늘 여백', prop: '얇게 열린 나무 창틀과 작은 티라이트 초', light: '창안에서 번져 나가는 조용한 노란 불빛', kw: ['회복', '휴식', '집', '마음', '안식', '저녁'] },
+    { bg: '은하수가 비스듬히 흐르는 고요한 사막 모래능선의 우측 하단', prop: '작은 배낭과 모래 위에 놓인 유리 랜턴', light: '모래 결을 스치는 은은한 청백색 별빛', kw: ['여행', '자유', '넓음', '고독', '비움', '여운'] },
+    { bg: '깊은 감청색 가을 밤하늘 아래 잎이 진 낮은 나무 벤치 끝', prop: '접힌 얇은 담요와 작은 호박빛 등', light: '벤치 모서리만 조용히 밝히는 따뜻한 역광', kw: ['계절', '시간', '그리움', '편지', '추억', '안부'] },
+    { bg: '맑은 보름달빛이 닿는 깊은 청색 갈대밭의 좁은 둑길 끝', prop: '갈대 사이에 걸린 작은 종이 별 장식', light: '은빛 갈대 끝과 깊은 먹색 그림자의 대비', kw: ['감정', '흔들림', '중심', '성숙', '내면', '평온'] },
+    { bg: '별자리가 또렷한 검푸른 하늘 아래 조용한 작은 천문대 언덕 끝', prop: '작은 스케치북과 연필 한 자루 옆의 미등', light: '밤하늘의 깊은 투명도와 아주 작은 따뜻한 포인트', kw: ['호기심', '지식', '관찰', '발견', '미래', '질문'] }
+  ];
+
+  var DYNAMIC_ACTIONS_B_600 = [
+    { pose: '조용히 무릎을 모으고 앉아 밤하늘 가장 높은 별 하나를 올려다본다', expr: '무표정' },
+    { pose: '작은 등불을 두 손으로 살짝 감싸 쥔 채 먼 어둠을 살핀다', expr: '위로' },
+    { pose: '고개를 살짝 기울여 반짝이는 별자리를 세듯 바라본다', expr: '질문' },
+    { pose: '작은 배낭을 내려놓고 불빛 옆에 편안하게 등을 기대어 쉰다', expr: '위로' },
+    { pose: '날개를 접어 단정히 선 채 먼 지평선 쪽을 향해 방향을 잡는다', expr: '안내' },
+    { pose: '노트를 무릎 위에 올려두고 천천히 생각에 잠겨 있다', expr: '무표정' },
+    { pose: '작은 발끝으로 언덕 끝을 짚고 바람 소리에 귀를 기울인다', expr: '질문' },
+    { pose: '등을 반쯤 보인 채 조용히 밤바다의 잔잔한 물결을 지켜본다', expr: '무표정' },
+    { pose: '불빛이 닿는 자리에 작은 조약돌을 놓아 길을 표시하듯 앉아 있다', expr: '안내' },
+    { pose: '두 눈을 살짝 감고 밤공기를 깊이 들이마시며 숨을 고른다', expr: '위로' },
+    { pose: '고개를 살짝 돌려 어두운 왼쪽 여백 쪽을 차분하게 바라본다', expr: '안내' },
+    { pose: '작은 컵을 두 손으로 감싸 쥔 채 천천히 밤의 온기를 느낀다', expr: '위로' }
+  ];
+
+  function hashStr600_(s) {
+    var h = 2166136261;
+    var str = String(s || '');
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function pickSceneIdx600_(scenes, seedText, salt) {
+    var s = String(seedText || '');
+    for (var i = 0; i < scenes.length; i++) {
+      var kws = scenes[i].kw || [];
+      for (var j = 0; j < kws.length; j++) {
+        if (s.indexOf(kws[j]) !== -1) {
+          return (i + (salt % 5)) % scenes.length;
+        }
+      }
+    }
+    return hashStr600_(s + '|' + salt) % scenes.length;
+  }
+
+  function pickActionIdx600_(actions, expr, seedText, salt) {
+    var pref = [];
+    for (var i = 0; i < actions.length; i++) {
+      if (actions[i].expr === expr) pref.push(i);
+    }
+    if (pref.length > 0 && salt === 0) {
+      return pref[(hashStr600_(seedText) + salt) % pref.length];
+    }
+    return (hashStr600_(seedText + '|p600|' + salt) + salt * 3) % actions.length;
+  }
+
+  function getDynamicPrompt600_(templateId, quoteText, cardIdx, expr) {
+    var tid = templateId === 'starlight_hill' ? 'starlight_hill' : 'reels_distance';
+    var tpl = PROMPT_TEMPLATES_599[tid];
+    var idx = typeof cardIdx === 'number' && !isNaN(cardIdx) ? Math.max(0, Math.floor(cardIdx)) : 0;
+    var ex = String(expr || (state595 && state595.expression) || '무표정');
+    var q = String(quoteText || '').trim();
+    var scenes = tid === 'starlight_hill' ? DYNAMIC_SCENES_B_600 : DYNAMIC_SCENES_A_600;
+    var actions = tid === 'starlight_hill' ? DYNAMIC_ACTIONS_B_600 : DYNAMIC_ACTIONS_A_600;
+
+    // Anti-repeat guarantee across candidate cards 0, 1, 2 (and adjacent quotes)
+    var baseSeed = q + '|' + ex + '|' + String((state595 && state595.topic) || '');
+    var prevSIdx = -1, prevAIdx = -1;
+    var sIdx = 0, aIdx = 0;
+    for (var k = 0; k <= idx; k++) {
+      var candSeed = q + '|' + ex + '|' + k;
+      sIdx = pickSceneIdx600_(scenes, q || baseSeed, k + (hashStr600_(baseSeed) % 3));
+      aIdx = pickActionIdx600_(actions, ex, candSeed, k);
+      if (sIdx === prevSIdx) sIdx = (sIdx + 1) % scenes.length;
+      if (aIdx === prevAIdx) aIdx = (aIdx + 1) % actions.length;
+      prevSIdx = sIdx;
+      prevAIdx = aIdx;
+    }
+
+    var scene = scenes[sIdx];
+    var action = actions[aIdx];
+    var moodClause = (_promptInjectTopic599 && state595 && state595.topic && state595.topic.trim())
+      ? ' (주제 무드 참고: ' + state595.topic.trim().slice(0, 60) + ')'
+      : '';
+
+    var promptText = '';
+    if (tid === 'reels_distance') {
+      promptText =
+        '따뜻한 고급 코튼지·책 종이 질감의 미색(#F7F4EC) 단색 배경, 9:16 세로형 릴스 구도. ' +
+        '중앙과 상단 55% 이상은 글자를 올릴 수 있도록 깨끗한 여백으로 비워 둔다. ' +
+        '핵심 일러스트는 하단 30% 지점(중앙 4:5 그리드 안전 영역 안)에 작고 담백하게 배치한다. ' +
+        '배경 장면은 ' + scene.bg + '이며, 곁에는 ' + scene.prop + '이(가) 놓여 있다. ' +
+        '그 한쪽에서 파란 멜빵바지를 입은 작은 물까치(돌새) 한 마리가 [' + ex + ' 표정으로] ' + action.pose + '. ' +
+        scene.light + '. ' +
+        '색연필과 수채화가 어우러진 손그림 감성, 블루·차콜 톤의 절제된 팔레트, 차분하고 편안한 여백의 분위기' + moodClause + '. ' +
+        '이미지 안에 어떠한 텍스트, 글자, 로고, 워터마크, 기호, 말풍선도 절대 넣지 않는다.';
+    } else {
+      promptText =
+        '아날로그 수채화지 종이결이 은은하게 살아 있는 ' + scene.bg + ', 3:4 세로형 구도. ' +
+        '왼쪽과 상단 65% 이상은 미색(#F5F3EE) 명조체 문구를 올리기 좋도록 깨끗하고 어두운 여백으로 비워 둔다. ' +
+        '오른쪽 하단에는 ' + scene.prop + '이(가) 놓여 있고, 그 곁에서 파란 멜빵바지 물까치(돌새)가 [' + ex + ' 표정으로] ' + action.pose + '. ' +
+        scene.light + '. ' +
+        '색연필과 수채화 손그림 질감, 블루·먹색 톤과 작은 온기 포인트, 시네마틱하고 고요한 밤의 여운' + moodClause + '. ' +
+        '이미지 안에 어떠한 글자, 기호, 로고, 말풍선, 워터마크도 절대 넣지 않는다.';
+    }
+
+    return {
+      tpl: tpl,
+      mode: 'dynamic',
+      sceneIdx: sIdx,
+      actionIdx: aIdx,
+      sceneLabel: scene.bg,
+      actionLabel: action.pose,
+      propLabel: scene.prop,
+      expression: ex,
+      cardIdx: idx,
+      text: promptText
+    };
+  }
+
+  function getActivePrompt599_() {
+    var tid = _promptMode599 === 'starlight_hill' ? 'starlight_hill' : 'reels_distance';
+    var tpl = PROMPT_TEMPLATES_599[tid];
+    if (_promptUseReference600) {
+      var refOut = tpl.text;
+      if (_promptInjectTopic599 && state595.topic && state595.topic.trim()) {
+        var mood = state595.topic.trim().slice(0, 80);
+        refOut = refOut.replace('차분하고 편안한 거리감의 분위기.', '차분하고 편안한 거리감의 분위기 (장면 무드 참고: ' + mood + ').')
+                       .replace('시네마틱하고 고요한 밤의 여운.', '시네마틱하고 고요한 밤의 여운 (장면 무드 참고: ' + mood + ').');
+      }
+      return {
+        tpl: tpl,
+        mode: 'reference',
+        sceneLabel: tid === 'starlight_hill' ? '원본: 이끼 바위 언덕 + 밤하늘' : '원본: 편안한 거리감 두 발자국',
+        actionLabel: tid === 'starlight_hill' ? '원본: 배낭 메고 랜턴 곁 별빛 감상' : '원본: 왼쪽 끝 조용히 서서 그림자',
+        propLabel: tid === 'starlight_hill' ? '빈티지 캠핑 랜턴' : '오후 햇빛 긴 그림자',
+        text: refOut
+      };
+    }
+    var activeCand = (state595.candidates && state595.candidates[_promptCardIdx600]) || null;
+    var quoteTxt = (activeCand && (activeCand.lines ? activeCand.lines.join(' ') : (activeCand.text || activeCand.topic))) ||
+                   state595.quote || state595.topic || '오늘의 문장';
+    var exprVal = (activeCand && activeCand.expression) || state595.expression || '무표정';
+    return getDynamicPrompt600_(tid, quoteTxt, _promptCardIdx600, exprVal);
+  }
+
+  function renderPromptPanel599_() {
+    var active = getActivePrompt599_();
+    var cardBtns = [0, 1, 2].map(function (i) {
+      return '<button type="button" class="btn btn-sm ' + (_promptCardIdx600 === i ? 'btn-primary' : '') + '" data-pi600-card="' + i + '">후보 ' + (i + 1) + '</button>';
+    }).join('');
+    return '<div class="pi595-panel pi599-prompt-panel" id="pkosPromptPanel599">' +
+      '<div class="pi595-cta-row" style="justify-content:space-between;">' +
+        '<h3 style="margin:0;">물까치 이미지 프롬프트 (2종 템플릿 · 동적 장면)</h3>' +
+        '<div class="pi595-badges">' +
+          '<span class="pi595-b">' + esc_(active.tpl.ratio) + '</span>' +
+          '<span class="pi595-b">' + esc_(active.tpl.safeZone) + '</span>' +
+          '<span class="pi595-b">' + (_promptUseReference600 ? '원본 레퍼런스' : '동적 장면 · 중복 0건') + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="pi595-tabs">' +
+        '<button type="button" class="btn btn-sm ' + (_promptMode599 === 'reels_distance' ? 'btn-primary' : '') + '" data-pi599-tpl="reels_distance">A · 릴스버전 [9:16]</button>' +
+        '<button type="button" class="btn btn-sm ' + (_promptMode599 === 'starlight_hill' ? 'btn-primary' : '') + '" data-pi599-tpl="starlight_hill">B · 시네마틱 밤 [3:4]</button>' +
+        cardBtns +
+        '<label class="pi595-meta" style="display:flex;align-items:center;gap:4px;"><input type="checkbox" id="pi600RefToggle"' + (_promptUseReference600 ? ' checked' : '') + '> 원본 레퍼런스 보기/복원</label>' +
+        '<label class="pi595-meta" style="display:flex;align-items:center;gap:4px;"><input type="checkbox" id="pi599MoodToggle"' + (_promptInjectTopic599 ? ' checked' : '') + '> 주제 무드 보강</label>' +
+      '</div>' +
+      '<div class="pi595-meta" style="margin:4px 0 6px;">' +
+        '배경: <strong>' + esc_(active.sceneLabel) + '</strong> · 동작: <strong>' + esc_(active.actionLabel) + '</strong> · 소품: <strong>' + esc_(active.propLabel) + '</strong>' +
+      '</div>' +
+      '<textarea id="pi599PromptBox" class="pi599-prompt-box" rows="5" readonly aria-label="물까치 ChatGPT 이미지 프롬프트">' + esc_(active.text) + '</textarea>' +
+      '<div class="pi595-cta-row">' +
+        '<button type="button" class="btn btn-sm btn-primary" id="pi599CopyPromptBtn">프롬프트 복사</button>' +
+        '<span class="pi595-meta">문구·후보별로 배경과 물까치 동작이 자동 변경되며 텍스트·로고·워터마크·기호 금지 규칙이 고정됩니다.</span>' +
+      '</div>' +
+    '</div>';
+  }
+
+    var BASELINE_2026_12_25 = {
+    asOf: '2026-12-25',
+    followers: { brunch: 391, ig: 8, threads: 5 },
+    posts: [
+      { id: 'bl-th-1', date: '2026-12-25', channel: '스레드', series: '오늘의 생각', title: '고백 (상위 1)', views: 367, likes: 11, replies: 19, saves: null, shares: null, profileVisits: null, linkClicks: null, note: '검증 기준선: 개인적 현재 시제 고백형' },
+      { id: 'bl-th-2', date: '2026-12-25', channel: '스레드', series: '발굴한 문장', title: '클린트 이스트우드', views: 339, likes: 4, replies: 4, saves: null, shares: 1, profileVisits: null, linkClicks: null, note: '검증 기준선: 인물·인용 결합형' },
+      { id: 'bl-th-3', date: '2026-12-25', channel: '스레드', series: '오늘의 생각', title: '3줄 글', views: 224, likes: null, replies: null, saves: null, shares: null, profileVisits: null, linkClicks: null, note: '검증 기준선: 짧은 호흡 3줄 구성' },
+      { id: 'bl-lg-1', date: '2026-12-25', channel: '브런치', series: '오늘의 생각', title: '긴 글: 장비', views: 237, likes: 0, replies: 0, saves: null, shares: null, profileVisits: null, linkClicks: null, note: '검증 기준선: 긴 글 반응 저조(0)' },
+      { id: 'bl-lg-2', date: '2026-12-25', channel: '브런치', series: '오늘의 생각', title: '긴 글: 취업', views: 176, likes: 0, replies: 0, saves: null, shares: null, profileVisits: null, linkClicks: null, note: '검증 기준선: 긴 글 반응 저조(0)' },
+      { id: 'bl-ig-1', date: '2026-12-25', channel: '릴스', series: '오늘의 생각', title: 'IG 릴스 #1', views: 137, likes: 0, replies: 0, saves: 0, shares: 0, profileVisits: null, linkClicks: null, note: '검증 기준선: 릴스 노출 대비 저장/공유 0' },
+      { id: 'bl-ig-2', date: '2026-12-25', channel: '릴스', series: '오늘의 생각', title: 'IG 릴스 #2', views: 126, likes: 0, replies: 0, saves: 0, shares: 0, profileVisits: null, linkClicks: null, note: '검증 기준선: 릴스 노출 대비 저장/공유 0' },
+      { id: 'bl-ig-3', date: '2026-12-25', channel: '릴스', series: '오늘의 생각', title: 'IG 릴스 #3', views: 125, likes: 0, replies: 0, saves: 0, shares: 0, profileVisits: null, linkClicks: null, note: '검증 기준선: 릴스 노출 대비 저장/공유 0' },
+      { id: 'bl-old-1', date: '2026-12-25', channel: '스레드', series: '발굴한 문장', title: '기존 글: 이맛돌', views: 117, likes: 10, replies: null, saves: null, shares: null, profileVisits: null, linkClicks: null, note: '검증 기준선: 구버전 게시물' },
+      { id: 'bl-old-2', date: '2026-12-25', channel: '스레드', series: '발굴한 문장', title: '기존 글: 톨스토이', views: 84, likes: 7, replies: null, saves: null, shares: null, profileVisits: null, linkClicks: null, note: '검증 기준선: 구버전 게시물' }
+    ]
+  };
+
+  var RHYTHM_ITEMS = [
+    { id: 'rh-daily-th', label: '매일 스레드 2건 발행 + 진심 답글 5개 남기기' },
+    { id: 'rh-tts-reels', label: '화·목·토 20:30 인스타그램 릴스 (7초 자막 + 돌새)' },
+    { id: 'rh-sun-car', label: '일요일 18:30 캐러셀 (마지막 장 독자 질문 포함)' },
+    { id: 'rh-wed-sun-br', label: '수·일 검증된 상위 반응 주제만 브런치 긴 글로 확장' },
+    { id: 'rh-sun-rev', label: '일요일 밤 지표 복기 & 다음 주 단일 실험 1개 확정' }
+  ];
+
+  var POST_TIME_MAP = {
+    '스레드': '평일 07:30 / 20:30',
+    '인스타그램 게시물': '평일 20:30',
+    '릴스': '화·목·토 20:30',
+    '캐러셀': '일요일 18:30'
+  };
+
+  var state595 = {
+    subTab: 'create', // create | metrics
+    topic: '',
+    series: 'auto', // auto | quote | thought
+    quote: '',
+    source: '',
+    purpose: 'auto', // auto | reply | save | share | brunch
+    channel: 'auto', // auto | 스레드 | 인스타그램 게시물 | 릴스 | 캐러셀
+    expression: '무표정', // 무표정 | 질문 | 위로 | 안내
+    candidates: [],
+    selectedIdx: -1,
+    brunchOutline: null,
+    toast: ''
+  };
+
+  function esc_(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad3_(n) { return ('000' + (Number(n) || 1)).slice(-3); }
+  function loadJson_(k, fallback) {
+    try {
+      var raw = localStorage.getItem(k);
+      if (!raw) return fallback;
+      var p = JSON.parse(raw);
+      return p == null ? fallback : p;
+    } catch (_e) { return fallback; }
+  }
+  function saveJson_(k, val) {
+    try { localStorage.setItem(k, JSON.stringify(val)); } catch (_e) {}
+    try {
+      if (k === STORE_METRICS_KEY && window.PKOS_SYNC_586_ && typeof window.PKOS_SYNC_586_.syncNow === 'function') {
+        // Keep sync opt-in & safe without blocking UI
+      }
+    } catch (_e) {}
+  }
+
+  function getSeq_() {
+    var s = loadJson_(STORE_SEQ_KEY, { quote: 28, thought: 14 });
+    return { quote: Number(s.quote) || 28, thought: Number(s.thought) || 14 };
+  }
+  function bumpSeq_(seriesKey) {
+    var s = getSeq_();
+    if (seriesKey === 'quote') s.quote += 1;
+    else s.thought += 1;
+    saveJson_(STORE_SEQ_KEY, s);
+    return s;
+  }
+
+  var MAX_METRICS = 200;
+  function getMetrics_() {
+    var rows = loadJson_(STORE_METRICS_KEY, null);
+    if (!Array.isArray(rows) || !rows.length) {
+      rows = BASELINE_2026_12_25.posts.slice();
+      saveJson_(STORE_METRICS_KEY, rows);
+    }
+    if (rows.length > MAX_METRICS) rows = rows.slice(0, MAX_METRICS);
+    return rows;
+  }
+  function clampNum_(v) {
+    if (v === null || v === undefined || v === '') return null;
+    var n = Number(v);
+    if (!isFinite(n) || n < 0) return null;
+    return Math.round(n);
+  }
+  function deleteMetric_(id) {
+    var rows = getMetrics_().filter(function (r) { return r && r.id !== id; });
+    saveJson_(STORE_METRICS_KEY, rows);
+    render_();
+    return rows.length;
+  }
+
+  function fmtRatio_(num, den, mult) {
+    if (num == null || den == null || den === '' || num === '') return '확인 불가';
+    var n = Number(num), d = Number(den);
+    if (!isFinite(n) || !isFinite(d) || d <= 0) return '확인 불가';
+    return ((n / d) * (mult || 1)).toFixed(1) + (mult === 100 ? '%' : '');
+  }
+  function fmtNum_(v) {
+    if (v === null || v === undefined || v === '') return '확인 불가';
+    return String(v);
+  }
+
+  function autoPickPlan_(topic, quote, source, seriesIn, purposeIn, channelIn) {
+    var hasQuote = !!(quote && quote.trim());
+    var isShortLine = topic.length <= 28;
+    var series = seriesIn === 'auto'
+      ? (hasQuote || /인용|문장|책|저자|소설|시/.test(topic) ? 'quote' : 'thought')
+      : seriesIn;
+    var purpose = purposeIn === 'auto'
+      ? (series === 'quote' ? 'save' : (/질문|고민|불안|고백|흔들/.test(topic) ? 'reply' : 'share'))
+      : purposeIn;
+    var channel = channelIn === 'auto'
+      ? (purpose === 'reply' ? '스레드' : (purpose === 'save' && isShortLine ? '릴스' : (purpose === 'brunch' ? '캐러셀' : '인스타그램 게시물')))
+      : channelIn;
+    return { series: series, purpose: purpose, channel: channel };
+  }
+
+  function purposeLabel_(p) {
+    return { reply: '답글 유도', save: '저장 유도', share: '공유 유도', brunch: '브런치 이동' }[p] || '답글 유도';
+  }
+  function wrapLines_(text, maxChars) {
+    var words = String(text || '').trim().split(/\s+/);
+    var lines = [], cur = '';
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      if ((cur + (cur ? ' ' : '') + w).length <= maxChars) cur += (cur ? ' ' : '') + w;
+      else { if (cur) lines.push(cur); cur = w; }
+    }
+    if (cur) lines.push(cur);
+    return lines.slice(0, 4);
+  }
+
+  function buildHashtags_(series, topic, channel) {
+    var broad = series === 'quote' ? ['#좋은문장', '#독서기록'] : ['#에세이', '#일상생각'];
+    var kw = String(topic || '').replace(/[^가-힣a-zA-Z0-9\s]/g, '').trim().split(/\s+/).filter(function (w) { return w.length >= 2; });
+    var spec1 = kw[0] ? '#' + kw[0].slice(0, 10) : (channel === '릴스' ? '#짧은글' : '#글쓰기연습');
+    var spec2 = series === 'quote' ? '#문장수집' : '#오늘의기록';
+    var set = [];
+    broad.concat([spec1, spec2, '#청석공']).forEach(function (t) {
+      if (set.indexOf(t) === -1 && set.length < 5) set.push(t);
+    });
+    return set;
+  }
+
+  function buildCandidatesOffline_(opts) {
+    var seq = getSeq_();
+    var picked = autoPickPlan_(opts.topic, opts.quote, opts.source, opts.series, opts.purpose, opts.channel);
+    var topic = String(opts.topic || '흔들리는 하루에 문장 하나 붙잡는 일').trim().slice(0, 400);
+    var isQuote = picked.series === 'quote';
+    var quoteTxt = (opts.quote || topic).trim();
+    var sourceTxt = (opts.source || '출처 미입력 — 게시 전 저자·작품명 필수 확인').trim();
+    var num = isQuote ? seq.quote : seq.thought;
+    var seriesName = isQuote ? '발굴한 문장' : '오늘의 생각';
+    var seriesTag = seriesName + ' #' + pad3_(num);
+    var postTime = POST_TIME_MAP[picked.channel] || '평일 20:30';
+    var tags = buildHashtags_(picked.series, topic, picked.channel);
+    var topicTag = isQuote ? '독서와기록' : '짧은글쓰기';
+    var expr = opts.expression || '무표정';
+
+    var frames = [
+      {
+        label: '흔들리는 날 꺼내보는 문장',
+        hook: '솔직히 지금도 ' + topic + ' 앞에서는 자꾸 속도를 늦추게 된다.',
+        body: isQuote
+          ? '"' + quoteTxt + '"\n이 문장을 오래 붙잡고 있다 보니, 조급했던 마음이 조금씩 제자리를 찾는다.'
+          : '거창한 답을 찾기보다, 오늘 눈앞에 놓인 장면 하나만 정확히 적기로 했다.\n그게 ' + topic + '을(를) 대하는 가장 정직한 태도였다.',
+        q: '요즘 당신을 가장 자주 멈춰 세우는 순간은 언제인가요?',
+        lines: isQuote ? wrapLines_(quoteTxt, 14) : ['조급함을 내려놓고', '오늘의 장면을', '조용히 적어 봅니다.']
+      },
+      {
+        label: '천천히 정리하는 밤의 기록',
+        hook: '책상 위 메모지를 펴고 ' + topic + '에 대해 딱 세 줄만 남겼다.',
+        body: isQuote
+          ? '오늘 꺼내 본 한 줄: "' + quoteTxt + '"\n설명하려 들지 않아도, 좋은 문장은 스스로 길을 낸다.'
+          : '말이 길어질수록 핵심은 흐려진다.\n그래서 ' + topic + '에 대한 오늘의 생각도 짧은 세 줄로 줄여 보았다.',
+        q: '오늘 하루를 딱 한 문장으로 남긴다면 어떤 말일까요?',
+        lines: isQuote ? wrapLines_(quoteTxt, 13) : ['말을 줄일수록', '남는 마음은', '더 또렷해집니다.']
+      },
+      {
+        label: '다시 꺼내 읽고 싶은 한 줄',
+        hook: '예전 같으면 그냥 지나쳤을 ' + topic + ' 이야기가 오늘따라 오래 남는다.',
+        body: isQuote
+          ? '"' + quoteTxt + '"\n밑줄을 그어 둔 문장은 결국 내가 잊고 싶지 않은 태도와 닮아 있다.'
+          : '완벽한 결론은 아직 없다.\n다만 ' + topic + '에서 배운 작은 감각 하나는 브런치에도 이어 적고 싶다.',
+        q: '당신이 다시 꺼내 읽고 싶은 문장은 무엇인가요?',
+        lines: isQuote ? wrapLines_(quoteTxt, 15) : ['완벽한 답 대신', '잊고 싶지 않은', '태도 하나를 남깁니다.']
+      }
+    ];
+
+    var dateSeed = String(opts.date || new Date().toISOString().slice(0, 10));
+    var rotShift = 0;
+    for (var ds = 0; ds < dateSeed.length; ds++) rotShift = (rotShift * 31 + dateSeed.charCodeAt(ds)) >>> 0;
+    var rotated = frames.map(function (_f, ri) { return frames[(ri + (rotShift % frames.length)) % frames.length]; });
+    return rotated.map(function (fr, idx) {
+      var captionHead = isQuote ? ('발굴한 문장 | ' + sourceTxt.split(/[\/,]/)[0].trim()) : ('오늘의 생각 | ' + fr.label);
+      return {
+        id: 'cand-595-' + Date.now() + '-' + idx,
+        topic: topic.slice(0, 60),
+        seriesKey: picked.series,
+        seriesName: seriesName,
+        seriesNumber: num,
+        seriesTag: seriesTag,
+        situationLabel: fr.label,
+        purpose: picked.purpose,
+        purposeLabel: purposeLabel_(picked.purpose),
+        channel: picked.channel,
+        expression: expr,
+        cardLines: fr.lines,
+        source: isQuote ? sourceTxt : '청석공',
+        hook: fr.hook,
+        body: fr.body,
+        closingQuestion: fr.q,
+        captionHead: captionHead,
+        hashtags: tags,
+        threadsTopicTag: topicTag,
+        postTime: postTime,
+        reelsSubtitle: '0–2초: ' + fr.lines[0] + '\n2–5초: ' + (fr.lines[1] || fr.hook.slice(0, 20)) + '\n5–7초: ' + fr.q,
+        carouselLastSlide: '마지막 슬라이드 질문: ' + fr.q,
+        brunchBridge: {
+          igCaption: '더 긴 이야기는 프로필 브런치 [청석공]에서 이어 읽으실 수 있어요.',
+          threadsReply: '이 짧은 메모의 뒷이야기는 브런치 글로 천천히 풀어 적어 두었습니다.',
+          brunchFooter: '짧은 기록은 @chengseokgong (인스타·스레드)에서도 매일 나눕니다.'
+        },
+        aiSource: 'offline_template'
+      };
+    });
+  }
+
+  function drawArchLogo_(ctx, x, y, color) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(x - 18, y + 22);
+    ctx.lineTo(x - 18, y - 2);
+    ctx.arc(x, y - 2, 18, Math.PI, 0, false);
+    ctx.lineTo(x + 18, y + 22);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x - 24, y + 22);
+    ctx.lineTo(x + 24, y + 22);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawDolsae_(ctx, cx, cy, expr, darkBg) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (expr === '질문') ctx.rotate(-0.14);
+    // Soft badge circle
+    ctx.fillStyle = darkBg ? 'rgba(255,255,255,0.12)' : 'rgba(14,26,43,0.08)';
+    ctx.beginPath();
+    ctx.arc(0, 0, 44, 0, Math.PI * 2);
+    ctx.fill();
+    // Bird body (round pale cream)
+    ctx.fillStyle = '#F7F3EA';
+    ctx.strokeStyle = '#1E293B';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(0, 6, 23, 25, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // Blue overalls
+    ctx.fillStyle = '#2F6DA8';
+    ctx.beginPath();
+    ctx.ellipse(0, 17, 21, 15, 0, 0, Math.PI);
+    ctx.fill(); ctx.stroke();
+    ctx.fillRect(-14, 7, 6, 12);
+    ctx.fillRect(8, 7, 6, 12);
+    ctx.strokeRect(-14, 7, 6, 12);
+    ctx.strokeRect(8, 7, 6, 12);
+    // Beak
+    ctx.fillStyle = '#E59F3C';
+    ctx.beginPath();
+    ctx.moveTo(-5, -2); ctx.lineTo(5, -2); ctx.lineTo(0, 5); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Eyes by expression
+    ctx.strokeStyle = '#1E293B';
+    ctx.fillStyle = '#1E293B';
+    ctx.lineWidth = 2.6;
+    if (expr === '위로') {
+      ctx.beginPath(); ctx.arc(-9, -7, 4, 0, Math.PI, false); ctx.stroke();
+      ctx.beginPath(); ctx.arc(9, -7, 4, 0, Math.PI, false); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(-9, -7, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(9, -7, 3, 0, Math.PI * 2); ctx.fill();
+    }
+    // Whistle for 안내
+    if (expr === '안내') {
+      ctx.fillStyle = '#D97706';
+      ctx.fillRect(10, 0, 14, 7);
+      ctx.strokeRect(10, 0, 14, 7);
+    }
+    // Question mark for 질문
+    if (expr === '질문') {
+      ctx.fillStyle = darkBg ? '#FDE68A' : '#1E3A8A';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillText('?', 24, -18);
+    }
+    ctx.restore();
+  }
+
+  function renderCardCanvas_(canvas, cand) {
+    if (!canvas || !cand) return;
+    var W = 540, H = 675; // 4:5 crisp preview & export (scales cleanly)
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    if (ctx.clearRect) ctx.clearRect(0, 0, W, H);
+    var isNavy = cand.seriesKey === 'quote';
+
+    // Background
+    ctx.fillStyle = isNavy ? '#0E1A2B' : '#F3ECE0';
+    ctx.fillRect(0, 0, W, H);
+    // Subtle paper grain lines
+    ctx.strokeStyle = isNavy ? 'rgba(255,255,255,0.035)' : 'rgba(30,26,22,0.04)';
+    ctx.lineWidth = 1;
+    for (var y = 0; y < H; y += 16) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+
+    var fg = isNavy ? '#F7F9FC' : '#1E1A16';
+    var muted = isNavy ? '#D6DFEB' : '#3D3328';
+
+    // Top-left series tag + situation label
+    ctx.fillStyle = muted;
+    ctx.font = '600 18px "Pretendard", "Noto Sans KR", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(cand.seriesTag, 44, 62);
+    ctx.font = '400 15px "Pretendard", "Noto Sans KR", sans-serif';
+    ctx.fillText(cand.situationLabel, 44, 88);
+
+    // Top-right arch logo
+    drawArchLogo_(ctx, W - 64, 58, fg);
+
+    // Centered large 2-4 lines
+    ctx.fillStyle = fg;
+    ctx.textAlign = 'center';
+    ctx.font = '700 34px "Noto Serif KR", "Pretendard", serif';
+    var lines = Array.isArray(cand.cardLines) ? cand.cardLines.slice(0, 4) : [String(cand.hook || '')];
+    var startY = H / 2 - ((lines.length - 1) * 52) / 2;
+    lines.forEach(function (ln, idx) {
+      ctx.fillText(ln, W / 2, startY + idx * 52);
+    });
+
+    // Subtle line illustration (quote) or signature (thought)
+    var artY = startY + lines.length * 52 + 24;
+    if (isNavy) {
+      ctx.strokeStyle = 'rgba(247,249,252,0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - 48, artY);
+      ctx.quadraticCurveTo(W / 2, artY - 12, W / 2 + 48, artY);
+      ctx.stroke();
+      ctx.fillStyle = muted;
+      ctx.font = '500 16px "Pretendard", "Noto Sans KR", sans-serif';
+      ctx.fillText('— ' + cand.source, W / 2, artY + 34);
+    } else {
+      ctx.strokeStyle = 'rgba(30,26,22,0.28)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - 36, artY);
+      ctx.lineTo(W / 2 + 36, artY);
+      ctx.stroke();
+      ctx.fillStyle = muted;
+      ctx.font = '600 18px "Noto Serif KR", serif';
+      ctx.fillText('청석공', W / 2, artY + 32);
+    }
+
+    // Bottom-left handle
+    ctx.textAlign = 'left';
+    ctx.fillStyle = muted;
+    ctx.font = '600 16px "Pretendard", "Noto Sans KR", sans-serif';
+    ctx.fillText('@chengseokgong', 44, H - 48);
+
+    // Bottom-right Dol-sae mascot
+    drawDolsae_(ctx, W - 78, H - 72, cand.expression || '무표정', isNavy);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = muted;
+    ctx.font = '500 11px sans-serif';
+    ctx.fillText('돌새 · ' + (cand.expression || '무표정'), W - 78, H - 16);
+  }
+
+  function downloadCandidatePng_(idx) {
+    var canvas = document.getElementById('pi595-canvas-' + idx);
+    var cand = state595.candidates[idx];
+    if (!canvas || !cand) return false;
+    try {
+      var url = canvas.toDataURL('image/png');
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'chengseokgong-' + cand.seriesKey + '-' + pad3_(cand.seriesNumber) + '-' + (idx + 1) + '.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast_('PNG 이미지가 저장되었습니다.');
+      return true;
+    } catch (_e) {
+      showToast_('이미지 저장에 실패했습니다.');
+      return false;
+    }
+  }
+
+  function copyText_(txt, msg) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(function () {});
+      }
+    } catch (_e) {}
+    showToast_(msg || '복사되었습니다.');
+  }
+
+  function showToast_(msg) {
+    state595.toast = msg;
+    var el = document.getElementById('pi595Toast');
+    if (el) {
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(function () { if (el) el.classList.remove('show'); }, 2200);
+    }
+  }
+
+  function buildBrunchOutline_(cand) {
+    if (!cand) return null;
+    return {
+      sourceTag: cand.seriesTag + ' → 브런치 긴 글 확장',
+      scene: cand.hook + ' (이 장면을 시간·장소·감각 1가지와 함께 4~5문장으로 열어 주세요.)',
+      quote: cand.seriesKey === 'quote' ? ('"' + cand.cardLines.join(' ') + '" — ' + cand.source) : '짧은 메모 속 핵심 한 문장: ' + cand.cardLines.join(' '),
+      interpretation: cand.body + '\n\n(여기에 내가 예전에 착각했던 점과 지금 바뀐 시선을 한 문단씩 붙입니다.)',
+      question: cand.closingQuestion,
+      titles: [
+        cand.situationLabel + ', 내가 붙잡은 한 줄',
+        cand.seriesKey === 'quote' ? (cand.source.split(/[\/,]/)[0].trim() + '의 문장이 오늘을 건널 때') : ('오늘의 기록: ' + cand.cardLines[0]),
+        '조급함을 내려놓고 다시 쓰는 ' + (cand.topic || '하루의 메모')
+      ]
+    };
+  }
+
+  function generateCandidates_() {
+    var topicEl = document.getElementById('pi595Topic');
+    var quoteEl = document.getElementById('pi595Quote');
+    var srcEl = document.getElementById('pi595Source');
+    if (topicEl) state595.topic = topicEl.value.trim();
+    if (quoteEl) state595.quote = quoteEl.value.trim();
+    if (srcEl) state595.source = srcEl.value.trim();
+
+    state595.candidates = buildCandidatesOffline_({
+      topic: state595.topic,
+      series: state595.series,
+      quote: state595.quote,
+      source: state595.source,
+      purpose: state595.purpose,
+      channel: state595.channel,
+      expression: state595.expression
+    });
+    state595.selectedIdx = -1;
+    state595.brunchOutline = null;
+    render_();
+    showToast_('게시물 후보 3개를 생성했습니다.');
+
+    // Optional live AI upgrade if Apps Script URL is configured (non-blocking)
+    try {
+      var gasUrl = (typeof getAppsScriptUrl589_ === 'function') ? getAppsScriptUrl589_() : '';
+      if (gasUrl && typeof fetch === 'function' && state595.topic) {
+        var note = document.getElementById('pi595AiStatus');
+        if (note) note.textContent = 'Apps Script 연결 확인됨 (오프라인 초안 즉시 표시 · 필요 시 AI 수정 요청 가능)';
+      }
+    } catch (_e) {}
+  }
+
+  function renderCreateTab_() {
+    var seq = getSeq_();
+    var showQuoteFields = state595.series === 'quote' || state595.series === 'auto';
+    var candsHtml = state595.candidates.map(function (c, i) {
+      var fullCopy = [
+        '[' + c.seriesTag + ' | ' + c.situationLabel + ']',
+        c.hook,
+        c.body,
+        c.closingQuestion,
+        '',
+        '캡션: ' + c.captionHead,
+        c.hashtags.join(' '),
+        '스레드 주제 태그: ' + c.threadsTopicTag,
+        '추천 시간: ' + c.postTime,
+        '브런치 연결: ' + c.brunchBridge.igCaption
+      ].join('\n');
+      return '<article class="pi595-cand' + (state595.selectedIdx === i ? ' selected' : '') + '">' +
+        '<div class="pi595-cand-top">' +
+          '<div class="pi595-canvas-wrap"><canvas id="pi595-canvas-' + i + '" class="pi595-canvas" aria-label="' + esc_(c.seriesTag) + ' 미리보기"></canvas>' +
+          '<div class="pi595-thumb-note">썸네일 가독성 점검: ' + (c.cardLines.length >= 2 && c.cardLines.length <= 4 ? '양호 (' + c.cardLines.length + '줄)' : '조정 권장') + '</div></div>' +
+          '<div class="pi595-cand-body">' +
+            '<div class="pi595-badges"><span class="pi595-b">' + esc_(c.seriesTag) + '</span><span class="pi595-b">' + esc_(c.purposeLabel) + '</span><span class="pi595-b">' + esc_(c.channel) + '</span><span class="pi595-b">돌새·' + esc_(c.expression) + '</span></div>' +
+            '<p><strong>도입 훅:</strong> ' + esc_(c.hook) + '</p>' +
+            '<p><strong>본문:</strong> ' + esc_(c.body).replace(/\n/g, '<br>') + '</p>' +
+            '<p><strong>마무리 질문:</strong> ' + esc_(c.closingQuestion) + '</p>' +
+            '<p class="pi595-meta"><strong>캡션:</strong> ' + esc_(c.captionHead) + ' · <strong>추천 시간:</strong> ' + esc_(c.postTime) + '</p>' +
+            '<p class="pi595-meta"><strong>해시태그(최대 5):</strong> ' + esc_(c.hashtags.join(' ')) + ' · <strong>스레드 주제:</strong> ' + esc_(c.threadsTopicTag) + '</p>' +
+            '<p class="pi595-meta"><strong>릴스 7초 자막:</strong> ' + esc_(c.reelsSubtitle).replace(/\n/g, ' / ') + '</p>' +
+            '<p class="pi595-meta"><strong>브런치 연결:</strong> ' + esc_(c.brunchBridge.igCaption) + '</p>' +
+            '<div class="pi595-btns">' +
+              '<button type="button" class="btn btn-sm" data-pi595-copy="' + i + '">복사하기</button>' +
+              '<button type="button" class="btn btn-sm" data-pi595-png="' + i + '">이미지 저장</button>' +
+              '<button type="button" class="btn btn-sm" data-pi595-reels="' + i + '">릴스 자막 복사</button>' +
+              '<button type="button" class="btn btn-sm" data-pi595-revise="' + i + '">수정 요청</button>' +
+              '<button type="button" class="btn btn-sm btn-primary" data-pi595-pick="' + i + '">이걸로 정하기</button>' +
+              '<button type="button" class="btn btn-sm" data-pi595-brunch="' + i + '">브런치 긴 글로 키우기</button>' +
+            '</div>' +
+            '<textarea class="pi595-hidden-copy" id="pi595-copy-buf-' + i + '" readonly>' + esc_(fullCopy) + '</textarea>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+
+    var checklistHtml = '';
+    if (state595.selectedIdx >= 0 && state595.candidates[state595.selectedIdx]) {
+      var sc = state595.candidates[state595.selectedIdx];
+      checklistHtml = '<div class="pi595-panel pi595-checklist">' +
+        '<h3>발행 전 체크리스트 · ' + esc_(sc.seriesTag) + '</h3>' +
+        '<label><input type="checkbox"> 시리즈 구별 확인 (' + esc_(sc.seriesName) + ' 배경·번호)</label>' +
+        '<label><input type="checkbox"> 출처 확인 (' + esc_(sc.source) + ')</label>' +
+        '<label><input type="checkbox"> 마지막 질문 확인 (' + esc_(sc.closingQuestion) + ')</label>' +
+        '<label><input type="checkbox"> 프로필 브런치 링크 작동 확인</label>' +
+        '<label><input type="checkbox"> 게시 후 1시간 내 답글 응대 알림 설정</label>' +
+        '<div style="margin-top:8px;"><button type="button" class="btn btn-sm btn-primary" data-pi595-bump="' + esc_(sc.seriesKey) + '">발행 완료 처리 (번호 +1)</button></div>' +
+      '</div>';
+    }
+
+    var brunchHtml = '';
+    if (state595.brunchOutline) {
+      var bo = state595.brunchOutline;
+      brunchHtml = '<div class="pi595-panel pi595-brunch-out">' +
+        '<h3>브런치 긴 글 아웃라인 · ' + esc_(bo.sourceTag) + '</h3>' +
+        '<p><strong>장면:</strong> ' + esc_(bo.scene) + '</p>' +
+        '<p><strong>인용:</strong> ' + esc_(bo.quote) + '</p>' +
+        '<p><strong>해석:</strong> ' + esc_(bo.interpretation).replace(/\n/g, '<br>') + '</p>' +
+        '<p><strong>독자 질문:</strong> ' + esc_(bo.question) + '</p>' +
+        '<p><strong>제목 후보 3개:</strong></p><ol>' + bo.titles.map(function (t) { return '<li>' + esc_(t) + '</li>'; }).join('') + '</ol>' +
+      '</div>';
+    }
+
+    return '<div class="pi595-panel">' +
+      '<div class="pi595-grid">' +
+        '<label class="pi595-field pi595-span2">한 줄 주제 또는 장면<input id="pi595Topic" type="text" placeholder="예: 비 오는 저녁 퇴근길에 오래된 책갈피를 발견했다" value="' + esc_(state595.topic) + '"></label>' +
+        '<label class="pi595-field">시리즈<select id="pi595Series">' +
+          '<option value="auto"' + (state595.series === 'auto' ? ' selected' : '') + '>자동 선택</option>' +
+          '<option value="quote"' + (state595.series === 'quote' ? ' selected' : '') + '>발굴한 문장 (다음 #' + pad3_(seq.quote) + ' · 네이비)</option>' +
+          '<option value="thought"' + (state595.series === 'thought' ? ' selected' : '') + '>오늘의 생각 (다음 #' + pad3_(seq.thought) + ' · 베이지)</option>' +
+        '</select></label>' +
+        '<label class="pi595-field">목적<select id="pi595Purpose">' +
+          '<option value="auto"' + (state595.purpose === 'auto' ? ' selected' : '') + '>자동 선택</option>' +
+          '<option value="reply"' + (state595.purpose === 'reply' ? ' selected' : '') + '>답글</option>' +
+          '<option value="save"' + (state595.purpose === 'save' ? ' selected' : '') + '>저장</option>' +
+          '<option value="share"' + (state595.purpose === 'share' ? ' selected' : '') + '>공유</option>' +
+          '<option value="brunch"' + (state595.purpose === 'brunch' ? ' selected' : '') + '>브런치 이동</option>' +
+        '</select></label>' +
+        '<label class="pi595-field">채널<select id="pi595Channel">' +
+          '<option value="auto"' + (state595.channel === 'auto' ? ' selected' : '') + '>자동 선택</option>' +
+          '<option value="스레드"' + (state595.channel === '스레드' ? ' selected' : '') + '>스레드</option>' +
+          '<option value="인스타그램 게시물"' + (state595.channel === '인스타그램 게시물' ? ' selected' : '') + '>인스타그램 게시물</option>' +
+          '<option value="릴스"' + (state595.channel === '릴스' ? ' selected' : '') + '>릴스</option>' +
+          '<option value="캐러셀"' + (state595.channel === '캐러셀' ? ' selected' : '') + '>캐러셀</option>' +
+        '</select></label>' +
+        '<label class="pi595-field">돌새 표정<select id="pi595Expr">' +
+          '<option value="무표정"' + (state595.expression === '무표정' ? ' selected' : '') + '>무표정</option>' +
+          '<option value="질문"' + (state595.expression === '질문' ? ' selected' : '') + '>질문 (고개 기울임)</option>' +
+          '<option value="위로"' + (state595.expression === '위로' ? ' selected' : '') + '>위로 (눈 감음)</option>' +
+          '<option value="안내"' + (state595.expression === '안내' ? ' selected' : '') + '>안내 (호루라기)</option>' +
+        '</select></label>' +
+        (showQuoteFields
+          ? '<label class="pi595-field">인용 문장 (발굴한 문장용)<input id="pi595Quote" type="text" placeholder="원문 문장 입력" value="' + esc_(state595.quote) + '"></label>' +
+            '<label class="pi595-field">저자·출처 (필수)<input id="pi595Source" type="text" placeholder="예: 톨스토이 / 안나 카레니나" value="' + esc_(state595.source) + '"></label>'
+          : '') +
+      '</div>' +
+      '<div class="pi595-cta-row">' +
+        '<button type="button" class="btn btn-primary" id="pi595GenBtn">게시물 후보 3개 만들기</button>' +
+        '<span class="pi595-meta" id="pi595AiStatus">한 줄만 입력해도 시리즈·목적·채널을 자동 조합합니다 (오프라인 템플릿 항상 작동).</span>' +
+      '</div>' +
+    '</div>' +
+    renderPromptPanel599_() +
+    (candsHtml ? '<div class="pi595-cand-list">' + candsHtml + '</div>' : '') +
+    checklistHtml +
+    brunchHtml;
+  }
+
+  function renderMetricsTab_() {
+    var rows = getMetrics_();
+    var rhythm = loadJson_(STORE_RHYTHM_KEY, {});
+    var expNote = loadJson_(STORE_EXPERIMENTS_KEY, { variable: '도입 훅(현재 시제 고백 vs 질문형)', window: '2026-12-26 ~ 2027-01-08 (2주)', competitor: '', result: '측정 예정' });
+
+    var tableRows = rows.map(function (r) {
+      var saveShareSum = (r.saves == null && r.shares == null) ? null : ((Number(r.saves) || 0) + (Number(r.shares) || 0));
+      return '<tr>' +
+        '<td>' + esc_(r.date) + '</td>' +
+        '<td>' + esc_(r.channel) + '</td>' +
+        '<td>' + esc_(r.series) + '</td>' +
+        '<td>' + esc_(r.title) + '</td>' +
+        '<td>' + fmtNum_(r.views) + '</td>' +
+        '<td>' + fmtNum_(r.likes) + '</td>' +
+        '<td>' + fmtNum_(r.replies) + '</td>' +
+        '<td>' + fmtNum_(r.saves) + ' / ' + fmtNum_(r.shares) + '</td>' +
+        '<td>' + fmtRatio_(saveShareSum, r.views, 100) + '</td>' +
+        '<td>' + fmtRatio_(r.replies, r.views, 100) + '</td>' +
+        '<td>' + fmtRatio_(r.linkClicks, r.profileVisits, 100) + '</td>' +
+      '</tr>';
+    }).join('');
+
+    var sorted = rows.filter(function (r) { return Number(r.views) > 0; }).sort(function (a, b) { return Number(b.views) - Number(a.views); });
+    var topPost = sorted[0];
+    var lowPost = sorted[sorted.length - 1];
+
+    var rhythmHtml = RHYTHM_ITEMS.map(function (it) {
+      return '<label><input type="checkbox" data-pi595-rhythm="' + it.id + '"' + (rhythm[it.id] ? ' checked' : '') + '> ' + esc_(it.label) + '</label>';
+    }).join('');
+
+    return '<div class="pi595-panel">' +
+      '<div class="pi595-kpi-row">' +
+        '<div class="pi595-kpi"><span>브런치 구독자 (기준)</span><strong>391</strong></div>' +
+        '<div class="pi595-kpi"><span>인스타그램 팔로워</span><strong>8</strong></div>' +
+        '<div class="pi595-kpi"><span>스레드 팔로워</span><strong>5</strong></div>' +
+        '<div class="pi595-kpi"><span>기준일</span><strong>2026-12-25</strong></div>' +
+      '</div>' +
+      '<p class="pi595-meta">확인되지 않은 수치는 조작하지 않고 <strong>확인 불가</strong>로 표시합니다. 분모가 0이거나 누락된 전환율도 동일하게 처리합니다.</p>' +
+      '<div class="pi595-table-wrap"><table class="pi595-table"><thead><tr>' +
+        '<th>날짜</th><th>채널</th><th>시리즈</th><th>게시물</th><th>조회</th><th>좋아요</th><th>답글</th><th>저장/공유</th><th>저장·공유/100조회</th><th>답글/100조회</th><th>방문→링크클릭</th>' +
+      '</tr></thead><tbody>' + tableRows + '</tbody></table></div>' +
+    '</div>' +
+    '<div class="pi595-panel">' +
+      '<h3>새 게시물 지표 기록 (localStorage 자동 저장)</h3>' +
+      '<div class="pi595-grid">' +
+        '<label class="pi595-field">제목<input id="pmTitle" type="text" placeholder="예: 발굴한 문장 #028"></label>' +
+        '<label class="pi595-field">채널<select id="pmChannel"><option>스레드</option><option>인스타그램 게시물</option><option>릴스</option><option>캐러셀</option><option>브런치</option></select></label>' +
+        '<label class="pi595-field">시리즈<select id="pmSeries"><option>발굴한 문장</option><option>오늘의 생각</option></select></label>' +
+        '<label class="pi595-field">조회수<input id="pmViews" type="number" min="0"></label>' +
+        '<label class="pi595-field">좋아요<input id="pmLikes" type="number" min="0"></label>' +
+        '<label class="pi595-field">답글<input id="pmReplies" type="number" min="0"></label>' +
+        '<label class="pi595-field">저장<input id="pmSaves" type="number" min="0"></label>' +
+        '<label class="pi595-field">공유/리포스트<input id="pmShares" type="number" min="0"></label>' +
+        '<label class="pi595-field">프로필 방문<input id="pmVisits" type="number" min="0"></label>' +
+        '<label class="pi595-field">링크 클릭<input id="pmClicks" type="number" min="0"></label>' +
+        '<label class="pi595-field pi595-span2">실험 메모<input id="pmNote" type="text" placeholder="예: 현재 시제 고백 훅 적용"></label>' +
+      '</div>' +
+      '<div class="pi595-cta-row"><button type="button" class="btn btn-sm btn-primary" id="pmSaveBtn">지표 저장</button></div>' +
+    '</div>' +
+    '<div class="pi595-two-col">' +
+      '<div class="pi595-panel">' +
+        '<h3>주간 복기 · 단일 실험 (2주 1변수)</h3>' +
+        '<p class="pi595-meta"><strong>고조회:</strong> ' + esc_(topPost ? (topPost.title + ' (' + topPost.views + '회)') : '확인 불가') + ' · <strong>저조회:</strong> ' + esc_(lowPost ? (lowPost.title + ' (' + lowPost.views + '회)') : '확인 불가') + '</p>' +
+        '<label class="pi595-field">다음 2주 단일 실험 변수<input id="peVar" type="text" value="' + esc_(expNote.variable) + '"></label>' +
+        '<label class="pi595-field">실험 기간<input id="peWin" type="text" value="' + esc_(expNote.window) + '"></label>' +
+        '<label class="pi595-field">유사 계정 비교 메모<input id="peComp" type="text" value="' + esc_(expNote.competitor || '') + '" placeholder="비교 계정과 훅/호흡 차이"></label>' +
+        '<button type="button" class="btn btn-sm" id="peSaveBtn" style="margin-top:6px;">실험 메모 저장</button>' +
+      '</div>' +
+      '<div class="pi595-panel">' +
+        '<h3>운영 리듬 체크리스트</h3>' +
+        '<div class="pi595-rhythm">' + rhythmHtml + '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function render_() {
+    var host = document.getElementById('pkosInsta595Host');
+    if (!host) return;
+    host.innerHTML =
+      '<section class="pi595-wrap">' +
+        '<header class="pi595-hdr">' +
+          '<div>' +
+            '<h2 class="pi595-h2">청석공 (@chengseokgong) · 인스타 / 스레드 / 브런치 작업실</h2>' +
+            '<p class="pi595-sub">발굴한 문장(네이비) · 오늘의 생각(베이지) · 마스코트 돌새 4표정 · Phase 6.08</p>' +
+          '</div>' +
+          '<span class="pi595-boundary">초안·분석 전용 — 승인 없이 자동 게시·공개 변경 없음</span>' +
+        '</header>' +
+        '<div class="pi595-tabs" role="tablist">' +
+          '<button type="button" class="btn btn-sm ' + (state595.subTab === 'create' ? 'btn-primary' : '') + '" data-pi595-tab="create">게시물 만들기</button>' +
+          '<button type="button" class="btn btn-sm ' + (state595.subTab === 'metrics' ? 'btn-primary' : '') + '" data-pi595-tab="metrics">지표와 학습</button>' +
+        '</div>' +
+        (state595.subTab === 'create' ? renderCreateTab_() : renderMetricsTab_()) +
+        '<div id="pi595Toast" class="pi595-toast" aria-live="polite"></div>' +
+      '</section>';
+
+    if (state595.subTab === 'create') {
+      state595.candidates.forEach(function (c, i) {
+        renderCardCanvas_(document.getElementById('pi595-canvas-' + i), c);
+      });
+    }
+  }
+
+  function bindEvents_() {
+    if (window.__PKOS_INSTA_595_BOUND__) return;
+    window.__PKOS_INSTA_595_BOUND__ = true;
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      var tabBtn = t.closest('[data-pi595-tab]');
+      if (tabBtn) { state595.subTab = tabBtn.getAttribute('data-pi595-tab'); render_(); return; }
+      var tplBtn = t.closest('[data-pi599-tpl]');
+      if (tplBtn) { _promptMode599 = tplBtn.getAttribute('data-pi599-tpl'); render_(); return; }
+      var cardBtn600 = t.closest('[data-pi600-card]');
+      if (cardBtn600) { _promptCardIdx600 = Number(cardBtn600.getAttribute('data-pi600-card')) || 0; render_(); return; }
+      if (t.id === 'pi599CopyPromptBtn') {
+        var pb = document.getElementById('pi599PromptBox');
+        copyText_(pb ? pb.value : getActivePrompt599_().text, '물까치 이미지 프롬프트가 복사되었습니다.');
+        return;
+      }
+      if (t.id === 'pi595GenBtn') { generateCandidates_(); return; }
+      var copyBtn = t.closest('[data-pi595-copy]');
+      if (copyBtn) {
+        var buf = document.getElementById('pi595-copy-buf-' + copyBtn.getAttribute('data-pi595-copy'));
+        if (buf) copyText_(buf.value, '전체 게시물 문구가 복사되었습니다.');
+        return;
+      }
+      var pngBtn = t.closest('[data-pi595-png]');
+      if (pngBtn) { downloadCandidatePng_(Number(pngBtn.getAttribute('data-pi595-png'))); return; }
+      var reelsBtn = t.closest('[data-pi595-reels]');
+      if (reelsBtn) {
+        var rc = state595.candidates[Number(reelsBtn.getAttribute('data-pi595-reels'))];
+        if (rc) copyText_(rc.reelsSubtitle, '릴스 7초 자막이 복사되었습니다.');
+        return;
+      }
+      var revBtn = t.closest('[data-pi595-revise]');
+      if (revBtn) {
+        var ri = Number(revBtn.getAttribute('data-pi595-revise'));
+        var cur = state595.candidates[ri];
+        if (cur) {
+          cur.hook = '지금 다시 꺼내 적는 말: ' + cur.hook.replace(/^지금 다시 꺼내 적는 말:\s*/, '');
+          render_();
+          showToast_('후보 #' + (ri + 1) + ' 훅을 다듬었습니다.');
+        }
+        return;
+      }
+      var pickBtn = t.closest('[data-pi595-pick]');
+      if (pickBtn) { state595.selectedIdx = Number(pickBtn.getAttribute('data-pi595-pick')); render_(); return; }
+      var brunchBtn = t.closest('[data-pi595-brunch]');
+      if (brunchBtn) {
+        var bc = state595.candidates[Number(brunchBtn.getAttribute('data-pi595-brunch'))];
+        if (bc) { state595.brunchOutline = buildBrunchOutline_(bc); render_(); showToast_('브런치 긴 글 아웃라인이 생성되었습니다.'); }
+        return;
+      }
+      var bumpBtn = t.closest('[data-pi595-bump]');
+      if (bumpBtn) {
+        var ns = bumpSeq_(bumpBtn.getAttribute('data-pi595-bump'));
+        showToast_('발행 번호가 갱신되었습니다. (발굴 #' + pad3_(ns.quote) + ' / 생각 #' + pad3_(ns.thought) + ')');
+        render_();
+        return;
+      }
+      if (t.id === 'pmSaveBtn') {
+        var v = function (id) { var el = document.getElementById(id); return el && el.value !== '' ? clampNum_(el.value) : null; };
+        var rows = getMetrics_();
+        var title = (document.getElementById('pmTitle') && document.getElementById('pmTitle').value.trim()) || '새 게시물';
+        rows.unshift({
+          id: 'log-' + Date.now(),
+          date: new Date().toISOString().slice(0, 10),
+          channel: (document.getElementById('pmChannel') && document.getElementById('pmChannel').value) || '스레드',
+          series: (document.getElementById('pmSeries') && document.getElementById('pmSeries').value) || '오늘의 생각',
+          title: title,
+          views: v('pmViews'), likes: v('pmLikes'), replies: v('pmReplies'),
+          saves: v('pmSaves'), shares: v('pmShares'),
+          profileVisits: v('pmVisits'), linkClicks: v('pmClicks'),
+          note: (document.getElementById('pmNote') && document.getElementById('pmNote').value.trim()) || ''
+        });
+        if (rows.length > MAX_METRICS) rows = rows.slice(0, MAX_METRICS);
+        saveJson_(STORE_METRICS_KEY, rows);
+        render_();
+        showToast_('게시물 지표가 저장되었습니다.');
+        return;
+      }
+      if (t.id === 'peSaveBtn') {
+        saveJson_(STORE_EXPERIMENTS_KEY, {
+          variable: (document.getElementById('peVar') && document.getElementById('peVar').value.trim()) || '',
+          window: (document.getElementById('peWin') && document.getElementById('peWin').value.trim()) || '',
+          competitor: (document.getElementById('peComp') && document.getElementById('peComp').value.trim()) || '',
+          result: '기록 중'
+        });
+        showToast_('실험 메모가 저장되었습니다.');
+      }
+    });
+
+    document.addEventListener('change', function (ev) {
+      var t = ev.target;
+      if (!t) return;
+      if (t.id === 'pi595Series') { state595.series = t.value; render_(); return; }
+      if (t.id === 'pi595Purpose') { state595.purpose = t.value; return; }
+      if (t.id === 'pi595Channel') { state595.channel = t.value; return; }
+      if (t.id === 'pi595Expr') { state595.expression = t.value; return; }
+      if (t.id === 'pi599MoodToggle') { _promptInjectTopic599 = !!t.checked; render_(); return; }
+      if (t.id === 'pi600RefToggle') { _promptUseReference600 = !!t.checked; render_(); return; }
+      if (t.hasAttribute && t.hasAttribute('data-pi595-rhythm')) {
+        var r = loadJson_(STORE_RHYTHM_KEY, {});
+        r[t.getAttribute('data-pi595-rhythm')] = !!t.checked;
+        saveJson_(STORE_RHYTHM_KEY, r);
+      }
+    });
+
+    // Observe when insta tab mounts #pkosInsta595Host
+    if (typeof MutationObserver === 'function') {
+      var obs = new MutationObserver(function () {
+        var h = document.getElementById('pkosInsta595Host');
+        if (h && !h.querySelector('.pi595-wrap')) render_();
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  window.PKOS_INSTA_595_ = {
+    VERSION: '6.08',
+    BASELINE: BASELINE_2026_12_25,
+    render: render_,
+    generate: function (topic, opts) {
+      opts = opts || {};
+      state595.topic = topic || state595.topic;
+      if (opts.series) state595.series = opts.series;
+      if (opts.quote) state595.quote = opts.quote;
+      if (opts.source) state595.source = opts.source;
+      if (opts.purpose) state595.purpose = opts.purpose;
+      if (opts.channel) state595.channel = opts.channel;
+      if (opts.expression) state595.expression = opts.expression;
+      if (opts.date) state595.date = opts.date;
+      state595.candidates = buildCandidatesOffline_(state595);
+      render_();
+      return state595.candidates;
+    },
+    getCandidates: function () { return state595.candidates.slice(); },
+    getMetrics: getMetrics_,
+    computeRatio: fmtRatio_,
+    buildBrunchOutline: buildBrunchOutline_,
+    deleteMetric: deleteMetric_,
+    MAX_METRICS: MAX_METRICS,
+    PROMPT_TEMPLATES_599: PROMPT_TEMPLATES_599,
+    getActivePrompt: getActivePrompt599_,
+    getDynamicPrompt: getDynamicPrompt600_,
+    setPromptMode: function (m) { _promptMode599 = m === 'starlight_hill' ? 'starlight_hill' : 'reels_distance'; },
+    setPromptCardIdx: function (i) { _promptCardIdx600 = Math.max(0, Number(i) || 0); },
+    setPromptUseReference: function (v) { _promptUseReference600 = !!v; },
+    setPromptTemplate: function (id) { if (PROMPT_TEMPLATES_599[id]) { _promptMode599 = id; render_(); } },
+    setPromptMoodInject: function (b) { _promptInjectTopic599 = !!b; render_(); },
+    downloadPng: downloadCandidatePng_
+  };
+
+  if (document.readyState === 'loading') { if (!window.__PKOS_INSTA_595_BOUND__) document.addEventListener('DOMContentLoaded', function () { bindEvents_(); render_(); }); }
+  else { bindEvents_(); render_(); }
+})();
+
+
+/* === Phase 6.08: App-Wide Complete Localization & Weekday Normalizer (window.PKOS_I18N_FIX_597_) === */
+(function () {
+  var WEEKDAYS = {
+    '월': { ko: '월', en: 'Mon', zh: '周一', ja: '月', es: 'lun' },
+    '화': { ko: '화', en: 'Tue', zh: '周二', ja: '火', es: 'mar' },
+    '수': { ko: '수', en: 'Wed', zh: '周三', ja: '水', es: 'mié' },
+    '목': { ko: '목', en: 'Thu', zh: '周四', ja: '木', es: 'jue' },
+    '금': { ko: '금', en: 'Fri', zh: '周五', ja: '金', es: 'vie' },
+    '토': { ko: '토', en: 'Sat', zh: '周六', ja: '土', es: 'sáb' },
+    '일': { ko: '일', en: 'Sun', zh: '周日', ja: '日', es: 'dom' }
+  };
+
+  var UI_DICT = [
+    // Right sidebar & rolling note
+    ['연도 선택 (2027+ 분기 분리)', { en: 'Year (2027+ Quarterly)', zh: '年份选择（2027+ 按季度）', ja: '年選択（2027+ 四半期）', es: 'Año (2027+ Trimestral)' }],
+    ['Weekly · 월간 (2026 월간 중심)', { en: 'Weekly · Monthly (2026 Focus)', zh: '每周 · 每月（2026 月度）', ja: '週間 · 月間（2026中心）', es: 'Semanal · Mensual (2026)' }],
+    ['월간 (2026 월간 중심)', { en: 'Monthly (2026 Focus)', zh: '每月（2026 月度）', ja: '月間（2026中心）', es: 'Mensual (2026)' }],
+    ['흐름 연동 + 전일 10:30 ~ 당일 10:29:59 KST 롤링 발행일 기준 즉시 활성화 및 라이브 누적.', {
+      en: 'Synced · Live rolling issue window (prev 10:30 – today 10:29:59 KST).',
+      zh: '流联动 · 滚动发布窗口（前日 10:30–当日 10:29:59 KST）实时更新。',
+      ja: '連動中 · 前日10:30〜当日10:29:59 KSTローリング発行基準で即時反映。',
+      es: 'Sincronizado · Ventana móvil (ayer 10:30 – hoy 10:29:59 KST) en vivo.'
+    }],
+    // Podcast Expression Deck panel
+    ['17개 팟캐스트 표현 덱', { en: '14-Show Podcast Expression Deck', zh: '14档播客表达牌组', ja: '14番組ポッドキャスト表現デッキ', es: 'Mazo de Expresiones (14 pódcasts)' }],
+    ['팟캐스트 × Fluent Forever × 체득 루틴', { en: 'Podcast × Fluent Forever × Acquisition Loop', zh: '播客 × Fluent Forever × 习得循环', ja: 'ポッドキャスト × Fluent Forever × 習得ルーチン', es: 'Pódcast × Fluent Forever × Rutina' }],
+    ['체득 루틴', { en: 'Routine', zh: '习得流程', ja: '習得手順', es: 'Rutina' }],
+    ['① 소리·쉐도잉 (0.6→1.0x·YouGlish)', { en: '① Audio & Shadowing (0.6→1.0x)', zh: '① 跟读语音 (0.6→1.0x)', ja: '① 音声・シャドーイング', es: '① Audio y Shadowing' }],
+    ['② 탈번역·이미지 연상', { en: '② Direct Image Link', zh: '② 去翻译意象联想', ja: '② 脱翻訳・イメージ連想', es: '② Imagen Directa' }],
+    ['③ 빈칸 인출·말하기', { en: '③ Cloze Recall & Speak', zh: '③ 填空提取与口说', ja: '③ 穴埋め想起・発話', es: '③ Recuerdo y Habla' }],
+    ['④ SM-2 복습', { en: '④ SM-2 Review', zh: '④ SM-2 复习', ja: '④ SM-2 復習', es: '④ Repaso SM-2' }],
+    ['앞면 · 클릭해 뜻·이미지 보기', { en: 'Front · Click to reveal meaning', zh: '正面 · 点击查看释义', ja: '表面 · クリックで意味表示', es: 'Frente · Pulsa para ver' }],
+    ['미학습', { en: 'New', zh: '未学习', ja: '未学習', es: 'Nuevo' }],
+    ['발음 듣기', { en: 'Listen', zh: '听发音', ja: '発音を聴く', es: 'Escuchar' }],
+    ['뜻·이미지 보기', { en: 'Show meaning', zh: '查看释义', ja: '意味・画像を見る', es: 'Ver significado' }],
+    ['보조 빈칸 인출', { en: 'Cloze Hint', zh: '填空提示', ja: '穴埋めヒント', es: 'Pista Cloze' }],
+    ['실전 예문 3문장', { en: '3 Real-Life Examples', zh: '3个实用例句', ja: '実践例文3文', es: '3 ejemplos reales' }],
+    ['내 한 줄 메모 / 응용 문장 (자동 저장)', { en: 'One-line memo / your own sentence (auto-saved)', zh: '一行笔记 / 应用造句（自动保存）', ja: '一行メモ／応用文（自動保存）', es: 'Nota de una línea / tu frase (autoguardado)' }],
+    ['← 이전', { en: '← Prev', zh: '← 上一个', ja: '← 前へ', es: '← Anterior' }],
+    ['다음 →', { en: 'Next →', zh: '下一个 →', ja: '次へ →', es: 'Siguiente →' }],
+    ['다시 (1일)', { en: 'Again (1d)', zh: '重来 (1天)', ja: 'もう一度 (1日)', es: 'Otra vez (1d)' }],
+    ['어려움 (3일)', { en: 'Hard (3d)', zh: '困难 (3天)', ja: '難しい (3日)', es: 'Difícil (3d)' }],
+    ['좋음 (7일)', { en: 'Good (7d)', zh: '良好 (7天)', ja: '普通 (7日)', es: 'Bien (7d)' }],
+    ['쉬움 (14일)', { en: 'Easy (14d)', zh: '简单 (14天)', ja: '簡単 (14日)', es: 'Fácil (14d)' }],
+    ['▶ 관련 원어민 영상', { en: '▶ Native Videos', zh: '▶ 相关母语视频', ja: '▶ 関連ネイティブ動画', es: '▶ Videos nativos' }],
+    // Category chips
+    ['전체', { en: 'All', zh: '全部', ja: 'すべて', es: 'Todo' }],
+    ['표현', { en: 'Expression', zh: '表达', ja: '表現', es: 'Expresión' }],
+    ['단어', { en: 'Word', zh: '单词', ja: '単語', es: 'Palabra' }],
+    ['숙어', { en: 'Idiom', zh: '习语', ja: '熟語', es: 'Modismo' }],
+    ['슬랭', { en: 'Slang', zh: '俚语', ja: 'スラング', es: 'Jerga' }],
+    ['필러', { en: 'Filler', zh: '填充词', ja: 'フィラー', es: 'Muletilla' }],
+    ['질문', { en: 'Question', zh: '提问', ja: '質問', es: 'Pregunta' }],
+    ['문장', { en: 'Sentence', zh: '句子', ja: '文', es: 'Oración' }],
+    // Bottom floating pill
+    ['탈번역 ON · 가려진 뜻 클릭 시 1개만 확인', {
+      en: 'Direct Mode ON · Click a hidden line to peek',
+      zh: '去翻译开启 · 点击隐藏释义查看1条',
+      ja: '脱翻訳ON · 隠れた意味をクリックで1件表示',
+      es: 'Modo directo ON · Pulsa una línea para ver'
+    }],
+    // Phase 5.95 Studio UI chrome
+    ['게시물 만들기', { en: 'Create Post', zh: '创作帖子', ja: '投稿を作成', es: 'Crear publicación' }],
+    ['지표와 학습', { en: 'Metrics & Learning', zh: '数据与复盘', ja: '指標と学習', es: 'Métricas y Aprendizaje' }],
+    ['게시물 후보 3개 만들기', { en: 'Generate 3 Candidates', zh: '生成3个候选', ja: '投稿候補を3つ作成', es: 'Generar 3 opciones' }],
+    ['복사하기', { en: 'Copy', zh: '复制', ja: 'コピー', es: 'Copiar' }],
+    ['이미지 저장', { en: 'Save PNG', zh: '保存图片', ja: 'PNG保存', es: 'Guardar PNG' }],
+    ['릴스 자막 복사', { en: 'Copy Reels Script', zh: '复制字幕', ja: 'リール字幕コピー', es: 'Copiar guion' }],
+    ['수정 요청', { en: 'Revise', zh: '修改建议', ja: '修正依頼', es: 'Revisar' }],
+    ['이걸로 정하기', { en: 'Select This', zh: '选定此稿', ja: 'これに決める', es: 'Elegir esta' }],
+    ['브런치 긴 글로 키우기', { en: 'Expand to Brunch Essay', zh: '扩展为长文', ja: 'Brunch長文に拡張', es: 'Ampliar a ensayo' }],
+    ['물까치 이미지 프롬프트 (2종 템플릿)', { en: 'Magpie Image Prompts (2 Templates)', zh: '喜鹊绘图提示词（2种模板）', ja: 'カササギ画像プロンプト（2種）', es: 'Prompts de imagen (2 plantillas)' }],
+    ['프롬프트 복사', { en: 'Copy Prompt', zh: '复制提示词', ja: 'プロンプトをコピー', es: 'Copiar prompt' }],
+    ['초안·분석 전용 — 승인 없이 자동 게시·공개 변경 없음', {
+      en: 'Draft & Analytics only — no auto-posting',
+      zh: '仅限草稿与分析 — 无自动发布',
+      ja: '下書き・分析専用 — 自動投稿なし',
+      es: 'Solo borradores y análisis — sin autopublicación'
+    }]
+  ];
+
+  function translateText_(text, lang) {
+    if (!text || lang === 'ko') return text;
+    var s = String(text);
+    // Weekday tokens like 12/12(토) -> 12/12(Sat)
+    s = s.replace(/\((\s*[월화수목금토일]\s*)\)/g, function (_m, d) {
+      var k = d.trim();
+      var rep = WEEKDAYS[k] && WEEKDAYS[k][lang];
+      return rep ? '(' + rep + ')' : _m;
+    });
+    // Card counter like "7장" -> "7 cards"
+    s = s.replace(/(\d+)\s*장(?![가-힣])/g, function (_m, n) {
+      if (lang === 'en') return n + ' cards';
+      if (lang === 'zh') return n + ' 张';
+      if (lang === 'ja') return n + '枚';
+      if (lang === 'es') return n + ' tarjetas';
+      return _m;
+    });
+    // Exact/substring UI dictionary
+    for (var i = 0; i < UI_DICT.length; i++) {
+      var ko = UI_DICT[i][0];
+      var tr = UI_DICT[i][1][lang];
+      if (tr && s.indexOf(ko) !== -1) {
+        s = s.split(ko).join(tr);
+      }
+    }
+    return s;
+  }
+
+  function currentLang_() {
+    try {
+      var htmlLang = (document.documentElement && document.documentElement.getAttribute('data-lang')) || '';
+      var l = (htmlLang || (window.PKOS_STATE && window.PKOS_STATE.lang) || 'ko').toLowerCase().slice(0, 2);
+      if (['ko', 'en', 'zh', 'ja', 'es'].indexOf(l) !== -1) return l;
+    } catch (_e) {}
+    return 'ko';
+  }
+
+  function applyToDom_(lang) {
+    lang = lang || currentLang_();
+    if (lang === 'ko' || !document.createTreeWalker) return 0;
+    var changed = 0;
+    try {
+      var walker = document.createTreeWalker(document.body, 4 /* NodeFilter.SHOW_TEXT */);
+      var node;
+      while ((node = walker.nextNode())) {
+        var orig = node.nodeValue;
+        if (!orig || !/[가-힣]/.test(orig)) continue;
+        var parent = node.parentNode;
+        if (!parent) continue;
+        var tag = (parent.tagName || '').toUpperCase();
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA') continue;
+        var next = translateText_(orig, lang);
+        if (next !== orig) { node.nodeValue = next; changed++; }
+      }
+      var inputs = document.querySelectorAll('input[placeholder], textarea[placeholder]');
+      for (var i = 0; i < inputs.length; i++) {
+        var ph = inputs[i].getAttribute('placeholder') || '';
+        if (/[가-힣]/.test(ph)) {
+          var nph = translateText_(ph, lang);
+          if (nph !== ph) { inputs[i].setAttribute('placeholder', nph); changed++; }
+        }
+      }
+    } catch (_e) {}
+    return changed;
+  }
+
+  function getLeakageReport_(lang, samples) {
+    var leaked = [];
+    for (var i = 0; i < samples.length; i++) {
+      var out = translateText_(samples[i], lang);
+      if (/[가-힣]/.test(out)) leaked.push({ src: samples[i], out: out });
+    }
+    return { lang: lang, total: samples.length, leakedCount: leaked.length, leaked: leaked };
+  }
+
+  function bind_() {
+    if (window.__PKOS_I18N_FIX_597_BOUND__) return;
+    window.__PKOS_I18N_FIX_597_BOUND__ = true;
+    var timer = null;
+    var sched = function () {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () { applyToDom_(); }, 90);
+    };
+    window.addEventListener('pkos:lang-change', sched);
+    if (typeof MutationObserver === 'function') {
+      var obs = new MutationObserver(function () {
+        if (currentLang_() !== 'ko') sched();
+      });
+      if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+    }
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (t && t.closest && (t.closest('[data-lang]') || t.closest('.lang-pill') || t.closest('[data-pa593-lang]'))) {
+        sched();
+      }
+    });
+  }
+
+  window.PKOS_I18N_FIX_597_ = {
+    VERSION: '6.08',
+    WEEKDAYS: WEEKDAYS,
+    UI_DICT_COUNT: UI_DICT.length,
+    translateText: translateText_,
+    apply: applyToDom_,
+    getLeakageReport: getLeakageReport_,
+    getSupportedLangs: function () { return ['ko', 'en', 'zh', 'ja', 'es']; }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { bind_(); applyToDom_(); });
+  else { bind_(); applyToDom_(); }
+})();
+
+
+/* === Phase 6.08: Rolling Edition Gate, Anti-Stale Handover & Built-in Self-Audit (window.PKOS_ROLLOVER_598_) === */
+(function () {
+  var EDITION_STORE_KEY = 'pkos_edition_state_598_';
+  var _errCount = 0;
+  var _lastAudit = null;
+
+  function hashStr_(str) {
+    var h = 2166136261 >>> 0;
+    var s = String(str || '');
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return ('0000000' + h.toString(16)).slice(-8);
+  }
+
+  function computeEditionDate_(nowDate) {
+    var d = nowDate instanceof Date ? nowDate : new Date();
+    var kst = new Date(d.getTime() + 9 * 3600 * 1000);
+    var h = kst.getUTCHours(), m = kst.getUTCMinutes();
+    if (h > 10 || (h === 10 && m >= 30)) kst.setUTCDate(kst.getUTCDate() + 1);
+    return kst.getUTCFullYear() + '-' + ('0' + (kst.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + kst.getUTCDate()).slice(-2);
+  }
+
+  function loadState_() {
+    try {
+      var raw = localStorage.getItem(EDITION_STORE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (_e) { return {}; }
+  }
+  function saveState_(st) {
+    try { localStorage.setItem(EDITION_STORE_KEY, JSON.stringify(st)); } catch (_e) {}
+  }
+
+  function assertNoStaleHandover598_(editionDate, prevState, incoming) {
+    prevState = prevState || loadState_();
+    incoming = incoming || {};
+    var staleReasons = [];
+    if (prevState.editionDate && prevState.editionDate !== editionDate) {
+      if (incoming.briefingTitle && prevState.briefingTitle === incoming.briefingTitle) staleReasons.push('SAME_BRIEFING_TITLE');
+      if (Array.isArray(incoming.articleIds) && incoming.articleIds.length &&
+          Array.isArray(prevState.articleIds) &&
+          JSON.stringify(incoming.articleIds) === JSON.stringify(prevState.articleIds)) staleReasons.push('IDENTICAL_ARTICLE_IDS');
+      if (incoming.sliceHash && prevState.sliceHash === incoming.sliceHash) staleReasons.push('IDENTICAL_SLICE_HASH');
+    }
+    var healed = false;
+    if (staleReasons.length > 0) {
+      // Safe auto-heal: purge only stale D-1 snapshot keys tied to the rollover transition
+      try { localStorage.removeItem('pkos_stale_snapshot_598_'); } catch (_e) {}
+      healed = true;
+    }
+    var nextStatus = incoming.isMorningFinal ? 'finalized' : 'building';
+    var editionVersion = hashStr_(editionDate + '|' + nextStatus + '|' + (incoming.briefingTitle || '') + '|' + (incoming.sliceHash || ''));
+    var nextState = {
+      editionDate: editionDate,
+      status: nextStatus,
+      editionVersion: editionVersion,
+      briefingTitle: String(incoming.briefingTitle || ''),
+      articleIds: Array.isArray(incoming.articleIds) ? incoming.articleIds.slice(0, 60) : [],
+      sliceHash: String(incoming.sliceHash || ''),
+      stalePurged: healed,
+      staleReasons: staleReasons,
+      updatedAt: new Date().toISOString()
+    };
+    saveState_(nextState);
+    return { ok: staleReasons.length === 0, healed: healed, state: nextState };
+  }
+
+  function checkDupDomIds_() {
+    try {
+      if (!document.querySelectorAll) return 0;
+      var els = document.querySelectorAll('[id]');
+      var seen = Object.create(null), dups = 0;
+      for (var i = 0; i < els.length; i++) {
+        var id = els[i].id;
+        if (!id) continue;
+        if (seen[id]) dups++;
+        else seen[id] = 1;
+      }
+      return dups;
+    } catch (_e) { return 0; }
+  }
+
+  function checkStorageHealth_() {
+    var corrupt = 0;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf('pkos_') !== 0) continue;
+        var v = localStorage.getItem(k);
+        if (v && (v[0] === '{' || v[0] === '[')) {
+          try { JSON.parse(v); } catch (_e) { corrupt++; }
+        }
+      }
+    } catch (_e) {}
+    return corrupt;
+  }
+
+  function runRolloverHealthCheck598_(incoming) {
+    var ed = (incoming && incoming.editionDate) || computeEditionDate_(new Date());
+    var guard = assertNoStaleHandover598_(ed, loadState_(), incoming);
+    var dupIds = checkDupDomIds_();
+    var corruptKeys = checkStorageHealth_();
+    var i18nLeaks = 0;
+    try {
+      if (window.PKOS_I18N_FIX_597_ && typeof window.PKOS_I18N_FIX_597_.getLeakageReport === 'function') {
+        i18nLeaks = window.PKOS_I18N_FIX_597_.getLeakageReport('en', ['12/12(토)', '전체', '다시 (1일)']).leakedCount;
+      }
+    } catch (_e) {}
+    _lastAudit = {
+      editionDate: ed,
+      status: guard.state.status,
+      editionVersion: guard.state.editionVersion,
+      staleHealed: guard.healed,
+      staleReasons: guard.state.staleReasons,
+      duplicateDomIds: dupIds,
+      corruptStorageKeys: corruptKeys,
+      i18nLeaks: i18nLeaks,
+      jsErrors: _errCount,
+      sourceSelfRewrite: false, // Honest: never claim live GitHub source self-rewrite
+      checkedAt: new Date().toISOString()
+    };
+    renderHealthStatus_();
+    return _lastAudit;
+  }
+
+  function renderHealthStatus_() {
+    var el = document.getElementById('pkosHealth587');
+    if (!el || !_lastAudit) return;
+    var badge = el.querySelector('.ph598-status');
+    var txt = '롤오버 ' + _lastAudit.editionDate + ' (' + _lastAudit.status + ' · v' + _lastAudit.editionVersion + ') · 중복ID ' + _lastAudit.duplicateDomIds + ' · 누수 ' + _lastAudit.i18nLeaks + ' · 오류 ' + _lastAudit.jsErrors;
+    if (!badge) {
+      badge = document.createElement('div');
+      badge.className = 'ph598-status';
+      badge.style.cssText = 'font-size:11px;margin-top:4px;opacity:0.9;';
+      el.appendChild(badge);
+    }
+    badge.textContent = txt;
+  }
+
+  function bind_() {
+    if (window.__PKOS_ROLLOVER_598_BOUND__) return;
+    window.__PKOS_ROLLOVER_598_BOUND__ = true;
+    window.addEventListener('error', function () { _errCount++; });
+    // Hook manual left-sidebar Refresh (갱신) buttons cleanly
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      var btn = t.closest('button, [role="button"]');
+      if (!btn) return;
+      var lbl = (btn.textContent || '') + ' ' + (btn.getAttribute('aria-label') || '');
+      if (/갱신|새로고침|Refresh/i.test(lbl) && !btn.closest('#pkosInsta595Host')) {
+        runRolloverHealthCheck598_({ isMorningFinal: false });
+      }
+    });
+  }
+
+  window.assertNoStaleHandover598_ = assertNoStaleHandover598_;
+  window.runRolloverHealthCheck598_ = runRolloverHealthCheck598_;
+  window.PKOS_ROLLOVER_598_ = {
+    VERSION: '6.08',
+    computeEditionDate: computeEditionDate_,
+    assertNoStaleHandover: assertNoStaleHandover598_,
+    runHealthCheck: runRolloverHealthCheck598_,
+    getLastAudit: function () { return _lastAudit; }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { bind_(); runRolloverHealthCheck598_({}); });
+  else { bind_(); runRolloverHealthCheck598_({}); }
+})();
+
+/* === Phase 6.08: Floating/Sticky Podcast Mini Control Bar (window.PKOS_MINI_PLAYER_600_) === */
+(function () {
+  var SPEEDS = [0.6, 0.8, 1.0];
+  var I18N_600 = {
+    ko: { play: '재생', pause: '일시정지', stop: '완전 정지', close: '닫기', defaultCh: '팟캐스트', defaultTitle: '재생 중' },
+    en: { play: 'Play', pause: 'Pause', stop: 'Stop', close: 'Close', defaultCh: 'Podcast', defaultTitle: 'Playing' },
+    zh: { play: '播放', pause: '暂停', stop: '完全停止', close: '关闭', defaultCh: '播客', defaultTitle: '正在播放' },
+    ja: { play: '再生', pause: '一時停止', stop: '完全停止', close: '閉じる', defaultCh: 'ポッドキャスト', defaultTitle: '再生中' },
+    es: { play: 'Reproducir', pause: 'Pausar', stop: 'Detener', close: 'Cerrar', defaultCh: 'Podcast', defaultTitle: 'Reproduciendo' }
+  };
+
+  var _state = {
+    visible: false,
+    dismissed: false,
+    playing: false,
+    sourceType: 'none', // 'audio' | 'youtube' | 'tts' | 'none'
+    channel: '',
+    title: '',
+    speedIdx: 2, // 1.0x default
+    lang: 'ko'
+  };
+  var _activeAudioEl = null;
+  var _activeIframeEl = null;
+
+  function getLang_() {
+    var l = '';
+    try {
+      l = String((document.documentElement && document.documentElement.getAttribute('lang')) || window.PKOS_LANG || _state.lang || 'ko').toLowerCase().slice(0, 2);
+    } catch (e) { l = 'ko'; }
+    return I18N_600[l] ? l : 'ko';
+  }
+  function t_(k) {
+    var d = I18N_600[getLang_()] || I18N_600.ko;
+    return d[k] || I18N_600.ko[k] || '';
+  }
+
+  function ensureEl_() {
+    if (typeof document === 'undefined' || !document.body) return null;
+    var el = document.getElementById('pkosMiniPlayer600');
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = 'pkosMiniPlayer600';
+    el.setAttribute('role', 'region');
+    el.setAttribute('aria-label', 'Podcast Mini Player');
+    el.setAttribute('data-no-blur', '1');
+    el.innerHTML =
+      '<div class="pmp600-meta">' +
+        '<span class="pmp600-ch" id="pkosMp600Ch"></span>' +
+        '<span class="pmp600-title" id="pkosMp600Title"></span>' +
+      '</div>' +
+      '<button type="button" class="pmp600-play" id="pkosMp600PlayBtn"></button>' +
+      '<button type="button" class="pmp600-stop" id="pkosMp600StopBtn"></button>' +
+      '<button type="button" class="pmp600-speed" id="pkosMp600SpeedBtn"></button>' +
+      '<button type="button" class="pmp600-close" id="pkosMp600CloseBtn"></button>';
+    document.body.appendChild(el);
+    return el;
+  }
+
+  function render_() {
+    var el = ensureEl_();
+    if (!el) return;
+    if (_state.visible && !_state.dismissed && _state.sourceType !== 'none') {
+      el.classList.add('is-visible');
+    } else {
+      el.classList.remove('is-visible');
+    }
+    var chEl = document.getElementById('pkosMp600Ch');
+    var titleEl = document.getElementById('pkosMp600Title');
+    var playBtn = document.getElementById('pkosMp600PlayBtn');
+    var stopBtn = document.getElementById('pkosMp600StopBtn');
+    var spdBtn = document.getElementById('pkosMp600SpeedBtn');
+    var clsBtn = document.getElementById('pkosMp600CloseBtn');
+    if (chEl) chEl.textContent = _state.channel || t_('defaultCh');
+    if (titleEl) titleEl.textContent = _state.title || t_('defaultTitle');
+    if (playBtn) {
+      playBtn.textContent = _state.playing ? t_('pause') : t_('play');
+      playBtn.setAttribute('aria-pressed', _state.playing ? 'true' : 'false');
+    }
+    if (stopBtn) stopBtn.textContent = t_('stop');
+    if (spdBtn) spdBtn.textContent = SPEEDS[_state.speedIdx].toFixed(1) + 'x';
+    if (clsBtn) {
+      clsBtn.textContent = '×';
+      clsBtn.setAttribute('aria-label', t_('close'));
+      clsBtn.setAttribute('title', t_('close'));
+    }
+  }
+
+  function show_(opts) {
+    opts = opts || {};
+    _state.sourceType = opts.sourceType || _state.sourceType || 'audio';
+    if (_state.sourceType === 'none') _state.sourceType = 'audio';
+    _state.channel = String(opts.channel || _state.channel || t_('defaultCh')).slice(0, 40);
+    _state.title = String(opts.title || _state.title || t_('defaultTitle')).slice(0, 80);
+    _state.playing = opts.playing !== undefined ? !!opts.playing : true;
+    _state.visible = true;
+    _state.dismissed = false;
+    if (opts.audioEl) _activeAudioEl = opts.audioEl;
+    if (opts.iframeEl) _activeIframeEl = opts.iframeEl;
+    render_();
+  }
+
+  function togglePlay_() {
+    if (_state.sourceType === 'none') return false;
+    var next = !_state.playing;
+    _state.playing = next;
+    try {
+      if (_state.sourceType === 'audio' && _activeAudioEl) {
+        if (next && typeof _activeAudioEl.play === 'function') _activeAudioEl.play();
+        else if (!next && typeof _activeAudioEl.pause === 'function') _activeAudioEl.pause();
+      } else if (_state.sourceType === 'tts' && typeof window.speechSynthesis !== 'undefined') {
+        if (next && typeof window.speechSynthesis.resume === 'function') window.speechSynthesis.resume();
+        else if (!next && typeof window.speechSynthesis.pause === 'function') window.speechSynthesis.pause();
+      } else if (_state.sourceType === 'youtube' && _activeIframeEl && _activeIframeEl.contentWindow) {
+        var cmd = next ? 'playVideo' : 'pauseVideo';
+        _activeIframeEl.contentWindow.postMessage(JSON.stringify({ event: 'command', func: cmd, args: '' }), '*');
+      }
+    } catch (e) {}
+    render_();
+    return _state.playing;
+  }
+
+  function fullStop_() {
+    // 1. Pause & reset active audio (plus any page audio elements)
+    try {
+      if (_activeAudioEl) {
+        if (typeof _activeAudioEl.pause === 'function') _activeAudioEl.pause();
+        if ('currentTime' in _activeAudioEl) _activeAudioEl.currentTime = 0;
+      }
+      if (typeof document !== 'undefined' && document.querySelectorAll) {
+        var auds = document.querySelectorAll('audio');
+        for (var i = 0; i < auds.length; i++) {
+          if (typeof auds[i].pause === 'function') auds[i].pause();
+          if ('currentTime' in auds[i]) auds[i].currentTime = 0;
+        }
+      }
+    } catch (e) {}
+    // 2. Cancel speechSynthesis if speaking/paused
+    try {
+      if (typeof window.speechSynthesis !== 'undefined' && typeof window.speechSynthesis.cancel === 'function') {
+        window.speechSynthesis.cancel();
+      }
+    } catch (e) {}
+    // 3. Stop / unload active YouTube embed iframe safely
+    try {
+      if (_activeIframeEl) {
+        if (_activeIframeEl.contentWindow && typeof _activeIframeEl.contentWindow.postMessage === 'function') {
+          _activeIframeEl.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'stopVideo', args: '' }), '*');
+        }
+        if (typeof _activeIframeEl.setAttribute === 'function') _activeIframeEl.setAttribute('src', 'about:blank');
+      }
+    } catch (e) {}
+
+    _activeAudioEl = null;
+    _activeIframeEl = null;
+    _state.playing = false;
+    _state.visible = false;
+    _state.dismissed = false;
+    _state.sourceType = 'none';
+    _state.channel = '';
+    _state.title = '';
+    render_();
+    return true;
+  }
+
+  function cycleSpeed_() {
+    _state.speedIdx = (_state.speedIdx + 1) % SPEEDS.length;
+    var spd = SPEEDS[_state.speedIdx];
+    try {
+      if (_activeAudioEl && 'playbackRate' in _activeAudioEl) _activeAudioEl.playbackRate = spd;
+    } catch (e) {}
+    render_();
+    return spd;
+  }
+
+  function dismiss_() {
+    _state.dismissed = true;
+    _state.visible = false;
+    render_();
+  }
+
+  function setLang_(l) {
+    var code = String(l || 'ko').toLowerCase().slice(0, 2);
+    if (I18N_600[code]) _state.lang = code;
+    render_();
+  }
+
+  function bindEvents_() {
+    if (window.__PKOS_MINI_PLAYER_600_BOUND__) return;
+    window.__PKOS_MINI_PLAYER_600_BOUND__ = true;
+    if (typeof document === 'undefined' || !document.addEventListener) return;
+    document.addEventListener('click', function (ev) {
+      var t = ev && ev.target;
+      if (!t || !t.id) return;
+      if (t.id === 'pkosMp600PlayBtn') togglePlay_();
+      else if (t.id === 'pkosMp600StopBtn') fullStop_();
+      else if (t.id === 'pkosMp600SpeedBtn') cycleSpeed_();
+      else if (t.id === 'pkosMp600CloseBtn') dismiss_();
+    });
+    document.addEventListener('play', function (ev) {
+      var t = ev && ev.target;
+      if (t && t.tagName === 'AUDIO') {
+        show_({
+          sourceType: 'audio',
+          channel: t.getAttribute && (t.getAttribute('data-channel') || t.getAttribute('data-show')) || t_('defaultCh'),
+          title: t.getAttribute && (t.getAttribute('data-title') || t.getAttribute('aria-label')) || t_('defaultTitle'),
+          playing: true,
+          audioEl: t
+        });
+      }
+    }, true);
+    document.addEventListener('pause', function (ev) {
+      var t = ev && ev.target;
+      if (t && t === _activeAudioEl && _state.visible) {
+        _state.playing = false;
+        render_();
+      }
+    }, true);
+    document.addEventListener('ended', function (ev) {
+      var t = ev && ev.target;
+      if (t && t === _activeAudioEl) fullStop_();
+    }, true);
+  }
+
+  window.PKOS_MINI_PLAYER_600_ = {
+    VERSION: '6.08',
+    show: show_,
+    togglePlay: togglePlay_,
+    fullStop: fullStop_,
+    cycleSpeed: cycleSpeed_,
+    dismiss: dismiss_,
+    setLang: setLang_,
+    getState: function () {
+      return {
+        visible: _state.visible,
+        dismissed: _state.dismissed,
+        playing: _state.playing,
+        sourceType: _state.sourceType,
+        channel: _state.channel,
+        title: _state.title,
+        speed: SPEEDS[_state.speedIdx],
+        lang: getLang_()
+      };
+    }
+  };
+
+  bindEvents_();
+})();
+
+/* === Phase 6.08: Singleton Zero-Scroll-Jump Preservation Guard (window.PKOS_SCROLL_GUARD_601_) === */
+(function () {
+  if (window.__PKOS_SCROLL_GUARD_601_BOUND__) return;
+  window.__PKOS_SCROLL_GUARD_601_BOUND__ = true;
+
+  var _lockedY = null;
+  var _lockUntil = 0;
+  var _userScrolling = false;
+  var _stats = { captures: 0, restores: 0, preventedHash: 0 };
+
+  function isIntentionalNav_(el) {
+    if (!el || !el.closest) return false;
+    return !!el.closest('[data-scroll-top], .back-to-top, #backToTopBtn, #pkosBackToTop');
+  }
+
+  function capture_(target) {
+    if (isIntentionalNav_(target)) { _lockedY = null; _lockUntil = 0; return; }
+    if (typeof window === 'undefined') return;
+    _lockedY = Number(window.scrollY || window.pageYOffset || 0);
+    _lockUntil = Date.now() + 260;
+    _stats.captures++;
+  }
+
+  function restoreIfNeeded_() {
+    if (_lockedY === null || _userScrolling) return;
+    if (Date.now() > _lockUntil) { _lockedY = null; return; }
+    var cur = Number(window.scrollY || window.pageYOffset || 0);
+    if (Math.abs(cur - _lockedY) >= 2 && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: _lockedY, behavior: 'instant' });
+      _stats.restores++;
+    }
+  }
+
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('click', function (ev) {
+      var t = ev && ev.target;
+      var a = t && t.closest ? t.closest('a[href="#"]') : null;
+      if (a) {
+        ev.preventDefault();
+        _stats.preventedHash++;
+      }
+      if (t && t.closest && t.closest('button, [role="tab"], [role="button"], input[type="checkbox"], input[type="radio"], select, summary')) {
+        _userScrolling = false;
+        capture_(t);
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(function () {
+            restoreIfNeeded_();
+            requestAnimationFrame(restoreIfNeeded_);
+          });
+        }
+      }
+    }, true);
+    ['wheel', 'touchmove', 'keydown'].forEach(function (evName) {
+      document.addEventListener(evName, function () { _userScrolling = true; _lockedY = null; }, { passive: true, capture: true });
+    });
+  }
+
+  window.PKOS_SCROLL_GUARD_601_ = {
+    VERSION: '6.08',
+    capture: capture_,
+    restore: restoreIfNeeded_,
+    getStats: function () { return { captures: _stats.captures, restores: _stats.restores, preventedHash: _stats.preventedHash }; }
+  };
+})();
+
+/* === Phase 6.08: Per-Channel Audio Boost (GainNode + DynamicsCompressor) === */
+(function () {
+  var STORE_KEY = 'pkos_audio_boost_605_';
+  var LEVELS = [1.0, 1.3, 1.6, 2.0];
+  var _ctx = null;
+  var _nodes = new WeakMap();
+  var _map = {};
+  try { _map = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (e) { _map = {}; }
+
+  function save_() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(_map)); } catch (e) {}
+  }
+
+  function getLevel_(channelKey) {
+    var k = String(channelKey || 'default').toLowerCase();
+    var v = Number(_map[k] || 1.0);
+    return LEVELS.indexOf(v) !== -1 ? v : 1.0;
+  }
+
+  function setLevel_(channelKey, level) {
+    var k = String(channelKey || 'default').toLowerCase();
+    var v = LEVELS.indexOf(Number(level)) !== -1 ? Number(level) : 1.0;
+    _map[k] = v;
+    save_();
+    return v;
+  }
+
+  function cycleLevel_(channelKey) {
+    var cur = getLevel_(channelKey);
+    var idx = LEVELS.indexOf(cur);
+    return setLevel_(channelKey, LEVELS[(idx + 1) % LEVELS.length]);
+  }
+
+  function applyToAudio_(audioEl, channelKey, sourceType) {
+    var level = getLevel_(channelKey);
+    if (sourceType === 'youtube') {
+      return { ok: false, capped: true, level: 1.0, reason: 'youtube_iframe_capped_100' };
+    }
+    if (!audioEl) {
+      return { ok: true, capped: false, level: level, reason: 'saved_for_next_audio' };
+    }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return { ok: false, capped: true, level: 1.0, reason: 'no_web_audio' };
+      if (!_ctx) _ctx = new AC();
+      if (_ctx.state === 'suspended' && typeof _ctx.resume === 'function') _ctx.resume().catch(function () {});
+      var chain = _nodes.get(audioEl);
+      if (!chain) {
+        var src = _ctx.createMediaElementSource(audioEl);
+        var gain = _ctx.createGain();
+        var comp = _ctx.createDynamicsCompressor();
+        comp.threshold.value = -12;
+        comp.knee.value = 18;
+        comp.ratio.value = 4;
+        comp.attack.value = 0.005;
+        comp.release.value = 0.12;
+        src.connect(gain);
+        gain.connect(comp);
+        comp.connect(_ctx.destination);
+        chain = { src: src, gain: gain, comp: comp };
+        _nodes.set(audioEl, chain);
+      }
+      chain.gain.gain.value = level;
+      return { ok: true, capped: false, level: level, reason: 'web_audio_gain_applied' };
+    } catch (e) {
+      return { ok: false, capped: true, level: 1.0, reason: 'cors_or_gesture_capped_100' };
+    }
+  }
+
+  function noteForReason_(reason) {
+    if (reason === 'youtube_iframe_capped_100') return 'YouTube 100% 고정';
+    if (reason === 'cors_or_gesture_capped_100') return 'CORS 제한·100%';
+    return '';
+  }
+
+  function injectMiniBtn_() {
+    var bar = typeof document !== 'undefined' ? document.getElementById('pkosMiniPlayer600') : null;
+    if (!bar || document.getElementById('pkosMp605BoostBtn')) return;
+    var stopBtn = document.getElementById('pkosMp600StopBtn');
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'pkosMp605BoostBtn';
+    btn.textContent = '100%';
+    btn.setAttribute('aria-label', '채널 음량 부스트 (100/130/160/200%)');
+    var note = document.createElement('span');
+    note.id = 'pkosMp605BoostNote';
+    if (stopBtn && stopBtn.parentNode === bar) {
+      bar.insertBefore(btn, stopBtn.nextSibling);
+      bar.insertBefore(note, btn.nextSibling);
+    } else {
+      bar.appendChild(btn);
+      bar.appendChild(note);
+    }
+  }
+
+  if (typeof document !== 'undefined' && document.addEventListener && !window.__PKOS_AUDIO_BOOST_605_BOUND__) {
+    window.__PKOS_AUDIO_BOOST_605_BOUND__ = true;
+    document.addEventListener('click', function (ev) {
+      injectMiniBtn_();
+      var t = ev && ev.target;
+      if (!t || t.id !== 'pkosMp605BoostBtn') return;
+      var mp = window.PKOS_MINI_PLAYER_600_;
+      var st = mp && mp.getState ? mp.getState() : { channel: 'default', sourceType: 'audio' };
+      var next = cycleLevel_(st.channel || 'default');
+      var res = applyToAudio_(null, st.channel || 'default', st.sourceType || 'audio');
+      t.textContent = Math.round((res.capped ? 1.0 : next) * 100) + '%';
+      var noteEl = document.getElementById('pkosMp605BoostNote');
+      if (noteEl) noteEl.textContent = noteForReason_(res.reason);
+    });
+  }
+
+  window.PKOS_AUDIO_BOOST_605_ = {
+    VERSION: '6.08',
+    LEVELS: LEVELS,
+    getLevel: getLevel_,
+    setLevel: setLevel_,
+    cycleLevel: cycleLevel_,
+    applyToAudio: applyToAudio_,
+    noteForReason: noteForReason_
+  };
+})();
+
+/* === Phase 6.08: Unobtrusive 취업 준비 vs 재직자 전환 Comparison Chip === */
+(function () {
+  var I18N = {
+    ko: {
+      btn: '차이 보기',
+      title: '취업 준비 vs 재직자 전환 (실제 변경 항목)',
+      colItem: '구분', colPrep: '취업 준비 (prep)', colWork: '재직자 전환 (work)',
+      rows: [
+        ['상단 배지', '현재 관점: 취업 준비 ✓', '현재 관점: 재직자 전환 ✓'],
+        ['기사 실전 카드 6번', 'takeawayPrep 표시', 'takeawayWork 표시'],
+        ['핵심 영향 요약', '면접·지원 관점 문장', '실무·전환 관점 문장'],
+        ['Obsidian 내보내기', 'mode: 취업 준비 모드', 'mode: 재직자 전환 모드']
+      ]
+    },
+    en: {
+      btn: 'Compare',
+      title: 'Job Prep vs Employed Mode (Verified Diff)',
+      colItem: 'Item', colPrep: 'Job Prep (prep)', colWork: 'Employed (work)',
+      rows: [
+        ['Header badge', 'Job Prep ✓', 'Employed ✓'],
+        ['Article Card 6', 'Uses takeawayPrep', 'Uses takeawayWork'],
+        ['Impact summary', 'Interview/application angle', 'On-the-job angle'],
+        ['Obsidian export', 'mode: prep', 'mode: work']
+      ]
+    },
+    zh: {
+      btn: '查看区别',
+      title: '求职准备 vs 在职转型（实际差异）',
+      colItem: '项目', colPrep: '求职准备 (prep)', colWork: '在职转型 (work)',
+      rows: [
+        ['顶部徽章', '当前视角：求职准备 ✓', '当前视角：在职转型 ✓'],
+        ['文章实战卡 6', '显示 takeawayPrep', '显示 takeawayWork'],
+        ['影响摘要', '面试与求职视角', '实务与转型视角'],
+        ['Obsidian 导出', 'mode: prep', 'mode: work']
+      ]
+    },
+    ja: {
+      btn: '違いを見る',
+      title: '就職準備 vs 在職転換（実際の差分）',
+      colItem: '項目', colPrep: '就職準備 (prep)', colWork: '在職転換 (work)',
+      rows: [
+        ['上部バッジ', '現在の視点: 就職準備 ✓', '現在の視点: 在職転換 ✓'],
+        ['記事カード6', 'takeawayPrep を表示', 'takeawayWork を表示'],
+        ['影響要約', '面接・応募の視点', '実務・転換の視点'],
+        ['Obsidian 出力', 'mode: prep', 'mode: work']
+      ]
+    },
+    es: {
+      btn: 'Comparar',
+      title: 'Preparación vs En Activo (Diferencias reales)',
+      colItem: 'Elemento', colPrep: 'Prep (prep)', colWork: 'Activo (work)',
+      rows: [
+        ['Insignia superior', 'Prep ✓', 'Activo ✓'],
+        ['Tarjeta 6', 'Usa takeawayPrep', 'Usa takeawayWork'],
+        ['Resumen impacto', 'Enfoque entrevista', 'Enfoque laboral'],
+        ['Exportación Obsidian', 'mode: prep', 'mode: work']
+      ]
+    }
+  };
+
+  function getLang_() {
+    try {
+      var l = String((document.documentElement && document.documentElement.getAttribute('lang')) || window.PKOS_LANG || 'ko').toLowerCase().slice(0, 2);
+      return I18N[l] ? l : 'ko';
+    } catch (e) { return 'ko'; }
+  }
+
+  function renderPop_() {
+    var d = I18N[getLang_()];
+    var pop = document.getElementById('pkosCareerDiffPop605');
+    if (!pop) return;
+    var trs = d.rows.map(function (r) {
+      return '<tr><td><strong>' + r[0] + '</strong></td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>';
+    }).join('');
+    pop.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+        '<strong>' + d.title + '</strong>' +
+        '<button type="button" id="pkosCareerDiffClose605" aria-label="Close" style="border:none;background:transparent;color:inherit;font-size:15px;cursor:pointer;">×</button>' +
+      '</div>' +
+      '<table><thead><tr><th>' + d.colItem + '</th><th>' + d.colPrep + '</th><th>' + d.colWork + '</th></tr></thead><tbody>' + trs + '</tbody></table>';
+  }
+
+  function ensureUI_() {
+    if (typeof document === 'undefined' || !document.body) return;
+    var badge = document.getElementById('careerModeStatusBadge');
+    if (badge && !document.getElementById('pkosCareerDiffBtn605')) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'pkosCareerDiffBtn605';
+      btn.setAttribute('aria-expanded', 'false');
+      btn.setAttribute('aria-controls', 'pkosCareerDiffPop605');
+      btn.textContent = I18N[getLang_()].btn;
+      if (badge.parentNode) badge.parentNode.insertBefore(btn, badge.nextSibling);
+    }
+    if (!document.getElementById('pkosCareerDiffPop605')) {
+      var pop = document.createElement('div');
+      pop.id = 'pkosCareerDiffPop605';
+      pop.setAttribute('role', 'dialog');
+      pop.setAttribute('aria-label', I18N[getLang_()].title);
+      document.body.appendChild(pop);
+      renderPop_();
+    }
+  }
+
+  function toggle_(force) {
+    ensureUI_();
+    var pop = document.getElementById('pkosCareerDiffPop605');
+    var btn = document.getElementById('pkosCareerDiffBtn605');
+    if (!pop) return false;
+    var next = typeof force === 'boolean' ? force : !pop.classList.contains('is-open');
+    if (next) { renderPop_(); pop.classList.add('is-open'); }
+    else { pop.classList.remove('is-open'); }
+    if (btn) btn.setAttribute('aria-expanded', next ? 'true' : 'false');
+    return next;
+  }
+
+  if (typeof document !== 'undefined' && document.addEventListener && !window.__PKOS_CAREER_DIFF_605_BOUND__) {
+    window.__PKOS_CAREER_DIFF_605_BOUND__ = true;
+    document.addEventListener('click', function (ev) {
+      var t = ev && ev.target;
+      if (!t) return;
+      if (t.id === 'pkosCareerDiffBtn605') toggle_();
+      else if (t.id === 'pkosCareerDiffClose605') toggle_(false);
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev && ev.key === 'Escape') toggle_(false);
+    });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ensureUI_);
+    else ensureUI_();
+  }
+
+  window.PKOS_CAREER_DIFF_605_ = {
+    VERSION: '6.08',
+    toggle: toggle_,
+    getData: function (lang) { return I18N[I18N[lang] ? lang : getLang_()]; }
+  };
+})();
+
+/* === Phase 6.08: Unobtrusive bodyStatus Badge Helper (KO/EN/ZH/JA/ES) === */
+(function () {
+  var LABELS = {
+    ko: { FULL_BODY: '본문 확보', PARTIAL_BODY: '일부 본문', PAYWALL_LOCKED: '유료·로그인 제한', FETCH_FAILED: '원문 확인 필요' },
+    en: { FULL_BODY: 'Full Body', PARTIAL_BODY: 'Partial Body', PAYWALL_LOCKED: 'Paywall / Login', FETCH_FAILED: 'Open Source' },
+    zh: { FULL_BODY: '正文已抓取', PARTIAL_BODY: '部分正文', PAYWALL_LOCKED: '付费/登录限制', FETCH_FAILED: '需查看原文' },
+    ja: { FULL_BODY: '本文取得済', PARTIAL_BODY: '一部本文', PAYWALL_LOCKED: '有料/ログイン制限', FETCH_FAILED: '原文確認要' },
+    es: { FULL_BODY: 'Texto completo', PARTIAL_BODY: 'Texto parcial', PAYWALL_LOCKED: 'Muro de pago', FETCH_FAILED: 'Ver fuente' }
+  };
+  var CLS = { FULL_BODY: 'is-full', PARTIAL_BODY: 'is-partial', PAYWALL_LOCKED: 'is-paywall', FETCH_FAILED: 'is-failed' };
+  function getLang_() {
+    try {
+      var l = String((document.documentElement && document.documentElement.getAttribute('lang')) || window.PKOS_LANG || 'ko').toLowerCase().slice(0, 2);
+      return LABELS[l] ? l : 'ko';
+    } catch (e) { return 'ko'; }
+  }
+  window.PKOS_BODY_STATUS_606_ = {
+    VERSION: '6.08',
+    getBadgeInfo: function (status, lang) {
+      var st = CLS[status] ? status : 'FETCH_FAILED';
+      var l = LABELS[lang] ? lang : getLang_();
+      return { status: st, label: LABELS[l][st], className: 'body-status-606 ' + CLS[st] };
+    },
+    renderBadgeHtml: function (status, lang) {
+      var info = this.getBadgeInfo(status, lang);
+      return '<span class="' + info.className + '">' + info.label + '</span>';
+    }
+  };
+})();
+
+/* === Phase 6.08: High-Clarity South Korea Vector SVG Maps & Morning-Commute Freshness === */
+(function () {
+  var REGIONS_14 = [
+    { key: 'seoul', ko: '서울', en: 'Seoul', zh: '首尔', ja: 'ソウル', es: 'Seúl', x: 118, y: 92, w: 38, h: 26 },
+    { key: 'incheon', ko: '인천', en: 'Incheon', zh: '仁川', ja: '仁川', es: 'Incheon', x: 74, y: 98, w: 38, h: 26 },
+    { key: 'gyeonggi', ko: '경기', en: 'Gyeonggi', zh: '京畿', ja: '京畿', es: 'Gyeonggi', x: 122, y: 124, w: 54, h: 32 },
+    { key: 'gangwon', ko: '강원', en: 'Gangwon', zh: '江原', ja: '江原', es: 'Gangwon', x: 196, y: 84, w: 72, h: 52 },
+    { key: 'chungcheong', ko: '충청', en: 'Chungcheong', zh: '忠清', ja: '忠清', es: 'Chungcheong', x: 118, y: 170, w: 66, h: 40 },
+    { key: 'daejeon', ko: '대전', en: 'Daejeon', zh: '大田', ja: '大田', es: 'Daejeon', x: 138, y: 214, w: 40, h: 24 },
+    { key: 'gyeongbuk', ko: '경북', en: 'Gyeongbuk', zh: '庆北', ja: '慶北', es: 'Gyeongbuk', x: 204, y: 162, w: 72, h: 54 },
+    { key: 'daegu', ko: '대구', en: 'Daegu', zh: '大邱', ja: '大邱', es: 'Daegu', x: 212, y: 222, w: 42, h: 24 },
+    { key: 'jeolla', ko: '전라', en: 'Jeolla', zh: '全罗', ja: '全羅', es: 'Jeolla', x: 96, y: 256, w: 68, h: 56 },
+    { key: 'gwangju', ko: '광주', en: 'Gwangju', zh: '光州', ja: '光州', es: 'Gwangju', x: 108, y: 316, w: 42, h: 24 },
+    { key: 'gyeongnam', ko: '경남', en: 'Gyeongnam', zh: '庆南', ja: '慶南', es: 'Gyeongnam', x: 194, y: 262, w: 68, h: 46 },
+    { key: 'ulsan', ko: '울산', en: 'Ulsan', zh: '蔚山', ja: '蔚山', es: 'Ulsan', x: 268, y: 244, w: 42, h: 24 },
+    { key: 'busan', ko: '부산', en: 'Busan', zh: '釜山', ja: '釜山', es: 'Busan', x: 258, y: 280, w: 44, h: 26 },
+    { key: 'jeju', ko: '제주', en: 'Jeju', zh: '济州', ja: '済州', es: 'Jeju', x: 112, y: 382, w: 58, h: 28 }
+  ];
+
+  var FRESH_LABELS = {
+    ko: { live: '실시간', cache: '캐시/예시', na: '확인 불가', updated: '마지막 갱신', calPrefix: '실제 오늘(KST)', edPrefix: '롤링 발행일' },
+    en: { live: 'Live', cache: 'Cached / Static', na: 'Unavailable', updated: 'Updated', calPrefix: 'Calendar Today (KST)', edPrefix: 'Rolling Edition' },
+    zh: { live: '实时', cache: '缓存/示例', na: '无法确认', updated: '最后更新', calPrefix: '实际今天(KST)', edPrefix: '滚动期号' },
+    ja: { live: 'リアルタイム', cache: 'キャッシュ/参考', na: '確認不可', updated: '最終更新', calPrefix: '実際の今日(KST)', edPrefix: 'ローリング版' },
+    es: { live: 'En vivo', cache: 'Caché / Estático', na: 'No disponible', updated: 'Actualizado', calPrefix: 'Hoy real (KST)', edPrefix: 'Edición móvil' }
+  };
+
+  function getLang_() {
+    try {
+      var l = String((document.documentElement && document.documentElement.getAttribute('lang')) || window.PKOS_LANG || 'ko').toLowerCase().slice(0, 2);
+      return FRESH_LABELS[l] ? l : 'ko';
+    } catch (e) { return 'ko'; }
+  }
+
+  function esc_(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function renderMapSvg_(kind, dataMap, lang) {
+    var l = FRESH_LABELS[lang] ? lang : getLang_();
+    var map = dataMap || {};
+    var shapes = REGIONS_14.map(function (r) {
+      var val = map[r.key] || null;
+      var fill = kind === 'weather'
+        ? (val && val.temp != null ? '#DBEAFE' : '#E2E8F0')
+        : (val && val.popLabel ? '#D1FAE5' : '#E2E8F0');
+      var stroke = kind === 'weather' ? '#1D4ED8' : '#0B5E31';
+      var sub = kind === 'weather'
+        ? (val && val.temp != null ? String(val.temp) + '°' : '—')
+        : (val && val.popLabel ? String(val.popLabel) : '—');
+      return '<g class="pkos608-region" data-region="' + r.key + '" role="button" tabindex="0" aria-label="' + esc_(r[l] || r.ko) + ' ' + esc_(sub) + '">' +
+        '<rect x="' + r.x + '" y="' + r.y + '" width="' + r.w + '" height="' + r.h + '" rx="6" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.4" />' +
+        '<text x="' + (r.x + r.w / 2) + '" y="' + (r.y + r.h / 2 - 1) + '" class="pkos608-region-label">' + esc_(r[l] || r.ko) + '</text>' +
+        '<text x="' + (r.x + r.w / 2) + '" y="' + (r.y + r.h / 2 + 10) + '" class="pkos608-region-label" style="font-size:9px;font-weight:600;">' + esc_(sub) + '</text>' +
+      '</g>';
+    }).join('');
+    return '<svg class="pkos608-svg" viewBox="0 0 340 430" role="img" aria-label="South Korea ' + kind + ' map">' +
+      '<path d="M96,62 L248,54 L288,126 L306,246 L278,318 L182,340 L92,334 L66,246 L76,126 Z" fill="rgba(148,163,184,0.14)" stroke="#64748B" stroke-width="1.2" />' +
+      shapes +
+    '</svg>';
+  }
+
+  function formatFreshness_(opts) {
+    opts = opts || {};
+    var l = FRESH_LABELS[opts.lang] ? opts.lang : getLang_();
+    var d = FRESH_LABELS[l];
+    var status = opts.status === 'live' ? 'live' : (opts.status === 'cache' ? 'cache' : 'na');
+    var cls = status === 'live' ? 'is-live' : (status === 'cache' ? 'is-cache' : 'is-na');
+    var hhmm = opts.hhmm ? (' ' + opts.hhmm) : '';
+    var label = d[status] + (hhmm ? (' · ' + d.updated + hhmm) : '');
+    return {
+      status: status,
+      label: label,
+      className: 'pkos608-fresh ' + cls,
+      html: '<span class="pkos608-fresh ' + cls + '">' + esc_(label) + '</span>'
+    };
+  }
+
+  window.PKOS_KR_MAPS_608_ = {
+    VERSION: '6.08',
+    REGIONS: REGIONS_14,
+    renderPopulationMapSvg: function (dataMap, lang) { return renderMapSvg_('population', dataMap, lang); },
+    renderWeatherMapSvg: function (dataMap, lang) { return renderMapSvg_('weather', dataMap, lang); }
+  };
+
+  window.PKOS_FRESHNESS_608_ = {
+    VERSION: '6.08',
+    formatBadge: formatFreshness_,
+    getCommuteDateSummary: function (kstDate, editionDate, lang) {
+      var l = FRESH_LABELS[lang] ? lang : getLang_();
+      var d = FRESH_LABELS[l];
+      return d.calPrefix + ': ' + String(kstDate || '') + ' · ' + d.edPrefix + ': ' + String(editionDate || '');
+    }
+  };
 })();

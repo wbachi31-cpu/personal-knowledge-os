@@ -7,7 +7,7 @@
  *
  * [필수 스크립트 속성 (프로젝트 설정 > 스크립트 속성) — 코드 내 하드코딩 절대 금지!]
  * - GEMINI_API_KEY       : Google AI Studio 무료 티어 API 키
- * - GEMINI_MODEL         : (선택) 기본값 'gemini-2.5-flash-lite' (폴백 체인: gemini-2.5-flash → gemini-2.0-flash → gemini-3.1-flash-lite)
+ * - GEMINI_MODEL         : (선택) 기본값 'gemini-3.5-flash-lite' (폴백 체인: gemini-3.8-flash → gemini-3.6-flash → gemini-2.5-flash-lite)
  * - SHEET_ID             : 저장용 Google Sheets 파일 ID
  * - DEEP_ANALYSIS_LIMIT  : (선택) 일일 심층 분석 건수 (기본 12)
  * - NOTION_TOKEN         : (선택) Notion 연동 시 Internal Integration Secret
@@ -23,8 +23,8 @@ const DEFAULT_CONFIG = {
   MAX_RETRIES: 3,
   INITIAL_BACKOFF_MS: 2000,
   CACHE_TTL_SECONDS: 1800,
-  DEFAULT_MODEL: 'gemini-2.5-flash-lite',
-  FALLBACK_MODEL: 'gemini-2.5-flash',
+  DEFAULT_MODEL: 'gemini-3.5-flash-lite',
+  FALLBACK_MODEL: 'gemini-3.8-flash',
   TIMEZONE: 'Asia/Seoul',
   SRS_INTERVALS: [1, 3, 7, 14, 30, 60, 90]
 };
@@ -1158,7 +1158,7 @@ function doGet(e) {
   if (params.action === 'youtubePool') {
     return jsonResponse_(handleGetYoutubePool517_(params));
   }
-  // Phase 5.73: Hybrid live AI deep grammar analysis (gemini-2.5-flash-lite)
+  // Phase 5.73: Hybrid live AI deep grammar analysis (gemini-3.5-flash-lite)
   if (params.action === 'grammarExplain573') {
     return jsonResponse_(handleGrammarExplain573_(params));
   }
@@ -2984,7 +2984,7 @@ function callGeminiJson438_(prompt, apiKey, model) {
     return callGeminiWithSelfHeal439_(prompt, { apiKey: apiKey, model: model });
   }
   const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
-    encodeURIComponent(model || DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-2.5-flash-lite') + ':generateContent?key=' + encodeURIComponent(apiKey);
+    encodeURIComponent(model || DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-3.5-flash-lite') + ':generateContent?key=' + encodeURIComponent(apiKey);
   const res = UrlFetchApp.fetch(endpoint, {
     method: 'post',
     contentType: 'application/json',
@@ -3039,7 +3039,7 @@ function generateDailyCurationForDate_(dateStr, articlesForDate, opts) {
   }
 
   const usedKeys = collectUsedCurationKeys_(ss, dateStr);
-  const model = (typeof getActiveGeminiModel445_ === 'function') ? getActiveGeminiModel445_() : (PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL') || 'gemini-2.5-flash-lite');
+  const model = (typeof getActiveGeminiModel445_ === 'function') ? getActiveGeminiModel445_() : (PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL') || 'gemini-3.5-flash-lite');
   const batchA = PKOS_CURATION_KINDS_438.slice(0, 6);
   const batchB = PKOS_CURATION_KINDS_438.slice(6, 12);
 
@@ -3547,8 +3547,33 @@ const PKOS_I18N_RETRY_QUEUE_KEY_V439 = 'PKOS_I18N_RETRY_QUEUE_V439';
 const PKOS_GEMINI_FAIL_STREAK_KEY_V439 = 'PKOS_GEMINI_FAIL_STREAK_V439';
 const PKOS_ACTIVE_GEMINI_MODEL_KEY_V445 = 'PKOS_ACTIVE_GEMINI_MODEL_V445';
 const PKOS_ACTIVE_GEMINI_MODEL_ALIAS_476 = 'ACTIVE_GEMINI_MODEL';
-const PKOS_LEGACY_INVALID_MODELS_V445 = ['gemini-1.0-pro', 'gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-3.1-flash-lite-preview', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
-const PKOS_FALLBACK_MODELS_V439 = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-3.1-flash-lite'];
+/** Phase 5.94: Gemini 3.5+/3.6+ API 호환성 정제 — topK/top_k 제거 및 trailing model 프리필 제거 */
+function sanitizeGeminiPayload594_(payload) {
+  if (!payload || typeof payload !== 'object') return payload;
+  var out = {};
+  for (var k in payload) {
+    if (Object.prototype.hasOwnProperty.call(payload, k)) out[k] = payload[k];
+  }
+  if (out.generationConfig && typeof out.generationConfig === 'object') {
+    var gc = {};
+    for (var g in out.generationConfig) {
+      if (Object.prototype.hasOwnProperty.call(out.generationConfig, g) && g !== 'topK' && g !== 'top_k') {
+        gc[g] = out.generationConfig[g];
+      }
+    }
+    out.generationConfig = gc;
+  }
+  if (Array.isArray(out.contents)) {
+    var c = out.contents.slice();
+    while (c.length > 0 && c[c.length - 1] && String(c[c.length - 1].role || '').toLowerCase() === 'model') {
+      c.pop();
+    }
+    out.contents = c;
+  }
+  return out;
+}
+const PKOS_LEGACY_INVALID_MODELS_V445 = ['gemini-1.0-pro', 'gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-3.1-flash-lite-preview', 'gemini-3-pro-preview'];
+const PKOS_FALLBACK_MODELS_V439 = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash-lite'];
 const PKOS_GEMINI_429_COOLDOWN_KEY_485 = 'PKOS_GEMINI_429_COOLDOWN_UNTIL_';
 const PKOS_GEMINI_429_COOLDOWN_MS_485 = 30 * 60 * 1000;
 
@@ -3585,7 +3610,7 @@ function notifyAdminOncePerDay439_(reason, detail) {
     guidanceLines = [
       '권장 해결 방법 (Gemini 모델명/엔드포인트 404 — 폐기·오타·접근 제한):',
       '1) 위 세부 내용에 기록된 실패 모델명/URL을 확인하세요.',
-      '2) 스크립트 속성의 GEMINI_MODEL / PKOS_ACTIVE_GEMINI_MODEL_V445 / ACTIVE_GEMINI_MODEL 값이 폐기된 모델(예: gemini-1.5-flash, gemini-1.0-pro)이면 삭제하거나 gemini-2.5-flash-lite로 변경하세요.',
+      '2) 스크립트 속성의 GEMINI_MODEL / PKOS_ACTIVE_GEMINI_MODEL_V445 / ACTIVE_GEMINI_MODEL 값이 폐기된 모델(예: gemini-1.5-flash, gemini-1.0-pro)이면 삭제하거나 gemini-3.5-flash-lite로 변경하세요.',
       '3) 최신 Code.gs로 새 버전 배포 후 bootstrapFullAutoSystem()을 1회 실행하면 유효 모델 자동 탐색·폴백 체인이 적용됩니다.'
     ];
   } else {
@@ -3649,7 +3674,7 @@ function getActiveGeminiModel445_() {
     const configured = String(props.getProperty('GEMINI_MODEL') || '').trim();
     if (configured && !isLegacyInvalidGeminiModel445_(configured)) return configured;
   } catch (e) {}
-  return DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-2.5-flash-lite';
+  return DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-3.5-flash-lite';
 }
 
 function discoverActiveGeminiModel445_(apiKey, excludeModels) {
@@ -3674,7 +3699,7 @@ function discoverActiveGeminiModel445_(apiKey, excludeModels) {
       return String(m.name).replace(/^models\//, '');
     });
     if (!candidates.length) return '';
-    const preferredOrder = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-3.1-flash-lite'];
+    const preferredOrder = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash-lite'];
     let picked = '';
     for (let i = 0; i < preferredOrder.length; i++) {
       const exact = candidates.find(function (c) { return c.toLowerCase() === preferredOrder[i]; });
@@ -3703,7 +3728,7 @@ function probeGeminiModelHealth477_() {
     const _cdUntil485 = Number(props.getProperty(PKOS_GEMINI_429_COOLDOWN_KEY_485) || '0');
     const _now485 = Date.now();
     const _rawPrev485 = getActiveGeminiModel445_();
-    const previous = /omni|image|vision|tts|audio|embedding|imagen|veo/i.test(_rawPrev485 || '') ? 'gemini-2.5-flash-lite' : _rawPrev485;
+    const previous = /omni|image|vision|tts|audio|embedding|imagen|veo/i.test(_rawPrev485 || '') ? 'gemini-3.5-flash-lite' : _rawPrev485;
     if (_rawPrev485 && previous !== _rawPrev485) {
       props.setProperty('PKOS_ACTIVE_GEMINI_MODEL_V445', previous);
       props.setProperty('ACTIVE_GEMINI_MODEL', previous);
@@ -3721,7 +3746,7 @@ function probeGeminiModelHealth477_() {
         attempts: []
       };
     }
-    const baseOrder = [previous].concat(PKOS_FALLBACK_MODELS_V439 || ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite']);
+    const baseOrder = [previous].concat(PKOS_FALLBACK_MODELS_V439 || ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash-lite']);
     const tried = [];
     const seen = {};
     const queue = [];
@@ -4246,7 +4271,7 @@ function bootstrapFullAutoSystem() {
       ok: true,
       hasSheetId: Boolean(props.getProperty('SHEET_ID')),
       hasGeminiKey: Boolean(props.getProperty('GEMINI_API_KEY')),
-      activeGeminiModel: (typeof getActiveGeminiModel445_ === 'function') ? getActiveGeminiModel445_() : (DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-2.5-flash-lite'),
+      activeGeminiModel: (typeof getActiveGeminiModel445_ === 'function') ? getActiveGeminiModel445_() : (DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-3.5-flash-lite'),
       totalTriggers: _trList.total,
       triggerHandlers: _trList.handlers,
       finalDedupe: _finalDedupe,
@@ -5072,6 +5097,9 @@ function syncYoutubeFeedsAuto464_() {
   return withScriptLock458_(function () {
     var channels = [
       { name: 'Johnny Harris', channelId: 'UCmGSJVG3mCRXVOP4yZrU1Dw' },
+      { name: '세바시 강연 Sebasi Talk', channelId: 'UCgheNMc3gGHLsT-RISdCzDQ' },
+      { name: '지식인사이드', channelId: 'UCA_hgsFzmynpv1zkvA5A7jA' },
+      { name: '침착맨', channelId: 'UCUj6rrhMTR9pipbAWBAMvUQ' },
       { name: "Matt D'Avella", channelId: 'UCJ24N4O0bP7LGLBDvye7oCA' }
     ];
     var added = 0;
@@ -7957,6 +7985,9 @@ const PKOS_PODCAST_FEEDS_535_ = [
   { key: 'jidae', type: 'rss', url: 'https://feeds.feedburner.com/JDNYY' },
   { key: 'piachia', type: 'yt_atom', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCuKKkBSGK4e9fuaquWXorJg' },
   { key: 'zapzisa', type: 'yt_atom', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC1PqFAlePcXy419VNXVOqCA' },
+  { key: 'sebasi', type: 'yt_atom', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCgheNMc3gGHLsT-RISdCzDQ' },
+  { key: 'knowledgeinside', type: 'yt_atom', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCA_hgsFzmynpv1zkvA5A7jA' },
+  { key: 'chimchakman', type: 'yt_atom', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCUj6rrhMTR9pipbAWBAMvUQ' },
   { key: 'economy', type: 'rss', url: 'https://minicast.imbc.com/PodCast/pod.aspx?code=1000671100000100000' },
   { key: 'sciencepeople', type: 'rss', url: 'https://anchor.fm/s/de2f3e54/podcast/rss' },
   { key: 'idwk', type: 'rss', url: 'http://www.xsfm.co.kr/xml/idwk.xml' },
@@ -9240,7 +9271,7 @@ function extract4SectionPodcast545_(inputObj) {
   try {
     var apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY') || '';
     if (!apiKey) return make4SectionFallback545_(meta, 'missing_gemini_api_key');
-    var model = (typeof getActiveGeminiModel445_ === 'function') ? getActiveGeminiModel445_() : (DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-2.5-flash-lite');
+    var model = (typeof getActiveGeminiModel445_ === 'function') ? getActiveGeminiModel445_() : (DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-3.5-flash-lite');
     var prompt = [
       'Extract ONLY verified content from the input text below into strict JSON. Do NOT fabricate quotes or timestamps.',
       'Return JSON with exact keys: contextSummary {topic, situation, coreMessage}, spokenElements [{expression, type (idiom|filler|slang|expression), meaningKo, usageNote, example, exampleKo}], vocabByPos [{word, pos (noun|verb|adj|adv|prep), meaningKo, usageNote, example, exampleKo}], opicQuestions [{question, questionKo, targetLang, answerPoints:[], level (IM|IH|AL)}].',
@@ -9482,7 +9513,7 @@ function extractArticleLangItems546_(article, targetLang) {
   try {
     var apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY') || '';
     if (apiKey && rawSummary.length >= 25 && typeof callGeminiGenerateContent_ === 'function') {
-      var model = (typeof getActiveGeminiModel445_ === 'function') ? getActiveGeminiModel445_() : (DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-2.5-flash-lite');
+      var model = (typeof getActiveGeminiModel445_ === 'function') ? getActiveGeminiModel445_() : (DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-3.5-flash-lite');
       var prompt = [
         'From the news article title & summary below, extract strict JSON array of up to 8 study items in targetLang=' + lang + '.',
         'Allowed elementType: summary, sentence, idiom, filler, slang, grammar, vocab, question.',
@@ -9847,7 +9878,7 @@ function summarizeArticleBody553_(title, bodyText) {
   if (!apiKey || typeof callGeminiGenerateContent_ !== 'function') {
     return { ok: false, status: 'AWAITING_API_KEY', summaryKo: '', charCount: 0, reason: 'missing_api_key' };
   }
-  var model = (typeof getActiveGeminiModel445_ === 'function') ? getActiveGeminiModel445_() : (DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-2.5-flash-lite');
+  var model = (typeof getActiveGeminiModel445_ === 'function') ? getActiveGeminiModel445_() : (DEFAULT_CONFIG.DEFAULT_MODEL || 'gemini-3.5-flash-lite');
   var prompt = [
     '아래 원문 본문에 실제로 나온 사실과 수치만 사용하여 JSON 하나로 출력하라 (코드블록/설명 금지).',
     '필수 키: summaryKo, titleEn, titleZh, titleJa, titleEs.',
@@ -9989,7 +10020,7 @@ function handleGetEnrichedSummaries553_(params) {
 
 /**
  * Phase 5.63: Unattended multilingual i18n bundle generator for future daily curation items.
- * Uses callGeminiWithSelfHeal439_ (gemini-2.5-flash-lite primary, zero deprecated 3.5/3.6/3.8).
+ * Uses callGeminiWithSelfHeal439_ (gemini-3.5-flash-lite primary (fallback: 3.8-flash → 3.6-flash → 2.5-flash-lite)).
  */
 function buildCurationI18nBundle563_(item) {
   var src = item || {};
@@ -10008,7 +10039,7 @@ function buildCurationI18nBundle563_(item) {
       var txt = String((res && (res.text || res.answer)) || '').replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
       var parsed = JSON.parse(txt);
       if (parsed && parsed.en && parsed.zh && parsed.ja && parsed.es) {
-        return { ok: true, model: String((res && res.model) || 'gemini-2.5-flash-lite'), i18n: parsed };
+        return { ok: true, model: String((res && res.model) || 'gemini-3.5-flash-lite'), i18n: parsed };
       }
     }
   } catch (e) {
@@ -10020,7 +10051,7 @@ function buildCurationI18nBundle563_(item) {
 
 /**
  * Phase 5.73: On-demand deep grammar explanation via Gemini (callGeminiWithSelfHeal439_).
- * Primary model: gemini-2.5-flash-lite (zero deprecated 3.5/3.6/3.8 models).
+ * Primary model: gemini-3.5-flash-lite (fallback: gemini-3.8-flash → gemini-3.6-flash → gemini-2.5-flash-lite).
  */
 function handleGrammarExplain573_(params) {
   var p = params || {};
@@ -10049,7 +10080,7 @@ function handleGrammarExplain573_(params) {
       ok: true,
       lang: lang,
       text: text,
-      model: String((res && res.model) || 'gemini-2.5-flash-lite'),
+      model: String((res && res.model) || 'gemini-3.5-flash-lite'),
       explanation: raw
     };
   } catch (e) {
@@ -10249,7 +10280,7 @@ var PKOS_HEALTH_PROP_587_ = 'PKOS_HEALTH_REPORT_587_';
 
 function runWeeklyHealthReport587_() {
   var report = {
-    version: '5.88',
+    version: '5.89',
     generatedAt: new Date().toISOString(),
     triggers: { total: 0, duplicates: 0, expected: 12, names: [] },
     feeds: { total: 0, en: 0, zh: 0, ko: 0, hasDttok: false },
@@ -10279,7 +10310,7 @@ function runWeeklyHealthReport587_() {
     var FEED_LANG_MAP_588_ = {
       nsq: 'EN', richroll: 'EN', espresso: 'EN', mattdavella: 'EN', johnnyharris: 'EN',
       afterschool: 'ZH', wuliao: 'ZH', zhankai: 'ZH',
-      jidae: 'KO', piachia: 'KO', zapzisa: 'KO', economy: 'KO', sciencepeople: 'KO', idwk: 'KO'
+      jidae: 'KO', piachia: 'KO', zapzisa: 'KO', economy: 'KO', sciencepeople: 'KO', idwk: 'KO', sebasi: 'KO', knowledgeinside: 'KO', chimchakman: 'KO'
     };
     report.feeds.total = feeds.length;
     for (var j = 0; j < feeds.length; j++) {
@@ -10360,4 +10391,228 @@ function installWeeklyHealthTrigger587_() {
     .atHour(9)
     .create();
   return { ok: true, created: true, message: 'Installed weekly Sunday 09:00 trigger for ' + fn };
+}
+
+// ============================================================
+// Phase 5.89: Defensive ALLOWED_ORIGIN markdown stripper + Public Run Wrappers
+// ============================================================
+function normalizeAllowedOrigin589_(raw) {
+  var s = String(raw || '').trim();
+  if (!s) return '';
+  var md = s.match(/^\[[^\]]*\]\((https?:\/\/[^)\s]+)\)$/i);
+  if (md && md[1]) s = md[1].trim();
+  return s.replace(/\/+$/, '');
+}
+
+function getAllowedOrigin589_() {
+  try {
+    var raw = PropertiesService.getScriptProperties().getProperty('ALLOWED_ORIGIN') || '';
+    return normalizeAllowedOrigin589_(raw);
+  } catch (e) {
+    return '';
+  }
+}
+
+function runVerifyDictNow() { return verifyDictLinks573_(); }
+function runHealthReportNow() { return runWeeklyHealthReport587_(); }
+function runInstallHealthTriggerNow() { return installWeeklyHealthTrigger587_(); }
+
+
+/* === Phase 5.98: Morning-Briefing Rollover Gate & Anti-Stale Handover (Code.gs) === */
+var PKOS_EDITION_STATE_KEY_598 = 'PKOS_EDITION_STATE_598_';
+
+function computeRollingEditionDate598_(nowDate) {
+  var d = nowDate instanceof Date ? nowDate : new Date();
+  // KST = UTC + 9h
+  var kstMs = d.getTime() + 9 * 3600 * 1000;
+  var kst = new Date(kstMs);
+  var h = kst.getUTCHours();
+  var m = kst.getUTCMinutes();
+  // Cutoff: D-1 10:30:00 KST ~ D 10:29:59 KST => editionDate = D
+  if (h > 10 || (h === 10 && m >= 30)) {
+    kst.setUTCDate(kst.getUTCDate() + 1);
+  }
+  var y = kst.getUTCFullYear();
+  var mo = ('0' + (kst.getUTCMonth() + 1)).slice(-2);
+  var da = ('0' + kst.getUTCDate()).slice(-2);
+  return y + '-' + mo + '-' + da;
+}
+
+function hashEdition598_(str) {
+  var h = 2166136261 >>> 0;
+  var s = String(str || '');
+  for (var i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return ('0000000' + h.toString(16)).slice(-8);
+}
+
+function assertNoStaleHandover598_(editionDate, prevSnapshot, nextPayload) {
+  var reasons = [];
+  if (prevSnapshot && prevSnapshot.editionDate && prevSnapshot.editionDate !== editionDate) {
+    if (nextPayload && nextPayload.briefingTitle && prevSnapshot.briefingTitle === nextPayload.briefingTitle) {
+      reasons.push('SAME_BRIEFING_TITLE_AS_D_MINUS_1');
+    }
+    if (nextPayload && Array.isArray(nextPayload.articleIds) && Array.isArray(prevSnapshot.articleIds) &&
+        nextPayload.articleIds.length > 0 &&
+        JSON.stringify(nextPayload.articleIds) === JSON.stringify(prevSnapshot.articleIds)) {
+      reasons.push('IDENTICAL_ARTICLE_IDS_AS_D_MINUS_1');
+    }
+  }
+  return {
+    ok: reasons.length === 0,
+    editionDate: editionDate,
+    staleDetected: reasons.length > 0,
+    reasons: reasons,
+    checkedAt: new Date().toISOString()
+  };
+}
+
+function recordMorningBriefingRollover598_(payload) {
+  payload = payload || {};
+  var editionDate = payload.editionDate || computeRollingEditionDate598_(new Date());
+  var isMorningFinal = /SHINSEGAE\s*·\s*GLOBAL\s*KNOWLEDGE\s*BRIEF/i.test(String(payload.subject || payload.briefingTitle || '')) || payload.forceFinalize === true;
+  var props = (typeof PropertiesService !== 'undefined' && PropertiesService.getScriptProperties) ? PropertiesService.getScriptProperties() : null;
+  var prev = {};
+  if (props) {
+    try { prev = JSON.parse(props.getProperty(PKOS_EDITION_STATE_KEY_598) || '{}') || {}; } catch (_e) { prev = {}; }
+  }
+  var guard = assertNoStaleHandover598_(editionDate, prev, payload);
+  var status = isMorningFinal ? 'finalized' : 'building';
+  var ver = hashEdition598_(editionDate + '|' + status + '|' + (payload.briefingTitle || '') + '|' + (payload.articleIds || []).join(','));
+  var state = {
+    editionDate: editionDate,
+    status: status,
+    editionVersion: ver,
+    briefingTitle: String(payload.briefingTitle || ''),
+    articleIds: Array.isArray(payload.articleIds) ? payload.articleIds.slice(0, 60) : [],
+    stalePurged: guard.staleDetected || (isMorningFinal && prev.editionDate !== editionDate),
+    staleReasons: guard.reasons,
+    updatedAt: new Date().toISOString()
+  };
+  if (props) {
+    try { props.setProperty(PKOS_EDITION_STATE_KEY_598, JSON.stringify(state)); } catch (_e) {}
+    if (state.stalePurged) {
+      try { props.deleteProperty('PKOS_LAST_FORCE_REFRESH_533'); } catch (_e) {}
+    }
+  }
+  return state;
+}
+
+function runRolloverAuditNow() {
+  return recordMorningBriefingRollover598_({ editionDate: computeRollingEditionDate598_(new Date()) });
+}
+
+/* === Phase 6.06: Deep Newsletter & Opinion Full-Body Extraction === */
+function decodeHtmlEntities606_(str) {
+  return String(str || '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#(\d+);/g, function (_, n) { return String.fromCharCode(Number(n) || 32); })
+    .replace(/&#x([0-9a-f]+);/gi, function (_, h) { return String.fromCharCode(parseInt(h, 16) || 32); });
+}
+
+function isPaywallText606_(text) {
+  var t = String(text || '').toLowerCase();
+  if (!t) return false;
+  var signals = [
+    'subscribe to continue reading', 'already a subscriber', 'sign in to read',
+    'create a free account to continue', 'this content is for subscribers',
+    '구독 후 열람', '유료 구독자 전용', '로그인 후 전체', '회원 전용 기사'
+  ];
+  for (var i = 0; i < signals.length; i++) {
+    if (t.indexOf(signals[i]) !== -1) return true;
+  }
+  return false;
+}
+
+function isHeadlineEcho606_(body, headline) {
+  var norm = function (s) {
+    return String(s || '').toLowerCase().replace(/[^a-z0-9가-힣一-鿿぀-ヿ]+/g, ' ').trim();
+  };
+  var nb = norm(body), nh = norm(headline);
+  if (!nb) return true;
+  if (!nh) return nb.length < 40;
+  if (nb === nh) return true;
+  return nb.length <= Math.max(nh.length + 25, 60) && nb.indexOf(nh) !== -1;
+}
+
+function extractReadableBody606_(rawHtml, headline, maxChars) {
+  var cap = Math.max(400, Math.min(Number(maxChars) || 4500, 8000));
+  var html = String(rawHtml || '');
+  if (!html) return { body: '', bodyStatus: 'FETCH_FAILED', charCount: 0 };
+
+  // Strip non-content tags & comments
+  html = html
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<(script|style|noscript|nav|footer|header|aside|form|svg|iframe|button)[^>]*>[\s\S]*?<\/\1>/gi, ' ');
+
+  // Prefer <article> -> <main> -> articleBody -> full stripped html
+  var candidate = html;
+  var artMatch = html.match(/<article[^>]*>([\s\S]*?)<\/article>/i);
+  var mainMatch = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i);
+  var abMatch = html.match(/itemprop=["']articleBody["'][^>]*>([\s\S]*?)<\/div>/i);
+  if (artMatch && artMatch[1] && artMatch[1].length > 250) candidate = artMatch[1];
+  else if (abMatch && abMatch[1] && abMatch[1].length > 250) candidate = abMatch[1];
+  else if (mainMatch && mainMatch[1] && mainMatch[1].length > 250) candidate = mainMatch[1];
+
+  var paras = [];
+  var pMatches = candidate.match(/<p[^>]*>[\s\S]*?<\/p>/gi) || [];
+  for (var i = 0; i < pMatches.length; i++) {
+    var cleanP = decodeHtmlEntities606_(pMatches[i].replace(/<[^>]+>/g, ' '))
+      .replace(/\s+/g, ' ').trim();
+    if (cleanP.length >= 28 && !/^(copyright|all rights reserved|무단 전재|저작권)/i.test(cleanP)) {
+      paras.push(cleanP);
+    }
+  }
+
+  var body = paras.join('\n\n');
+  if (!body) {
+    body = decodeHtmlEntities606_(candidate.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+  }
+  if (body.length > cap) {
+    body = body.slice(0, cap).replace(/\s+\S*$/, '').trim() + '…';
+  }
+
+  if (isPaywallText606_(body) && body.length < 700) {
+    return { body: body, bodyStatus: 'PAYWALL_LOCKED', charCount: body.length };
+  }
+  if (isHeadlineEcho606_(body, headline)) {
+    return { body: '', bodyStatus: 'FETCH_FAILED', charCount: 0 };
+  }
+  var status = body.length >= 420 ? 'FULL_BODY' : (body.length >= 120 ? 'PARTIAL_BODY' : 'FETCH_FAILED');
+  return { body: body, bodyStatus: status, charCount: body.length };
+}
+
+function fetchDeepArticleBody606_(url, headline) {
+  var u = String(url || '').trim();
+  if (!/^https?:\/\//i.test(u)) {
+    return { body: '', bodyStatus: 'FETCH_FAILED', httpCode: 0, charCount: 0, sourceUrl: u };
+  }
+  try {
+    var res = UrlFetchApp.fetch(u, {
+      muteHttpExceptions: true,
+      followRedirects: true,
+      validateHttpsCertificates: true,
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PKOS-Reader/6.06)' }
+    });
+    var code = res.getResponseCode();
+    if (code === 401 || code === 402 || code === 403) {
+      return { body: '', bodyStatus: 'PAYWALL_LOCKED', httpCode: code, charCount: 0, sourceUrl: u };
+    }
+    if (code < 200 || code >= 300) {
+      return { body: '', bodyStatus: 'FETCH_FAILED', httpCode: code, charCount: 0, sourceUrl: u };
+    }
+    var extracted = extractReadableBody606_(res.getContentText('UTF-8'), headline, 4500);
+    extracted.httpCode = code;
+    extracted.sourceUrl = u;
+    return extracted;
+  } catch (e) {
+    return { body: '', bodyStatus: 'FETCH_FAILED', httpCode: 0, charCount: 0, sourceUrl: u, error: String(e && e.message ? e.message : e) };
+  }
 }

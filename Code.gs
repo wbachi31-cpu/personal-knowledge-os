@@ -223,12 +223,13 @@ function resumeI18nSync_(opts) {
   return { status: 'completed', processed: processed, remaining: 0 };
 }
 
+const PKOS_SELF_ALERT_EXCLUDES_614 = ' -subject:"자동화 점검 알림" -subject:"[PKOS 알림]" -subject:"[PKOS SLA 알림]" -subject:"[PKOS 통합 알림" -subject:"GEMINI_MODEL_404"';
 const BRIEFING_SOURCES = [
-  { key: 'morning', label: 'SHINSEGAE GLOBAL KNOWLEDGE BRIEF', query: 'subject:"GLOBAL KNOWLEDGE BRIEF"' },
-  { key: 'lunch',   label: 'LUNCH EXPLORE 2.0',                 query: 'subject:"LUNCH EXPLORE"' },
-  { key: 'night',   label: 'COMPETITOR & GLOBAL NIGHT BRIEF 2.0', query: 'subject:"NIGHT BRIEF"' },
-  { key: 'sat',     label: 'SATURDAY · INDUSTRY, TECH & EDU',   query: 'subject:"SATURDAY"' },
-  { key: 'sun',     label: 'SUNDAY_NEWS_DATA',                  query: 'subject:"SUNDAY"' }
+  { key: 'morning', label: 'SHINSEGAE GLOBAL KNOWLEDGE BRIEF',   query: '(subject:"GLOBAL KNOWLEDGE BRIEF" OR (subject:"SHINSEGAE" -subject:"LUNCH EXPLORE" -subject:"NIGHT BRIEF" -subject:"COMPETITOR"))' + PKOS_SELF_ALERT_EXCLUDES_614 },
+  { key: 'lunch',   label: 'LUNCH EXPLORE 2.0',                  query: '(subject:"LUNCH EXPLORE" OR (subject:"SHINSEGAE" subject:"LUNCH"))' + PKOS_SELF_ALERT_EXCLUDES_614 },
+  { key: 'night',   label: 'COMPETITOR & GLOBAL NIGHT BRIEF 2.0', query: '(subject:"NIGHT BRIEF" OR subject:"COMPETITOR" OR (subject:"SHINSEGAE" subject:"NIGHT"))' + PKOS_SELF_ALERT_EXCLUDES_614 },
+  { key: 'sat',     label: 'SATURDAY · INDUSTRY, TECH & EDU',    query: 'subject:"SATURDAY"' + PKOS_SELF_ALERT_EXCLUDES_614 },
+  { key: 'sun',     label: 'SUNDAY_NEWS_DATA',                   query: 'subject:"SUNDAY"' + PKOS_SELF_ALERT_EXCLUDES_614 }
 ];
 
 const SHEET_TABS = {
@@ -589,8 +590,13 @@ function collectGmailBriefings_(daysBack, targetDateStr, opts) {
         const edMeta533 = msgDateObj ? resolveEditionDateKst530_(msgDateObj) : { editionDate: receivedDate, editionStatus: 'published', windowLabel: '' };
         const inMorningWindow = true;
 
-        const subject = msg.getSubject() || '';
-        const body = msg.getPlainBody() || '';
+        const rawSubject = msg.getSubject() || '';
+        if (isSelfAlertEmail614_(rawSubject)) {
+          Logger.log('[6.14] Skipped self-alert email: ' + rawSubject.slice(0, 80));
+          continue;
+        }
+        const subject = sanitizeEmailText614_(rawSubject);
+        const body = sanitizeEmailText614_(msg.getPlainBody() || '', { preserveNewlines: true });
         parseBriefingLines_(body, src, th.getId(), subject, receivedDate, receivedAtKst).forEach(function (p) {
           p.inMorningWindow = inMorningWindow;
           p.receivedAt = receivedAtKst;
@@ -1195,6 +1201,28 @@ function doGet(e) {
   }
   if (params.action === 'unifiedLangBank') {
     return jsonResponse_(handleGetUnifiedLangBank546_(params));
+  }
+  if (params.action === 'podcastTranscript') {
+    return jsonOut_(fetchPodcastTranscript609_({
+      videoId: params.videoId || '',
+      transcriptUrl: params.transcriptUrl || '',
+      lang: params.lang || 'ko'
+    }));
+  }
+  if (params.action === 'niklDictLookup') {
+      return ContentService.createTextOutput(JSON.stringify(fetchNiklDictEntry619_(params.word || ''))).setMimeType(ContentService.MimeType.JSON);
+    }
+    if (params.action === 'niklLiterarySync') {
+      return ContentService.createTextOutput(JSON.stringify(fetchNiklLiteraryBatch619_({ maxItems: Number(params.max || 10) }))).setMimeType(ContentService.MimeType.JSON);
+    }
+    if (params.action === 'archiveLookup') {
+      return ContentService.createTextOutput(JSON.stringify(build1900sArchiveLinks618_(params.word || ''))).setMimeType(ContentService.MimeType.JSON);
+    }
+    if (params.action === 'literaryHarvest') {
+    return jsonOut_(harvestKoreanLiteraryVocab617_({
+      date: params.date || '',
+      limit: Number(params.limit || 20)
+    }));
   }
   if (params.action === 'podcast4Section') {
     return jsonResponse_(handleGetPodcast4Section545_(params));
@@ -2773,7 +2801,7 @@ function pollPendingBriefingEmails_(opts) {
   const startedAt = Date.now();
   const budgetMs = (opts && typeof opts.budgetMs === 'number') ? opts.budgetMs : PKOS_MAX_EXEC_MS;
   const processed = loadProcessedMsgIds437_();
-  const query = 'newer_than:3d (subject:SHINSEGAE OR subject:morningnews OR subject:"LUNCH EXPLORE" OR subject:"NIGHT BRIEF" OR subject:"GLOBAL KNOWLEDGE BRIEF")';
+  const query = 'newer_than:3d (subject:SHINSEGAE OR subject:morningnews OR subject:"LUNCH EXPLORE" OR subject:"NIGHT BRIEF" OR subject:"COMPETITOR" OR subject:"GLOBAL KNOWLEDGE BRIEF")' + PKOS_SELF_ALERT_EXCLUDES_614;
   let threads = [];
   try {
     threads = GmailApp.search(query, 0, 30);
@@ -2795,6 +2823,8 @@ function pollPendingBriefingEmails_(opts) {
       const m = msgs[j];
       const mid = m.getId();
       if (processed.has(mid)) continue;
+      const mSubj = (typeof m.getSubject === 'function') ? String(m.getSubject() || '') : '';
+      if (isSelfAlertEmail614_(mSubj)) { processed.add(mid); continue; }
       detected++;
       // 기존 일일 수집/번역 진입점이 존재하면 호출, 없으면 큐 기록
       try {
@@ -3572,7 +3602,7 @@ function sanitizeGeminiPayload594_(payload) {
   }
   return out;
 }
-const PKOS_LEGACY_INVALID_MODELS_V445 = ['gemini-1.0-pro', 'gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-3.1-flash-lite-preview', 'gemini-3-pro-preview'];
+const PKOS_LEGACY_INVALID_MODELS_V445 = ['gemini-1.0-pro', 'gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-2.5-flash', 'gemini-3.1-flash-lite-preview', 'gemini-3-pro-preview'];
 const PKOS_FALLBACK_MODELS_V439 = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash-lite'];
 const PKOS_GEMINI_429_COOLDOWN_KEY_485 = 'PKOS_GEMINI_429_COOLDOWN_UNTIL_';
 const PKOS_GEMINI_429_COOLDOWN_MS_485 = 30 * 60 * 1000;
@@ -3587,9 +3617,7 @@ function notifyAdminOncePerDay439_(reason, detail) {
   if (lastDate === today) {
     return { sent: false, skipped: true, reason: 'ALREADY_SENT_TODAY', date: today };
   }
-  const email = (function () {
-    try { return Session.getEffectiveUser().getEmail(); } catch (e) { return ''; }
-  })();
+  const email = getAdminAlertEmail614_();
   const subject = '[Personal Knowledge OS] 자동화 점검 알림 (' + today + '): ' + String(reason || 'ERROR');
   const reasonStr = String(reason || 'UNKNOWN');
   let guidanceLines;
@@ -3610,7 +3638,7 @@ function notifyAdminOncePerDay439_(reason, detail) {
     guidanceLines = [
       '권장 해결 방법 (Gemini 모델명/엔드포인트 404 — 폐기·오타·접근 제한):',
       '1) 위 세부 내용에 기록된 실패 모델명/URL을 확인하세요.',
-      '2) 스크립트 속성의 GEMINI_MODEL / PKOS_ACTIVE_GEMINI_MODEL_V445 / ACTIVE_GEMINI_MODEL 값이 폐기된 모델(예: gemini-1.5-flash, gemini-1.0-pro)이면 삭제하거나 gemini-3.5-flash-lite로 변경하세요.',
+      '2) 스크립트 속성의 GEMINI_MODEL / PKOS_ACTIVE_GEMINI_MODEL_V445 / ACTIVE_GEMINI_MODEL 값이 폐기/404 모델(예: gemini-2.5-flash, gemini-2.0-flash, gemini-1.5-flash)이면 삭제하거나 반드시 gemini-3.5-flash-lite로 변경하세요.',
       '3) 최신 Code.gs로 새 버전 배포 후 bootstrapFullAutoSystem()을 1회 실행하면 유효 모델 자동 탐색·폴백 체인이 적용됩니다.'
     ];
   } else {
@@ -4241,6 +4269,7 @@ function bootstrapFullAutoSystem() {
     }],
     ['youtubeFeedsTrigger', function () { return (typeof setupYoutubeFeedsTrigger464_ === 'function') ? setupYoutubeFeedsTrigger464_() : { ok: true, skipped: true }; }],
     ['googleNewsTrigger', function () { return (typeof setupGoogleNewsTrigger464_ === 'function') ? setupGoogleNewsTrigger464_() : { ok: true, skipped: true }; }],
+    ['niklLiterarySyncTrigger', function () { return (typeof setupNiklLiterarySyncTrigger619_ === 'function') ? setupNiklLiterarySyncTrigger619_() : { ok: true, skipped: true }; }],
     ['artCurationTrigger468', function () { return (typeof setupArtCurationTrigger468_ === 'function') ? setupArtCurationTrigger468_() : { ok: true, skipped: true }; }],
     ['onThisDayTrigger468', function () { return (typeof setupOnThisDayTrigger468_ === 'function') ? setupOnThisDayTrigger468_() : { ok: true, skipped: true }; }],
     ['rssAndEnrichTrigger525', function () { return (typeof setupRssAndEnrichTrigger525_ === 'function') ? setupRssAndEnrichTrigger525_() : { ok: true, skipped: true }; }],
@@ -4588,7 +4617,7 @@ function buildPodcastStarSummary453_(showTitle, epTitle, rawDesc) {
   const show = String(showTitle || 'Podcast').trim();
   const title = String(epTitle || '이번 에피소드').trim();
   const cleanDesc = String(rawDesc || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180);
-  const s = 'S(상황·시작): ' + show + '에서 "' + title + '"을(를) 주제로 일상과 의사결정의 현실적인 출발점을 짚으며 대화를 엽니다.';
+  const s = 'S(상황·시작): ' + show + '에서 "' + title + '"' + pickJosa617_(title, '을/를') + ' 주제로 일상과 의사결정의 현실적인 출발점을 짚으며 대화를 엽니다.';
   const t = 'T(핵심 질문·과제): ' + (cleanDesc ? cleanDesc : '우리가 привыч하게 넘기는 판단 오류와 행동 습관을 어떤 기준으로 점검해야 하는지가 핵심 질문입니다.').replace('привыч하게', '습관적으로');
   const a = 'A(주요 논의·접근): 진행자와 게스트는 구체적인 사례·연구 맥락·실제 시행착오를 번갈아 비교하며, 거창한 의지력 대신 관찰 가능한 기준과 작은 실험으로 문제를 쪼갭니다.';
   const r = 'R(결론·적용점): 들은 내용을 내 일과·말하기(OPIc/회화)에 곧바로 옮기도록 오늘 쓸 문장 1개와 내일 5분 안에 시험할 행동 1개를 남기는 것으로 마무리합니다.';
@@ -10615,4 +10644,1229 @@ function fetchDeepArticleBody606_(url, headline) {
   } catch (e) {
     return { body: '', bodyStatus: 'FETCH_FAILED', httpCode: 0, charCount: 0, sourceUrl: u, error: String(e && e.message ? e.message : e) };
   }
+}
+
+/* === Phase 6.09: Honest Public Transcript Fetcher (YouTube CC / RSS transcript) === */
+function fetchPodcastTranscript609_(opts) {
+  opts = opts || {};
+  var videoId = String(opts.videoId || '').trim();
+  var transcriptUrl = String(opts.transcriptUrl || '').trim();
+  var lang = String(opts.lang || 'ko').toLowerCase().slice(0, 2);
+
+  // 1. Try direct RSS <podcast:transcript> URL if provided
+  if (transcriptUrl && /^https?:\/\//i.test(transcriptUrl)) {
+    try {
+      var r = UrlFetchApp.fetch(transcriptUrl, { muteHttpExceptions: true, followRedirects: true });
+      if (r.getResponseCode() >= 200 && r.getResponseCode() < 300) {
+        var raw = String(r.getContentText('UTF-8') || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        if (raw.length >= 60) {
+          return { ok: true, status: 'TRANSCRIPT_AVAILABLE', source: 'rss_transcript', text: raw.slice(0, 6000) };
+        }
+      }
+    } catch (e) {}
+  }
+
+  // 2. Try YouTube public timedtext caption endpoint if videoId provided
+  if (/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+    try {
+      var ytUrl = 'https://video.google.com/timedtext?lang=' + encodeURIComponent(lang) + '&v=' + encodeURIComponent(videoId);
+      var yr = UrlFetchApp.fetch(ytUrl, { muteHttpExceptions: true, followRedirects: true });
+      if (yr.getResponseCode() >= 200 && yr.getResponseCode() < 300) {
+        var xml = String(yr.getContentText('UTF-8') || '');
+        if (xml.indexOf('<text') !== -1) {
+          var clean = decodeHtmlEntities606_(xml.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+          if (clean.length >= 60) {
+            return { ok: true, status: 'TRANSCRIPT_AVAILABLE', source: 'youtube_timedtext', text: clean.slice(0, 6000) };
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  return {
+    ok: false,
+    status: 'NO_PUBLIC_TRANSCRIPT',
+    source: 'none',
+    text: '',
+    youtubeUrl: /^[A-Za-z0-9_-]{11}$/.test(videoId) ? ('https://www.youtube.com/watch?v=' + videoId) : ''
+  };
+}
+
+
+/* =========================================================
+ * Phase 6.10: Pre-07:00 KST Morning SLA Watchdog,
+ * Missing-Email Deduplicated Alert & Bounded Self-Healing
+ * ========================================================= */
+var PKOS_SLA_CONST_610 = {
+  TZ: 'Asia/Seoul',
+  PRIMARY_HOUR_KST: 6,
+  PRIMARY_MIN_KST: 25,
+  RETRY_HOUR_KST: 6,
+  RETRY_MIN_KST: 45,
+  WATCHDOG_HOUR_KST: 7,
+  WATCHDOG_MIN_KST: 0,
+  ALERT_PREFIX: 'PKOS_SLA_ALERT_',
+  STATE_KEY: 'PKOS_MORNING_SLA_STATE_610',
+  EDITION_STATE_KEY: 'PKOS_EDITION_STATE_598',
+  HANDLER_PRIMARY: 'runMorningSlaPrimaryNow',
+  HANDLER_RETRY: 'runMorningSlaRetryNow',
+  HANDLER_WATCHDOG: 'runMorningSlaWatchdogNow'
+};
+
+function isTransientError610_(err) {
+  var msg = String(err && err.message ? err.message : (err || '')).toLowerCase();
+  if (!msg) return false;
+  return /(timeout|timed out|deadline exceeded|quota|rate limit|too many times|429|500|502|503|504|temporarily unavailable|unable to connect|address unavailable|dns error|socket|network|service error|internal error|try again)/.test(msg);
+}
+
+function retryWithBackoff610_(fn, maxTries, label, opts) {
+  opts = opts || {};
+  var tries = Math.max(1, Math.min(3, Number(maxTries) || 3));
+  var baseMs = typeof opts.baseMs === 'number' ? opts.baseMs : 800;
+  var deadlineMs = typeof opts.deadlineMs === 'number' ? opts.deadlineMs : 0;
+  var sleepFn = typeof opts.sleepFn === 'function' ? opts.sleepFn : function (ms) {
+    if (typeof Utilities !== 'undefined' && Utilities.sleep) Utilities.sleep(ms);
+  };
+  var lastErr = null;
+  for (var attempt = 1; attempt <= tries; attempt++) {
+    try {
+      return fn(attempt);
+    } catch (e) {
+      lastErr = e;
+      var transient = (typeof opts.isTransient === 'function') ? !!opts.isTransient(e) : isTransientError610_(e);
+      if (typeof Logger !== 'undefined' && Logger.log) {
+        Logger.log('[6.10 retry] ' + (label || 'op') + ' attempt ' + attempt + '/' + tries + ' failed (transient=' + transient + '): ' + String(e && e.message ? e.message : e));
+      }
+      if (!transient || attempt >= tries) break;
+      var waitMs = Math.min(4000, baseMs * attempt);
+      if (deadlineMs > 0 && (Date.now() + waitMs) >= deadlineMs) {
+        break;
+      }
+      sleepFn(waitMs);
+    }
+  }
+  var wrapped = lastErr instanceof Error ? lastErr : new Error(String(lastErr || 'Unknown error'));
+  wrapped.label = label || 'op';
+  wrapped.attempts = tries;
+  throw wrapped;
+}
+
+function withScriptLock610_(label, timeoutMs, fn) {
+  var lock = null;
+  var acquired = false;
+  var wait = Math.max(1000, Math.min(30000, Number(timeoutMs) || 15000));
+  if (typeof LockService !== 'undefined' && LockService.getScriptLock) {
+    lock = LockService.getScriptLock();
+    acquired = lock.tryLock(wait);
+    if (!acquired) {
+      var busy = {
+        ok: false,
+        status: 'LOCK_CONTENDED',
+        label: label || 'job',
+        error: 'Another PKOS trigger/job holds the script lock',
+        checkedAtKst: getKstDateInfo610_(new Date()).checkedAtKst
+      };
+      if (typeof Logger !== 'undefined' && Logger.log) Logger.log('[6.10 lock] ' + JSON.stringify(busy));
+      return busy;
+    }
+  }
+  try {
+    return fn();
+  } finally {
+    if (lock && acquired) {
+      try { lock.releaseLock(); } catch (_e) {}
+    }
+  }
+}
+
+function getKstDateInfo610_(now) {
+  var d = now instanceof Date ? now : new Date();
+  var fmt = function (pattern) {
+    if (typeof Utilities !== 'undefined' && Utilities.formatDate) {
+      return Utilities.formatDate(d, PKOS_SLA_CONST_610.TZ, pattern);
+    }
+    var kst = new Date(d.getTime() + 9 * 3600000);
+    var iso = kst.toISOString();
+    if (pattern === 'yyyy-MM-dd') return iso.slice(0, 10);
+    if (pattern === 'HH:mm') return iso.slice(11, 16);
+    return iso.slice(0, 10) + ' ' + iso.slice(11, 19) + ' KST';
+  };
+  var prev = new Date(d.getTime() - 24 * 3600000);
+  var prevDate = (typeof Utilities !== 'undefined' && Utilities.formatDate)
+    ? Utilities.formatDate(prev, PKOS_SLA_CONST_610.TZ, 'yyyy-MM-dd')
+    : new Date(prev.getTime() + 9 * 3600000).toISOString().slice(0, 10);
+  return {
+    editionDate: fmt('yyyy-MM-dd'),
+    prevDate: prevDate,
+    hhmm: fmt('HH:mm'),
+    checkedAtKst: fmt('yyyy-MM-dd HH:mm:ss') + ' KST',
+    checkedAtIso: d.toISOString()
+  };
+}
+
+function getMorningSlaState610_() {
+  if (typeof PropertiesService === 'undefined' || !PropertiesService.getScriptProperties) return null;
+  try {
+    var raw = PropertiesService.getScriptProperties().getProperty(PKOS_SLA_CONST_610.STATE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (_e) {
+    return null;
+  }
+}
+
+function saveMorningSlaState610_(state) {
+  if (typeof PropertiesService === 'undefined' || !PropertiesService.getScriptProperties) return state;
+  try {
+    PropertiesService.getScriptProperties().setProperty(PKOS_SLA_CONST_610.STATE_KEY, JSON.stringify(state));
+  } catch (_e) {}
+  return state;
+}
+
+function checkMorningBriefingReadiness610_(editionDate, prevDate, opts) {
+  opts = opts || {};
+  var props = (typeof PropertiesService !== 'undefined' && PropertiesService.getScriptProperties) ? PropertiesService.getScriptProperties() : null;
+  var editionState = null;
+  if (props) {
+    try {
+      var raw = props.getProperty(PKOS_SLA_CONST_610.EDITION_STATE_KEY);
+      if (raw) editionState = JSON.parse(raw);
+    } catch (_e) { editionState = null; }
+  }
+
+  var prevEditionDate = (editionState && editionState.editionDate) ? String(editionState.editionDate) : '';
+  var prevIds = (editionState && Array.isArray(editionState.articleIds)) ? editionState.articleIds : [];
+  var staleCarryoverRejected = false;
+  var finalizedForToday = false;
+
+  if (editionState) {
+    if (prevEditionDate === editionDate && editionState.status === 'finalized' && prevIds.length > 0) {
+      finalizedForToday = true;
+    } else if (prevEditionDate && prevEditionDate !== editionDate && prevIds.length > 0) {
+      // Strictly reject D-1 stale carryover as today's finalized briefing!
+      staleCarryoverRejected = true;
+    }
+  }
+
+  var gmailFound = false;
+  var gmailThreadsCount = 0;
+  var gmailError = '';
+  if (!finalizedForToday && typeof GmailApp !== 'undefined' && GmailApp.search) {
+    var baseQuery = (typeof BRIEFING_SOURCES !== 'undefined' && BRIEFING_SOURCES[0] && BRIEFING_SOURCES[0].query)
+      ? BRIEFING_SOURCES[0].query
+      : '(subject:"GLOBAL KNOWLEDGE BRIEF" OR subject:"SHINSEGAE")';
+    var afterDate = prevDate.replace(/-/g, '/');
+    var q = baseQuery + ' after:' + afterDate;
+    try {
+      var threads = retryWithBackoff610_(function () {
+        return GmailApp.search(q, 0, 5);
+      }, 3, 'gmail_morning_sla_search', { sleepFn: opts.sleepFn, baseMs: opts.baseMs });
+      gmailThreadsCount = Array.isArray(threads) ? threads.length : 0;
+      for (var i = 0; i < gmailThreadsCount; i++) {
+        var t = threads[i];
+        var d = (t && typeof t.getLastMessageDate === 'function') ? t.getLastMessageDate() : null;
+        if (d) {
+          var tDate = getKstDateInfo610_(d).editionDate;
+          if (tDate === editionDate) {
+            gmailFound = true;
+            break;
+          }
+        }
+      }
+    } catch (e) {
+      gmailError = String(e && e.message ? e.message : e);
+    }
+  }
+
+  if (finalizedForToday) {
+    return {
+      ready: true,
+      status: 'FINALIZED',
+      statusLabelKo: '당일 아침 브리핑 정상 완료',
+      editionDate: editionDate,
+      prevDate: prevDate,
+      gmailFound: true,
+      articleCount: prevIds.length,
+      staleCarryoverRejected: false,
+      errorSummary: ''
+    };
+  }
+  if (gmailError) {
+    return {
+      ready: false,
+      status: 'TRANSIENT_ERROR',
+      statusLabelKo: '일시 오류 · 자동 복구 대기',
+      editionDate: editionDate,
+      prevDate: prevDate,
+      gmailFound: false,
+      articleCount: 0,
+      staleCarryoverRejected: staleCarryoverRejected,
+      errorSummary: gmailError
+    };
+  }
+  if (gmailFound) {
+    return {
+      ready: false,
+      status: 'EMAIL_RECEIVED_PENDING_INGEST',
+      statusLabelKo: '아침 메일 수신 확인 · 수집 처리 중',
+      editionDate: editionDate,
+      prevDate: prevDate,
+      gmailFound: true,
+      articleCount: 0,
+      staleCarryoverRejected: staleCarryoverRejected,
+      errorSummary: ''
+    };
+  }
+  return {
+    ready: false,
+    status: 'AWAITING_MORNING_EMAIL',
+    statusLabelKo: '아침 메일 미수신 · 자동 재시도 중',
+    editionDate: editionDate,
+    prevDate: prevDate,
+    gmailFound: false,
+    articleCount: 0,
+    staleCarryoverRejected: staleCarryoverRejected,
+    errorSummary: staleCarryoverRejected ? ('D-1(' + prevEditionDate + ') 이월 데이터 거부됨') : ''
+  };
+}
+
+function sendMorningSlaAlertOnce610_(editionDate, info) {
+  var props = (typeof PropertiesService !== 'undefined' && PropertiesService.getScriptProperties) ? PropertiesService.getScriptProperties() : null;
+  var alertKey = PKOS_SLA_CONST_610.ALERT_PREFIX + editionDate;
+  if (props && props.getProperty(alertKey)) {
+    return { sent: false, deduplicated: true, alertKey: alertKey };
+  }
+  var recipient = getAdminAlertEmail614_();
+  if (!recipient) {
+    return { sent: false, deduplicated: false, alertKey: alertKey, reason: 'NO_RECIPIENT' };
+  }
+  var subject = '[PKOS SLA 알림] ' + editionDate + ' ' + (info.status === 'TRANSIENT_ERROR' ? '일시 오류 감지' : '아침 브리핑 메일 미수신');
+  var body = [
+    'Personal Knowledge OS (Phase 6.10) 아침 SLA 점검 결과 안내',
+    '',
+    '- 점검 시각: ' + info.checkedAtKst,
+    '- 대상 에디션(롤링 윈도우): ' + editionDate + ' (전일 D-1 ' + info.prevDate + ' 데이터 이월 차단됨)',
+    '- 현재 상태: ' + info.status + ' (' + info.statusLabelKo + ')',
+    info.staleCarryoverRejected ? '- 보안/정확성 가드: D-1 이월 데이터는 당일 기사로 대체하지 않고 거부했습니다.' : '',
+    info.errorSummary ? ('- 오류 요약: ' + info.errorSummary) : '',
+    '',
+    '- 다음 자동 재시도 예정: 당일 06:45 KST 재시도 / 07:00 KST SLA 점검 / 익일 06:25 KST 1차 수집',
+    '- 수동 즉시 점검: Apps Script 편집기에서 runMorningSlaWatchdogNow() 또는 runDailySync() 실행',
+    '',
+    '※ 본 알림은 하루 최대 1회만 발송됩니다.'
+  ].filter(function (line) { return line !== null; }).join('\n');
+
+  if (typeof MailApp !== 'undefined' && MailApp.sendEmail) {
+    MailApp.sendEmail(recipient, subject, body);
+    if (props) props.setProperty(alertKey, info.checkedAtKst);
+    return { sent: true, deduplicated: false, alertKey: alertKey, recipient: recipient };
+  }
+  return { sent: false, deduplicated: false, alertKey: alertKey, reason: 'MAILAPP_UNAVAILABLE' };
+}
+
+function runMorningSlaWatchdog610_(opts) {
+  opts = opts || {};
+  return withScriptLock610_('morningSlaWatchdog610', 15000, function () {
+    var kst = getKstDateInfo610_(opts.now || new Date());
+    var check = checkMorningBriefingReadiness610_(kst.editionDate, kst.prevDate, opts);
+    var alertResult = { sent: false, deduplicated: false, alertKey: PKOS_SLA_CONST_610.ALERT_PREFIX + kst.editionDate };
+
+    if (!check.ready && opts.sendAlert !== false && (check.status === 'AWAITING_MORNING_EMAIL' || check.status === 'TRANSIENT_ERROR')) {
+      alertResult = sendMorningSlaAlertOnce610_(kst.editionDate, {
+        checkedAtKst: kst.checkedAtKst,
+        prevDate: kst.prevDate,
+        status: check.status,
+        statusLabelKo: check.statusLabelKo,
+        staleCarryoverRejected: check.staleCarryoverRejected,
+        errorSummary: check.errorSummary
+      });
+    }
+
+    var result = {
+      ok: true,
+      phase: '6.10',
+      editionDate: kst.editionDate,
+      prevDate: kst.prevDate,
+      checkedAtKst: kst.checkedAtKst,
+      checkedAtIso: kst.checkedAtIso,
+      status: check.status,
+      statusLabelKo: check.statusLabelKo,
+      ready: check.ready,
+      gmailFound: check.gmailFound,
+      articleCount: check.articleCount,
+      staleCarryoverRejected: check.staleCarryoverRejected,
+      errorSummary: check.errorSummary,
+      nextRetryKst: '06:45 KST / 07:00 KST / next-day 06:25 KST',
+      alert: alertResult
+    };
+    saveMorningSlaState610_(result);
+    return result;
+  });
+}
+
+function installMorningSlaTriggersNow() {
+  var managed = [
+    PKOS_SLA_CONST_610.HANDLER_PRIMARY,
+    PKOS_SLA_CONST_610.HANDLER_RETRY,
+    PKOS_SLA_CONST_610.HANDLER_WATCHDOG
+  ];
+  var existing = ScriptApp.getProjectTriggers();
+  var removed = 0;
+  existing.forEach(function (t) {
+    if (managed.indexOf(t.getHandlerFunction()) !== -1) {
+      ScriptApp.deleteTrigger(t);
+      removed++;
+    }
+  });
+
+  ScriptApp.newTrigger(PKOS_SLA_CONST_610.HANDLER_PRIMARY)
+    .timeBased().everyDays(1)
+    .atHour(PKOS_SLA_CONST_610.PRIMARY_HOUR_KST)
+    .nearMinute(PKOS_SLA_CONST_610.PRIMARY_MIN_KST)
+    .inTimezone(PKOS_SLA_CONST_610.TZ)
+    .create();
+
+  ScriptApp.newTrigger(PKOS_SLA_CONST_610.HANDLER_RETRY)
+    .timeBased().everyDays(1)
+    .atHour(PKOS_SLA_CONST_610.RETRY_HOUR_KST)
+    .nearMinute(PKOS_SLA_CONST_610.RETRY_MIN_KST)
+    .inTimezone(PKOS_SLA_CONST_610.TZ)
+    .create();
+
+  ScriptApp.newTrigger(PKOS_SLA_CONST_610.HANDLER_WATCHDOG)
+    .timeBased().everyDays(1)
+    .atHour(PKOS_SLA_CONST_610.WATCHDOG_HOUR_KST)
+    .nearMinute(PKOS_SLA_CONST_610.WATCHDOG_MIN_KST)
+    .inTimezone(PKOS_SLA_CONST_610.TZ)
+    .create();
+
+  var summary = {
+    ok: true,
+    phase: '6.10',
+    timezone: PKOS_SLA_CONST_610.TZ,
+    removedDuplicates: removed,
+    installed: [
+      { handler: PKOS_SLA_CONST_610.HANDLER_PRIMARY, timeKst: '06:25' },
+      { handler: PKOS_SLA_CONST_610.HANDLER_RETRY, timeKst: '06:45' },
+      { handler: PKOS_SLA_CONST_610.HANDLER_WATCHDOG, timeKst: '07:00' }
+    ],
+    count: 3
+  };
+  if (typeof Logger !== 'undefined' && Logger.log) Logger.log('[6.10 triggers] ' + JSON.stringify(summary));
+  return summary;
+}
+
+function runMorningSlaPrimaryNow() {
+  return withScriptLock610_('morningSlaPrimary610', 15000, function () {
+    try {
+      var syncRes = retryWithBackoff610_(function () {
+        return runDailySync({ daysBack: 2, budgetMs: 180000 });
+      }, 3, 'morning_sla_primary_sync');
+      var watchRes = runMorningSlaWatchdog610_({ sendAlert: false });
+      return { ok: true, step: 'PRIMARY_0625', sync: syncRes, watchdog: watchRes };
+    } catch (e) {
+      var errSummary = String(e && e.message ? e.message : e);
+      saveMorningSlaState610_({
+        ok: false,
+        phase: '6.10',
+        status: 'TRANSIENT_ERROR',
+        statusLabelKo: '일시 오류 · 자동 복구 대기',
+        checkedAtKst: getKstDateInfo610_(new Date()).checkedAtKst,
+        errorSummary: errSummary
+      });
+      return { ok: false, step: 'PRIMARY_0625', status: 'TRANSIENT_ERROR', error: errSummary };
+    }
+  });
+}
+
+function runMorningSlaRetryNow() {
+  return withScriptLock610_('morningSlaRetry610', 15000, function () {
+    var kst = getKstDateInfo610_(new Date());
+    var pre = checkMorningBriefingReadiness610_(kst.editionDate, kst.prevDate);
+    if (pre.ready) {
+      return { ok: true, step: 'RETRY_0645', skipped: true, reason: 'ALREADY_FINALIZED', editionDate: kst.editionDate };
+    }
+    try {
+      var syncRes = retryWithBackoff610_(function () {
+        return runDailySync({ daysBack: 2, budgetMs: 180000 });
+      }, 3, 'morning_sla_retry_sync');
+      var watchRes = runMorningSlaWatchdog610_({ sendAlert: false });
+      return { ok: true, step: 'RETRY_0645', skipped: false, sync: syncRes, watchdog: watchRes };
+    } catch (e) {
+      var errSummary = String(e && e.message ? e.message : e);
+      saveMorningSlaState610_({
+        ok: false,
+        phase: '6.10',
+        status: 'TRANSIENT_ERROR',
+        statusLabelKo: '일시 오류 · 자동 복구 대기',
+        checkedAtKst: kst.checkedAtKst,
+        errorSummary: errSummary
+      });
+      return { ok: false, step: 'RETRY_0645', status: 'TRANSIENT_ERROR', error: errSummary };
+    }
+  });
+}
+
+function runMorningSlaWatchdogNow() {
+  var res = runMorningSlaWatchdog610_();
+  if (typeof Logger !== 'undefined' && Logger.log) {
+    Logger.log('[6.10 watchdog] ' + JSON.stringify(res));
+  }
+  return res;
+}
+
+
+/* =========================================================
+ * Phase 6.12: Unified Diagnostics & Actionable Alert Engine
+ * (Bundles missing morning email + API/feed/lag/bug/storage
+ *  issues into ONE deduplicated daily email with paste-ready
+ *  "Gemini에게 그대로 보낼 진단 요약" block)
+ * ========================================================= */
+var PKOS_UNIFIED_ALERT_PREFIX_612 = 'PKOS_UNIFIED_ALERT_';
+var PKOS_DIAG_KEY_612 = 'PKOS_DIAG_SNAPSHOT_612';
+
+function recordDiagEvent612_(category, severity, code, detail, meta) {
+  try {
+    var props = (typeof PropertiesService !== 'undefined' && PropertiesService.getScriptProperties)
+      ? PropertiesService.getScriptProperties() : null;
+    if (!props) return null;
+    var snap = {};
+    try { snap = JSON.parse(props.getProperty(PKOS_DIAG_KEY_612) || '{}') || {}; } catch (_e) { snap = {}; }
+    var events = Array.isArray(snap.events) ? snap.events : [];
+    events.push({
+      category: String(category || 'RUNTIME'),
+      severity: String(severity || 'WARN'),
+      code: String(code || 'UNKNOWN'),
+      detail: String(detail || '').slice(0, 240),
+      fn: meta && meta.fn ? String(meta.fn) : '',
+      channel: meta && meta.channel ? String(meta.channel) : '',
+      at: getKstDateInfo610_(new Date()).checkedAtKst
+    });
+    if (events.length > 40) events = events.slice(events.length - 40);
+    snap.events = events;
+    snap.updatedAt = getKstDateInfo610_(new Date()).checkedAtKst;
+    props.setProperty(PKOS_DIAG_KEY_612, JSON.stringify(snap));
+    return snap;
+  } catch (_e) {
+    return null;
+  }
+}
+
+function collectSystemIssues612_(opts) {
+  opts = opts || {};
+  var kst = getKstDateInfo610_(opts.now || new Date());
+  var editionDate = kst.editionDate;
+  var prevDate = kst.prevDate;
+  var issues = [];
+  var props = (typeof PropertiesService !== 'undefined' && PropertiesService.getScriptProperties)
+    ? PropertiesService.getScriptProperties() : null;
+
+  var diag = opts.diagSnapshot || null;
+  if (!diag && props) {
+    try { diag = JSON.parse(props.getProperty(PKOS_DIAG_KEY_612) || '{}') || {}; } catch (_e) { diag = {}; }
+  }
+  diag = diag || {};
+
+  // 1. Morning briefing readiness & D-1 carryover check
+  var morningCheck = opts.morningCheck || checkMorningBriefingReadiness610_(editionDate, prevDate, opts);
+  if (!morningCheck.ready) {
+    if (morningCheck.status === 'AWAITING_MORNING_EMAIL') {
+      issues.push({
+        category: 'MORNING_EMAIL',
+        severity: 'WARN',
+        code: 'AWAITING_MORNING_EMAIL',
+        fn: 'checkMorningBriefingReadiness610_',
+        detail: '당일(' + editionDate + ') 아침 브리핑 메일이 아직 수신되지 않았습니다.' + (morningCheck.staleCarryoverRejected ? ' (D-1 이월 데이터 거부됨)' : '')
+      });
+    } else if (morningCheck.status === 'TRANSIENT_ERROR') {
+      issues.push({
+        category: 'MORNING_EMAIL',
+        severity: 'ERROR',
+        code: 'MORNING_CHECK_ERROR',
+        fn: 'checkMorningBriefingReadiness610_',
+        detail: morningCheck.errorSummary || '아침 브리핑 점검 중 일시 오류가 발생했습니다.'
+      });
+    }
+  }
+
+  // 2. Gemini API / model deprecation errors (404 / 401 / 403 / 429 / repeated failures)
+  var geminiErr = diag.geminiError || '';
+  if (geminiErr) {
+    issues.push({
+      category: 'GEMINI_API',
+      severity: 'ERROR',
+      code: String(diag.geminiCode || 'GEMINI_FAILURE'),
+      fn: 'callGemini_',
+      detail: String(geminiErr).slice(0, 220)
+    });
+  }
+
+  // 3. Dead/failing Podcast feeds (out of 17 channels)
+  var deadFeeds = Array.isArray(diag.deadFeeds) ? diag.deadFeeds : [];
+  if (deadFeeds.length > 0) {
+    issues.push({
+      category: 'PODCAST_FEED',
+      severity: 'WARN',
+      code: 'FEED_EMPTY_OR_DEAD',
+      fn: 'syncPodcastFeeds_',
+      channel: deadFeeds.join(', '),
+      detail: '응답 실패 또는 0건 반환 채널: ' + deadFeeds.join(', ')
+    });
+  }
+
+  // 4. Runtime lag / timeout budget / repeated LockService contention
+  if (typeof diag.lastIngestionMs === 'number' && diag.lastIngestionMs > 120000) {
+    issues.push({
+      category: 'PERFORMANCE',
+      severity: 'WARN',
+      code: 'INGESTION_SLOW_OVER_120S',
+      fn: 'runDailySync',
+      detail: '수집 실행 시간 지연: ' + Math.round(diag.lastIngestionMs / 1000) + 's (임계치 120s)'
+    });
+  }
+  if (typeof diag.lockContentions === 'number' && diag.lockContentions >= 2) {
+    issues.push({
+      category: 'CONCURRENCY',
+      severity: 'WARN',
+      code: 'LOCK_CONTENTION_REPEATED',
+      fn: 'withScriptLock610_',
+      detail: '스크립트 락 경합 누적 ' + diag.lockContentions + '회'
+    });
+  }
+
+  // 4b. NIKL Open API (Phase 6.19) — alert ONLY on real HTTP 401/403/5xx failures, NOT when key is intentionally unset
+  try {
+    var _niklErrRaw619 = PropertiesService.getScriptProperties().getProperty('PKOS_NIKL_LAST_ERROR_619_');
+    if (_niklErrRaw619) {
+      var _niklErr619 = JSON.parse(_niklErrRaw619);
+      if (_niklErr619 && _niklErr619.httpStatus && (_niklErr619.httpStatus === 401 || _niklErr619.httpStatus === 403 || _niklErr619.httpStatus >= 500)) {
+        issues.push({
+          category: 'NIKL_OPEN_API',
+          severity: 'WARN',
+          code: 'NIKL_API_HTTP_' + _niklErr619.httpStatus,
+          fn: 'fetchNiklDictEntry619_',
+          detail: '국립국어원 Open API 오류 (' + (_niklErr619.source || 'stdict/opendict') + ' HTTP ' + _niklErr619.httpStatus + ')'
+        });
+      }
+    }
+  } catch (_eNikl619) {}
+
+  // 5. Deep body extraction / transcript fetch repeated failures
+  if (typeof diag.bodyFailCount === 'number' && diag.bodyFailCount >= 5) {
+    issues.push({
+      category: 'EXTRACTION',
+      severity: 'WARN',
+      code: 'DEEP_BODY_FETCH_FAILURES',
+      fn: 'fetchDeepArticleBody606_',
+      detail: '본문 추출 반복 실패 ' + diag.bodyFailCount + '건'
+    });
+  }
+  if (typeof diag.transcriptFailCount === 'number' && diag.transcriptFailCount >= 5) {
+    issues.push({
+      category: 'TRANSCRIPT',
+      severity: 'WARN',
+      code: 'TRANSCRIPT_FETCH_FAILURES',
+      fn: 'fetchPodcastTranscript609_',
+      detail: '자막/스크립트 조회 반복 실패 ' + diag.transcriptFailCount + '건'
+    });
+  }
+
+  // 6. Storage / Sheet capacity warning (Google Sheets cell limit ~10M)
+  if (typeof diag.sheetCells === 'number' && diag.sheetCells >= 7500000) {
+    issues.push({
+      category: 'STORAGE',
+      severity: 'WARN',
+      code: 'SHEET_CELL_CAP_WARNING',
+      fn: 'getSpreadsheet_',
+      detail: '시트 셀 사용량 주의: ' + diag.sheetCells.toLocaleString() + ' / 10,000,000'
+    });
+  }
+
+  // 7. Custom recorded runtime / OAuth / permission events
+  var events = Array.isArray(diag.events) ? diag.events : [];
+  for (var i = 0; i < events.length; i++) {
+    var ev = events[i];
+    if (ev && (ev.severity === 'ERROR' || ev.severity === 'CRITICAL')) {
+      issues.push({
+        category: ev.category || 'RUNTIME',
+        severity: ev.severity,
+        code: ev.code || 'RUNTIME_ERROR',
+        fn: ev.fn || '',
+        channel: ev.channel || '',
+        detail: ev.detail || ''
+      });
+    }
+  }
+
+  return {
+    editionDate: editionDate,
+    prevDate: prevDate,
+    checkedAtKst: kst.checkedAtKst,
+    morningCheck: morningCheck,
+    issues: issues,
+    issueCount: issues.length,
+    healthy: issues.length === 0,
+    lastSuccessDate: diag.lastSuccessDate || (morningCheck.ready ? editionDate : '')
+  };
+}
+
+function buildGeminiDiagnosticBlock612_(report) {
+  var errorCodes = [];
+  var failingFns = [];
+  var failingChannels = [];
+  for (var i = 0; i < report.issues.length; i++) {
+    var it = report.issues[i];
+    if (it.code && errorCodes.indexOf(it.code) === -1) errorCodes.push(it.code);
+    if (it.fn && failingFns.indexOf(it.fn) === -1) failingFns.push(it.fn);
+    if (it.channel && failingChannels.indexOf(it.channel) === -1) failingChannels.push(it.channel);
+  }
+  return [
+    '=== Gemini에게 그대로 보낼 진단 요약 (PKOS Phase 6.12) ===',
+    'Date(KST): ' + report.checkedAtKst,
+    'EditionDate: ' + report.editionDate,
+    'PKOS Version: 6.12',
+    'IssueCount: ' + report.issueCount,
+    'ErrorCodes: ' + (errorCodes.join(', ') || 'NONE'),
+    'FailingFunctions: ' + (failingFns.join(', ') || 'NONE'),
+    'FailingChannels: ' + (failingChannels.join(', ') || 'NONE'),
+    'LastSuccessDate: ' + (report.lastSuccessDate || 'UNKNOWN'),
+    'Details:',
+    report.issues.map(function (it, idx) {
+      return (idx + 1) + '. [' + it.severity + '/' + it.category + '] ' + it.code + ' — ' + it.detail;
+    }).join('\n'),
+    'Request: 위 오류/지연/피드 이상을 진단하고 Phase 6.12 이후 패치 코드(Code.gs / app.js)를 제안·수정해 주세요.',
+    '================================================='
+  ].join('\n');
+}
+
+function sendUnifiedAlertOnce612_(report) {
+  var props = (typeof PropertiesService !== 'undefined' && PropertiesService.getScriptProperties)
+    ? PropertiesService.getScriptProperties() : null;
+  var alertKey = PKOS_UNIFIED_ALERT_PREFIX_612 + report.editionDate;
+  if (props && props.getProperty(alertKey)) {
+    return { sent: false, deduplicated: true, alertKey: alertKey };
+  }
+  var recipient = getAdminAlertEmail614_();
+  if (!recipient) {
+    return { sent: false, deduplicated: false, alertKey: alertKey, reason: 'NO_RECIPIENT' };
+  }
+  var hasMorningMissing = report.issues.some(function (x) { return x.code === 'AWAITING_MORNING_EMAIL'; });
+  var hasSystemErr = report.issues.some(function (x) { return x.category !== 'MORNING_EMAIL'; });
+  var tag = (hasMorningMissing && hasSystemErr) ? '메일 미수신 + 시스템 점검 필요'
+    : (hasMorningMissing ? '아침 브리핑 메일 미수신' : '시스템 오류/지연/피드 점검 필요');
+  var subject = '[PKOS 통합 알림 6.14] ' + report.editionDate + ' ' + tag + ' (' + report.issueCount + '건)';
+  var body = [
+    'Personal Knowledge OS (Phase 6.14) 통합 진단 알림',
+    '',
+    '- 점검 시각: ' + report.checkedAtKst,
+    '- 대상 에디션: ' + report.editionDate + ' (전일 D-1 이월 차단)',
+    '- 감지 건수: ' + report.issueCount + '건',
+    '- 다음 자동 재시도: 당일 06:45 KST / 07:00 KST / 익일 06:25 KST',
+    '',
+    buildGeminiDiagnosticBlock612_(report),
+    '',
+    '※ 본 통합 알림은 동일 날짜(editionDate) 기준 하루 최대 1회만 발송됩니다.'
+  ].join('\n');
+
+  if (typeof MailApp !== 'undefined' && MailApp.sendEmail) {
+    MailApp.sendEmail(recipient, subject, body);
+    if (props) props.setProperty(alertKey, report.checkedAtKst);
+    return { sent: true, deduplicated: false, alertKey: alertKey, recipient: recipient, subject: subject, body: body };
+  }
+  return { sent: false, deduplicated: false, alertKey: alertKey, reason: 'MAILAPP_UNAVAILABLE' };
+}
+
+function runUnifiedWatchdog612_(opts) {
+  opts = opts || {};
+  return withScriptLock610_('unifiedWatchdog612', 15000, function () {
+    var report = collectSystemIssues612_(opts);
+    var alertResult = { sent: false, deduplicated: false, alertKey: PKOS_UNIFIED_ALERT_PREFIX_612 + report.editionDate };
+    if (!report.healthy && opts.sendAlert !== false) {
+      alertResult = sendUnifiedAlertOnce612_(report);
+    }
+    var summary = {
+      ok: true,
+      phase: '6.12',
+      editionDate: report.editionDate,
+      checkedAtKst: report.checkedAtKst,
+      healthy: report.healthy,
+      issueCount: report.issueCount,
+      issues: report.issues,
+      morningStatus: report.morningCheck.status,
+      staleCarryoverRejected: report.morningCheck.staleCarryoverRejected,
+      geminiBlock: report.healthy ? '' : buildGeminiDiagnosticBlock612_(report),
+      alert: alertResult
+    };
+    saveMorningSlaState610_({
+      ok: true,
+      phase: '6.12',
+      editionDate: report.editionDate,
+      checkedAtKst: report.checkedAtKst,
+      status: report.morningCheck.status,
+      statusLabelKo: report.morningCheck.statusLabelKo,
+      issueCount: report.issueCount,
+      errorSummary: report.issues.map(function (x) { return x.code; }).join(', ')
+    });
+    return summary;
+  });
+}
+
+function runUnifiedWatchdogNow() {
+  var res = runUnifiedWatchdog612_();
+  if (typeof Logger !== 'undefined' && Logger.log) {
+    Logger.log('[6.12 unified watchdog] ' + JSON.stringify(res));
+  }
+  return res;
+}
+
+
+// ============================================================
+// Phase 6.14: Gmail Subject Mojibake Cleanup, Self-Alert Guard & Safe Admin Email
+// ============================================================
+
+/**
+ * Replaces broken replacement chars (\uFFFD), null/control chars, decodes common HTML entities,
+ * and collapses extra whitespace while optionally preserving line breaks for email bodies.
+ */
+function sanitizeEmailText614_(input, opts) {
+  var s = String(input == null ? '' : input);
+  s = s.replace(/\uFFFD+/g, ' ');
+  s = s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
+  s = s.replace(/&nbsp;/gi, ' ')
+       .replace(/&amp;/gi, '&')
+       .replace(/&lt;/gi, '<')
+       .replace(/&gt;/gi, '>')
+       .replace(/&quot;/gi, '"')
+       .replace(/&#39;|&apos;/gi, "'")
+       .replace(/&#(\d+);/g, function (_, code) {
+         var n = parseInt(code, 10);
+         return (n >= 32 && n <= 126) ? String.fromCharCode(n) : ' ';
+       });
+  if (opts && opts.preserveNewlines) {
+    return s.split(/\r?\n/).map(function (line) {
+      return line.replace(/[ \t]{2,}/g, ' ').trim();
+    }).join('\n').trim();
+  }
+  return s.replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Returns true if the Gmail subject looks like a PKOS self-sent alert or diagnostic email
+ * so it is NEVER parsed as a briefing article email.
+ */
+function isSelfAlertEmail614_(subject) {
+  var s = String(subject || '');
+  if (!s) return false;
+  return /자동화\s*점검\s*알림|\[PKOS\s*(?:알림|SLA\s*알림|통합\s*알림)|GEMINI_MODEL_404|\[Personal Knowledge OS\]|SLA\s*Watchdog|통합\s*시스템\s*진단\s*알림/i.test(s);
+}
+
+/**
+ * Safely resolves the admin alert recipient email, falling back to ALERT_EMAIL ScriptProperty
+ * when Session.getEffectiveUser().getEmail() returns empty string (e.g. anonymous trigger context).
+ */
+function getAdminAlertEmail614_() {
+  var email = '';
+  try {
+    if (typeof Session !== 'undefined' && Session.getEffectiveUser) {
+      email = String(Session.getEffectiveUser().getEmail() || '').trim();
+    }
+  } catch (_e1) {}
+  if (!email) {
+    try {
+      if (typeof PropertiesService !== 'undefined' && PropertiesService.getScriptProperties) {
+        email = String(PropertiesService.getScriptProperties().getProperty('ALERT_EMAIL') || '').trim();
+      }
+    } catch (_e2) {}
+  }
+  return (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ? email : '';
+}
+
+/**
+ * Normalizes a PropertiesService key to stay safely under Apps Script's key-length limits.
+ */
+function getSafePropKey614_(prefix, rawKey) {
+  var clean = String(prefix || '') + String(rawKey || '').replace(/[^a-zA-Z0-9_.-]/g, '_');
+  return clean.length <= 240 ? clean : clean.slice(0, 240);
+}
+
+
+/* =========================================================
+ * Phase 6.19: Korean Particle Helper & Literary Vocab Harvester
+ * ========================================================= */
+function pickJosa617_(word, pair) {
+  var s = String(word || '').replace(/["'’”\)\]\}»》\s]+$/g, '');
+  var ch = s ? s.charCodeAt(s.length - 1) : 0;
+  var hasBatchim = false;
+  var isRieul = false;
+  if (ch >= 0xAC00 && ch <= 0xD7A3) {
+    var jong = (ch - 0xAC00) % 28;
+    hasBatchim = jong !== 0;
+    isRieul = jong === 8;
+  } else {
+    var c = s ? s.charAt(s.length - 1) : '';
+    hasBatchim = /[013678lmnpqrstLMNPQRST]/.test(c);
+    isRieul = /[178lL]/.test(c);
+  }
+  if (pair === '을/를') return hasBatchim ? '을' : '를';
+  if (pair === '은/는') return hasBatchim ? '은' : '는';
+  if (pair === '이/가') return hasBatchim ? '이' : '가';
+  if (pair === '과/와') return hasBatchim ? '과' : '와';
+  if (pair === '으로/로') return (hasBatchim && !isRieul) ? '으로' : '로';
+  return hasBatchim ? '을' : '를';
+}
+
+var PKOS_LITERARY_SEEDS_617_ = [
+  '이윽고','짐짓','차마','오롯이','그윽이','사뭇','문득','아스라이','고즈넉이','수수히',
+  '간간이','느닷없이','애오라지','여실히','담담히','서늘히','어렴풋이','천연히',
+  '궁구','오묘','뭇별','정취','필연','치죄','번쇄','장쾌','이즈막','틀스럽',
+  '마침내','기어이','불현듯','쓸쓸히','고요히','은은히','심연','여운','자취','서정',
+  '처연','준엄','아득하','숙연하','옹골차','구슬프'
+];
+
+function harvestKoreanLiteraryVocab617_(opts) {
+  opts = opts || {};
+  var limit = Math.max(1, Math.min(50, Number(opts.limit || 20)));
+  var found = [];
+  var seen = {};
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('Articles') || ss.getSheetByName('DailyBriefing');
+    if (!sheet) return { ok: true, source: 'none', items: [], note: 'no_article_sheet' };
+    var vals = sheet.getDataRange().getValues();
+    for (var i = vals.length - 1; i >= 1 && found.length < limit; i--) {
+      var row = vals[i];
+      var text = row.join(' ');
+      var url = '';
+      var title = String(row[1] || row[0] || '');
+      var date = String(row[0] || '').slice(0, 10);
+      for (var c = 0; c < row.length; c++) {
+        if (/^https?:\/\//i.test(String(row[c] || ''))) { url = String(row[c]).trim(); break; }
+      }
+      var sents = text.split(/(?<=[.!?다])\s+/);
+      for (var k = 0; k < PKOS_LITERARY_SEEDS_617_.length && found.length < limit; k++) {
+        var seed = PKOS_LITERARY_SEEDS_617_[k];
+        if (seen[seed] || text.indexOf(seed) === -1) continue;
+        for (var si = 0; si < sents.length; si++) {
+          var st = String(sents[si] || '').trim();
+          if (st.indexOf(seed) !== -1 && st.length >= 16 && st.length <= 180) {
+            seen[seed] = true;
+            found.push({
+              term: seed,
+              sentence: st,
+              articleTitle: title.slice(0, 90),
+              editionDate: date,
+              sourceUrl: url,
+              provenance: 'article_excerpt',
+              provenanceLabel: '실제 기사 발췌',
+              naverDictUrl: 'https://ko.dict.naver.com/#/search?query=' + encodeURIComponent(seed),
+              stdictUrl: 'https://stdict.korean.go.kr/search/searchResult.do?searchKeyword=' + encodeURIComponent(seed)
+            });
+            break;
+          }
+        }
+      }
+    }
+  } catch (e) {
+    return { ok: false, source: 'error', error: String(e && e.message || e), items: [] };
+  }
+  return { ok: true, source: 'sheet_lexicon_scan', count: found.length, items: found };
+}
+
+
+/**
+ * Phase 6.19: Verified 1900s Korean Newspaper / Literary Archive Portal Lookup Helper
+ * Returns honest portal/dictionary links without inventing unverified article URLs.
+ */
+function build1900sArchiveLinks618_(word) {
+  var w = String(word || '').trim();
+  var q = encodeURIComponent(w);
+  var josa = (typeof pickJosa617_ === 'function') ? pickJosa617_(w, '을/를') : '을';
+  return {
+    phase: 'Phase 6.19',
+    word: w,
+    josaPreview: w ? (w + josa) : '',
+    provenance: '표준국어대사전·아카이브 검색 연동',
+    links: [
+      { label: '네이버 국어사전', url: 'https://ko.dict.naver.com/#/search?query=' + q },
+      { label: '표준국어대사전', url: 'https://stdict.korean.go.kr/' },
+      { label: '우리말샘', url: 'https://opendict.korean.go.kr/' },
+      { label: '네이버 뉴스 라이브러리 (1920~1999)', url: 'https://newslibrary.naver.com/' },
+      { label: '대한민국 신문 아카이브 (1883~1960s)', url: 'https://www.nl.go.kr/newspaper/' },
+      { label: '한국고전번역원', url: 'https://www.itkc.kr/' }
+    ]
+  };
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * Phase 6.19: NIKL Open API Integration (표준국어대사전 & 우리말샘)
+ * Optional Script Properties ONLY (zero hardcoded secrets, zero client key leak):
+ *   - NIKL_STDICT_API_KEY
+ *   - NIKL_OPENDICT_API_KEY
+ * ═══════════════════════════════════════════════════════════════════════════ */
+var PKOS_NIKL_CACHE_KEY_619_ = 'PKOS_NIKL_LITERARY_CACHE_619_';
+var PKOS_NIKL_ERR_KEY_619_ = 'PKOS_NIKL_LAST_ERROR_619_';
+var PKOS_NIKL_HANDLER_619_ = 'runNiklLiterarySyncNow';
+var PKOS_NIKL_SEEDS_619_ = [
+  '자못', '기꺼이', '하릴없이', '연연히', '가뭇없이', '면면히',
+  '준엄하다', '미욱하다', '처연하다', '개벽', '호연지기', '형설지공',
+  '소회', '사필귀정', '온고지신', '서릿발', '일필휘지', '절치부심'
+];
+
+function getNiklKeys619_() {
+  var props = PropertiesService.getScriptProperties();
+  return {
+    stdictKey: String(props.getProperty('NIKL_STDICT_API_KEY') || '').trim(),
+    opendictKey: String(props.getProperty('NIKL_OPENDICT_API_KEY') || '').trim()
+  };
+}
+
+function recordNiklError619_(source, httpStatus, message) {
+  try {
+    if (httpStatus === 401 || httpStatus === 403 || httpStatus >= 500) {
+      PropertiesService.getScriptProperties().setProperty(PKOS_NIKL_ERR_KEY_619_, JSON.stringify({
+        source: source,
+        httpStatus: httpStatus,
+        message: String(message || '').slice(0, 160),
+        at: new Date().toISOString()
+      }));
+    }
+  } catch (e) {}
+}
+
+function clearNiklError619_() {
+  try { PropertiesService.getScriptProperties().deleteProperty(PKOS_NIKL_ERR_KEY_619_); } catch (e) {}
+}
+
+function parseNiklJsonItems619_(rawText, sourceName) {
+  var out = [];
+  if (!rawText) return out;
+  var txt = String(rawText).trim();
+  if (txt.charAt(0) === '{') {
+    var obj = JSON.parse(txt);
+    var items = (obj && obj.channel && Array.isArray(obj.channel.item)) ? obj.channel.item : [];
+    items.forEach(function (it) {
+      if (!it || !it.word) return;
+      var sense = Array.isArray(it.sense) ? (it.sense[0] || {}) : (it.sense || {});
+      var def = String(sense.definition || '').trim();
+      if (!def) return;
+      var link = String(sense.link || it.link || '').trim();
+      var pos = String(it.pos || sense.pos || '').trim();
+      var origin = String(it.origin || '').trim();
+      out.push({
+        word: String(it.word).replace(/[-^]/g, '').trim(),
+        hanja: origin,
+        pos: pos,
+        def: def,
+        officialUrl: /^https?:\/\//.test(link) ? link : (sourceName === 'stdict' ? 'https://stdict.korean.go.kr/' : 'https://opendict.korean.go.kr/'),
+        provenance: sourceName === 'stdict' ? '표준국어대사전 Open API' : '우리말샘 Open API',
+        source: sourceName
+      });
+    });
+  } else if (txt.indexOf('<item>') !== -1 && typeof XmlService !== 'undefined') {
+    try {
+      var doc = XmlService.parse(txt);
+      var root = doc.getRootElement();
+      var xmlItems = root.getChildren('item');
+      xmlItems.forEach(function (el) {
+        var w = String(el.getChildText('word') || '').replace(/[-^]/g, '').trim();
+        var senseEl = el.getChild('sense');
+        var def = senseEl ? String(senseEl.getChildText('definition') || '').trim() : '';
+        if (!w || !def) return;
+        var link = senseEl ? String(senseEl.getChildText('link') || '').trim() : '';
+        out.push({
+          word: w,
+          hanja: String(el.getChildText('origin') || '').trim(),
+          pos: String(el.getChildText('pos') || '').trim(),
+          def: def,
+          officialUrl: /^https?:\/\//.test(link) ? link : (sourceName === 'stdict' ? 'https://stdict.korean.go.kr/' : 'https://opendict.korean.go.kr/'),
+          provenance: sourceName === 'stdict' ? '표준국어대사전 Open API' : '우리말샘 Open API',
+          source: sourceName
+        });
+      });
+    } catch (eXml) {}
+  }
+  return out;
+}
+
+/**
+ * Lookup a single Korean word via NIKL Open API (stdict first, opendict fallback).
+ * Never exposes API keys. Returns honest status when unconfigured or failed.
+ */
+function fetchNiklDictEntry619_(word) {
+  var w = String(word || '').trim();
+  var josa = (typeof pickJosa617_ === 'function') ? pickJosa617_(w, '을/를') : '을';
+  var fallbackLinks = (typeof build1900sArchiveLinks618_ === 'function')
+    ? build1900sArchiveLinks618_(w).links
+    : [
+        { label: '표준국어대사전', url: 'https://stdict.korean.go.kr/' },
+        { label: '우리말샘', url: 'https://opendict.korean.go.kr/' }
+      ];
+
+  if (!w) {
+    return { ok: false, status: 'EMPTY_WORD', phase: 'Phase 6.19', links: fallbackLinks };
+  }
+
+  var keys = getNiklKeys619_();
+  if (!keys.stdictKey && !keys.opendictKey) {
+    return {
+      ok: false,
+      status: 'API_KEY_NOT_CONFIGURED',
+      phase: 'Phase 6.19',
+      word: w,
+      josaPreview: w + josa,
+      provenance: '표준국어대사전·아카이브 검색 연동',
+      note: 'API 미설정 시에도 정상 동작 (Apps Script 속성에 NIKL_STDICT_API_KEY 또는 NIKL_OPENDICT_API_KEY 추가 시 실시간 뜻풀이 연동)',
+      links: fallbackLinks
+    };
+  }
+
+  var attempts = [];
+  if (keys.stdictKey) {
+    attempts.push({
+      source: 'stdict',
+      url: 'https://stdict.korean.go.kr/api/search.do?key=' + encodeURIComponent(keys.stdictKey) + '&q=' + encodeURIComponent(w) + '&req_type=json&num=3'
+    });
+  }
+  if (keys.opendictKey) {
+    attempts.push({
+      source: 'opendict',
+      url: 'https://opendict.korean.go.kr/api/search?key=' + encodeURIComponent(keys.opendictKey) + '&q=' + encodeURIComponent(w) + '&req_type=json&num=3&part=word'
+    });
+  }
+
+  var lastStatus = 'NO_MATCH';
+  for (var i = 0; i < attempts.length; i++) {
+    var a = attempts[i];
+    try {
+      var res = UrlFetchApp.fetch(a.url, { method: 'get', muteHttpExceptions: true, followRedirects: true });
+      var code = res.getResponseCode();
+      if (code === 429) {
+        lastStatus = 'RATE_LIMITED';
+        continue;
+      }
+      if (code < 200 || code >= 300) {
+        recordNiklError619_(a.source, code, 'HTTP ' + code);
+        lastStatus = 'FETCH_FAILED';
+        continue;
+      }
+      clearNiklError619_();
+      var parsed = parseNiklJsonItems619_(res.getContentText('UTF-8'), a.source);
+      if (parsed.length > 0) {
+        return {
+          ok: true,
+          status: 'OK',
+          phase: 'Phase 6.19',
+          word: w,
+          josaPreview: w + josa,
+          provenance: parsed[0].provenance,
+          entries: parsed.slice(0, 3),
+          links: fallbackLinks
+        };
+      }
+      lastStatus = 'NOT_FOUND';
+    } catch (e) {
+      lastStatus = 'FETCH_FAILED';
+    }
+  }
+
+  return {
+    ok: false,
+    status: lastStatus,
+    phase: 'Phase 6.19',
+    word: w,
+    josaPreview: w + josa,
+    provenance: '표준국어대사전·아카이브 검색 연동',
+    links: fallbackLinks
+  };
+}
+
+/**
+ * Batch literary vocabulary sync from NIKL Open API seeds.
+ * Dedupes against cached entries and persists safely in Script Properties.
+ */
+function fetchNiklLiteraryBatch619_(opts) {
+  opts = opts || {};
+  var maxItems = Math.min(Math.max(Number(opts.maxItems || 8), 1), 20);
+  var keys = getNiklKeys619_();
+  if (!keys.stdictKey && !keys.opendictKey) {
+    return {
+      ok: true,
+      skipped: true,
+      status: 'API_KEY_NOT_CONFIGURED',
+      phase: 'Phase 6.19',
+      added: 0,
+      note: 'NIKL_STDICT_API_KEY / NIKL_OPENDICT_API_KEY 미설정 — 오류 없이 건너뜀'
+    };
+  }
+
+  var props = PropertiesService.getScriptProperties();
+  var cache = [];
+  try {
+    var raw = props.getProperty(PKOS_NIKL_CACHE_KEY_619_);
+    var parsed = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(parsed)) cache = parsed;
+  } catch (e) { cache = []; }
+
+  var seen = {};
+  cache.forEach(function (c) { if (c && c.word) seen[c.word] = true; });
+
+  var added = [];
+  for (var i = 0; i < PKOS_NIKL_SEEDS_619_.length && added.length < maxItems; i++) {
+    var seed = PKOS_NIKL_SEEDS_619_[i];
+    if (seen[seed]) continue;
+    var r = fetchNiklDictEntry619_(seed);
+    if (r && r.ok && r.entries && r.entries[0]) {
+      var e = r.entries[0];
+      var rec = {
+        word: e.word,
+        hanja: e.hanja,
+        pos: e.pos,
+        def: e.def,
+        officialUrl: e.officialUrl,
+        provenance: e.provenance,
+        syncedAt: new Date().toISOString().slice(0, 10)
+      };
+      cache.unshift(rec);
+      seen[e.word] = true;
+      added.push(rec);
+    }
+  }
+
+  try {
+    // Keep cache bounded safely under Script Properties quota
+    props.setProperty(PKOS_NIKL_CACHE_KEY_619_, JSON.stringify(cache.slice(0, 80)));
+  } catch (eSave) {}
+
+  return {
+    ok: true,
+    status: 'OK',
+    phase: 'Phase 6.19',
+    added: added.length,
+    totalCached: Math.min(cache.length, 80),
+    entries: added
+  };
+}
+
+function runNiklLiterarySyncNow() {
+  return fetchNiklLiteraryBatch619_({ maxItems: 6 });
+}
+
+function setupNiklLiterarySyncTrigger619_() {
+  if (typeof ScriptApp === 'undefined' || !ScriptApp.newTrigger) {
+    return { ok: true, skipped: true };
+  }
+  var triggers = ScriptApp.getProjectTriggers ? ScriptApp.getProjectTriggers() : [];
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction && triggers[i].getHandlerFunction() === PKOS_NIKL_HANDLER_619_) {
+      return { ok: true, alreadyExists: true, handler: PKOS_NIKL_HANDLER_619_ };
+    }
+  }
+  ScriptApp.newTrigger(PKOS_NIKL_HANDLER_619_)
+    .timeBased()
+    .everyWeeks(1)
+    .onWeekDay(ScriptApp.WeekDay.SUNDAY)
+    .atHour(5)
+    .inTimezone('Asia/Seoul')
+    .create();
+  return { ok: true, created: true, handler: PKOS_NIKL_HANDLER_619_, schedule: 'Weekly Sun 05:00 KST' };
 }

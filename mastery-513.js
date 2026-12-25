@@ -333,7 +333,7 @@
           <span class="m513-stat">저장소 검증 링크 ${VERIFIED_YT_LINKS.length}건 연동</span>
         </div>
         <div class="m513-row" style="gap:8px;margin-bottom:6px;">
-          <input id="m513YtUrl" class="m513-input" style="flex:1 1 220px;" placeholder="https://www.youtube.com/watch?v=... 링크 입력">
+          <input id="m513YtUrl" class="m513-input" style="flex:1 1 220px;" placeholder="YouTube 영상 주소 붙여넣기 (예: youtube.com/watch?v=영상ID)">
           <input id="m513YtTitle" class="m513-input" style="flex:1 1 180px;" placeholder="제목(선택)">
         </div>
         <div class="m513-row" style="gap:8px;">

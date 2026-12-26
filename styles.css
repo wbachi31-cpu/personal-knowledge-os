@@ -21835,3 +21835,495 @@ html[data-fontsize="xlarge"] .p465-chip {
   white-space: normal !important;
   max-width: 100%;
 }
+
+
+/* Phase 6.48: Inline YouTube Podcast Player Drawer */
+.pkos-yt-pod-drawer-648 {
+  margin: 8px auto;
+  max-width: 1120px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border, #3a3f45);
+  background: var(--surface-2, var(--card, #181a1b));
+  color: var(--text, #f5f5f5);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+}
+.pkos-yt-pod-bar-648 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.pkos-yt-pod-label-648 {
+  font-weight: 700;
+  font-size: 13px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pkos-yt-pod-actions-648 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pkos-yt-pod-framewrap-648 {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 360px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #000;
+}
+.pkos-yt-pod-framewrap-648.is-compact {
+  aspect-ratio: auto;
+  height: 76px;
+}
+.pkos-yt-pod-framewrap-648 iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+
+/* Phase 6.49: Sector TOC Filter & Newsletter Lab Panel */
+.pkos-sector-panel-649 {
+  scroll-margin-top: 84px;
+  margin: 12px auto 16px;
+  max-width: 1200px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border, #3a3f45);
+  background: var(--surface-2, var(--card, #181a1b));
+  color: var(--text, #f5f5f5);
+}
+.pkos-sec649-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.pkos-sec649-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.pkos-sec649-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 10px;
+}
+.pkos-sec649-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #34383d);
+  background: var(--surface-1, rgba(255,255,255,0.03));
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pkos-sec649-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.pkos-sec649-title {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.pkos-sec649-row {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-muted, #d4d8dd);
+}
+.pkos-sec649-actions {
+  margin-top: auto;
+  padding-top: 6px;
+}
+.pkos-sec649-empty {
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px dashed var(--border, #555);
+}
+
+
+/* Phase 6.52: Declare previously undeclared fallback CSS custom properties across 3 themes */
+:root {
+  --accent-soft: rgba(42, 193, 188, 0.14);
+  --amber: #d97706;
+  --baemin-dark: #15807c;
+  --border-line: rgba(15, 23, 42, 0.14);
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --card-alt: #f4f6f5;
+  --coach-top-offset: 72px;
+  --dc-bg1: #f0f7f6;
+  --dc-bg2: #ffffff;
+  --ed-bg: #eef2f1;
+  --ed-fg: #18302e;
+  --ed-ring: rgba(24, 48, 46, 0.18);
+  --ink-muted: #4b5563;
+  --surface-1: #ffffff;
+  --surface-2: #f4f6f5;
+  --surface-card: #ffffff;
+  --surface-soft: #eef2f1;
+}
+html[data-theme="brown"] {
+  --accent-soft: rgba(180, 120, 70, 0.16);
+  --amber: #c27829;
+  --baemin-dark: #6f4e37;
+  --border-line: rgba(74, 52, 38, 0.18);
+  --border-subtle: rgba(74, 52, 38, 0.10);
+  --card-alt: #f2ebe3;
+  --dc-bg1: #efe6dc;
+  --dc-bg2: #faf6f1;
+  --ed-bg: #ede3d8;
+  --ed-fg: #3b281c;
+  --ed-ring: rgba(59, 40, 28, 0.22);
+  --ink-muted: #5c4636;
+  --surface-1: #faf6f1;
+  --surface-2: #f2ebe3;
+  --surface-card: #faf6f1;
+  --surface-soft: #ede3d8;
+}
+html[data-theme="dark"] {
+  --accent-soft: rgba(52, 211, 153, 0.16);
+  --amber: #f59e0b;
+  --baemin-dark: #0f766e;
+  --border-line: rgba(255, 255, 255, 0.14);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --card-alt: #1f2224;
+  --dc-bg1: #16191a;
+  --dc-bg2: #1e2224;
+  --ed-bg: #1e2324;
+  --ed-fg: #e5e7eb;
+  --ed-ring: rgba(255, 255, 255, 0.18);
+  --ink-muted: #cbd5e1;
+  --surface-1: #181a1b;
+  --surface-2: #202325;
+  --surface-card: #1b1e20;
+  --surface-soft: #25292c;
+}
+
+
+/* Phase 6.53: 3-Notebook Multi-Sensory Blueprint & Study Coach Cues */
+.pkos-note-bp-653 {
+  scroll-margin-top: 84px;
+  margin: 14px auto;
+  max-width: 1200px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border-line);
+  background: var(--surface-card);
+  color: var(--text, #f5f5f5);
+}
+.pkos-note-bp-653 > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 14.5px;
+}
+.pkos-note-bp-body-653 {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pkos-nb-grid-653 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+.pkos-nb-card-653 {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pkos-nb-card-653 h4 {
+  margin: 0 0 6px;
+  font-size: 13.5px;
+}
+.pkos-nb-card-653 p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+.pkos-dom-grid-653 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+}
+.pkos-dom-item-653 {
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-soft);
+  font-size: 12px;
+  line-height: 1.48;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pkos-cue-653 {
+  margin: 8px 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border-left: 3px solid var(--amber);
+  background: var(--accent-soft);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.pkos-coach-cues-653 {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-line);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.pkos-routine-toggle-653 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+
+/* ===== PKOS Phase 6.55: Podcast Method Modal ===== */
+.pod-method-btn-655 {
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.pm655-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 12050;
+  background: rgba(0, 0, 0, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+}
+.pm655-backdrop[hidden] { display: none !important; }
+.pm655-dialog {
+  width: min(760px, 100%);
+  max-height: min(86vh, 860px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--surface, var(--bg, #ffffff));
+  color: var(--ink, var(--text, #1b1f1c));
+  border: 1px solid var(--border, #d0d7d2);
+  border-radius: 14px;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.32);
+  padding: 18px 20px;
+  box-sizing: border-box;
+  line-height: 1.55;
+}
+.pm655-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.pm655-title {
+  margin: 0;
+  font-size: 1.15em;
+  font-weight: 800;
+}
+.pm655-sub {
+  margin: 3px 0 0;
+  font-size: 0.84em;
+  opacity: 0.82;
+}
+.pm655-close {
+  border: 1px solid var(--border, #cfd6d1);
+  background: var(--bg-soft, var(--surface-2, #f4f6f4));
+  color: inherit;
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.pm655-formula {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #cfd6d1);
+  background: var(--bg-soft, var(--surface-2, #f4f6f4));
+  font-size: 0.9em;
+  margin-bottom: 12px;
+}
+.pm655-current {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--accent, #2e6b4e);
+  background: var(--accent-soft, rgba(46, 107, 78, 0.08));
+  margin-bottom: 12px;
+  font-size: 0.88em;
+}
+.pm655-current-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.pm655-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.pm655-tab {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border, #cfd6d1);
+  background: transparent;
+  color: inherit;
+  font-size: 0.85em;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pm655-tab.is-active {
+  background: var(--accent, #2e6b4e);
+  border-color: var(--accent, #2e6b4e);
+  color: #ffffff;
+}
+.pm655-groups {
+  display: grid;
+  gap: 10px;
+}
+.pm655-group {
+  border: 1px solid var(--border, #cfd6d1);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--surface, var(--bg, #ffffff));
+}
+.pm655-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  font-size: 0.94em;
+}
+.pm655-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.76em;
+  font-weight: 700;
+  border: 1px solid var(--border, #cfd6d1);
+  background: var(--bg-soft, var(--surface-2, #f4f6f4));
+}
+.pm655-cards {
+  display: grid;
+  gap: 8px;
+}
+.pm655-card {
+  border-radius: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border, #cfd6d1);
+  background: var(--bg-soft, var(--surface-2, #f4f6f4));
+  font-size: 0.87em;
+}
+.pm655-card.is-current-show {
+  border-color: var(--accent, #2e6b4e);
+  box-shadow: 0 0 0 1px var(--accent, #2e6b4e);
+}
+.pm655-card-title {
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+.pm655-checklist {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #cfd6d1);
+  background: var(--bg-soft, var(--surface-2, #f4f6f4));
+  font-size: 0.85em;
+}
+.pm655-checklist ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.pm655-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+.pm655-btn-jump {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--accent, #2e6b4e);
+  background: var(--accent, #2e6b4e);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.85em;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .pm655-dialog { padding: 14px; }
+  .pm655-title { font-size: 1.04em; }
+}
+
+
+/* ===== PKOS Phase 6.57: Universal Click-to-Speak TTS ===== */
+.pkos-tts-btn-657 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  margin-left: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  vertical-align: middle;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+.pkos-tts-btn-657:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.pkos-tts-btn-657.is-speaking,
+.sv634-filler-chip.is-speaking {
+  border-color: var(--accent) !important;
+  background: var(--accent) !important;
+  color: #ffffff !important;
+}
+.sv634-filler-chip {
+  cursor: pointer;
+}

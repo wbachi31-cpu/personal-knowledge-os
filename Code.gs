@@ -40,7 +40,7 @@ const DEFAULT_CONFIG = {
  * 3) 원문(제목+요약+본문) 변경 시 computeSourceHash_()가 달라지면 무조건 skip하지 않고 덮어쓰기(Upsert)
  * 4) 대량 작업은 PKOS_MAX_EXEC_MS(270초) 가드 + PropertiesService 커서 + 중복 제거된 이어받기 트리거 사용
  * ========================================================= */
-const PKOS_PHASE_VERSION = '6.46';
+const PKOS_PHASE_VERSION = '6.58';
 const PKOS_MAX_EXEC_MS = 180000; // 3분 하드 컷 (v5.34: Apps Script 6분=360초 제한 안전 마진 180초)
 const PKOS_I18N_CURSOR_KEY = 'PKOS_I18N_CURSOR_V435';
 const PKOS_RESUME_HANDLER = 'resumeI18nSync_';
@@ -388,7 +388,7 @@ function setupSheets() {
   if (typeof ensurePeriodRollupTabs_ === 'function') {
     ensurePeriodRollupTabs_(ss);
   }
-  Logger.log('Phase ' + (typeof PKOS_VERSION_645_ !== 'undefined' ? PKOS_VERSION_645_ : '6.46') + ' 시트 탭 초기화 완료');
+  Logger.log('Phase ' + (typeof PKOS_VERSION_645_ !== 'undefined' ? PKOS_VERSION_645_ : '6.58') + ' 시트 탭 초기화 완료');
 }
 
 function installDailyTriggers() {
@@ -3876,9 +3876,16 @@ function probeGeminiModelHealth476_() {
 
 // Phase 6.44: Resilient Gemini 429/5xx retry, Retry-After, jitter, multi-key & model failover
 const PKOS_GEMINI_RETRY_STATS_644 = 'PKOS_GEMINI_RETRY_STATS_644';
-const PKOS_VERSION_644_ = '6.46';
-const PKOS_VERSION_645_ = '6.46';
-const PKOS_VERSION_646_ = '6.46';
+const PKOS_VERSION_644_ = '6.58';
+const PKOS_VERSION_645_ = '6.58';
+const PKOS_VERSION_646_ = '6.58';
+const PKOS_VERSION_647_ = '6.58';
+const PKOS_VERSION_648_ = '6.58';
+const PKOS_VERSION_649_ = '6.58';
+const PKOS_VERSION_650_ = '6.58';
+const PKOS_VERSION_651_ = '6.58';
+const PKOS_VERSION_652_ = '6.58';
+const PKOS_VERSION_653_ = '6.58';
 const PKOS_GEMINI_BUDGET_MS_644 = 45000;
 
 function parseRetryAfterMs644_(res) {
@@ -4755,8 +4762,8 @@ function buildPodcastStarSummary453_(showTitle, epTitle, rawDesc) {
 /* =========================================================
  * Phase 4.73 — 신규 이미지 중복 방지(usedImageUrls) & 자가복구 보강
  * ========================================================= */
-const PKOS_VERSION_641_ = '6.46';
-const PKOS_VERSION_642_ = '6.46';
+const PKOS_VERSION_641_ = '6.58';
+const PKOS_VERSION_642_ = '6.58';
 const PKOS_USED_IMG_RING_KEY_641_ = 'PKOS_USED_IMG_RING_641';
 const PKOS_USED_IMG_RING_MAX_641_ = 300;
 const PKOS_USED_IMG_RING_MAX_BYTES_641_ = 8000;
@@ -7936,6 +7943,7 @@ function enrichTermOpenApis522_(term, lang) {
     result.sourcesFallback.push('wiktionary');
   }
 
+  try { backfillMissingImages647_({ maxItems: 8, budgetMs: 18000 }); } catch (_bf647) {}
   return result;
 }
 
@@ -14348,7 +14356,7 @@ function runCrossDateParityAudit646_(dateStr, items) {
     if (issues === 0) okCount++;
   });
   const result = {
-    version: '6.46',
+    version: '6.58',
     baseline: '2026-12-15~24',
     date: ds,
     totalCards: arr.length,
@@ -14364,4 +14372,198 @@ function runCrossDateParityAudit646_(dateStr, items) {
     Logger.log('PKOS_PARITY_AUDIT_646 save skipped: ' + e);
   }
   return result;
+}
+
+
+/**
+ * Phase 6.47: Hands-free budgeted image backfill & Sheet persistence.
+ * Resolves verified https:// image URLs for rows missing imageUrl (or stuck on SVG fallback)
+ * while respecting PKOS_USED_IMG_RING_641 and Apps Script execution budget.
+ */
+function backfillMissingImages647_(opts) {
+  const o = opts || {};
+  const maxItems = Math.min(Math.max(Number(o.maxItems || 12), 1), 30);
+  const deadlineMs = Date.now() + Math.min(Number(o.budgetMs || 25000), 45000);
+  const usedSet = {};
+  let checked = 0;
+  let updated = 0;
+  try {
+    const ss = (typeof getOrCreateSpreadsheet_ === 'function') ? getOrCreateSpreadsheet_() : SpreadsheetApp.getActiveSpreadsheet();
+    if (!ss) return { ok: false, reason: 'no_spreadsheet', checked: 0, updated: 0 };
+    const sheetNames = ['DailyCuration', 'Curation', 'News', 'Companies'];
+    for (let s = 0; s < sheetNames.length; s++) {
+      if (Date.now() > deadlineMs || updated >= maxItems) break;
+      const sh = ss.getSheetByName(sheetNames[s]);
+      if (!sh || sh.getLastRow() < 2) continue;
+      const values = sh.getDataRange().getValues();
+      const headers = values[0].map(function (h) { return String(h || '').trim().toLowerCase(); });
+      const imgCol = headers.findIndex(function (h) { return h === 'imageurl' || h === 'image_url' || h === 'img'; });
+      const titleCol = headers.findIndex(function (h) { return h === 'title' || h === 'name' || h === 'imagequery'; });
+      const kindCol = headers.findIndex(function (h) { return h === 'kindkey' || h === 'category' || h === 'kind'; });
+      if (imgCol < 0 || titleCol < 0) continue;
+      for (let r = 1; r < values.length; r++) {
+        if (Date.now() > deadlineMs || updated >= maxItems) break;
+        const curImg = String(values[r][imgCol] || '').trim();
+        if (/^https:\/\//i.test(curImg) && !/data:image\/svg/i.test(curImg)) {
+          usedSet[curImg] = true;
+          continue;
+        }
+        const q = String(values[r][titleCol] || '').trim();
+        if (!q) continue;
+        checked++;
+        const kindHint = kindCol >= 0 ? String(values[r][kindCol] || '').trim().toLowerCase() : 'general';
+        let foundUrl = '';
+        try {
+          if (typeof resolvePublicDomainImage645_ === 'function') {
+            foundUrl = String(resolvePublicDomainImage645_(q, kindHint, usedSet) || '').trim();
+          }
+        } catch (e1) {
+          Logger.log('backfillMissingImages647_ resolve error: ' + e1);
+        }
+        if (/^https:\/\//i.test(foundUrl)) {
+          sh.getRange(r + 1, imgCol + 1).setValue(foundUrl);
+          usedSet[foundUrl] = true;
+          updated++;
+        }
+      }
+    }
+    const summary = { ok: true, version: '6.58', checked: checked, updated: updated, at: new Date().toISOString() };
+    try {
+      PropertiesService.getScriptProperties().setProperty('PKOS_IMG_BACKFILL_647', JSON.stringify(summary));
+    } catch (e2) {}
+    return summary;
+  } catch (e) {
+    Logger.log('backfillMissingImages647_ failed: ' + e);
+    return { ok: false, error: String(e), checked: checked, updated: updated };
+  }
+}
+
+/** Manual trigger wrapper for Apps Script UI */
+function runBackfillImagesNow647() {
+  const res = backfillMissingImages647_({ maxItems: 20, budgetMs: 35000 });
+  Logger.log('runBackfillImagesNow647: ' + JSON.stringify(res));
+  return res;
+}
+
+
+/**
+ * Phase 6.48: Live YouTube Atom RSS Podcast Sync (ZERO API key required!)
+ * Fetches official YouTube Atom feeds for Johnny Harris and Matt D'Avella.
+ */
+function fetchYoutubePodcastFeed648_(channelId, showKey, limit) {
+  const chId = String(channelId || '').trim();
+  const maxN = Math.min(Math.max(Number(limit || 12), 1), 25);
+  const feedUrl = 'https://www.youtube.com/feeds/videos.xml?channel_id=' + encodeURIComponent(chId);
+  const cacheKey = 'PKOS_YT_POD_648_' + chId;
+  try {
+    const cache = CacheService.getScriptCache();
+    const cached = cache.get(cacheKey);
+    if (cached) return JSON.parse(cached);
+  } catch (e0) {}
+
+  try {
+    const res = UrlFetchApp.fetch(feedUrl, {
+      muteHttpExceptions: true,
+      followRedirects: true,
+      headers: { 'User-Agent': 'Mozilla/5.0 (PKOS-Podcast-Sync/6.48)' }
+    });
+    const code = res.getResponseCode();
+    if (code < 200 || code >= 300) {
+      return { ok: false, status: code, channelId: chId, episodes: [] };
+    }
+    const xmlText = String(res.getContentText() || '');
+    const doc = XmlService.parse(xmlText);
+    const root = doc.getRootElement();
+    const atomNs = XmlService.getNamespace('http://www.w3.org/2005/Atom');
+    const ytNs = XmlService.getNamespace('yt', 'http://www.youtube.com/xml/schemas/2015');
+    const entries = root.getChildren('entry', atomNs) || [];
+    const episodes = [];
+    for (let i = 0; i < entries.length && episodes.length < maxN; i++) {
+      const en = entries[i];
+      const vid = String(en.getChildText('videoId', ytNs) || '').trim();
+      const title = String(en.getChildText('title', atomNs) || '').trim();
+      const pub = String(en.getChildText('published', atomNs) || '').trim();
+      if (!vid) continue;
+      episodes.push({
+        id: (showKey || 'yt') + '-' + vid,
+        title: title,
+        pubDate: pub.slice(0, 10),
+        duration: 'YouTube',
+        audioUrl: '',
+        mediaType: 'youtube',
+        videoId: vid,
+        channelId: chId,
+        embedUrl: 'https://www.youtube-nocookie.com/embed/' + vid + '?enablejsapi=1&rel=0&playsinline=1',
+        pageUrl: 'https://www.youtube.com/watch?v=' + vid
+      });
+    }
+    const out = { ok: true, channelId: chId, showKey: showKey, count: episodes.length, episodes: episodes, fetchedAt: new Date().toISOString() };
+    try {
+      CacheService.getScriptCache().put(cacheKey, JSON.stringify(out), 1800);
+    } catch (e1) {}
+    return out;
+  } catch (e) {
+    Logger.log('fetchYoutubePodcastFeed648_ error (' + chId + '): ' + e);
+    return { ok: false, error: String(e), channelId: chId, episodes: [] };
+  }
+}
+
+/** Manual test function for Apps Script execution log */
+function testYoutubePodcastFeeds648() {
+  const jh = fetchYoutubePodcastFeed648_('UCmGSJVG3mCRXVOP4yZrU1Dw', 'johnnyharris', 10);
+  const md = fetchYoutubePodcastFeed648_('UCJ24N4O0bP7LGLBDvye7oCA', 'mattdavella', 10);
+  const summary = {
+    version: '6.58',
+    johnnyHarris: { ok: jh.ok, count: jh.count || 0, sample: (jh.episodes && jh.episodes[0]) ? jh.episodes[0].videoId : '' },
+    mattDAvella: { ok: md.ok, count: md.count || 0, sample: (md.episodes && md.episodes[0]) ? md.episodes[0].videoId : '' }
+  };
+  Logger.log('testYoutubePodcastFeeds648: ' + JSON.stringify(summary));
+  return summary;
+}
+
+
+/**
+ * Phase 6.50: Strip broken leading emoji / replacement chars from Gmail briefing subjects.
+ */
+function stripBrokenLeadingEmoji650_(subject) {
+  return String(subject || '')
+    .replace(/^[\uFFFD\uD800-\uDFFF\u200B-\u200D\uFEFF?\s]+/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Phase 6.50: Exact KST rolling edition rule (D-1 10:30:00 ~ D 10:29:59 KST -> edition D).
+ * Example: 2026-12-26 12:27 KST Lunch belongs to rolling edition 2026-12-27.
+ */
+function classifyRollingEditionDate650_(dateInput) {
+  const dt = (dateInput instanceof Date) ? dateInput : new Date(dateInput);
+  if (isNaN(dt.getTime())) return '';
+  const kstMs = dt.getTime() + (9 * 60 * 60 * 1000);
+  const kstDate = new Date(kstMs);
+  const hh = kstDate.getUTCHours();
+  const mm = kstDate.getUTCMinutes();
+  const mins = hh * 60 + mm;
+  const shiftedMs = (mins >= 630) ? (kstMs + 86400000) : kstMs; // >= 10:30 KST -> next day edition
+  const ed = new Date(shiftedMs);
+  return ed.getUTCFullYear() + '-' + String(ed.getUTCMonth() + 1).padStart(2, '0') + '-' + String(ed.getUTCDate()).padStart(2, '0');
+}
+
+
+/**
+ * Phase 6.52: Execution-scoped in-memory memoization helper to avoid redundant
+ * Sheet / UrlFetch / JSON.parse reads within a single Apps Script trigger run.
+ */
+const __PKOS_EXEC_CACHE_652_ = {};
+function memoizeExec652_(key, fn) {
+  const k = String(key || '');
+  if (Object.prototype.hasOwnProperty.call(__PKOS_EXEC_CACHE_652_, k)) {
+    return __PKOS_EXEC_CACHE_652_[k];
+  }
+  const val = fn();
+  __PKOS_EXEC_CACHE_652_[k] = val;
+  return val;
+}
+function clearExecCache652_() {
+  Object.keys(__PKOS_EXEC_CACHE_652_).forEach(function (k) { delete __PKOS_EXEC_CACHE_652_[k]; });
 }

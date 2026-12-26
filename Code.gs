@@ -40,7 +40,7 @@ const DEFAULT_CONFIG = {
  * 3) 원문(제목+요약+본문) 변경 시 computeSourceHash_()가 달라지면 무조건 skip하지 않고 덮어쓰기(Upsert)
  * 4) 대량 작업은 PKOS_MAX_EXEC_MS(270초) 가드 + PropertiesService 커서 + 중복 제거된 이어받기 트리거 사용
  * ========================================================= */
-const PKOS_PHASE_VERSION = '5.48';
+const PKOS_PHASE_VERSION = '6.38';
 const PKOS_MAX_EXEC_MS = 180000; // 3분 하드 컷 (v5.34: Apps Script 6분=360초 제한 안전 마진 180초)
 const PKOS_I18N_CURSOR_KEY = 'PKOS_I18N_CURSOR_V435';
 const PKOS_RESUME_HANDLER = 'resumeI18nSync_';
@@ -1134,15 +1134,27 @@ function normalizeDateStr527_(v) {
   return s.slice(0, 10);
 }
 
+function pkosWrapJsonp627_(textOut, params) {
+  var cb = params && params.callback ? String(params.callback).trim() : '';
+  if (cb && /^[A-Za-z_$][A-Za-z0-9_$.]{0,63}$/.test(cb) && textOut && typeof textOut.getContent === 'function') {
+    return ContentService.createTextOutput(cb + '(' + textOut.getContent() + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return textOut;
+}
+
 function doGet(e) {
   const params = (e && e.parameter) || {};
+  // Phase 6.27: Multi-tier Vocabulary Examples Lookup (Tier 1 Article -> Tier 2 NIKL/Wiki -> Tier 3 Gemini + Sheet Cache)
+  if (params.action === 'vocabExamplesLookup') {
+    return pkosWrapJsonp627_(jsonResponse_(handleVocabExamplesLookup627_(params.word || params.q || '', params.lang || 'ko')), params);
+  }
   // Phase 3.90: 메모·27권 독서·서평 트래커 양방향 동기화 조회
   if (params.action === 'getUserState') {
     return jsonResponse_(handleGetUserState390_(params.fresh === '1'));
   }
   // Phase 3.90: 공개 팟캐스트 RSS 피드 파싱 (No Stupid Questions & The Rich Roll Podcast)
   if (params.action === 'podcasts') {
-    return jsonResponse_(handleGetPodcasts390_(params.show, Number(params.limit) || 12, params.fresh === '1'));
+    return pkosWrapJsonp627_(jsonResponse_(handleGetPodcasts390_(params.show, Number(params.limit) || 12, params.fresh === '1')), params);
   }
   // Phase 5.37: 원클릭 전체 DB 즉시 갱신 엔드포인트 (180s 예산 가드)
   if (params.action === 'forceRefreshAll') {
@@ -1150,7 +1162,7 @@ function doGet(e) {
   }
   // Phase 4.86: Auto-sync today's content when frontend opens
   if (params.action === 'ensureToday') {
-    return jsonResponse_(ensureTodayContentReady481_(params.date || ''));
+    return pkosWrapJsonp627_(jsonResponse_(ensureTodayContentReady481_(params.date || '')), params);
   }
   // Phase 4.86: Keyless Open APIs live status snapshot
   if (params.action === 'openApis') {
@@ -1871,7 +1883,7 @@ function formatMonthlyLabel(dateStr, prefix) {
    ========================================================================= */
 function getIsoWeekKey_(dateStr) {
   var d = new Date(String(dateStr || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd')) + 'T00:00:00Z');
-  if (isNaN(d.getTime())) return '2026-W51';
+  if (isNaN(d.getTime())) { var _nw = new Date(); var _jan1 = new Date(Date.UTC(_nw.getUTCFullYear(),0,1)); var _wn = Math.ceil((((_nw - _jan1)/86400000) + _jan1.getUTCDay() + 1)/7); return _nw.getUTCFullYear() + '-W' + (_wn < 10 ? '0' : '') + _wn; }
   var dayNum = d.getUTCDay() || 7;
   d.setUTCDate(d.getUTCDate() + 4 - dayNum);
   var yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
@@ -1882,7 +1894,7 @@ function getIsoWeekKey_(dateStr) {
 function getQuarterKey_(dateStr) {
   var iso = String(dateStr || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd')).slice(0, 10);
   var m = iso.match(/^(\d{4})-(\d{2})-/);
-  if (!m) return '2026-Q4';
+  if (!m) { var _nq = new Date(); return _nq.getUTCFullYear() + '-Q' + (Math.floor(_nq.getUTCMonth()/3) + 1); }
   var y = m[1];
   var mo = Number(m[2]);
   var q = Math.floor((Math.max(1, Math.min(12, mo)) - 1) / 3) + 1;
@@ -3862,36 +3874,124 @@ function probeGeminiModelHealth476_() {
   return probeGeminiModelHealth477_();
 }
 
+// Phase 6.44: Resilient Gemini 429/5xx retry, Retry-After, jitter, multi-key & model failover
+const PKOS_GEMINI_RETRY_STATS_644 = 'PKOS_GEMINI_RETRY_STATS_644';
+const PKOS_VERSION_644_ = '6.44';
+const PKOS_GEMINI_BUDGET_MS_644 = 45000;
+
+function parseRetryAfterMs644_(res) {
+  try {
+    if (!res || typeof res.getHeaders !== 'function') return 0;
+    const hdrs = res.getHeaders() || {};
+    let raw = '';
+    const keys = Object.keys(hdrs);
+    for (let i = 0; i < keys.length; i++) {
+      if (String(keys[i]).toLowerCase() === 'retry-after') {
+        raw = String(hdrs[keys[i]] || '').trim();
+        break;
+      }
+    }
+    if (!raw) return 0;
+    if (/^\d+(?:\.\d+)?$/.test(raw)) {
+      return Math.max(250, Math.min(15000, Math.round(Number(raw) * 1000)));
+    }
+    const ts = Date.parse(raw);
+    if (!isNaN(ts)) {
+      return Math.max(250, Math.min(15000, ts - Date.now()));
+    }
+  } catch (_e) {}
+  return 0;
+}
+
+function calcBackoffMs644_(attempt, retryAfterMs, remainingBudgetMs, rngFn) {
+  const r = (typeof rngFn === 'function') ? Number(rngFn()) : Math.random();
+  const safeR = isFinite(r) ? Math.max(0, Math.min(1, r)) : 0.5;
+  const base = Math.min(8000, 1000 * Math.pow(2, Math.max(0, attempt)));
+  const jitter = Math.round(safeR * 400);
+  let delay = base + jitter;
+  if (retryAfterMs > 0) {
+    delay = Math.max(retryAfterMs, Math.min(15000, retryAfterMs + Math.round(safeR * 250)));
+  }
+  const budgetCap = Math.max(0, Math.floor((remainingBudgetMs || 0) - 1000));
+  if (budgetCap <= 0) return 0;
+  return Math.min(delay, budgetCap, 15000);
+}
+
+function collectGeminiApiKeys644_(props, explicitKey) {
+  const candidates = [
+    String(explicitKey || '').trim(),
+    String((props && props.getProperty && props.getProperty('GEMINI_API_KEY')) || '').trim(),
+    String((props && props.getProperty && props.getProperty('GEMINI_API_KEY_FALLBACK')) || '').trim(),
+    String((props && props.getProperty && props.getProperty('GEMINI_API_KEY_2')) || '').trim()
+  ];
+  const out = [];
+  for (let i = 0; i < candidates.length; i++) {
+    if (candidates[i] && out.indexOf(candidates[i]) === -1) out.push(candidates[i]);
+  }
+  return out;
+}
+
+function recordGeminiRetryStats644_(props, stats) {
+  try {
+    if (!props || typeof props.setProperty !== 'function') return;
+    const safe = {
+      ok: Boolean(stats && stats.ok),
+      status: String((stats && stats.status) || ''),
+      model: String((stats && stats.model) || ''),
+      keySlot: (stats && typeof stats.keySlot === 'number') ? stats.keySlot : -1,
+      attempts: Number((stats && stats.attempts) || 0),
+      http429Count: Number((stats && stats.http429Count) || 0),
+      http5xxCount: Number((stats && stats.http5xxCount) || 0),
+      retryAfterHonored: Boolean(stats && stats.retryAfterHonored),
+      streak: Number((stats && stats.streak) || 0),
+      updatedAtIso: new Date().toISOString(),
+      version: PKOS_VERSION_644_
+    };
+    props.setProperty(PKOS_GEMINI_RETRY_STATS_644, JSON.stringify(safe));
+  } catch (_e) {}
+}
+
 function callGeminiWithSelfHeal439_(prompt, opts) {
   const o = opts || {};
   const props = PropertiesService.getScriptProperties();
-  const primaryKey = o.apiKey || props.getProperty('GEMINI_API_KEY') || '';
-  const fallbackKey = props.getProperty('GEMINI_API_KEY_FALLBACK') || '';
-  const keys = [primaryKey].concat(fallbackKey && fallbackKey !== primaryKey ? [fallbackKey] : []).filter(Boolean);
+  const keys = collectGeminiApiKeys644_(props, o.apiKey);
   if (!keys.length) {
-    notifyAdminOncePerDay439_('GEMINI_API_KEY_MISSING', '스크립트 속성에 GEMINI_API_KEY가 설정되어 있지 않습니다.');
+    recordGeminiRetryStats644_(props, { ok: false, status: 'GEMINI_API_KEY_MISSING', attempts: 0, streak: Number(props.getProperty(PKOS_GEMINI_FAIL_STREAK_KEY_V439) || '0') });
+    try { notifyAdminOncePerDay439_('GEMINI_API_KEY_MISSING', '스크립트 속성에 GEMINI_API_KEY가 설정되어 있지 않습니다.'); } catch (_ne) {}
     throw new Error('GEMINI_API_KEY_MISSING');
   }
 
   const primaryModel = (o.model && !isLegacyInvalidGeminiModel445_(o.model)) ? o.model : getActiveGeminiModel445_();
   const models = [primaryModel];
-  PKOS_FALLBACK_MODELS_V439.forEach(function (m) {
-    if (models.indexOf(m) === -1) models.push(m);
+  (Array.isArray(o.fallbackModels) ? o.fallbackModels : []).concat(PKOS_FALLBACK_MODELS_V439 || []).forEach(function (m) {
+    const clean = String(m || '').trim();
+    if (clean && models.indexOf(clean) === -1) models.push(clean);
   });
 
   const sleepFn = (typeof o.sleepFn === 'function') ? o.sleepFn : function (ms) {
-    if (typeof Utilities !== 'undefined' && Utilities.sleep) Utilities.sleep(ms);
+    if (typeof Utilities !== 'undefined' && Utilities.sleep && ms > 0) Utilities.sleep(ms);
   };
+  const nowFn = (typeof o.nowFn === 'function') ? o.nowFn : function () { return Date.now(); };
+  const rngFn = (typeof o.rngFn === 'function') ? o.rngFn : Math.random;
+  const maxRetriesPerModel = (typeof o.maxAttempts === 'number') ? Math.max(1, Math.min(4, o.maxAttempts)) : 3;
+  const budgetMs = (typeof o.budgetMs === 'number') ? Math.max(1000, o.budgetMs) : PKOS_GEMINI_BUDGET_MS_644;
+  const startedAt = nowFn();
+
   let lastErr = null;
   let authErrorSeen = false;
   let discoveredTried = false;
+  let totalAttempts = 0;
+  let http429Count = 0;
+  let http5xxCount = 0;
+  let retryAfterHonored = false;
   const failed404Log539 = [];
 
   for (let kIdx = 0; kIdx < keys.length; kIdx++) {
     const key = keys[kIdx];
     for (let mIdx = 0; mIdx < models.length; mIdx++) {
       const model = models[mIdx];
-      for (let attempt = 0; attempt < 3; attempt++) {
+      for (let attempt = 0; attempt < maxRetriesPerModel; attempt++) {
+        totalAttempts++;
         try {
           const cleanModel502 = String(model || '').replace(/^models\//i, '').trim();
           const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
@@ -3915,6 +4015,11 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
             props.setProperty(PKOS_GEMINI_FAIL_STREAK_KEY_V439, '0');
             props.setProperty(PKOS_ACTIVE_GEMINI_MODEL_KEY_V445, model);
             props.setProperty(PKOS_ACTIVE_GEMINI_MODEL_ALIAS_476, model);
+            recordGeminiRetryStats644_(props, {
+              ok: true, status: 'OK_200', model: cleanModel502, keySlot: kIdx,
+              attempts: totalAttempts, http429Count: http429Count, http5xxCount: http5xxCount,
+              retryAfterHonored: retryAfterHonored, streak: 0
+            });
             return JSON.parse(txt);
           }
           lastErr = new Error('GEMINI_HTTP_' + code);
@@ -3926,7 +4031,7 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
             const safeUrl539 = endpoint.split('?')[0];
             const entry539 = cleanModel502 + ' (' + safeUrl539 + ')';
             if (failed404Log539.indexOf(entry539) === -1) failed404Log539.push(entry539);
-            Logger.log('[GeminiSelfHeal539] 404 NOT_FOUND: ' + entry539 + ' → 다음 예비 모델로 자동 폴백합니다.');
+            Logger.log('[GeminiSelfHeal644] 404 NOT_FOUND: ' + entry539 + ' → 다음 예비 모델로 자동 폴백합니다.');
             if (!discoveredTried) {
               discoveredTried = true;
               const failedSoFar = models.slice(0, mIdx + 1);
@@ -3937,15 +4042,27 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
             }
             break; // 404 모델은 즉시 건너뛰고 동적 탐색된 유효 모델로 재시도
           }
-          if (code === 429 || code >= 500) {
-            const delayMs = Math.min(8000, 1000 * Math.pow(2, attempt));
-            if (attempt < 2) sleepFn(delayMs);
-            continue;
+          if (code === 429 || code === 500 || code === 503 || code >= 500) {
+            if (code === 429) http429Count++;
+            else http5xxCount++;
+            const retryAfterMs = parseRetryAfterMs644_(res);
+            if (retryAfterMs > 0) retryAfterHonored = true;
+            const remainingBudgetMs = budgetMs - (nowFn() - startedAt);
+            if (attempt < maxRetriesPerModel - 1 && remainingBudgetMs > 1000) {
+              const delayMs = calcBackoffMs644_(attempt, retryAfterMs, remainingBudgetMs, rngFn);
+              if (delayMs > 0) sleepFn(delayMs);
+              continue;
+            }
+            break; // 이 모델/키 재시도 소진 → 다음 모델·예비 키로 전환
           }
           break; // 400 등 비재시도 오류는 모델/키 전환
         } catch (err) {
           lastErr = err;
-          if (attempt < 2) sleepFn(Math.min(4000, 500 * Math.pow(2, attempt)));
+          const remainingBudgetMs = budgetMs - (nowFn() - startedAt);
+          if (attempt < maxRetriesPerModel - 1 && remainingBudgetMs > 1000) {
+            const delayMs = calcBackoffMs644_(attempt, 0, remainingBudgetMs, rngFn);
+            if (delayMs > 0) sleepFn(Math.min(4000, delayMs));
+          }
         }
       }
       if (authErrorSeen) {
@@ -3959,12 +4076,17 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
   const nextStreak = prevStreak + 1;
   props.setProperty(PKOS_GEMINI_FAIL_STREAK_KEY_V439, String(nextStreak));
   const errMsg = lastErr ? String(lastErr.message || lastErr) : 'UNKNOWN';
+  recordGeminiRetryStats644_(props, {
+    ok: false, status: errMsg, model: String(models[models.length - 1] || primaryModel), keySlot: keys.length - 1,
+    attempts: totalAttempts, http429Count: http429Count, http5xxCount: http5xxCount,
+    retryAfterHonored: retryAfterHonored, streak: nextStreak
+  });
   const isAuthErr539 = /GEMINI_HTTP_40[13]/.test(errMsg);
   const isModel404_539 = /GEMINI_HTTP_404/.test(errMsg);
   if (isAuthErr539 || isModel404_539 || nextStreak >= 3) {
     const alertType539 = isAuthErr539 ? 'GEMINI_AUTH_ERROR' : (isModel404_539 ? 'GEMINI_MODEL_404' : 'GEMINI_CONSECUTIVE_FAIL');
-    const detail539 = '오류=' + errMsg + ', 연속실패=' + nextStreak + (failed404Log539.length ? ', 실패모델URL=[' + failed404Log539.join(', ') + ']' : '');
-    notifyAdminOncePerDay439_(alertType539, detail539);
+    const detail539 = '오류=' + errMsg + ', 연속실패=' + nextStreak + ', 시도=' + totalAttempts + ', 429횟수=' + http429Count + (failed404Log539.length ? ', 실패모델URL=[' + failed404Log539.join(', ') + ']' : '');
+    try { notifyAdminOncePerDay439_(alertType539, detail539); } catch (_ne) {}
   }
   throw lastErr || new Error('GEMINI_SELF_HEAL_EXHAUSTED');
 }
@@ -4451,7 +4573,7 @@ function buildAntiRepetitionPromptBlock442_(usedKeys, periodType) {
  * Phase 4.43: 날씨 1시간 강제 갱신 + Regions 메타 캐시 + glossary 스키마 훅
  * ========================================================= */
 const PKOS_LAST_WEATHER_SYNC_443 = 'PKOS_LAST_WEATHER_SYNC_V443';
-const PKOS_WEATHER_MIN_INTERVAL_MS_443 = 60 * 60 * 1000; // 1시간마다 메일 없어도 강제 갱신
+const PKOS_WEATHER_MIN_INTERVAL_MS_443 = 30 * 60 * 1000; // 30분마다 메일 없어도 강제 갱신 (Phase 6.43)
 
 function shouldRefreshWeatherNow443_(nowMs) {
   try {
@@ -4467,7 +4589,7 @@ function shouldRefreshWeatherNow443_(nowMs) {
 function maybeRefreshWeatherOnPoll443_(opts) {
   const force = Boolean(opts && opts.force);
   if (!force && !shouldRefreshWeatherNow443_()) {
-    return { ok: true, skipped: true, reason: 'FRESH_WITHIN_1H' };
+    return { ok: true, skipped: true, reason: 'FRESH_WITHIN_30M' };
   }
   try {
     const res = (typeof syncWeatherCache_ === 'function') ? syncWeatherCache_() : { ok: false, reason: 'NO_SYNC_FN' };
@@ -4631,14 +4753,123 @@ function buildPodcastStarSummary453_(showTitle, epTitle, rawDesc) {
 /* =========================================================
  * Phase 4.73 — 신규 이미지 중복 방지(usedImageUrls) & 자가복구 보강
  * ========================================================= */
+const PKOS_VERSION_641_ = '6.44';
+const PKOS_VERSION_642_ = '6.44';
+const PKOS_USED_IMG_RING_KEY_641_ = 'PKOS_USED_IMG_RING_641';
+const PKOS_USED_IMG_RING_MAX_641_ = 300;
+const PKOS_USED_IMG_RING_MAX_BYTES_641_ = 8000;
+const PKOS_PREV_EDITION_META_KEY_641_ = 'PKOS_PREV_EDITION_META_641';
+const PKOS_LAST_EDITION_HEALTH_KEY_641_ = 'PKOS_LAST_EDITION_HEALTH_641';
+
+function loadUsedImgRing641_() {
+  try {
+    if (typeof PropertiesService === 'undefined') return [];
+    const raw = PropertiesService.getScriptProperties().getProperty(PKOS_USED_IMG_RING_KEY_641_);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr.filter(function (u) { return typeof u === 'string' && u.length > 0; }) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveUsedImgRing641_(ringArr) {
+  try {
+    if (typeof PropertiesService === 'undefined') return false;
+    const dedup = [];
+    const seen = {};
+    const src = Array.isArray(ringArr) ? ringArr : [];
+    for (let i = src.length - 1; i >= 0; i--) {
+      const u = String(src[i] || '').trim();
+      if (!u || seen[u]) continue;
+      seen[u] = true;
+      dedup.unshift(u);
+      if (dedup.length >= PKOS_USED_IMG_RING_MAX_641_) break;
+    }
+    while (dedup.length > 0 && JSON.stringify(dedup).length > PKOS_USED_IMG_RING_MAX_BYTES_641_) {
+      dedup.shift();
+    }
+    PropertiesService.getScriptProperties().setProperty(PKOS_USED_IMG_RING_KEY_641_, JSON.stringify(dedup));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function compareEditionWithPrev641_(incomingMeta, prevMeta) {
+  const inc = incomingMeta || {};
+  let prev = prevMeta || null;
+  try {
+    if (!prev && typeof PropertiesService !== 'undefined') {
+      const rawPrev = PropertiesService.getScriptProperties().getProperty(PKOS_PREV_EDITION_META_KEY_641_);
+      if (rawPrev) prev = JSON.parse(rawPrev);
+    }
+  } catch (e) {
+    prev = null;
+  }
+  const incTotal = Number(inc.total || inc.articleCount || 0);
+  const incSections = inc.sections || {};
+  const incUrlRatio = (typeof inc.validUrlRatio === 'number') ? inc.validUrlRatio : 1;
+  const incImgRatio = (typeof inc.uniqueImageRatio === 'number') ? inc.uniqueImageRatio : 1;
+  const warnings = [];
+  if (prev && Number(prev.total || prev.articleCount || 0) > 0) {
+    const prevTotal = Number(prev.total || prev.articleCount || 0);
+    if (incTotal < prevTotal * 0.5) {
+      warnings.push('COUNT_DROP_OVER_50PCT: ' + incTotal + ' vs prev ' + prevTotal);
+    }
+    const reqSections = ['morning', 'lunch', 'night'];
+    reqSections.forEach(function (sec) {
+      const prevHad = Number((prev.sections && prev.sections[sec]) || 0) > 0;
+      const incHas = Number(incSections[sec] || 0) > 0;
+      if (prevHad && !incHas) warnings.push('MISSING_SECTION: ' + sec);
+    });
+  }
+  if (incTotal > 0 && incUrlRatio < 0.8) {
+    warnings.push('LOW_VALID_URL_RATIO: ' + incUrlRatio.toFixed(2));
+  }
+  if (incTotal > 0 && incImgRatio < 0.5) {
+    warnings.push('LOW_UNIQUE_IMAGE_RATIO: ' + incImgRatio.toFixed(2));
+  }
+  const health = {
+    ok: warnings.length === 0,
+    version: PKOS_VERSION_641_,
+    editionDate: String(inc.editionDate || ''),
+    incomingTotal: incTotal,
+    prevTotal: prev ? Number(prev.total || prev.articleCount || 0) : null,
+    validUrlRatio: incUrlRatio,
+    uniqueImageRatio: incImgRatio,
+    warnings: warnings,
+    checkedAt: new Date().toISOString()
+  };
+  try {
+    if (typeof PropertiesService !== 'undefined') {
+      const props = PropertiesService.getScriptProperties();
+      props.setProperty(PKOS_LAST_EDITION_HEALTH_KEY_641_, JSON.stringify(health));
+      // Only promote prev edition meta when incoming edition is healthy!
+      if (health.ok && incTotal > 0) {
+        props.setProperty(PKOS_PREV_EDITION_META_KEY_641_, JSON.stringify(inc));
+      }
+    }
+  } catch (e) {
+    // Non-fatal: never crash ingestion or overwrite previous good edition
+  }
+  return health;
+}
+
 function pickUniqueImageUrl455_(candidates, usedImageUrls, fallbackQuery) {
   try {
     const used = usedImageUrls || {};
+    const ring = loadUsedImgRing641_();
+    for (let r = 0; r < ring.length; r++) {
+      used[ring[r]] = true;
+    }
     const list = Array.isArray(candidates) ? candidates : [];
     for (let i = 0; i < list.length; i++) {
       const u = String(list[i] || '').trim();
       if (u && /^https?:\/\//i.test(u) && !used[u]) {
         used[u] = true;
+        ring.push(u);
+        saveUsedImgRing641_(ring);
         return u;
       }
     }
@@ -4646,6 +4877,8 @@ function pickUniqueImageUrl455_(candidates, usedImageUrls, fallbackQuery) {
       const h = healImageUrlWithWikimedia439_(fallbackQuery);
       if (h && h.url && !used[h.url]) {
         used[h.url] = true;
+        ring.push(h.url);
+        saveUsedImgRing641_(ring);
         return h.url;
       }
     }
@@ -5125,18 +5358,81 @@ function invalidateCache464_(keys) {
   } catch (e) { Logger.log('[5.40 silent-guard] ' + (e && e.message ? e.message : e)); }
 }
 
+function fetchYoutubeRssWithRetry632_(feedUrl, maxRetries) {
+  var tries = Math.max(1, maxRetries || 2);
+  var lastErr = '';
+  for (var a = 0; a < tries; a++) {
+    try {
+      var res = UrlFetchApp.fetch(feedUrl, { muteHttpExceptions: true, followRedirects: true });
+      var code = res.getResponseCode();
+      if (code === 200) {
+        return { ok: true, xml: res.getContentText() || '', code: 200 };
+      }
+      lastErr = 'HTTP_' + code;
+    } catch (e) {
+      lastErr = String(e && e.message ? e.message : e);
+    }
+    if (a < tries - 1) {
+      try { Utilities.sleep(450 * (a + 1)); } catch (_s) {}
+    }
+  }
+  return { ok: false, xml: '', error: lastErr };
+}
+
 function syncYoutubeFeedsAuto464_() {
   return withScriptLock458_(function () {
+    // Phase 6.33: Verified YouTube channel IDs + curated playlist IDs (playlist feed first, channel fallback)
     var channels = [
-      { name: 'Johnny Harris', channelId: 'UCmGSJVG3mCRXVOP4yZrU1Dw' },
-      { name: '세바시 강연 Sebasi Talk', channelId: 'UCgheNMc3gGHLsT-RISdCzDQ' },
-      { name: '지식인사이드', channelId: 'UCA_hgsFzmynpv1zkvA5A7jA' },
-      { name: '침착맨', channelId: 'UCUj6rrhMTR9pipbAWBAMvUQ' },
-      { name: "Matt D'Avella", channelId: 'UCJ24N4O0bP7LGLBDvye7oCA' }
+      {
+        name: "Matt D'Avella",
+        channelId: 'UCJ24N4O0bP7LGLBDvye7oCA',
+        playlists: [
+          'PLXKuahfdkl6yZNx1dpYmX8_0TKlhenCo6',
+          'PLXKuahfdkl6zkBULJhEMNy_RnErOYXwJk',
+          'PLXKuahfdkl6xhGvH3jBjcMVfe4IslBmsP',
+          'PLXKuahfdkl6zyT7n2-qTcG6VeI3Dg8v7H',
+          'PLXKuahfdkl6zi3mXUN35__u30yFbjl5zh',
+          'PLXKuahfdkl6wu6JymH080Ohbs-1fmI9kR',
+          'PLXKuahfdkl6wsagG3FiE2SaeWFMBfuP2Q',
+          'PLXKuahfdkl6zE2jEBck8IQUaz5hAjcIE6',
+          'PLXKuahfdkl6xWMQ-kBETqcdMNupsG9Iai'
+        ]
+      },
+      {
+        name: 'Johnny Harris',
+        channelId: 'UCmGSJVG3mCRXVOP4yZrU1Dw',
+        playlists: [
+          'PLphcdvnT8lOsNABbTl8wroFTEWubzbaWM',
+          'PLphcdvnT8lOtOE5XpOPQSySkNPP0b1tsM',
+          'PLphcdvnT8lOsTuGYeX7cxv_aGumED2_YB',
+          'PLphcdvnT8lOvIR9Pft_JUN65SAajuP_ny'
+        ]
+      },
+      { name: '세바시 강연 Sebasi Talk', channelId: 'UCgheNMc3gGHLsT-RISdCzDQ', playlists: [] },
+      { name: '지식인사이드', channelId: 'UCA_hgsFzmynpv1zkvA5A7jA', playlists: [] },
+      { name: '침착맨', channelId: 'UCUj6rrhMTR9pipbAWBAMvUQ', playlists: [] },
+      {
+        name: 'HSK 4-6 & OPIc ZH Playlists (Phase 6.33)',
+        channelId: '',
+        playlists: [
+          'PLuhKVbhT8tZsRpLwgwwX4XGZOAlw-eMRK',
+          'PLm7kUQYfvIRPEfl1RHWaeVy-Kp2nXSuad',
+          'PL9qA486n9I3cVKvigCg2-577Tjp3ciDPJ',
+          'PLuhKVbhT8tZvZNBoYHmJJSyE1dOgbcPe_',
+          'PLYWnnJget3HzVo8eFskqwQkgRZeRJwH4q',
+          'PLLTrwFziHm86OgmgmeCureXxvixXmPyA8',
+          'PLxunuLKDPl_G5hgsTvdseSZTeo9Huoj0u',
+          'PL_qgbSVlrl2vxbC3W2WS6uxsqEaak0nzg',
+          'PL15XTkBgGWbFz1UJH3n6wyQeo4RXmNPoA',
+          'PLoBuihTjxK62X1-QvFUWWkVptAw7qJI27',
+          'PL5_h5fqhB6zdCBCpQESqJ2dQq4HHesmvN'
+        ]
+      }
     ];
     var added = 0;
     var skipped = 0;
     var errors = [];
+    var playlistStats = {};
     var ss = null;
     var sh = null;
     var seen = {};
@@ -5146,40 +5442,66 @@ function syncYoutubeFeedsAuto464_() {
         sh = ensureTab_(ss, 'ReferenceLinks', ['id', 'channel', 'title', 'url', 'published', 'category', 'updatedAt']);
         var last = sh.getLastRow();
         if (last >= 2) {
-          var vals = sh.getRange(2, 1, Math.min(800, last - 1), 1).getValues();
+          var vals = sh.getRange(2, 1, Math.min(2000, last - 1), 1).getValues();
           for (var r = 0; r < vals.length; r++) seen[String(vals[r][0] || '').trim()] = true;
         }
       }
     } catch (e) { errors.push('sheet:' + e); }
 
+    function ingestFeedXml632_(xml, chName, categoryTag, maxPerFeed) {
+      var entries = xml.match(/<entry[\s\S]*?<\/entry>/gi) || [];
+      var count = 0;
+      for (var i = 0; i < Math.min(maxPerFeed || 6, entries.length); i++) {
+        var block = entries[i];
+        var vid = ((block.match(/<yt:videoId>([\s\S]*?)<\/yt:videoId>/i) || [])[1] || '').trim();
+        var title = ((block.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || '').trim();
+        var pub = ((block.match(/<published>([\s\S]*?)<\/published>/i) || [])[1] || '').trim();
+        if (!vid || seen[vid]) { skipped++; continue; }
+        seen[vid] = true;
+        var url = 'https://www.youtube.com/watch?v=' + vid;
+        if (sh) {
+          sh.appendRow([safeCell_(vid, 40), safeCell_(chName, 80), safeCell_(title, 200), safeCell_(url, 240), safeCell_(pub, 40), safeCell_(categoryTag, 60), new Date().toISOString()]);
+        }
+        added++;
+        count++;
+      }
+      return count;
+    }
+
     for (var c = 0; c < channels.length; c++) {
       var ch = channels[c];
-      var feedUrl = 'https://www.youtube.com/feeds/videos.xml?channel_id=' + encodeURIComponent(ch.channelId);
-      try {
-        var res = UrlFetchApp.fetch(feedUrl, { muteHttpExceptions: true, followRedirects: true });
-        if (res.getResponseCode() !== 200) { errors.push(ch.name + ':HTTP_' + res.getResponseCode()); continue; }
-        var xml = res.getContentText();
-        var entries = xml.match(/<entry[\s\S]*?<\/entry>/gi) || [];
-        for (var i = 0; i < Math.min(6, entries.length); i++) {
-          var block = entries[i];
-          var vid = ((block.match(/<yt:videoId>([\s\S]*?)<\/yt:videoId>/i) || [])[1] || '').trim();
-          var title = ((block.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || '').trim();
-          var pub = ((block.match(/<published>([\s\S]*?)<\/published>/i) || [])[1] || '').trim();
-          if (!vid || seen[vid]) { skipped++; continue; }
-          seen[vid] = true;
-          var url = 'https://www.youtube.com/watch?v=' + vid;
-          if (sh) {
-            sh.appendRow([safeCell_(vid, 40), safeCell_(ch.name, 80), safeCell_(title, 200), safeCell_(url, 240), safeCell_(pub, 40), 'YouTube RSS Auto', new Date().toISOString()]);
-          }
-          added++;
+      var plOk = 0;
+      var pls = Array.isArray(ch.playlists) ? ch.playlists : [];
+      for (var p = 0; p < pls.length; p++) {
+        var plId = pls[p];
+        var plUrl = 'https://www.youtube.com/feeds/videos.xml?playlist_id=' + encodeURIComponent(plId);
+        var plRes = fetchYoutubeRssWithRetry632_(plUrl, 2);
+        if (plRes.ok && plRes.xml) {
+          plOk++;
+          ingestFeedXml632_(plRes.xml, ch.name, 'YouTube Playlist RSS (' + plId.slice(0, 10) + ')', 4);
+        } else {
+          errors.push(ch.name + ':PL_' + plId.slice(0, 10) + ':' + (plRes.error || 'FAIL'));
         }
-      } catch (fe) {
-        errors.push(ch.name + ':' + String(fe));
       }
+      // Always also sync channel feed as primary/fallback when channelId exists
+      var chRes = { ok: false, xml: '' };
+      if (ch.channelId) {
+        var chUrl = 'https://www.youtube.com/feeds/videos.xml?channel_id=' + encodeURIComponent(ch.channelId);
+        chRes = fetchYoutubeRssWithRetry632_(chUrl, 2);
+      }
+      if (chRes.ok && chRes.xml) {
+        ingestFeedXml632_(chRes.xml, ch.name, 'YouTube RSS Auto', 6);
+      } else if (ch.channelId) {
+        errors.push(ch.name + ':CH:' + (chRes.error || 'FAIL'));
+      }
+      playlistStats[ch.name] = { totalPlaylists: pls.length, playlistsOk: plOk, channelFallbackOk: !!chRes.ok };
     }
     invalidateCache464_(['pkos_doget_reflinks_464']);
-    try { PropertiesService.getScriptProperties().setProperty('PKOS_LAST_YT_SYNC_464', new Date().toISOString()); } catch (e) { Logger.log('[5.40 silent-guard] ' + (e && e.message ? e.message : e)); }
-    return { ok: true, added: added, skipped: skipped, errors: errors, checkedAt: new Date().toISOString() };
+    try {
+      PropertiesService.getScriptProperties().setProperty('PKOS_LAST_YT_SYNC_464', new Date().toISOString());
+      PropertiesService.getScriptProperties().setProperty('PKOS_YT_PLAYLIST_STATS_632', JSON.stringify(playlistStats));
+    } catch (e) { Logger.log('[6.32 silent-guard] ' + (e && e.message ? e.message : e)); }
+    return { ok: true, added: added, skipped: skipped, errors: errors, playlistStats: playlistStats, checkedAt: new Date().toISOString() };
   });
 }
 
@@ -8858,53 +9180,1636 @@ function removeHandlerTriggers539_(handlerName) {
  * - Combines ArtCuration468 + OnThisDay468 + same-day Articles + deterministic seed pool
  * ============================================================================ */
 const CURATION_SEED_POOL_541_ = {
-  art: [
-    { title: '절규 (The Scream, 1893)', meta: '에드바르 뭉크 · 오슬로 국립미술관', quote: '“자연 전체를 관통하는 거대한 절규를 느꼈다.”', imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/c/c5/Edvard_Munch%2C_1893%2C_The_Scream%2C_oil%2C_tempera_and_pastel_on_cardboard%2C_91_x_73_cm%2C_National_Gallery_of_Norway.jpg', license: 'Public Domain', sourceUrl: 'https://www.nasjonalmuseet.no/en/collection/object/NG.M.00939' },
-    { title: '모나리자 (Mona Lisa, 1503~1519)', meta: '레오나르도 다 빈치 · 루브르 박물관', quote: '“단순함은 궁극의 정교함이다.”', imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg?width=640', license: 'Public Domain', sourceUrl: 'https://www.louvre.fr/en/explore/the-palace/from-the-mona-lisa-to-the-wedding-feast-at-cana' }
+  "art": [
+    {
+      "title": "별이 빛나는 밤 (The Starry Night, 1889)",
+      "meta": "빈센트 반 고흐 · 뉴욕 현대미술관(MoMA)",
+      "quote": "“나는 아무것도 확실히 모르지만, 별을 보는 것은 언제나 나를 꿈꾸게 한다.”",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.moma.org/collection/works/79802"
+    },
+    {
+      "title": "진주 귀걸이를 한 소녀 (Girl with a Pearl Earring, 1665)",
+      "meta": "요하네스 페르메이르 · 마우리츠하위스 미술관",
+      "quote": "절제된 빛과 시선만으로 수백 년의 정적을 남긴 북유럽 바로크의 걸작.",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.mauritshuis.nl/en/our-collection/artworks/670-girl-with-a-pearl-earring/"
+    },
+    {
+      "title": "모나리자 (Mona Lisa, 1503~1519)",
+      "meta": "레오나르도 다 빈치 · 루브르 박물관",
+      "quote": "스푸마토 기법이 만든 미세한 경계가 관찰의 깊이를 바꿉니다.",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.louvre.fr/en/explore/the-palace/from-the-mona-lisa-to-the-wedding-feast-at-cana"
+    },
+    {
+      "title": "야경 (The Night Watch, 1642)",
+      "meta": "렘브란트 반 레인 · 암스테르담 국립미술관",
+      "quote": "정적인 집단 초상을 극적인 빛과 움직임의 서사로 전환한 작품.",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.rijksmuseum.nl/en/collection/SK-C-5"
+    },
+    {
+      "title": "그랑드 자트 섬의 일요일 오후 (1884~1886)",
+      "meta": "조르주 쇠라 · 시카고 미술관(AIC)",
+      "quote": "작은 색점을 정밀하게 배열해 시각적 혼합으로 빛을 구현한 점묘주의 대표작.",
+      "imageUrl": "",
+      "license": "Public Domain (AIC)",
+      "sourceUrl": "https://www.artic.edu/artworks/27992/a-sunday-on-la-grande-jatte-1884"
+    },
+    {
+      "title": "아메리칸 고딕 (American Gothic, 1930)",
+      "meta": "그랜트 우드 · 시카고 미술관(AIC)",
+      "quote": "대공황 초입의 엄숙한 표정 속에 근면과 고집의 이중성을 담은 작품.",
+      "imageUrl": "",
+      "license": "Public Domain / AIC",
+      "sourceUrl": "https://www.artic.edu/artworks/6565/american-gothic"
+    },
+    {
+      "title": "인상, 해돋이 (Impression, Sunrise, 1872)",
+      "meta": "클로드 모네 · 마르모탕 모네 미술관",
+      "quote": "‘인상주의’라는 미술사의 이름을 낳은 항구 새벽빛의 기록.",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.marmottan.fr/en/notice/4014/"
+    },
+    {
+      "title": "아테네 학당 (The School of Athens, 1509~1511)",
+      "meta": "라파엘로 산치오 · 바티칸 박물관",
+      "quote": "이성과 관찰, 이상과 현실의 대화를 한 공간에 배치한 르네상스 프레스코.",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.museivaticani.va/content/museivaticani/en/collezioni/musei/stanze-di-raffaello/stanza-della-segnatura/scuola-di-atene.html"
+    },
+    {
+      "title": "비너스의 탄생 (The Birth of Venus, 1485년경)",
+      "meta": "산드로 보티첼리 · 우피치 미술관",
+      "quote": "고전 신화를 우아한 선율과 균형미로 재해석한 초기 르네상스의 상징.",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.uffizi.it/en/artworks/birth-of-venus"
+    },
+    {
+      "title": "민중을 이끄는 자유의 여신 (1830)",
+      "meta": "외젠 들라크루아 · 루브르 박물관",
+      "quote": "7월 혁명의 열기와 시민의 결의를 대각선 구도로 압축한 낭만주의 회화.",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://collections.louvre.fr/en/ark:/53355/cl010065872"
+    },
+    {
+      "title": "인왕제색도 (仁王霽色圖, 1751)",
+      "meta": "겸재 정선 · 리움미술관 (국보 제216호)",
+      "quote": "비 개인 인왕산의 묵직한 암벽을 굵은 필획과 담백한 여백으로 담아낸 진경산수.",
+      "imageUrl": "",
+      "license": "Historical Heritage",
+      "sourceUrl": "https://encykorea.aks.ac.kr/Article/E0046847"
+    },
+    {
+      "title": "금강전도 (金剛全圖, 1734)",
+      "meta": "겸재 정선 · 리움미술관 (국보 제217호)",
+      "quote": "내금강의 수많은 봉우리를 원형 구도 한 폭에 응축한 조선 진경산수의 정점.",
+      "imageUrl": "",
+      "license": "Historical Heritage",
+      "sourceUrl": "https://encykorea.aks.ac.kr/Article/E0007560"
+    },
+    {
+      "title": "이삭 줍는 사람들 (The Gleaners, 1857)",
+      "meta": "장프랑수아 밀레 · 오르세 미술관",
+      "quote": "거창한 영웅 대신 흙 위에서 수확의 끝자락을 주워 담는 노동의 존엄.",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.musee-orsay.fr/en/artworks/des-glaneuses-342"
+    },
+    {
+      "title": "양산을 든 여인 (Woman with a Parasol, 1875)",
+      "meta": "클로드 모네 · 미국 국립미술관(NGA)",
+      "quote": "들바람과 구름 사이로 쏟아지는 한낮의 빛을 즉흥적 붓터치로 붙잡은 순간.",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.nga.gov/collection/art-object-page.61379.html"
+    }
   ],
-  photo: [
-    { title: '창조의 기둥 (Pillars of Creation, 1995)', meta: '허블 우주망원경 · NASA/ESA', quote: '별이 새로 태어나는 차가운 가스와 먼지의 거대한 기둥.', imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/b/b2/Eagle_nebula_pillars.jpg', license: 'Public Domain (NASA/ESA)', sourceUrl: 'https://science.nasa.gov/mission/hubble/' },
-    { title: '창백한 푸른 점 (Pale Blue Dot, 1990)', meta: '보이저 1호 · NASA/JPL', quote: '우리가 아는 모든 역사가 저 작은 점 위에서 일어났습니다.', imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pale_Blue_Dot.png?width=640', license: 'Public Domain (NASA)', sourceUrl: 'https://science.nasa.gov/mission/voyager/' }
+  "photo": [
+    {
+      "title": "지구돋이 (Earthrise, 1968)",
+      "meta": "윌리엄 앤더스 · 아폴로 8호 (NASA)",
+      "quote": "달 궤도에서 처음 올려다본 푸른 지구가 인류의 환경 인식을 바꾸었습니다.",
+      "imageUrl": "",
+      "license": "Public Domain (NASA)",
+      "sourceUrl": "https://science.nasa.gov/image-detail/apollo-8-earthrise/"
+    },
+    {
+      "title": "푸른 구슬 (The Blue Marble, 1972)",
+      "meta": "아폴로 17호 승무원 · NASA",
+      "quote": "햇빛을 정면으로 받은 지구 전체 모습을 최초로 선명하게 담은 기록 사진.",
+      "imageUrl": "",
+      "license": "Public Domain (NASA)",
+      "sourceUrl": "https://science.nasa.gov/image-detail/the-blue-marble/"
+    },
+    {
+      "title": "브라운관 너머 첫 달 발자국 (1969)",
+      "meta": "버즈 올드린 · 아폴로 11호 (NASA)",
+      "quote": "고요의 바다에 새겨진 첫 번째 발자국 하나가 탐사의 시대를 증언합니다.",
+      "imageUrl": "",
+      "license": "Public Domain (NASA)",
+      "sourceUrl": "https://science.nasa.gov/mission/apollo-11/"
+    },
+    {
+      "title": "고층 건물 위의 점심 (Lunch atop a Skyscraper, 1932)",
+      "meta": "록펠러 센터 건설 현장 · 뉴요커 아카이브",
+      "quote": "수백 미터 상공 철골 위에서 평온하게 점심을 나누는 노동자들의 균형.",
+      "imageUrl": "",
+      "license": "Historical Archive",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Lunch_atop_a_Skyscraper"
+    },
+    {
+      "title": "브레이크포인트의 증기기관차 (1888)",
+      "meta": "에드워드 마이브리지 · 연속동작 사진",
+      "quote": "눈으로 쫓지 못하던 움직임을 사진으로 분해해 영화 기술의 기초를 열었습니다.",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.loc.gov/"
+    },
+    {
+      "title": "카라치 마운틴의 밤하늘 (Webb First Deep Field, 2022)",
+      "meta": "제임스 웹 우주망원경 · NASA/ESA/CSA",
+      "quote": "팔을 뻗어 든 모래 한 알만 한 하늘 면적에 담긴 수천 개 초기 은하.",
+      "imageUrl": "",
+      "license": "Public Domain (NASA)",
+      "sourceUrl": "https://science.nasa.gov/mission/webb/"
+    },
+    {
+      "title": "생 라자르 역 뒤편 (Behind the Gare Saint-Lazare, 1932)",
+      "meta": "앙리 카르티에브레송",
+      "quote": "물웅덩이 위 도약의 ‘결정적 순간’을 붙잡은 스트리트 포토그래피의 교과서.",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://www.britannica.com/biography/Henri-Cartier-Bresson"
+    },
+    {
+      "title": "허블 딥 필드 남반구 (HUDF, 2004)",
+      "meta": "허블 우주망원경 · NASA/ESA",
+      "quote": "가장 어두운 하늘의 틈에서 130억 광년 너머의 시간을 읽어낸 기록.",
+      "imageUrl": "",
+      "license": "Public Domain (NASA)",
+      "sourceUrl": "https://science.nasa.gov/mission/hubble/science/universe-uncovered/hubble-deep-fields/"
+    },
+    {
+      "title": "브루클린 다리 케이블 위의 노동자들 (1914)",
+      "meta": "미국 의회도서관 (LOC) 기록 사진",
+      "quote": "도시의 연결망을 지탱한 보이지 않는 손길의 높이를 기록한 장면.",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.loc.gov/collections/"
+    },
+    {
+      "title": "화성 지평선의 퍼서비어런스 (2021)",
+      "meta": "NASA/JPL-Caltech · 예제로 충돌구",
+      "quote": "지구 밖 행성의 붉은 바람과 돌층을 고해상도로 전해 온 현대 탐사 사진.",
+      "imageUrl": "",
+      "license": "Public Domain (NASA)",
+      "sourceUrl": "https://science.nasa.gov/mission/mars-2020-perseverance/"
+    },
+    {
+      "title": "베르사유의 거울과 수로 (Eugene Atget, 1901)",
+      "meta": "외젠 앗제 · 파리 기록사진",
+      "quote": "빠르게 사라져 가던 옛 파리의 골목과 빛을 묵묵히 아카이빙한 기록.",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.metmuseum.org/art/collection"
+    },
+    {
+      "title": "카리나 성운 우주 절벽 (Cosmic Cliffs, 2022)",
+      "meta": "제임스 웹 우주망원경 · NASA/ESA/CSA",
+      "quote": "어린 별들의 방사선이 깎아 낸 먼지 성운의 능선.",
+      "imageUrl": "",
+      "license": "Public Domain (NASA)",
+      "sourceUrl": "https://science.nasa.gov/image-detail/carina-nebula-cosmic-cliffs/"
+    },
+    {
+      "title": "하버 브리지 준공 전야 (1932)",
+      "meta": "뉴사우스웨일스 주립도서관 아카이브",
+      "quote": "거대한 강철 아치가 양안을 잇기 직전의 공학적 긴장감.",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Sydney_Harbour_Bridge"
+    },
+    {
+      "title": "달의 뒷면 첫 사진 (Luna 3, 1959)",
+      "meta": "루나 3호 · 소련 우주 프로그램",
+      "quote": "인류 역사상 한 번도 본 적 없던 달의 반대쪽을 처음 드러낸 흐릿하지만 결정적인 컷.",
+      "imageUrl": "",
+      "license": "Historical Archive",
+      "sourceUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1959-008A"
+    }
   ],
-  poem: [
-    { title: 'I Wandered Lonely as a Cloud (수선화)', meta: '윌리엄 워즈워스 · 1807', quote: '“I wandered lonely as a cloud / That floats on high o\'er vales and hills”', imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/8/8c/Wordsworth_on_Helvellyn_by_Benjamin_Robert_Haydon.jpg', license: 'Public Domain', sourceUrl: 'https://www.poetryfoundation.org/poems/45521/i-wandered-lonely-as-a-cloud' },
-    { title: 'If— (만약)', meta: '러디어드 키플링 · 1910', quote: '“If you can keep your head when all about you / Are losing theirs…”', imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rudyard_Kipling_(portrait).jpg?width=640', license: 'Public Domain', sourceUrl: 'https://www.poetryfoundation.org/poems/46473/if---' }
+  "poem": [
+    {
+      "title": "If— (만약)",
+      "meta": "러디어드 키플링 · 1910년",
+      "quote": "“If you can keep your head when all about you / Are losing theirs and blaming it on you…”",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.poetryfoundation.org/poems/46473/if---"
+    },
+    {
+      "title": "The Road Not Taken (가지 않은 길)",
+      "meta": "로버트 프로스트 · 1915년",
+      "quote": "“Two roads diverged in a wood, and I— / I took the one less traveled by, / And that has made all the difference.”",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.poetryfoundation.org/poems/44272/the-road-not-taken"
+    },
+    {
+      "title": "Invictus (굴복하지 않는)",
+      "meta": "윌리엄 어니스트 헨리 · 1875년",
+      "quote": "“I am the master of my fate, / I am the captain of my soul.”",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.poetryfoundation.org/poems/51642/invictus"
+    },
+    {
+      "title": "Stopping by Woods on a Snowy Evening",
+      "meta": "로버트 프로스트 · 1923년",
+      "quote": "“And miles to go before I sleep, / And miles to go before I sleep.”",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.poetryfoundation.org/poems/42891/stopping-by-woods-on-a-snowy-evening"
+    },
+    {
+      "title": "Ozymandias (오지만디아스)",
+      "meta": "퍼시 비시 셸리 · 1818년",
+      "quote": "“Look on my Works, ye Mighty, and despair! / Nothing beside remains.”",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.poetryfoundation.org/poems/46565/ozymandias"
+    },
+    {
+      "title": "Sonnet 18 (그대를 여름날에 비유할까요)",
+      "meta": "윌리엄 셰익스피어 · 1609년",
+      "quote": "“Shall I compare thee to a summer’s day? / Thou art more lovely and more temperate.”",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.poetryfoundation.org/poems/45087/sonnet-18-shall-i-compare-thee-to-a-summers-day"
+    },
+    {
+      "title": "진달래꽃",
+      "meta": "김소월 · 1922년",
+      "quote": "“나 보기가 역겨워 가실 때에는 / 말없이 고이 보내 드리우리다.”",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://ko.wikisource.org/wiki/%EC%A7%84%EB%8B%AC%EB%9E%98%EA%BD%83"
+    },
+    {
+      "title": "서시 (序詩)",
+      "meta": "윤동주 · 1941년",
+      "quote": "“죽는 날까지 하늘을 우러러 / 한 점 부끄럼이 없기를.”",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://ko.wikisource.org/wiki/%EC%84%9C%EC%8B%9C_(%EC%9C%A4%EB%8F%99%EC%A3%BC)"
+    },
+    {
+      "title": "청포도",
+      "meta": "이육사 · 1939년",
+      "quote": "“내 고장 칠월은 / 청포도가 익어 가는 시절.”",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://ko.wikisource.org/wiki/%EC%B2%AD%ED%8F%AC%EB%8F%84"
+    },
+    {
+      "title": "Stillness (고요 · 강설 / 江雪)",
+      "meta": "유종원 (柳宗元) · 당나라",
+      "quote": "“千山鳥飛絕 萬徑人蹤滅 (천 산에 새가 끊어지고, 만 갈래 길에 사람 자취 사라졌네).”",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Liu_Zongyuan"
+    },
+    {
+      "title": "춘망 (春望)",
+      "meta": "두보 (杜甫) · 757년",
+      "quote": "“國破山河在 城春草木深 (나라는 망해도 산하는 남아 있고, 봄 성엔 초목만 깊어 가네).”",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Du_Fu"
+    },
+    {
+      "title": "I'm Nobody! Who are you?",
+      "meta": "에밀리 디킨슨 · 1891년",
+      "quote": "“I’m Nobody! Who are you? / Are you – Nobody – too?”",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.poetryfoundation.org/poems/47652/im-nobody-who-are-you-260"
+    },
+    {
+      "title": "Ode to Autumn (가을에 부치는 송가)",
+      "meta": "존 키츠 · 1819년",
+      "quote": "“Season of mists and mellow fruitfulness, / Close bosom-friend of the maturing sun.”",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.poetryfoundation.org/poems/44484/to-autumn"
+    },
+    {
+      "title": "Song of Myself (내 자신의 노래 1절)",
+      "meta": "월트 휘트먼 · 1855년",
+      "quote": "“I celebrate myself, and sing myself, / And what I assume you shall assume.”",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.poetryfoundation.org/poems/45477/song-of-myself-1892-version"
+    },
+    {
+      "title": "Dover Beach (도버 해변)",
+      "meta": "매슈 아널드 · 1867년",
+      "quote": "“The sea of faith / Was once, too, at the full, and round earth's shore…”",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.poetryfoundation.org/poems/43588/dover-beach"
+    },
+    {
+      "title": "The Tyger (호랑이)",
+      "meta": "윌리엄 블레이크 · 1794년",
+      "quote": "“Tyger Tyger, burning bright, / In the forests of the night…”",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.poetryfoundation.org/poems/43687/the-tyger"
+    },
+    {
+      "title": "Crossing the Bar (모래톱을 건너며)",
+      "meta": "앨프리드 테니슨 · 1889년",
+      "quote": "“Sunset and evening star, / And one clear call for me!”",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.poetryfoundation.org/poems/45321/crossing-the-bar"
+    },
+    {
+      "title": "별 헤는 밤",
+      "meta": "윤동주 · 1941년",
+      "quote": "“별 하나에 추억과 / 별 하나에 사랑과 / 별 하나에 쓸쓸함과.”",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://ko.wikisource.org/wiki/%EB%B3%84_%ED%97%A4%EB%8A%94_%EB%B0%A4"
+    }
   ],
-  science_space: [
-    { title: '허블 딥 필드 관측 (1995년 12월 · NASA)', meta: '로버트 윌리엄스 팀 · 10일간 연속 노출', quote: '빈 하늘의 틈을 열흘간 응시하자 약 3,000개의 은하가 드러났습니다.', imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/5/5f/HubbleDeepField.800px.jpg', license: 'Public Domain (NASA)', sourceUrl: 'https://science.nasa.gov/mission/hubble/science/universe-uncovered/hubble-deep-fields/' },
-    { title: '트랜지스터 최초 시연 (1947년 · 벨 연구소)', meta: '바딘 · 브래튼 · 쇼클리', quote: '반도체·스마트폰·AI 데이터센터로 이어지는 디지털 문명의 스위치.', imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Replica-of-first-transistor.jpg?width=640', license: 'Historical Reference', sourceUrl: 'https://www.nobelprize.org/prizes/physics/1956/summary/' }
+  "science_space": [
+    {
+      "title": "트랜지스터 최초 시연 (1947 · 벨 연구소)",
+      "meta": "존 바딘 · 월터 브래튼 · 윌리엄 쇼클리",
+      "quote": "반도체·스마트폰·AI 데이터센터로 이어진 디지털 문명의 첫 스위치.",
+      "imageUrl": "",
+      "license": "Historical Reference",
+      "sourceUrl": "https://www.nobelprize.org/prizes/physics/1956/summary/"
+    },
+    {
+      "title": "DNA 이중나선 구조 발표 (1953 · Nature)",
+      "meta": "제임스 왓슨 · 프랜시스 크릭 · 로절린드 프랭클린 데이터",
+      "quote": "유전 정보의 복제 원리를 기하학적 구조로 밝혀낸 현대 생물학의 전환점.",
+      "imageUrl": "",
+      "license": "Historical Reference",
+      "sourceUrl": "https://www.nobelprize.org/prizes/medicine/1962/summary/"
+    },
+    {
+      "title": "페니실린 발견 (1928 · 세인트 메리 병원)",
+      "meta": "알렉산더 플레밍",
+      "quote": "오염된 배양 접시를 그냥 지나치지 않은 관찰이 수억 명의 생명을 구했습니다.",
+      "imageUrl": "",
+      "license": "Historical Reference",
+      "sourceUrl": "https://www.nobelprize.org/prizes/medicine/1945/summary/"
+    },
+    {
+      "title": "일반상대성이론 완성 (1915 · 프로이센 학술원)",
+      "meta": "알베르트 아인슈타인",
+      "quote": "중력을 힘이 아닌 시공간의 휘어짐으로 재정의해 GPS와 우주론의 기초를 놓았습니다.",
+      "imageUrl": "",
+      "license": "Historical Reference",
+      "sourceUrl": "https://www.nobelprize.org/prizes/physics/1921/einstein/facts/"
+    },
+    {
+      "title": "갈릴레이의 목성 4대 위성 발견 (1610)",
+      "meta": "갈릴레오 갈릴레이 · 파도바",
+      "quote": "모든 천체가 지구를 돈다는 통념을 망원경 관측 데이터 하나로 무너뜨렸습니다.",
+      "imageUrl": "",
+      "license": "Historical Reference",
+      "sourceUrl": "https://www.britannica.com/biography/Galileo-Galilei"
+    },
+    {
+      "title": "주기율표 제정 (1869 · 드미트리 멘델레예프)",
+      "meta": "러시아 화학회 발표",
+      "quote": "아직 발견되지 않은 원소의 자리까지 비워 두고 성질을 예측한 분류 체계의 승리.",
+      "imageUrl": "",
+      "license": "Historical Reference",
+      "sourceUrl": "https://www.britannica.com/biography/Dmitri-Mendeleev"
+    },
+    {
+      "title": "보이저 1호 성간 공간 진입 (2012 · NASA)",
+      "meta": "1977년 발사 · 태양권 계면 돌파",
+      "quote": "인류가 만든 물체 중 가장 멀리 날아가 지금도 미약한 전파로 신호를 보내고 있습니다.",
+      "imageUrl": "",
+      "license": "Public Domain (NASA)",
+      "sourceUrl": "https://science.nasa.gov/mission/voyager/"
+    },
+    {
+      "title": "인간 게놈 프로젝트 초안 완료 (2000~2003)",
+      "meta": "국제 공동 연구 컨소시엄",
+      "quote": "30억 염기쌍의 지도를 공개해 정밀 의학과 생명정보학의 문을 열었습니다.",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.genome.gov/human-genome-project"
+    },
+    {
+      "title": "중력파 최초 직접 검출 (2015 · LIGO)",
+      "meta": "LIGO·Virgo 협력단",
+      "quote": "아인슈타인 예측 100년 만에 시공간 자체의 잔물결을 관측하는 새 천문학을 열었습니다.",
+      "imageUrl": "",
+      "license": "Historical Reference",
+      "sourceUrl": "https://www.nobelprize.org/prizes/physics/2017/summary/"
+    },
+    {
+      "title": "월드 와이드 웹 제안서 작성 (1989 · CERN)",
+      "meta": "팀 버너스리",
+      "quote": "하이퍼텍스트로 문서를 잇겠다는 한 연구원의 메모가 오늘의 인터넷 생태계가 되었습니다.",
+      "imageUrl": "",
+      "license": "Historical Reference",
+      "sourceUrl": "https://home.cern/science/computing/birth-web"
+    },
+    {
+      "title": "화성 탐사 로버 큐리오시티 착륙 (2012 · NASA)",
+      "meta": "스카이 크레인 하강 · 게일 충돌구",
+      "quote": "과거 화성에 물이 흘렀다는 지질학적 증거를 현장에서 직접 채굴·분석했습니다.",
+      "imageUrl": "",
+      "license": "Public Domain (NASA)",
+      "sourceUrl": "https://science.nasa.gov/mission/msl-curiosity/"
+    },
+    {
+      "title": "블랙홀 그림자 최초 촬영 (2019 · EHT)",
+      "meta": "사건의 지평선 망원경(EHT) · M87*",
+      "quote": "지구 크기의 전파 간섭계를 연결해 빛조차 빠져나오지 못하는 경계를 시각화했습니다.",
+      "imageUrl": "",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://eventhorizontelescope.org/"
+    },
+    {
+      "title": "라이트 형제 최초 동력 비행 (1903 · 키티호크)",
+      "meta": "오빌·윌버 라이트 · 12초, 36m",
+      "quote": "짧은 활공이었지만 제어 가능한 동력 비행의 물리적 원리를 최초로 증명했습니다.",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.loc.gov/collections/wilbur-and-orville-wright-papers/"
+    },
+    {
+      "title": "청자·종이에 이은 금속활자 인쇄술 (1377 · 직지)",
+      "meta": "청주 흥덕사",
+      "quote": "지식을 대량으로 복제해 공유 비용을 급격히 낮춘 동아시아 정보 혁명.",
+      "imageUrl": "",
+      "license": "UNESCO Memory of the World",
+      "sourceUrl": "https://www.unesco.org/en/memory-world"
+    }
   ],
-  quote1: [
-    { title: '알베르 카뮈 (Albert Camus)', meta: '프랑스 소설가 · 철학자', quote: '“한겨울의 한가운데서 나는 내 안에 꺾이지 않는 여름이 있다는 것을 마침내 깨달았다.”', imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/0/08/Albert_Camus%2C_gagnant_de_prix_Nobel%2C_portrait_en_buste%2C_pos%C3%A9_au_bureau%2C_faisant_face_%C3%A0_gauche%2C_cigarette_de_tabagisme.jpg', license: 'Editorial Reference', sourceUrl: 'https://www.nobelprize.org/prizes/literature/1957/camus/facts/' },
-    { title: '피터 드러커 (Peter Drucker)', meta: '경영학자', quote: '“미래를 예측하는 가장 좋은 방법은 미래를 직접 만드는 것이다.”', imageUrl: '', license: 'Editorial Reference', sourceUrl: 'https://www.drucker.institute/' }
+  "quote1": [
+    {
+      "title": "피터 드러커 (Peter Drucker)",
+      "meta": "경영학자 · 『경영의 실제』",
+      "quote": "\"The best way to predict the future is to create it.\" (미래를 예측하는 가장 좋은 방법은 미래를 직접 만드는 것이다.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Peter_Drucker",
+      "used_quote_person_key": "peter-drucker"
+    },
+    {
+      "title": "에픽테토스 (Epictetus)",
+      "meta": "고대 그리스·로마 스토아 철학자",
+      "quote": "\"It's not what happens to you, but how you react to it that matters.\" (중요한 것은 당신에게 일어난 일이 아니라, 당신이 그것에 어떻게 반응하느냐다.)",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Epictetus",
+      "used_quote_person_key": "epictetus"
+    },
+    {
+      "title": "아리스토텔레스 (Aristotle)",
+      "meta": "고대 그리스 철학자",
+      "quote": "\"We are what we repeatedly do. Excellence, then, is not an act, but a habit.\" (탁월함은 단일한 행동이 아니라 반복되는 습관이다.)",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Aristotle",
+      "used_quote_person_key": "aristotle"
+    },
+    {
+      "title": "장자 (Zhuangzi)",
+      "meta": "중국 전국시대 사상가",
+      "quote": "\"井蛙不可以語於海者 (우물 안 개구리에게는 바다를 말할 수 없다.)\"",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Zhuangzi",
+      "used_quote_person_key": "zhuangzi"
+    },
+    {
+      "title": "노자 (Laozi)",
+      "meta": "중국 춘추시대 사상가 · 『도덕경』",
+      "quote": "\"千里之行 始於足下 (천 리 길도 한 걸음부터 시작된다.)\"",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Laozi",
+      "used_quote_person_key": "laozi"
+    },
+    {
+      "title": "손자 (Sun Tzu)",
+      "meta": "중국 춘추시대 병법가 · 『손자병법』",
+      "quote": "\"知彼知己 百戰不殆 (적을 알고 나를 알면 백 번 싸워도 위태롭지 않다.)\"",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Sun_Tzu",
+      "used_quote_person_key": "sun-tzu"
+    },
+    {
+      "title": "투키디데스 (Thucydides)",
+      "meta": "고대 그리스 역사가",
+      "quote": "\"The secret to happiness is freedom... And the secret to freedom is courage.\" (행복의 비결은 자유이며, 자유의 비결은 용기다.)",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Thucydides",
+      "used_quote_person_key": "thucydides"
+    },
+    {
+      "title": "미셸 드 몽테뉴 (Michel de Montaigne)",
+      "meta": "프랑스 르네상스 수필가",
+      "quote": "\"Que sais-je?\" (나는 무엇을 아는가?)",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Michel_de_Montaigne",
+      "used_quote_person_key": "michel-de-montaigne"
+    },
+    {
+      "title": "정약용 (Jeong Yak-yong)",
+      "meta": "조선 후기 실학자 · 『목민심서』",
+      "quote": "“청렴은 목민관의 본무요, 모든 선의 근원이다.”",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://ko.wikipedia.org/wiki/%EC%A0%95%EC%95%BD%EC%9A%A9",
+      "used_quote_person_key": "jeong-yak-yong"
+    },
+    {
+      "title": "존 메이너드 케인스 (John Maynard Keynes)",
+      "meta": "영국 경제학자",
+      "quote": "\"In the long run we are all dead.\" (장기적으로는 우리 모두 죽는다.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/John_Maynard_Keynes",
+      "used_quote_person_key": "john-maynard-keynes"
+    },
+    {
+      "title": "조지프 슘페터 (Joseph Schumpeter)",
+      "meta": "오스트리아·미국 경제학자",
+      "quote": "\"Creative destruction is the essential fact about capitalism.\" (창조적 파괴는 자본주의의 본질적 사실이다.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Joseph_Schumpeter",
+      "used_quote_person_key": "joseph-schumpeter"
+    },
+    {
+      "title": "애덤 스미스 (Adam Smith)",
+      "meta": "스코틀랜드 경제학자 · 철학자",
+      "quote": "\"The real tragedy of the poor is the poverty of their aspirations.\" (가난의 진짜 비극은 포부의 빈곤이다.)",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Adam_Smith",
+      "used_quote_person_key": "adam-smith"
+    },
+    {
+      "title": "조지 오웰 (George Orwell)",
+      "meta": "영국 소설가 · 언론인",
+      "quote": "\"If liberty means anything at all, it means the right to tell people what they do not want to hear.\" (자유가 의미가 있다면, 사람들이 듣고 싶지 않은 말을 할 권리다.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/George_Orwell",
+      "used_quote_person_key": "george-orwell"
+    },
+    {
+      "title": "찰스 다윈 (Charles Darwin)",
+      "meta": "영국 자연과학자",
+      "quote": "\"It is not the strongest of the species that survives... but the one most responsive to change.\" (살아남는 것은 가장 강한 종이 아니라 변화에 가장 잘 적응하는 종이다.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Charles_Darwin",
+      "used_quote_person_key": "charles-darwin"
+    }
   ],
-  quote2: [
-    { title: '헬렌 켈러 (Helen Keller)', meta: '미국 작가 · 교육가', quote: '“세상에서 가장 아름답고 소중한 것들은 오직 마음으로만 느낄 수 있다.”', imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/7/7b/Helen_Keller_%28circa_1904%29.jpg', license: 'Public Domain', sourceUrl: 'https://www.britannica.com/biography/Helen-Keller' },
-    { title: '마리 퀴리 (Marie Curie)', meta: '물리·화학자 (노벨상 2회)', quote: '“삶에서 두려워할 것은 없다. 오직 이해해야 할 것뿐이다.”', imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Marie_Curie_c._1920s.jpg?width=640', license: 'Public Domain', sourceUrl: 'https://www.nobelprize.org/prizes/physics/1903/marie-curie/facts/' }
+  "quote2": [
+    {
+      "title": "마리 퀴리 (Marie Curie)",
+      "meta": "물리·화학자 · 노벨상 2회 수상",
+      "quote": "\"Nothing in life is to be feared, it is only to be understood.\" (삶에서 두려워할 것은 없다. 오직 이해해야 할 것뿐이다.)",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Marie_Curie",
+      "used_quote_person_key": "marie-curie"
+    },
+    {
+      "title": "넬슨 만델라 (Nelson Mandela)",
+      "meta": "남아프리카공화국 전 대통령",
+      "quote": "\"It always seems impossible until it's done.\" (모든 일은 해내기 전까지는 언제나 불가능해 보인다.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Nelson_Mandela",
+      "used_quote_person_key": "nelson-mandela"
+    },
+    {
+      "title": "이븐 할둔 (Ibn Khaldun)",
+      "meta": "북아프리카 역사가 · 『역사서설』",
+      "quote": "\"The past resembles the future more than one drop of water resembles another.\" (과거는 물방울 하나가 다른 물방울을 닮은 것보다 더 미래를 닮았다.)",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Ibn_Khaldun",
+      "used_quote_person_key": "ibn-khaldun"
+    },
+    {
+      "title": "잘랄루딘 루미 (Rumi)",
+      "meta": "페르시아 시인 · 사상가",
+      "quote": "\"Yesterday I was clever, so I wanted to change the world. Today I am wise, so I am changing myself.\" (어제 나는 영리해 세상을 바꾸려 했고, 오늘 나는 지혜로워 나를 바꾼다.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Rumi",
+      "used_quote_person_key": "rumi"
+    },
+    {
+      "title": "버지니아 울프 (Virginia Woolf)",
+      "meta": "영국 소설가 · 비평가",
+      "quote": "\"A woman must have money and a room of her own if she is to write fiction.\" (소설을 쓰려면 여성에게 돈과 자기만의 방이 있어야 한다.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Virginia_Woolf",
+      "used_quote_person_key": "virginia-woolf"
+    },
+    {
+      "title": "한나 아렌트 (Hannah Arendt)",
+      "meta": "독일·미국 정치철학자",
+      "quote": "\"There are no dangerous thoughts; thinking itself is dangerous.\" (위험한 사상은 없다. 생각하는 것 자체가 위험하다.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Hannah_Arendt",
+      "used_quote_person_key": "hannah-arendt"
+    },
+    {
+      "title": "라빈드라나트 타고르 (Rabindranath Tagore)",
+      "meta": "인도 시인 · 노벨문학상",
+      "quote": "\"You can't cross the sea merely by standing and staring at the water.\" (바다를 바라보며 서 있기만 해서는 결코 건널 수 없다.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Rabindranath_Tagore",
+      "used_quote_person_key": "rabindranath-tagore"
+    },
+    {
+      "title": "호르헤 루이스 보르헤스 (Jorge Luis Borges)",
+      "meta": "아르헨티나 작가",
+      "quote": "\"I have always imagined that Paradise will be a kind of library.\" (나는 천국이 일종의 도서관일 거라고 늘 상상해 왔다.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Jorge_Luis_Borges",
+      "used_quote_person_key": "jorge-luis-borges"
+    },
+    {
+      "title": "마크 트웨인 (Mark Twain)",
+      "meta": "미국 소설가 · 수필가",
+      "quote": "\"The secret of getting ahead is getting started.\" (앞서 나가는 비결은 일단 시작하는 것이다.)",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Mark_Twain",
+      "used_quote_person_key": "mark-twain"
+    },
+    {
+      "title": "왕가리 마타이 (Wangari Maathai)",
+      "meta": "케냐 환경운동가 · 노벨평화상",
+      "quote": "\"It's the little things citizens do. That's what will make the difference.\" (변화를 만드는 것은 시민들이 하는 작은 실천들이다.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Wangari_Maathai",
+      "used_quote_person_key": "wangari-maathai"
+    },
+    {
+      "title": "시몬 드 보부아르 (Simone de Beauvoir)",
+      "meta": "프랑스 철학자 · 작가",
+      "quote": "\"Change your life today. Don't gamble on the future, act now, without delay.\" (오늘 삶을 바꾸어라. 미래에 도박하지 말고 지금 지체 없이 행동하라.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Simone_de_Beauvoir",
+      "used_quote_person_key": "simone-de-beauvoir"
+    },
+    {
+      "title": "마하트마 간디 (Mahatma Gandhi)",
+      "meta": "인도 독립운동가 · 사상가",
+      "quote": "\"Strength does not come from physical capacity. It comes from an indomitable will.\" (힘은 육체적 능력에서 오지 않는다. 꺾이지 않는 의지에서 온다.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Mahatma_Gandhi",
+      "used_quote_person_key": "mahatma-gandhi"
+    },
+    {
+      "title": "프리다 칼로 (Frida Kahlo)",
+      "meta": "멕시코 화가",
+      "quote": "\"Feet, what do I need you for when I have wings to fly?\" (날 날개가 있는데 발이 왜 필요하겠는가?)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Frida_Kahlo",
+      "used_quote_person_key": "frida-kahlo"
+    },
+    {
+      "title": "스티브 잡스 (Steve Jobs)",
+      "meta": "애플 공동창업자",
+      "quote": "\"Stay hungry, stay foolish.\" (늘 갈망하고, 우직하게 나아가라.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Steve_Jobs",
+      "used_quote_person_key": "steve-jobs"
+    },
+    {
+      "title": "세네카 (Seneca) — 시간의 절제",
+      "meta": "고대 로마 철학자 · 『인생의 짧음에 대하여』",
+      "quote": "\"It is not that we have a short time to live, but that we waste a lot of it.\" (인생이 짧은 것이 아니라 우리가 너무 많이 낭비할 뿐이다.)",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Seneca_the_Younger",
+      "used_quote_person_key": "seneca-brevity"
+    },
+    {
+      "title": "레오나르도 다 빈치 (Leonardo da Vinci)",
+      "meta": "이탈리아 르네상스 화가·과학자",
+      "quote": "\"Simplicity is the ultimate sophistication.\" (단순함은 궁극의 정교함이다.)",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Leonardo_da_Vinci",
+      "used_quote_person_key": "leonardo-da-vinci"
+    },
+    {
+      "title": "벤저민 프랭클린 (Benjamin Franklin)",
+      "meta": "미국 정치가·과학자",
+      "quote": "\"An investment in knowledge pays the best interest.\" (지식에 대한 투자가 가장 높은 이자를 낳는다.)",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Benjamin_Franklin",
+      "used_quote_person_key": "benjamin-franklin"
+    },
+    {
+      "title": "알베르트 아인슈타인 (Albert Einstein) — 단순함",
+      "meta": "이론물리학자 · 노벨물리학상",
+      "quote": "\"Everything should be made as simple as possible, but not simpler.\" (모든 것은 가능한 한 단순하게 만들어야 하지만, 그보다 더 단순해져서는 안 된다.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Albert_Einstein",
+      "used_quote_person_key": "albert-einstein-simplicity"
+    },
+    {
+      "title": "마르쿠스 아우렐리우스 — 장애물",
+      "meta": "고대 로마 황제 · 『명상록』 5.20",
+      "quote": "\"The impediment to action advances action. What stands in the way becomes the way.\" (행동을 가로막는 장애물이 곧 길이 된다.)",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Marcus_Aurelius",
+      "used_quote_person_key": "marcus-aurelius-obstacle"
+    },
+    {
+      "title": "공자 — 온고지신",
+      "meta": "동양 사상가 · 『논어』 위정편 2.11",
+      "quote": "\"溫故而知新 可以爲師矣 (옛것을 익혀 새것을 알면 스승이 될 만하다.)\"",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Confucius",
+      "used_quote_person_key": "confucius-2-11"
+    },
+    {
+      "title": "프랜시스 베이컨 (Francis Bacon)",
+      "meta": "영국 철학자·정치가",
+      "quote": "\"Reading maketh a full man; conference a ready man; and writing an exact man.\" (독서는 사람을 충실하게 하고, 토론은 기민하게 하며, 글쓰기는 정확하게 한다.)",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Francis_Bacon",
+      "used_quote_person_key": "francis-bacon"
+    },
+    {
+      "title": "블레즈 파스칼 (Blaise Pascal)",
+      "meta": "프랑스 수학자·철학자 · 『팡세』",
+      "quote": "\"All of humanity's problems stem from man's inability to sit quietly in a room alone.\" (인류의 모든 문제는 방 안에 조용히 혼자 앉아 있지 못하는 데서 비롯된다.)",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Blaise_Pascal",
+      "used_quote_person_key": "blaise-pascal"
+    },
+    {
+      "title": "루트비히 비트겐슈타인 (Ludwig Wittgenstein)",
+      "meta": "오스트리아·영국 철학자",
+      "quote": "\"The limits of my language mean the limits of my world.\" (내 언어의 한계는 곧 내 세계의 한계다.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Ludwig_Wittgenstein",
+      "used_quote_person_key": "ludwig-wittgenstein"
+    },
+    {
+      "title": "리처드 파인만 (Richard Feynman)",
+      "meta": "미국 이론물리학자 · 노벨물리학상",
+      "quote": "\"The first principle is that you must not fool yourself — and you are the easiest person to fool.\" (첫 번째 원칙은 자기 자신을 속이지 않는 것이다.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Richard_Feynman",
+      "used_quote_person_key": "richard-feynman"
+    }
   ],
-  movie: [
-    { title: '트루먼 쇼 (The Truman Show, 1998)', meta: '피터 위어 감독 · 짐 캐리 주연', quote: '“혹시 못 만날지 모르니 미리 인사할게요. 굿 애프터눈, 굿 이브닝, 그리고 굿 나잇!”', imageUrl: 'https://upload.wikimedia.org/wikipedia/en/c/cd/Trumanshow.jpg', license: 'Official Poster', sourceUrl: 'https://www.britannica.com/topic/The-Truman-Show' },
-    { title: '인셉션 (Inception, 2010)', meta: '크리스토퍼 놀란 감독', quote: '“가장 회복력 있는 기생충은 하나의 아이디어다.”', imageUrl: 'https://upload.wikimedia.org/wikipedia/en/2/2e/Inception_%282010%29_theatrical_poster.jpg', license: 'Official Poster', sourceUrl: 'https://www.britannica.com/topic/Inception-film' }
+  "movie": [
+    {
+      "title": "인셉션 (Inception, 2010)",
+      "meta": "감독: 크리스토퍼 놀란",
+      "quote": "“An idea is like a virus. Resilient, highly contagious.” (아이디어는 바이러스와 같다. 회복력이 강하고 전염성이 높다.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Inception"
+    },
+    {
+      "title": "쇼생크 탈출 (The Shawshank Redemption, 1994)",
+      "meta": "감독: 프랭크 다라본트",
+      "quote": "“Hope is a good thing, maybe the best of things, and no good thing ever dies.” (희망은 좋은 것이다. 어쩌면 가장 좋은 것이며, 좋은 것은 결코 사라지지 않는다.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/The_Shawshank_Redemption"
+    },
+    {
+      "title": "죽은 시인의 사회 (Dead Poets Society, 1989)",
+      "meta": "감독: 피터 위어 · 존 키팅",
+      "quote": "“Carpe diem. Seize the day, boys. Make your lives extraordinary.” (카르페 디엠. 오늘을 붙잡아라.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Dead_Poets_Society"
+    },
+    {
+      "title": "인터스텔라 (Interstellar, 2014)",
+      "meta": "감독: 크리스토퍼 놀란 · 쿠퍼",
+      "quote": "“We used to look up at the sky and wonder at our place in the stars.” (우리는 하늘을 올려다보며 별 사이 우리의 자리를 궁금해하곤 했다.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Interstellar_(film)"
+    },
+    {
+      "title": "굿 윌 헌팅 (Good Will Hunting, 1997)",
+      "meta": "감독: 거스 밴 샌트 · 숀 맥과이어",
+      "quote": "“You'll have bad times, but it'll always wake you up to the good stuff you weren't paying attention to.”",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Good_Will_Hunting"
+    },
+    {
+      "title": "센과 치히로의 행방불명 (2001)",
+      "meta": "감독: 미야자키 하야오 · 제니바",
+      "quote": "“한 번 만난 인연은 잊히는 것이 아니라 단지 기억해 내지 못할 뿐이다.”",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Spirited_Away"
+    },
+    {
+      "title": "포레스트 검프 (Forrest Gump, 1994)",
+      "meta": "감독: 로버트 저메키스",
+      "quote": "“Life was like a box of chocolates. You never know what you're gonna get.”",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Forrest_Gump"
+    },
+    {
+      "title": "머니볼 (Moneyball, 2011)",
+      "meta": "감독: 베넷 밀러 · 빌리 빈",
+      "quote": "“Adapt or die.” (적응하거나, 아니면 도태되거나.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Moneyball_(film)"
+    },
+    {
+      "title": "그랜드 부다페스트 호텔 (2014)",
+      "meta": "감독: 웨스 앤더슨 · 구스타브 H.",
+      "quote": "“야만의 도살장 속에서도 여전히 희미한 문명의 불빛이 남아 있다.”",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/The_Grand_Budapest_Hotel"
+    },
+    {
+      "title": "다크 나이트 (The Dark Knight, 2008)",
+      "meta": "감독: 크리스토퍼 놀란 · 하비 덴트",
+      "quote": "“The night is darkest just before the dawn.” (새벽이 오기 직전이 가장 어둡다.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/The_Dark_Knight_(film)"
+    },
+    {
+      "title": "소울 (Soul, 2020)",
+      "meta": "감독: 피트 닥터",
+      "quote": "“내 안의 불꽃(Spark)은 목적이 아니라, 살 준비가 되었다는 신호다.”",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Soul_(2020_film)"
+    },
+    {
+      "title": "라라랜드 (La La Land, 2016)",
+      "meta": "감독: 데이미언 셔젤",
+      "quote": "“Here's to the ones who dream, foolish as they may seem.” (어리석어 보일지라도 꿈꾸는 이들을 위하여.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/La_La_Land_(film)"
+    },
+    {
+      "title": "반지의 제왕: 반지 원정대 (2001)",
+      "meta": "감독: 피터 잭슨 · 간달프",
+      "quote": "“All we have to decide is what to do with the time that is given us.” (우리가 결정해야 할 것은 주어진 시간을 어떻게 쓸지뿐이다.)",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/The_Lord_of_the_Rings:_The_Fellowship_of_the_Ring"
+    },
+    {
+      "title": "컨택트 (Arrival, 2016)",
+      "meta": "감독: 드니 빌뇌브",
+      "quote": "언어는 단순한 전달 수단이 아니라 시간을 인식하는 프레임 자체를 바꿉니다.",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Arrival_(film)"
+    }
   ],
-  manga: [
-    { title: '몬스터 (MONSTER)', meta: '우라사와 나오키 원작 · 쇼가쿠칸', quote: '“사람의 목숨은 모두 평등하다.”', imageUrl: 'https://upload.wikimedia.org/wikipedia/en/0/00/Monster_manga_volume_1_cover.jpg', license: 'Vol. 1 Cover', sourceUrl: 'https://en.wikipedia.org/wiki/Monster_(manga)' },
-    { title: '데스노트 (Death Note)', meta: '오바 쓰구미 · 오바타 다케시', quote: '“이긴 자가 정의가 되는가, 규칙을 지키는 자가 정의인가.”', imageUrl: 'https://upload.wikimedia.org/wikipedia/en/6/6f/Death_Note_Vol_1.jpg', license: 'Vol. 1 Cover', sourceUrl: 'https://www.britannica.com/topic/Death-Note' }
+  "manga": [
+    {
+      "title": "슬램덩크 (SLAM DUNK)",
+      "meta": "작가: 이노우에 다케히코 · 안 선생님",
+      "quote": "“포기하면 그 순간이 바로 시합 종료다.”",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Slam_Dunk_(manga)"
+    },
+    {
+      "title": "베르세르크 (Berserk)",
+      "meta": "작가: 미우라 겐타로",
+      "quote": "자신의 길과 동료를 위해 꺾이지 않는 의지로 하루를 버텨내는 인간 찬가.",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Berserk_(manga)"
+    },
+    {
+      "title": "우주형제 (Space Brothers)",
+      "meta": "작가: 고야마 주야",
+      "quote": "“약간의 실패라면 오히려 다행이야. 진짜 중요한 건 멈추지 않고 다시 설계하는 것.”",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Space_Brothers_(manga)"
+    },
+    {
+      "title": "빈란드 사가 (Vinland Saga)",
+      "meta": "작가: 유키무라 마코토 · 토르즈",
+      "quote": "“진짜 전사에게는 칼이 필요 없다.”",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Vinland_Saga_(manga)"
+    },
+    {
+      "title": "귀멸의 칼날 (Kimetsu no Yaiba)",
+      "meta": "작가: 고토게 코요하루 · 렌고쿠 쿄주로",
+      "quote": "“마음을 불태워라. 이를 악물고 앞으로 나아가라.”",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba"
+    },
+    {
+      "title": "바가본드 (Vagabond)",
+      "meta": "작가: 이노우에 다케히코",
+      "quote": "칼끝의 강함보다 마음을 비우고 세상을 관찰하는 성숙을 그린 서사.",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Vagabond_(manga)"
+    },
+    {
+      "title": "나루토 (NARUTO)",
+      "meta": "작가: 기시모토 마사시",
+      "quote": "규칙을 어기는 이는 쓰러지지만, 동료를 저버리는 선택은 더 큰 대가를 부릅니다.",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Naruto"
+    },
+    {
+      "title": "하이큐!! (HAIKYU!!)",
+      "meta": "작가: 후루다테 하루이치",
+      "quote": "“재능은 꽃피우는 것, 센스는 갈고닦는 것.”",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Haikyu!!"
+    },
+    {
+      "title": "20세기 소년 (20th Century Boys)",
+      "meta": "작가: 우라사와 나오키",
+      "quote": "작은 거짓말과 침묵이 누적될 때 공동체가 어떻게 흔들리는지 경고하는 미스터리.",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/20th_Century_Boys"
+    },
+    {
+      "title": "진격의 거인 (Attack on Titan)",
+      "meta": "작가: 이사야마 하지메",
+      "quote": "벽 안의 안온함과 벽 밖의 진실 사이에서 자유의 값을 묻는 현대 우화.",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Attack_on_Titan"
+    },
+    {
+      "title": "헌터×헌터 (Hunter × Hunter)",
+      "meta": "작가: 토가시 요시히로 · 진 프릭스",
+      "quote": "“목적지보다 중요한 건, 그 길을 걸으며 옆에서 만난 작은 샛길들이다.”",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter"
+    },
+    {
+      "title": "기생수 (Parasyte)",
+      "meta": "작가: 이와아키 히토시",
+      "quote": "인간 중심의 시선을 거두고 생태계 전체의 균형을 되묻는 SF 고전.",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Parasyte"
+    },
+    {
+      "title": "미생 (未生)",
+      "meta": "작가: 윤태호",
+      "quote": "“길이란 모두에게 열려 있지만, 모두가 그 길을 가질 수 있는 것은 아니다.”",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Misaeng"
+    },
+    {
+      "title": "플라네테스 (Planetes)",
+      "meta": "작가: 유키무라 마코토",
+      "quote": "화려한 우주 개척의 뒷면, 궤도 쓰레기를 수거하는 노동자들의 시선을 담은 하드 SF.",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Planetes"
+    },
+    {
+      "title": "원펀맨 (One-Punch Man)",
+      "meta": "작가: ONE · 무라타 유스케",
+      "quote": "진지한 노력의 반복이 결국 한계를 넘는 힘의 원천이 된다는 유쾌한 우화.",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/One-Punch_Man"
+    },
+    {
+      "title": "드래곤볼 (Dragon Ball)",
+      "meta": "작가: 토리야마 아키라",
+      "quote": "어제의 자신을 넘기 위해 오늘도 수련을 멈추지 않는 소년 만화의 원형.",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Dragon_Ball_(manga)"
+    },
+    {
+      "title": "나우시카 (Nausicaä of the Valley of the Wind)",
+      "meta": "작가: 미야자키 하야오",
+      "quote": "오염된 세계와 공존의 길을 찾는 지도자의 용기와 생태적 성찰.",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Nausica%C3%A4_of_the_Valley_of_the_Wind_(manga)"
+    },
+    {
+      "title": "플루토 (PLUTO)",
+      "meta": "작가: 우라사와 나오키",
+      "quote": "고도화된 인공지능과 증오의 연쇄 속에서 인간의 존엄을 되묻는 미스터리.",
+      "imageUrl": "",
+      "license": "Editorial Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Pluto_(manga)"
+    }
   ],
-  korean_history: [
-    { title: '경복궁 근정전 (국보 제223호)', meta: '1395년 창건 · 서울 종로구', quote: '“천하의 일은 부지런하면 다스려진다(勤政).”', imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Front_view_of_the_Imperial_Throne_Hall_Geunjeongjeon_at_Gyeongbokgung_Palace_with_blue_sky_in_Seoul.jpg?width=640', license: 'Creative Commons', sourceUrl: 'https://royal.khs.go.kr/' },
-    { title: '직지심체요절 (1377년)', meta: '현존 세계 최고 금속활자본', quote: '구텐베르크보다 78년 앞선 지식 기록 기술.', imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Jikji.jpg?width=640', license: 'Public Domain', sourceUrl: 'https://www.unesco.org/en/memory-world' }
+  "korean_history": [
+    {
+      "title": "직지심체요절 (直指心體要節, 1377)",
+      "meta": "고려 우왕 3년 · 청주 흥덕사 · 유네스코 세계기록유산",
+      "quote": "구텐베르크 성서보다 78년 앞선 현존 세계 최고(最古)의 금속활자본.",
+      "imageUrl": "",
+      "license": "UNESCO Memory of the World",
+      "sourceUrl": "https://www.unesco.org/en/memory-world"
+    },
+    {
+      "title": "석굴암 석굴 (石窟庵, 751년 착공)",
+      "meta": "통일신라 경덕왕 · 경주 토함산 · 국보 제24호",
+      "quote": "화강암 돔 건축과 기하학적 비례, 습기 제어 설계가 어우러진 석조 걸작.",
+      "imageUrl": "",
+      "license": "UNESCO World Heritage",
+      "sourceUrl": "https://whc.unesco.org/en/list/736/"
+    },
+    {
+      "title": "불국사 (佛國寺, 751년 중창)",
+      "meta": "통일신라 · 경상북도 경주시 · 세계유산",
+      "quote": "현세의 번뇌를 넘어 이상 세계로 오르는 층위 구조를 돌다리와 탑으로 구현했습니다.",
+      "imageUrl": "",
+      "license": "UNESCO World Heritage",
+      "sourceUrl": "https://whc.unesco.org/en/list/736/"
+    },
+    {
+      "title": "조선왕조실록 (朝鮮王朝實錄)",
+      "meta": "태조~철종 472년간의 편년체 기록 · 세계기록유산",
+      "quote": "권력자조차 함부로 열람할 수 없게 분리 보관한 독립 사관(史官) 제도의 산물.",
+      "imageUrl": "",
+      "license": "UNESCO Memory of the World",
+      "sourceUrl": "https://www.unesco.org/en/memory-world"
+    },
+    {
+      "title": "종묘 (宗廟)와 종묘제례악",
+      "meta": "조선 왕실 사당 · 서울 종로구 · 세계유산",
+      "quote": "화려함을 덜어낸 긴 직선과 정중동(靜中動)의 여백으로 시간을 품은 공간.",
+      "imageUrl": "",
+      "license": "UNESCO World Heritage",
+      "sourceUrl": "https://whc.unesco.org/en/list/738/"
+    },
+    {
+      "title": "창덕궁 (昌德宮)과 후원",
+      "meta": "1405년 창건 · 서울 종로구 · 세계유산",
+      "quote": "지형을 깎지 않고 산세와 물길의 곡선을 따라 전각을 얹은 자연 순응 건축.",
+      "imageUrl": "",
+      "license": "UNESCO World Heritage",
+      "sourceUrl": "https://whc.unesco.org/en/list/816/"
+    },
+    {
+      "title": "측우기 (測雨器, 1441년)",
+      "meta": "조선 세종 대 · 세계 최초의 표준 우량계",
+      "quote": "전국 각지 강수량을 동일 규격으로 수치화해 농정과 세제를 데이터로 운영했습니다.",
+      "imageUrl": "",
+      "license": "National Heritage",
+      "sourceUrl": "https://encykorea.aks.ac.kr/Article/E0058017"
+    },
+    {
+      "title": "앙부일구 (仰釜日晷, 1434년)",
+      "meta": "조선 세종 대 · 장영실 등 제작",
+      "quote": "글을 모르는 백성도 그림(12지신)으로 시각과 절기를 읽게 만든 공공 디자인.",
+      "imageUrl": "",
+      "license": "National Heritage",
+      "sourceUrl": "https://encykorea.aks.ac.kr/Article/E0036120"
+    },
+    {
+      "title": "거북선 (龜船, 1592년 실전 배치)",
+      "meta": "조선 선조 · 이순신과 나대용 등",
+      "quote": "돌격력과 선회 기동성을 결합해 임진왜란 제해권 장악의 전환점을 만든 전함.",
+      "imageUrl": "",
+      "license": "Historical Heritage",
+      "sourceUrl": "https://encykorea.aks.ac.kr/Article/E0001809"
+    },
+    {
+      "title": "해인사 장경판전 (海印寺 藏經板殿)",
+      "meta": "1488년경 완성 · 합천 · 세계유산",
+      "quote": "전기 없이 바람길과 숯·소금 바닥만으로 500년 이상 목판을 보존한 자연 공조 설비.",
+      "imageUrl": "",
+      "license": "UNESCO World Heritage",
+      "sourceUrl": "https://whc.unesco.org/en/list/737/"
+    },
+    {
+      "title": "동의보감 (東醫寶鑑, 1610년 완성)",
+      "meta": "조선 광해군 · 허준 편찬 · 세계기록유산",
+      "quote": "구하기 쉬운 약재와 예방 의학을 체계화해 동아시아 공공 의학의 기준을 세웠습니다.",
+      "imageUrl": "",
+      "license": "UNESCO Memory of the World",
+      "sourceUrl": "https://www.unesco.org/en/memory-world"
+    },
+    {
+      "title": "백제금동대향로 (百濟金銅大香爐)",
+      "meta": "6세기 부여 능산리 사지 출토 · 국보 제287호",
+      "quote": "용·연꽃·봉황과 5악사를 정교하게 빚어 동아시아 금속공예의 정점을 보여줍니다.",
+      "imageUrl": "",
+      "license": "National Heritage",
+      "sourceUrl": "https://encykorea.aks.ac.kr/Article/E0022266"
+    },
+    {
+      "title": "신라 금관 (천마총·황남대총 출토)",
+      "meta": "5~6세기 신라 마립간기 · 경주",
+      "quote": "나뭇가지와 사슴뿔 모양의 장식이 유라시아 초원 문화와의 교류를 증언합니다.",
+      "imageUrl": "",
+      "license": "National Heritage",
+      "sourceUrl": "https://encykorea.aks.ac.kr/Article/E0007708"
+    },
+    {
+      "title": "조선 후기 대동법 (大同法, 1608년 시행)",
+      "meta": "김육 등의 건의로 전국 확대",
+      "quote": "특산물 공납을 토지 면적 기준 쌀·베로 단일화해 조세 형평과 상업 발전을 이끌었습니다.",
+      "imageUrl": "",
+      "license": "Historical Heritage",
+      "sourceUrl": "https://encykorea.aks.ac.kr/Article/E0014203"
+    }
   ],
-  food_culture: [
-    { title: '슈톨렌 (Stollen)', meta: '독일 드레스덴 크리스마스 빵', quote: '대림절부터 하루 한 조각씩 잘라 먹으며 겨울을 기다리는 숙성의 빵.', imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/4/44/Stollen-Dresdner_Christstollen.jpg', license: 'Creative Commons', sourceUrl: 'https://en.wikipedia.org/wiki/Stollen' },
-    { title: '동지 팥죽', meta: '한국 절기 음식', quote: '가장 긴 밤을 보내고 새해의 기운을 나누는 붉은 팥죽.', imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Korean_red_bean_porridge-Patjuk-01.jpg?width=640', license: 'Creative Commons', sourceUrl: 'https://encykorea.aks.ac.kr/' }
+  "food_culture": [
+    {
+      "title": "동지 팥죽 (Patjuk)",
+      "meta": "한국 절기 음식 · 24절기 동지",
+      "quote": "일 년 중 밤이 가장 긴 날, 붉은 팥의 기운으로 액운을 털고 새해 복을 나누는 풍습.",
+      "imageUrl": "",
+      "license": "Cultural Reference",
+      "sourceUrl": "https://encykorea.aks.ac.kr/Article/E0059751"
+    },
+    {
+      "title": "냉면 (Naengmyeon)",
+      "meta": "한반도 북부 계절 음식 · 메밀·전분 면",
+      "quote": "추운 겨울 온돌방에서 동치미 살얼음에 말아 먹던 겨울 별미가 여름 대표 음식이 되었습니다.",
+      "imageUrl": "",
+      "license": "Cultural Reference",
+      "sourceUrl": "https://encykorea.aks.ac.kr/Article/E0012472"
+    },
+    {
+      "title": "청국장 (Cheonggukjang)",
+      "meta": "한국 단기 발효 대두 음식",
+      "quote": "긴 숙성 없이 2~3일 볏짚 유래 고초균으로 띄워 낸 고단백·고풍미 발효 식문화.",
+      "imageUrl": "",
+      "license": "Cultural Reference",
+      "sourceUrl": "https://encykorea.aks.ac.kr/Article/E0056313"
+    },
+    {
+      "title": "라멘 (Ramen)",
+      "meta": "일본 대중 면 요리 · 20세기 초반 도시화",
+      "quote": "중화 면 요리에서 출발해 지역별 육수·면·고명이 결합되며 독자적 문화로 분화했습니다.",
+      "imageUrl": "",
+      "license": "Cultural Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Ramen"
+    },
+    {
+      "title": "나폴리 피자 (Pizza Napoletana)",
+      "meta": "이탈리아 나폴리 · 유네스코 무형유산",
+      "quote": "신대륙 토마토가 유럽에 전해진 뒤 항구 노동자의 빠르고 든든한 한 끼로 탄생했습니다.",
+      "imageUrl": "",
+      "license": "UNESCO Intangible Heritage",
+      "sourceUrl": "https://ich.unesco.org/en/RL/art-of-neapolitan-pizzaiuolo-00722"
+    },
+    {
+      "title": "마파두부 (麻婆豆腐)",
+      "meta": "중국 쓰촨성 청두 · 두반장·화자오",
+      "quote": "매운 고추와 얼얼한 화자오, 부드러운 두부가 만나 내륙 기후에 맞춘 자극의 균형을 빚었습니다.",
+      "imageUrl": "",
+      "license": "Cultural Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Mapo_tofu"
+    },
+    {
+      "title": "사워도우 빵 (Sourdough)",
+      "meta": "자연 발효종 기반 제빵 전통",
+      "quote": "상업 효모 이전 인류가 밀가루와 물, 공기 중 야생 효모로 수천 년간 이어 온 발효의 원형.",
+      "imageUrl": "",
+      "license": "Cultural Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Sourdough"
+    },
+    {
+      "title": "타코 (Taco)",
+      "meta": "멕시코 옥수수 닉스타말화 전통",
+      "quote": "석회수로 옥수수를 삶아 영양과 소화를 높인 메소아메리카 지혜가 담긴 일상식.",
+      "imageUrl": "",
+      "license": "Cultural Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Taco"
+    },
+    {
+      "title": "녹차·다도 (Tea Culture)",
+      "meta": "동아시아 → 실크로드 → 세계 교역품",
+      "quote": "명상과 환대의 음료에서 근대 해양 무역과 산업 혁명기를 뒤흔든 글로벌 상품으로.",
+      "imageUrl": "",
+      "license": "Cultural Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/History_of_tea"
+    },
+    {
+      "title": "초콜릿 (Cacao / Chocolate)",
+      "meta": "메소아메리카 의례 음료 → 현대 제과",
+      "quote": "과거 화폐로 쓰이던 쓴 카카오 열매가 설탕·우유·콘칭 공정과 만나 전 세계인의 기호품이 되었습니다.",
+      "imageUrl": "",
+      "license": "Cultural Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/History_of_chocolate"
+    },
+    {
+      "title": "올리브 오일 (Olive Oil)",
+      "meta": "지중해 문명의 빛·식량·교역 기반",
+      "quote": "식용유를 넘어 등불, 비누, 의례용으로 수천 년간 지중해 경제를 떠받친 액체 황금.",
+      "imageUrl": "",
+      "license": "Cultural Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Olive_oil"
+    },
+    {
+      "title": "카레·커리 (Curry & Spices)",
+      "meta": "남아시아 향신료 혼합 문화",
+      "quote": "개별 향신료의 비율을 조율하는 마살라(Masala) 지혜가 대항해시대를 거쳐 세계로 퍼졌습니다.",
+      "imageUrl": "",
+      "license": "Cultural Reference",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Curry"
+    },
+    {
+      "title": "바게트 (Baguette de Tradition)",
+      "meta": "프랑스 파리 · 유네스코 무형유산(2022)",
+      "quote": "밀가루·물·소금·효모 네 가지 재료만으로 매일 새벽 구워 내는 공동체 일상의 리듬.",
+      "imageUrl": "",
+      "license": "UNESCO Intangible Heritage",
+      "sourceUrl": "https://ich.unesco.org/en/RL/artisanal-know-how-and-culture-of-baguette-bread-01883"
+    },
+    {
+      "title": "전통 간장 (Ganjang)",
+      "meta": "한국 대두 발효 액상 조미료",
+      "quote": "메주와 소금물이 햇볕과 시간을 거쳐 어우러지며 한식 감칠맛의 뼈대를 이룹니다.",
+      "imageUrl": "",
+      "license": "Cultural Reference",
+      "sourceUrl": "https://encykorea.aks.ac.kr/Article/E0001053"
+    }
   ],
-  archaic_korean: [
-    { title: '오늘의 옛말·어원: 오롯이', meta: '순우리말 부사 · 중세국어 ‘오롯ᄒᆞ다’', quote: '“모자람이나 흠이 없이 온전하고 고요하게.”', usage: '하루 한 시간만큼은 오롯이 내 생각에 집중해 보았습니다.', synonyms: ['온전히', '고스란히', '오롯하게'], imageUrl: 'https://upload.wikimedia.org/wikipedia/en/7/75/King_Sejong_the_Great_-_Government_Standard_Portrait.jpg', license: '국립국어원 참고', sourceUrl: 'https://stdict.korean.go.kr/' },
-    { title: '오늘의 옛말·어원: 가늠', meta: '순우리말 명사', quote: '“표적을 맞추거나 방향·크기를 헤아려 살핌.”', usage: '지표를 통해 내년 소비 흐름을 가늠해 봅니다.', synonyms: ['어림', '헤아림', '추정'], imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hunmin_jeong-eum.jpg?width=640', license: '국립국어원 참고', sourceUrl: 'https://stdict.korean.go.kr/' }
+  "archaic_korean": [
+    {
+      "title": "오늘의 옛말·어원: 가늠",
+      "meta": "표제어: 가늠 (명사) · 순우리말",
+      "quote": "“표적을 맞추거나 방향·정도·크기를 헤아려 살핌.”",
+      "imageUrl": "",
+      "license": "국립국어원 참고",
+      "sourceUrl": "https://stdict.korean.go.kr/",
+      "usage": "지표의 추이를 살펴 다음 분기 수요를 미리 가늠해 보았습니다.",
+      "synonyms": [
+        "헤아림",
+        "어림",
+        "측정"
+      ]
+    },
+    {
+      "title": "오늘의 옛말·어원: 너나들이",
+      "meta": "표제어: 너나들이 (명사) · 순우리말",
+      "quote": "“서로 ‘너’, ‘나’ 하고 부르며 터놓고 지내는 허물없는 사이.”",
+      "imageUrl": "",
+      "license": "국립국어원 참고",
+      "sourceUrl": "https://stdict.korean.go.kr/",
+      "usage": "오랜 동료와는 직함을 내려놓고 너나들이로 쓴소리도 나눌 수 있다.",
+      "synonyms": [
+        "허물없음",
+        "막역함",
+        "친근함"
+      ]
+    },
+    {
+      "title": "오늘의 옛말·어원: 그루잠",
+      "meta": "표제어: 그루잠 (명사) · 순우리말",
+      "quote": "“깨었다가 다시 든 잠.”",
+      "imageUrl": "",
+      "license": "국립국어원 참고",
+      "sourceUrl": "https://stdict.korean.go.kr/",
+      "usage": "새벽 빗소리에 눈을 떴다가 창문을 닫고 짧은 그루잠에 들었다.",
+      "synonyms": [
+        "덧잠",
+        "다시 든 잠"
+      ]
+    },
+    {
+      "title": "오늘의 옛말·어원: 안다미로",
+      "meta": "표제어: 안다미로 (부사) · 순우리말",
+      "quote": "“담은 것이 그릇에 넘치도록 많이.”",
+      "imageUrl": "",
+      "license": "국립국어원 참고",
+      "sourceUrl": "https://stdict.korean.go.kr/",
+      "usage": "오랜만에 모인 식탁에 정성과 반찬이 안다미로 올랐다.",
+      "synonyms": [
+        "넘치도록",
+        "수북이",
+        "넉넉히"
+      ]
+    },
+    {
+      "title": "오늘의 옛말·어원: 윤슬",
+      "meta": "표제어: 윤슬 (명사) · 순우리말",
+      "quote": "“햇빛이나 달빛에 비치어 반짝이는 잔물결.”",
+      "imageUrl": "",
+      "license": "국립국어원 참고",
+      "sourceUrl": "https://stdict.korean.go.kr/",
+      "usage": "해 질 녘 강변을 걸으니 금빛 윤슬이 시선을 붙잡았다.",
+      "synonyms": [
+        "잔물결",
+        "물빛"
+      ]
+    },
+    {
+      "title": "오늘의 옛말·어원: 아람",
+      "meta": "표제어: 아람 (명사) · 순우리말",
+      "quote": "“밤이나 도토리 따위가 충분히 익어 저절로 떨어질 정도가 된 열매.”",
+      "imageUrl": "",
+      "license": "국립국어원 참고",
+      "sourceUrl": "https://stdict.korean.go.kr/",
+      "usage": "늦가을 숲길에는 서리를 맞고 떨어진 아람이 발밑에서 구르고 있었다.",
+      "synonyms": [
+        "익은 열매",
+        "결실"
+      ]
+    },
+    {
+      "title": "오늘의 옛말·어원: 가온",
+      "meta": "표제어: 가온 (옛말·명사) · ‘가운데’의 옛 어근",
+      "quote": "“어떤 영역의 한가운데 또는 중심.”",
+      "imageUrl": "",
+      "license": "국립국어원 참고",
+      "sourceUrl": "https://stdict.korean.go.kr/",
+      "usage": "옛말 ‘가온’은 현대어 ‘가운데’와 이어지는 순우리말 뿌리입니다.",
+      "synonyms": [
+        "가운데",
+        "중심",
+        "한가운데"
+      ]
+    },
+    {
+      "title": "오늘의 옛말·어원: 다솜",
+      "meta": "표제어: 다솜 (옛말·명사) · ‘애틋한 사랑’",
+      "quote": "“애틋하게 사랑함.”",
+      "imageUrl": "",
+      "license": "우리말샘 참고",
+      "sourceUrl": "https://opendict.korean.go.kr/",
+      "usage": "중세국어 ‘ᄃᆞᆮ옴’ 계열에서 이어져 다정한 마음을 뜻하는 말로 쓰입니다.",
+      "synonyms": [
+        "사랑",
+        "애틋함",
+        "정"
+      ]
+    },
+    {
+      "title": "오늘의 옛말·어원: 여느",
+      "meta": "표제어: 여느 (관형사) · 순우리말",
+      "quote": "“보통과 다름이 없는, 평범한.”",
+      "imageUrl": "",
+      "license": "국립국어원 참고",
+      "sourceUrl": "https://stdict.korean.go.kr/",
+      "usage": "여느 해보다 이른 한파가 12월의 거리를 빠르게 얼렸다.",
+      "synonyms": [
+        "보통의",
+        "평범한",
+        "예느"
+      ]
+    },
+    {
+      "title": "오늘의 옛말·어원: 무릇",
+      "meta": "표제어: 무릇 (부사) · 순우리말",
+      "quote": "“대저, 일반적으로 말하여.”",
+      "imageUrl": "",
+      "license": "국립국어원 참고",
+      "sourceUrl": "https://stdict.korean.go.kr/",
+      "usage": "무릇 좋은 글은 군더더기를 덜어낸 자리에 힘이 실린다.",
+      "synonyms": [
+        "대저",
+        "대체로",
+        "일반적으로"
+      ]
+    },
+    {
+      "title": "오늘의 옛말·어원: 눅눅하다",
+      "meta": "표제어: 눅눅하다 (형용사)",
+      "quote": "“조금 습기가 차서 말랑말랑하고 축축한 느낌이 있다.”",
+      "imageUrl": "",
+      "license": "국립국어원 참고",
+      "sourceUrl": "https://stdict.korean.go.kr/",
+      "usage": "장마철 서랍 속 종이처럼 생각도 환기를 거치지 않으면 눅눅해진다.",
+      "synonyms": [
+        "축축하다",
+        "습하다",
+        "눅지다"
+      ]
+    },
+    {
+      "title": "오늘의 옛말·어원: 사위다",
+      "meta": "표제어: 사위다 (동사) · 순우리말",
+      "quote": "“불빛·열기·기운 따위가 점점 약해져 사라지다.”",
+      "imageUrl": "",
+      "license": "국립국어원 참고",
+      "sourceUrl": "https://stdict.korean.go.kr/",
+      "usage": "난롯불이 사위어 가자 방안의 그림자가 길게 늘어졌다.",
+      "synonyms": [
+        "꺼지다",
+        "희미해지다",
+        "사라지다"
+      ]
+    },
+    {
+      "title": "오늘의 옛말·어원: 아련하다",
+      "meta": "표제어: 아련하다 (형용사) · 순우리말",
+      "quote": "“분명하지 않고 희미하며 그리운 느낌을 남기다.”",
+      "imageUrl": "",
+      "license": "국립국어원 참고",
+      "sourceUrl": "https://stdict.korean.go.kr/",
+      "usage": "오래된 사진 한 장이 유년 시절의 골목을 아련하게 불러냈다.",
+      "synonyms": [
+        "희미하다",
+        "어렴풋하다",
+        "아득하다"
+      ]
+    },
+    {
+      "title": "오늘의 옛말·어원: 보듬다",
+      "meta": "표제어: 보듬다 (동사) · 순우리말",
+      "quote": "“가슴에 꼭 껴안거나 따뜻하게 감싸 돌보다.”",
+      "imageUrl": "",
+      "license": "국립국어원 참고",
+      "sourceUrl": "https://stdict.korean.go.kr/",
+      "usage": "실패의 기록을 지우지 않고 보듬어야 다음 선택의 지혜가 쌓인다.",
+      "synonyms": [
+        "감싸다",
+        "안다",
+        "어루만지다"
+      ]
+    }
   ],
-  world_history: [
-    { title: '크리스마스 휴전 (1914년 12월 24일)', meta: '제1차 세계대전 서부전선', quote: '참호 사이에서 캐럴과 축구를 나누며 하루의 평화를 만든 날.', imageUrl: 'https://upload.wikimedia.org/wikipedia/en/4/42/Illustrated_London_News_-_Christmas_Truce_1914.jpg', license: 'Public Domain', sourceUrl: 'https://www.britannica.com/event/Christmas-Truce' },
-    { title: '미국 연방준비법 제정 (1913년 12월 23일)', meta: 'Federal Reserve Act', quote: '현대 중앙은행 제도의 틀이 마련된 날.', imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Marriner_S._Eccles_Federal_Reserve_Board_Building.jpg?width=640', license: 'Public Domain', sourceUrl: 'https://www.federalreserve.gov/' }
+  "world_history": [
+    {
+      "title": "미국 연방준비법 제정 (Federal Reserve Act, 1913)",
+      "meta": "1913년 12월 23일 · 미국 워싱턴 D.C.",
+      "quote": "반복되던 금융 공황에 대응하기 위해 현대 중앙은행 제도의 틀이 마련되었습니다.",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.federalreserve.gov/"
+    },
+    {
+      "title": "마그나 카르타 대헌장 서명 (Magna Carta, 1215)",
+      "meta": "1215년 6월 15일 · 영국 러니미드",
+      "quote": "왕권 역시 법 아래에 있다는 원칙이 근대 입헌주의의 출발점이 되었습니다.",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.britannica.com/topic/Magna-Carta"
+    },
+    {
+      "title": "베스트팔렌 조약 체결 (Peace of Westphalia, 1648)",
+      "meta": "1648년 · 독일 뮌스터·오스나브뤼크",
+      "quote": "30년 전쟁을 끝내며 주권 국가 체제와 내정 불간섭 원칙을 정립한 외교사적 분기점.",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.britannica.com/event/Peace-of-Westphalia"
+    },
+    {
+      "title": "구텐베르크 금속활자 성서 간행 (1455년경)",
+      "meta": "독일 마인츠 · 요하네스 구텐베르크",
+      "quote": "유럽의 지식 복제 비용을 낮추어 르네상스와 과학혁명의 확산을 가속했습니다.",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.britannica.com/topic/Gutenberg-Bible"
+    },
+    {
+      "title": "베를린 장벽 붕괴 (Fall of the Berlin Wall, 1989)",
+      "meta": "1989년 11월 9일 · 독일 베를린",
+      "quote": "28년간 유럽을 가르던 냉전의 물리적 경계가 시민들의 손으로 무너진 날.",
+      "imageUrl": "",
+      "license": "Historical Archive",
+      "sourceUrl": "https://www.britannica.com/topic/Berlin-Wall"
+    },
+    {
+      "title": "브레튼우즈 협정 체결 (Bretton Woods, 1944)",
+      "meta": "1944년 7월 · 미국 뉴햄프셔주",
+      "quote": "IMF·세계은행과 달러 기축통화 질서가 전후 국제 금융의 뼈대를 세웠습니다.",
+      "imageUrl": "",
+      "license": "Historical Archive",
+      "sourceUrl": "https://www.imf.org/external/about/histcoop.htm"
+    },
+    {
+      "title": "세계인권선언 채택 (UDHR, 1948)",
+      "meta": "1948년 12월 10일 · 파리 유엔 총회",
+      "quote": "모든 인간이 태어날 때부터 자유롭고 평등한 권리를 지닌다는 최초의 국제적 합의.",
+      "imageUrl": "",
+      "license": "Public Domain (UN)",
+      "sourceUrl": "https://www.un.org/en/about-us/universal-declaration-of-human-rights"
+    },
+    {
+      "title": "수에즈 운하 개통 (Suez Canal, 1869)",
+      "meta": "1869년 11월 17일 · 이집트",
+      "quote": "유럽과 아시아 항로를 수천 km 단축해 글로벌 해운 물류의 지도를 바꾼 대공사.",
+      "imageUrl": "",
+      "license": "Historical Archive",
+      "sourceUrl": "https://www.britannica.com/topic/Suez-Canal"
+    },
+    {
+      "title": "파나마 운하 개통 (Panama Canal, 1914)",
+      "meta": "1914년 8월 15일 · 파나마",
+      "quote": "태평양과 대서양을 직결해 20세기 해상 무역과 공급망 속도를 혁신했습니다.",
+      "imageUrl": "",
+      "license": "Historical Archive",
+      "sourceUrl": "https://www.britannica.com/topic/Panama-Canal"
+    },
+    {
+      "title": "프랑스 인권선언 채택 (1789)",
+      "meta": "1789년 8월 26일 · 파리 국민의회",
+      "quote": "신분제 질서를 흔들고 시민 주권·법 앞의 평등 개념을 근대 헌법에 새겼습니다.",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.britannica.com/topic/Declaration-of-the-Rights-of-Man-and-of-the-Citizen"
+    },
+    {
+      "title": "일본 메이지 유신 시작 (Meiji Restoration, 1868)",
+      "meta": "1868년 · 일본 도쿄/교토",
+      "quote": "봉건 막부 체제를 해체하고 근대 산업·행정·교육 개혁을 단행한 동아시아 전환점.",
+      "imageUrl": "",
+      "license": "Historical Archive",
+      "sourceUrl": "https://www.britannica.com/event/Meiji-Restoration"
+    },
+    {
+      "title": "마르코 폴로 동방견문록 구술 (1298년경)",
+      "meta": "이탈리아 제노바 감옥 · 루스티켈로 기록",
+      "quote": "유럽인에게 원(元) 제국과 실크로드 너머의 세계를 알리며 대항해의 호기심을 자극했습니다.",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.britannica.com/biography/Marco-Polo"
+    },
+    {
+      "title": "비엔나 회의 개최 (Congress of Vienna, 1814~1815)",
+      "meta": "오스트리아 빈 · 나폴레옹 전쟁 이후",
+      "quote": "세력 균형 외교로 약 한 세기 동안 유럽 내 전면전 억지 질서를 구축한 다자 협상.",
+      "imageUrl": "",
+      "license": "Public Domain",
+      "sourceUrl": "https://www.britannica.com/event/Congress-of-Vienna"
+    },
+    {
+      "title": "유럽연합 마스트리흐트 조약 발효 (1993)",
+      "meta": "1993년 11월 1일 · 네덜란드 마스트리흐트",
+      "quote": "단일 시장과 유로화 출범으로 이어지며 지역 통합의 새로운 실험을 열었습니다.",
+      "imageUrl": "",
+      "license": "Official Archive",
+      "sourceUrl": "https://european-union.europa.eu/"
+    }
   ]
 };
 
@@ -8965,6 +10870,49 @@ function syncDailyCurationAuto541_(ss, dateStr, opts) {
   var seed = hashDateSeed541_(dStr);
   var mmdd = dStr.slice(5);
 
+  // Phase 6.27: 180-day Sheet history exclusion across existing DailyCuration rows
+  function normCurTitle627_(s) {
+    return String(s || '').toLowerCase().replace(/\([^)]*\)/g, '').replace(/[\s·.,'"“”‘’!?—–-]+/g, '').trim();
+  }
+  function normCurQuote627_(s) {
+    return String(s || '').toLowerCase().replace(/[\s·.,'"“”‘’!?—–:/()]+/g, '').trim();
+  }
+  function toEpochDayGs627_(ds) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ds || '').trim());
+    if (!m) return 0;
+    return Math.floor(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86400000);
+  }
+  var targetEpochDay = toEpochDayGs627_(dStr);
+  var blockedTitlesBySlot = {};
+  var blockedQuotes = {};
+  var blockedAuthors = {};
+  for (var hIdx = 0; hIdx < existing.length; hIdx++) {
+    var hdStr = String(existing[hIdx].date || '').trim().slice(0, 10);
+    var hdDay = toEpochDayGs627_(hdStr);
+    if (!hdDay || !targetEpochDay) continue;
+    var delta = Math.abs(targetEpochDay - hdDay);
+    if (delta === 0 || delta > 180) continue;
+    try {
+      var hArr = JSON.parse(String(existing[hIdx].curationJson || '[]'));
+      if (Array.isArray(hArr)) {
+        for (var hi = 0; hi < hArr.length; hi++) {
+          var hc = hArr[hi];
+          if (!hc) continue;
+          var hKey = String(hc.kindKey || '').toLowerCase();
+          if (!blockedTitlesBySlot[hKey]) blockedTitlesBySlot[hKey] = {};
+          var htk = normCurTitle627_(hc.title);
+          if (htk) blockedTitlesBySlot[hKey][htk] = true;
+          if (hKey === 'quote1' || hKey === 'quote2') {
+            var hqk = normCurQuote627_(hc.quote);
+            var hak = String(hc.used_quote_person_key || normCurTitle627_(hc.title)).toLowerCase();
+            if (hqk) blockedQuotes[hqk] = true;
+            if (hak) blockedAuthors[hak] = true;
+          }
+        }
+      }
+    } catch (eHist) {}
+  }
+
   var slotMeta = [
     ['art', '그림작품', 'badge-green'],
     ['photo', '사진작품', 'badge-sky'],
@@ -8982,6 +10930,8 @@ function syncDailyCurationAuto541_(ss, dateStr, opts) {
 
   var items = [];
   var usedKeys = [];
+  var usedQuotesToday = {};
+  var usedAuthorsToday = {};
   var liveArtUsed = false;
   var liveOtdUsed = false;
 
@@ -8990,21 +10940,25 @@ function syncDailyCurationAuto541_(ss, dateStr, opts) {
     var label = slotMeta[s][1];
     var badge = slotMeta[s][2];
     var card = null;
+    var slotBlocked = blockedTitlesBySlot[key] || {};
+    var isQuoteSlot = (key === 'quote1' || key === 'quote2');
 
     if (key === 'art' && artRows.length > 0) {
-      var ar = artRows[seed % artRows.length];
-      if (ar && ar.title) {
+      var artPick = null;
+      var artStart = ((targetEpochDay % artRows.length) + artRows.length) % artRows.length;
+      for (var at = 0; at < artRows.length; at++) {
+        var arCand = artRows[(artStart + at) % artRows.length];
+        if (arCand && arCand.title && !slotBlocked[normCurTitle627_(arCand.title)]) { artPick = arCand; break; }
+      }
+      if (!artPick) artPick = artRows[artStart];
+      if (artPick && artPick.title) {
         liveArtUsed = true;
         card = {
-          id: 'dc-auto-' + dStr + '-art',
-          kind: label,
-          kindKey: key,
-          badgeClass: badge,
-          title: String(ar.title),
-          meta: [String(ar.artist || 'Art Institute of Chicago'), String(ar.dateDisplay || '')].filter(Boolean).join(' · '),
+          id: 'dc-auto-' + dStr + '-art', kind: label, kindKey: key, badgeClass: badge,
+          title: String(artPick.title),
+          meta: [String(artPick.artist || 'Art Institute of Chicago'), String(artPick.dateDisplay || '')].filter(Boolean).join(' · '),
           quote: 'ArtCuration468 라이브 시트에서 자동 큐레이션된 소장 작품입니다.',
-          imageUrl: String(ar.imageUrl || ''),
-          license: 'AIC Open Access',
+          imageUrl: String(artPick.imageUrl || ''), license: 'AIC Open Access',
           whyPicked: topHeadline ? (dStr + ' 브리핑(' + topHeadline + ')과 함께 읽는 감각 전환') : (dStr + ' 자동 큐레이션 (ArtCuration468)'),
           sourceUrl: 'https://www.artic.edu/collection'
         };
@@ -9014,21 +10968,25 @@ function syncDailyCurationAuto541_(ss, dateStr, opts) {
     if (!card && key === 'world_history' && otdRows.length > 0) {
       var matched = null;
       for (var j = 0; j < otdRows.length; j++) {
-        if (String(otdRows[j].mmdd || '').trim() === mmdd) { matched = otdRows[j]; break; }
+        if (String(otdRows[j].mmdd || '').trim() === mmdd && !slotBlocked[normCurTitle627_(otdRows[j].year ? (String(otdRows[j].year) + '년 오늘의 사건') : '')]) {
+          matched = otdRows[j]; break;
+        }
       }
-      if (!matched) matched = otdRows[(seed + s) % otdRows.length];
+      if (!matched) {
+        var otdStart = ((targetEpochDay % otdRows.length) + otdRows.length) % otdRows.length;
+        for (var ot = 0; ot < otdRows.length; ot++) {
+          var oc = otdRows[(otdStart + ot) % otdRows.length];
+          if (oc && oc.text && !slotBlocked[normCurTitle627_(oc.year ? (String(oc.year) + '년 오늘의 사건') : '')]) { matched = oc; break; }
+        }
+        if (!matched) matched = otdRows[otdStart];
+      }
       if (matched && matched.text) {
         liveOtdUsed = true;
         card = {
-          id: 'dc-auto-' + dStr + '-world_history',
-          kind: label,
-          kindKey: key,
-          badgeClass: badge,
+          id: 'dc-auto-' + dStr + '-world_history', kind: label, kindKey: key, badgeClass: badge,
           title: matched.year ? (String(matched.year) + '년 오늘의 사건') : (dStr + ' 역사 기록'),
           meta: 'OnThisDay468 (' + String(matched.mmdd || mmdd) + ')',
-          quote: String(matched.text),
-          imageUrl: '',
-          license: 'Wikimedia On This Day',
+          quote: String(matched.text), imageUrl: '', license: 'Wikimedia On This Day',
           whyPicked: dStr + ' 자동 큐레이션 (OnThisDay468)',
           sourceUrl: 'https://en.wikipedia.org/wiki/Wikipedia:On_this_day/Today'
         };
@@ -9037,24 +10995,40 @@ function syncDailyCurationAuto541_(ss, dateStr, opts) {
 
     if (!card) {
       var pool = CURATION_SEED_POOL_541_[key] || [];
-      var base = pool[(seed + s) % pool.length] || { title: dStr + ' ' + label, meta: '자동 구성', quote: '', imageUrl: '', license: 'Public Reference', sourceUrl: '' };
+      var base = null;
+      if (pool.length > 0) {
+        var pStart = ((targetEpochDay + s * 3) % pool.length + pool.length) % pool.length;
+        for (var pt = 0; pt < pool.length; pt++) {
+          var cand = pool[(pStart + pt) % pool.length];
+          if (!cand || !cand.title) continue;
+          if (slotBlocked[normCurTitle627_(cand.title)]) continue;
+          if (isQuoteSlot) {
+            var qk = normCurQuote627_(cand.quote);
+            var ak = String(cand.used_quote_person_key || normCurTitle627_(cand.title)).toLowerCase();
+            if ((qk && (blockedQuotes[qk] || usedQuotesToday[qk])) || (ak && (blockedAuthors[ak] || usedAuthorsToday[ak]))) continue;
+          }
+          base = cand; break;
+        }
+        if (!base) base = pool[pStart];
+      }
+      if (!base) base = { title: dStr + ' ' + label, meta: '자동 구성', quote: '', imageUrl: '', license: 'Public Reference', sourceUrl: '' };
+      if (isQuoteSlot) {
+        var pqk = normCurQuote627_(base.quote);
+        var pak = String(base.used_quote_person_key || normCurTitle627_(base.title)).toLowerCase();
+        if (pqk) usedQuotesToday[pqk] = true;
+        if (pak) usedAuthorsToday[pak] = true;
+      }
       card = {
-        id: 'dc-auto-' + dStr + '-' + key,
-        kind: label,
-        kindKey: key,
-        badgeClass: badge,
-        title: base.title,
-        meta: base.meta,
-        quote: base.quote,
-        imageUrl: base.imageUrl || '',
+        id: 'dc-auto-' + dStr + '-' + key, kind: label, kindKey: key, badgeClass: badge,
+        title: base.title, meta: base.meta, quote: base.quote, imageUrl: base.imageUrl || '',
         license: base.license || 'Public Reference',
         whyPicked: topHeadline ? (dStr + ' 자동 큐레이션 · 연결 이슈: ' + topHeadline) : (dStr + ' 자동 큐레이션'),
         sourceUrl: base.sourceUrl || ''
       };
       if (base.usage) card.usage = base.usage;
       if (base.synonyms) card.synonyms = base.synonyms;
+      if (base.used_quote_person_key) card.used_quote_person_key = base.used_quote_person_key;
     }
-
     items.push(card);
     usedKeys.push(key + ':' + card.title);
   }
@@ -11944,4 +13918,337 @@ function testNiklApiKeysNow() {
   }
   Logger.log('[Phase 6.23 NIKL Test] ' + JSON.stringify(results));
   return results;
+}
+
+
+/* ============================================================================
+ * Phase 6.27: Multi-Tier Automated Vocabulary Example Pipeline
+ *  - Sheet Cache: VOCAB_EXAMPLES_CACHE
+ *  - Tier 1: Articles / NEWS_DATA corpus sentence harvester ('실제 기사 용례')
+ *  - Tier 2: Optional NIKL Open API + free Wikipedia REST summary (no key needed)
+ *  - Tier 3: Automated Gemini example generator when < 3 remain ('AI 생성 용례 (사전 확인 권장)')
+ * ============================================================================ */
+function buildDictRefLinks627_(word) {
+  var q = encodeURIComponent(String(word || '').trim());
+  return [
+    { label: '표준국어대사전', url: 'https://stdict.korean.go.kr/search/searchResult.do?searchKeyword=' + q },
+    { label: '우리말샘', url: 'https://opendict.korean.go.kr/search/searchResult?query=' + q },
+    { label: '네이버 국어사전', url: 'https://ko.dict.naver.com/#/search?query=' + q },
+    { label: '다음 국어사전', url: 'https://dic.daum.net/search.do?q=' + q + '&dic=kor' },
+    { label: '국립국어원', url: 'https://www.korean.go.kr/' }
+  ];
+}
+
+function handleVocabExamplesLookup627_(word, lang) {
+  var w = String(word || '').trim();
+  var lg = String(lang || 'ko').toLowerCase();
+  if (!w) return { ok: false, error: 'EMPTY_WORD', examples: [], dictLinks: [] };
+  var dictLinks = buildDictRefLinks627_(w);
+  var ss = (typeof getSpreadsheet_ === 'function') ? getSpreadsheet_() : null;
+  var cacheSh = null;
+  if (ss && typeof ensureTab_ === 'function') {
+    try {
+      cacheSh = ensureTab_(ss, 'VOCAB_EXAMPLES_CACHE', ['word', 'lang', 'examplesJson', 'sourceTier', 'updatedAt']);
+      var rows = (typeof readSheetAsObjects_ === 'function') ? readSheetAsObjects_(cacheSh) : [];
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].word || '').trim() === w && String(rows[i].lang || 'ko').toLowerCase() === lg) {
+          var cached = JSON.parse(String(rows[i].examplesJson || '[]'));
+          if (Array.isArray(cached) && cached.length >= 3) {
+            return { ok: true, word: w, lang: lg, cached: true, sourceTier: String(rows[i].sourceTier || 'cache'), examples: cached.slice(0, 3), dictLinks: dictLinks };
+          }
+        }
+      }
+    } catch (eCache) {}
+  }
+
+  var collected = [];
+  var seen = {};
+  function pushEx(sentence, sourceLabel, sourceUrl, tier) {
+    var s = String(sentence || '').trim();
+    if (!s || s.length < 10 || seen[s]) return;
+    seen[s] = true;
+    collected.push({ sentence: s, sourceLabel: sourceLabel, sourceUrl: sourceUrl || '', tier: tier });
+  }
+
+  // Tier 1: Live Articles corpus sentence harvester
+  if (ss && typeof readSheetAsObjects_ === 'function') {
+    try {
+      var artSh = ss.getSheetByName((typeof SHEET_TABS !== 'undefined' && SHEET_TABS.ARTICLES) ? SHEET_TABS.ARTICLES : 'Articles');
+      if (artSh) {
+        var artRows = readSheetAsObjects_(artSh) || [];
+        for (var a = 0; a < artRows.length && collected.length < 3; a++) {
+          var body = [String(artRows[a].title || ''), String(artRows[a].summary || ''), String(artRows[a].why || '')].join('. ');
+          if (body.indexOf(w) === -1) continue;
+          var sents = body.split(/(?<=[.!?다요])\s+/);
+          for (var si = 0; si < sents.length && collected.length < 3; si++) {
+            if (sents[si].indexOf(w) !== -1 && sents[si].length >= 16 && sents[si].length <= 180) {
+              pushEx(sents[si], '실제 기사 용례 · ' + String(artRows[a].title || '').slice(0, 36), String(artRows[a].url || ''), 'tier1_article');
+            }
+          }
+        }
+      }
+    } catch (eT1) {}
+  }
+
+  // Tier 2a: Optional NIKL Open API (표준국어대사전 / 우리말샘)
+  if (collected.length < 3 && lg === 'ko' && typeof fetchNiklDictEntry619_ === 'function') {
+    try {
+      var nikl = fetchNiklDictEntry619_(w);
+      if (nikl && nikl.ok && Array.isArray(nikl.examples)) {
+        for (var ni = 0; ni < nikl.examples.length && collected.length < 3; ni++) {
+          pushEx(nikl.examples[ni], '국립국어원 Open API (' + (nikl.source || '표준국어대사전') + ')', nikl.sourceUrl || 'https://stdict.korean.go.kr/', 'tier2_nikl');
+        }
+      }
+    } catch (eT2a) {}
+  }
+
+  // Tier 2b: Free Wikipedia REST Summary (zero key required)
+  if (collected.length < 3 && lg === 'ko' && typeof UrlFetchApp !== 'undefined') {
+    try {
+      var resp = UrlFetchApp.fetch('https://ko.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(w), {
+        muteHttpExceptions: true, headers: { 'User-Agent': 'PKOS-VocabPipeline/6.27' }
+      });
+      if (resp && resp.getResponseCode && resp.getResponseCode() === 200) {
+        var j = JSON.parse(resp.getContentText() || '{}');
+        var ext = String(j.extract || '').trim();
+        if (ext && ext.indexOf(w) !== -1) {
+          var fs = ext.split(/(?<=[.!?])\s+/)[0];
+          if (fs && fs.length >= 16) pushEx(fs.slice(0, 180), '위키백과 한국어 요약', (j.content_urls && j.content_urls.desktop && j.content_urls.desktop.page) || '', 'tier2_wikipedia');
+        }
+      }
+    } catch (eT2b) {}
+  }
+
+  // Tier 3: Automated Gemini generation (persisted in Sheet cache)
+  if (collected.length < 3 && typeof PropertiesService !== 'undefined' && typeof UrlFetchApp !== 'undefined') {
+    try {
+      var gKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY') || '';
+      if (gKey) {
+        var need = 3 - collected.length;
+        var gModel = (typeof DEFAULT_CONFIG !== 'undefined' && DEFAULT_CONFIG.GEMINI_MODEL) ? DEFAULT_CONFIG.GEMINI_MODEL : 'gemini-2.0-flash';
+        var gResp = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + gModel + ':generateContent?key=' + encodeURIComponent(gKey), {
+          method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+          payload: JSON.stringify({
+            contents: [{ parts: [{ text: '한국어 어휘 "' + w + '"를 자연스럽게 사용한 서로 다른 예문 ' + need + '개를 JSON 문자열 배열로만 작성하세요. 조사와 문맥을 정확히 맞추고 반복 상투구나 "을(를)" 표기를 금지합니다.' }] }],
+            generationConfig: { temperature: 0.4 }
+          })
+        });
+        if (gResp && gResp.getResponseCode && gResp.getResponseCode() === 200) {
+          var gj = JSON.parse(gResp.getContentText() || '{}');
+          var raw = (gj.candidates && gj.candidates[0] && gj.candidates[0].content && gj.candidates[0].content.parts && gj.candidates[0].content.parts[0] && gj.candidates[0].content.parts[0].text) || '';
+          var mArr = raw.match(/\[[\s\S]*\]/);
+          if (mArr) {
+            var arr = JSON.parse(mArr[0]);
+            if (Array.isArray(arr)) {
+              for (var gi = 0; gi < arr.length && collected.length < 3; gi++) pushEx(arr[gi], 'AI 생성 용례 (사전 확인 권장)', '', 'tier3_gemini');
+            }
+          }
+        }
+      }
+    } catch (eT3) {}
+  }
+
+  var tierLabel = collected.length ? collected.map(function (x) { return x.tier; }).join(',') : 'none';
+  if (cacheSh && collected.length > 0) {
+    try { cacheSh.appendRow([w, lg, JSON.stringify(collected.slice(0, 3)), tierLabel, new Date().toISOString()]); } catch (eS) {}
+  }
+  return { ok: true, word: w, lang: lg, cached: false, sourceTier: tierLabel, examples: collected.slice(0, 3), dictLinks: dictLinks };
+}
+
+/* Phase 6.27: Error-Isolated 17-Channel YouTube Atom / RSS Sync Helper */
+function syncPodcastChannelWithRetry627_(feedUrl, maxRetries) {
+  var tries = Math.max(1, Number(maxRetries) || 2);
+  var lastErr = '';
+  for (var t = 0; t < tries; t++) {
+    try {
+      var resp = UrlFetchApp.fetch(feedUrl, {
+        muteHttpExceptions: true,
+        followRedirects: true,
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PKOS-FeedSync/6.27)' }
+      });
+      var code = resp.getResponseCode();
+      if (code === 200) {
+        return { ok: true, xml: resp.getContentText() || '', code: code, attempts: t + 1 };
+      }
+      lastErr = 'HTTP_' + code;
+    } catch (e) {
+      lastErr = String(e && e.message || e);
+    }
+    if (t < tries - 1 && typeof Utilities !== 'undefined' && Utilities.sleep) {
+      Utilities.sleep(600 * (t + 1));
+    }
+  }
+  return { ok: false, error: lastErr, attempts: tries };
+}
+
+// === PKOS Phase 6.40: Deterministic Rollover & Leap-Year Self-Test ===
+function dryRunRolloverCheck635_() {
+  var cases = [
+    { label: '12/25 morning brief (06:20 KST)', iso: '2026-12-25T06:20:00+09:00', expectDate: '2026-12-25', expectStatus: 'published' },
+    { label: '12/25 lunch brief (12:27 KST)',   iso: '2026-12-25T12:27:00+09:00', expectDate: '2026-12-26', expectStatus: 'building' },
+    { label: '12/25 night brief (18:17 KST)',   iso: '2026-12-25T18:17:00+09:00', expectDate: '2026-12-26', expectStatus: 'building' },
+    { label: '12/26 morning brief (06:20 KST)', iso: '2026-12-26T06:20:00+09:00', expectDate: '2026-12-26', expectStatus: 'published' },
+    { label: 'Year rollover (12/31 23:59 KST)', iso: '2026-12-31T23:59:00+09:00', expectDate: '2027-01-01', expectStatus: 'building' },
+    { label: 'Leap year eve (2028-02-28 11:00)', iso: '2028-02-28T11:00:00+09:00', expectDate: '2028-02-29', expectStatus: 'building' },
+    { label: 'Leap day (2028-02-29 06:20)',      iso: '2028-02-29T06:20:00+09:00', expectDate: '2028-02-29', expectStatus: 'published' },
+    { label: 'Leap exit (2028-02-29 11:00)',     iso: '2028-02-29T11:00:00+09:00', expectDate: '2028-03-01', expectStatus: 'building' }
+  ];
+  var results = [];
+  for (var i = 0; i < cases.length; i++) {
+    var c = cases[i];
+    var got = resolveEditionDateKst530_(new Date(c.iso));
+    results.push({
+      label: c.label,
+      editionDate: got.editionDate,
+      editionStatus: got.editionStatus,
+      ok: got.editionDate === c.expectDate && got.editionStatus === c.expectStatus
+    });
+  }
+  return results;
+}
+
+// === PKOS Phase 6.40: Domestic/Overseas Classifier & KST ISO Formatter ===
+function classifyRegionDomestic636_(title, source, url, existingRegion) {
+  var r = String(existingRegion || '').trim().toLowerCase();
+  if (r === 'domestic' || r === 'korea' || r === 'kr' || r === 'ko' || r === '국내') return 'domestic';
+  var u = String(url || '');
+  if (/\.co\.kr(?:\/|$)|\.kr(?:\/|$)/i.test(u)) return 'domestic';
+  var s = String(source || '');
+  if (/CNB뉴스|이투데이|한겨레|조선일보|중앙일보|동아일보|매일경제|한국경제|연합뉴스|뉴시스|뉴스1|아이뉴스24|신아일보|재경일보|국제신문|전남일보|비즈워치|디지털데일리|이데일리|대한경제|뉴스웍스|시사캐스트|인사이트코리아|한국데이터경제|월요신문|오늘경제|퍼블릭뉴스|싱글리스트|다나와|더구루|CEO저널|팝콘뉴스|나눔경제|비즈월드|더쎈뉴스|한국강사|자본시장뉴스|더밸류뉴스|컨슈머치|뉴스투데이|마일드경제|핀테크경제|파이낸셜뉴스|헤럴드경제|아시아경제|서울경제|머니투데이|KBS|MBC|SBS|JTBC|YTN|MBN/.test(s)) return 'domestic';
+  var t = String(title || '');
+  var hangul = (t.match(/[\uAC00-\uD7A3]/g) || []).length;
+  var latin = (t.match(/[A-Za-z]/g) || []).length;
+  if (hangul >= 4 && hangul >= latin * 0.5) return 'domestic';
+  return 'global';
+}
+function formatKstDateOnly636_(raw) {
+  var s = String(raw || '').trim();
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  var dt = new Date(s);
+  if (!isNaN(dt.getTime())) {
+    return Utilities.formatDate(dt, 'Asia/Seoul', 'yyyy-MM-dd');
+  }
+  var m = s.match(/(\d{4}-\d{2}-\d{2})/);
+  return m ? m[1] : s;
+}
+function stripPressSuffix636_(title) {
+  return String(title || '').replace(/\s*[-|–—]\s*[^-|–—]{1,28}$/, '').trim();
+}
+
+
+// === PKOS Phase 6.40: Future Briefing Ingestion Entity Decoder & URL Normalizer ===
+function decodeEntities640_(input) {
+  var s = String(input == null ? '' : input);
+  if (!s || s.indexOf('&') === -1) return s;
+  var map = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&apos;': "'", '&nbsp;': ' ' };
+  return s
+    .replace(/&(amp|lt|gt|quot|apos|nbsp|#39);/gi, function (m) { return map[m.toLowerCase()] || m; })
+    .replace(/&#(\d+);/g, function (_m, n) { var c = Number(n); return (c > 0 && c < 1114112) ? String.fromCharCode(c) : ''; })
+    .replace(/\u00a0/g, ' ')
+    .trim();
+}
+
+function normalizeBriefingUrl640_(rawUrl) {
+  var s = decodeEntities640_(String(rawUrl == null ? '' : rawUrl)).trim();
+  if (!s || s === '#' || /^javascript:/i.test(s) || /^data:/i.test(s)) return '';
+  if (!/^https?:\/\//i.test(s)) return '';
+  try {
+    var m = s.match(/google\.[^/]+\/url\?.*?(?:q|url)=([^&]+)/i);
+    if (m && m[1]) {
+      var decoded = decodeURIComponent(m[1]);
+      if (/^https?:\/\//i.test(decoded)) s = decoded;
+    }
+  } catch (_e) {}
+  return s;
+}
+
+/* =========================================================
+ * Phase 6.42 — Safe Non-Paywalled Article Lead Fetcher
+ * ========================================================= */
+function fetchArticleLeadSafe642_(url, opts) {
+  const o = opts || {};
+  const maxChars = Number(o.maxChars || 260);
+  const deadlineMs = Number(o.deadlineMs || 0);
+  if (deadlineMs > 0 && Date.now() >= deadlineMs) {
+    return { ok: false, skipped: true, reason: 'TIME_BUDGET_REACHED', excerpt: '', paywall: false };
+  }
+  const u = String(url || '').trim();
+  if (!/^https?:\/\//i.test(u)) {
+    return { ok: false, skipped: true, reason: 'INVALID_URL', excerpt: '', paywall: false };
+  }
+  if (/news\.google\.com\/rss\/articles\//i.test(u)) {
+    return { ok: false, skipped: true, reason: 'GOOGLE_NEWS_WRAPPER', excerpt: '', paywall: false, label: '원문 링크에서 세부 내용 확인' };
+  }
+  if (/(wsj\.com|ft\.com|bloomberg\.com|economist\.com|nikkei\.com)/i.test(u)) {
+    return { ok: false, skipped: false, reason: 'PAYWALL_DOMAIN', excerpt: '', paywall: true, label: '유료/접근 제한 · 원문 보기 ↗' };
+  }
+  try {
+    if (typeof UrlFetchApp === 'undefined') {
+      return { ok: false, skipped: true, reason: 'NO_URL_FETCH_APP', excerpt: '', paywall: false };
+    }
+    const res = UrlFetchApp.fetch(u, {
+      muteHttpExceptions: true,
+      followRedirects: true,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)'
+      }
+    });
+    const code = res.getResponseCode();
+    if (code === 401 || code === 403 || code === 402 || code === 451) {
+      return { ok: false, status: code, reason: 'ACCESS_RESTRICTED', excerpt: '', paywall: true, label: '유료/접근 제한 · 원문 보기 ↗' };
+    }
+    if (code < 200 || code >= 300) {
+      return { ok: false, status: code, reason: 'HTTP_ERROR', excerpt: '', paywall: false };
+    }
+    const raw = String(res.getContentText() || '').slice(0, 180000);
+    // Strip scripts/styles for clean paywall & lead inspection
+    const cleanHtml = raw.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ');
+    const paywallMarker = /(subscribe to continue|paywall|sign in to read|구독자 전용|유료 기사|로그인 후 열람)/i;
+    const decodeEnt = function (s) {
+      return String(s || '')
+        .replace(/&middot;|&#183;/gi, '·')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&apos;/gi, "'")
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    };
+    const metaPats = [
+      /<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i,
+      /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:description["']/i,
+      /<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i
+    ];
+    let excerpt = '';
+    for (let i = 0; i < metaPats.length; i++) {
+      const m = cleanHtml.match(metaPats[i]);
+      if (m && m[1]) {
+        const cand = decodeEnt(m[1]);
+        if (cand.length >= 25 && !paywallMarker.test(cand)) {
+          excerpt = cand.slice(0, maxChars);
+          break;
+        }
+      }
+    }
+    if (!excerpt) {
+      const pMatches = cleanHtml.match(/<p[^>]*>[\s\S]{40,500}?<\/p>/gi) || [];
+      for (let j = 0; j < pMatches.length; j++) {
+        const candP = decodeEnt(pMatches[j]);
+        if (candP.length >= 40 && !paywallMarker.test(candP)) {
+          excerpt = candP.slice(0, maxChars);
+          break;
+        }
+      }
+    }
+    if (!excerpt && paywallMarker.test(cleanHtml.slice(0, 20000))) {
+      return { ok: false, status: code, reason: 'PAYWALL_MARKER', excerpt: '', paywall: true, label: '유료/접근 제한 · 원문 보기 ↗' };
+    }
+    return { ok: Boolean(excerpt), status: code, excerpt: excerpt, paywall: false, source: excerpt ? 'meta_or_lead' : 'empty' };
+  } catch (e) {
+    return { ok: false, error: String(e), excerpt: '', paywall: false };
+  }
 }

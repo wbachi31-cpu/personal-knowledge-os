@@ -1,0 +1,1337 @@
+{
+  "schemaVersion": "4.32",
+  "chunkId": "pack-curation-2026-12-20",
+  "generatedAt": "2026-12-22T09:40:25+09:00",
+  "tone": "articulate 10-year-old native speaker",
+  "languages": [
+    "en",
+    "zh",
+    "zh-pinyin",
+    "ja",
+    "es"
+  ],
+  "curationCardCount": 12,
+  "opinionCardCount": 1,
+  "historyCardCount": 1,
+  "fusionCardCount": 2,
+  "crossCardCount": 2,
+  "exactCount": 184,
+  "zhPinyinCount": 184,
+  "keepOriginalCount": 2,
+  "exact": {
+    "클로드 모네 · 1872년 · 마르모탕 모네 미술관": {
+      "en": "Claude Monet · 1872 · Musée Marmottan Monet",
+      "zh": "克劳德·莫奈 · 1872年 · 玛莫丹莫奈美术馆",
+      "ja": "クロード・モネ · 1872年 · マルモッタン・モネ美術館",
+      "es": "Claude Monet · 1872 · Museo Marmottan Monet",
+      "zh-pinyin": "kè láo dé mò nài 1 8 7 2 nián mǎ mò dān mò nài měi shù guǎn"
+    },
+    "Wikimedia Commons (PD)": {
+      "en": "Wikimedia Commons (Public Domain)",
+      "zh": "维基共享资源（公有领域）",
+      "ja": "ウィキメディア・コモンズ（パブリックドメイン）",
+      "es": "Wikimedia Commons (Dominio público)",
+      "zh-pinyin": "wéi jī gòng xiǎng zī yuán gōng yǒu lǐng yù"
+    },
+    "일요일 아침, 신세계 강남점 5조 시대 가시권과 스타벅스코리아 신임 대표의 내년 반등 전략 등 새로운 여명의 신호와 닮았습니다.": {
+      "en": "On a Sunday morning, this painting mirrors fresh signs of dawn—like Shinsegae Gangnam approaching 5 trillion won and Starbucks Korea's new CEO charting next year's comeback.",
+      "zh": "星期天的早晨，这幅画映照着新黎明的信号——就像新世界江南店迈向5万亿韩元时代，以及星巴克韩国新任CEO制定明年反弹策略一样。",
+      "ja": "日曜日の朝、新世界江南店の5兆ウォン時代への兆しや、スターバックス・コリア新任代表の来年の反撃戦略など、新しい夜明けのサインと重なります。",
+      "es": "En una mañana de domingo, esta pintura refleja nuevas señales del amanecer, como Shinsegae Gangnam acercándose a los 5 billones de wones y el nuevo CEO de Starbucks Corea preparando el repunte del próximo año.",
+      "zh-pinyin": "xīng qī tiān de zǎo chén zhè fú huà yìng zhào zhe xīn lí míng de xìn hào jiù xiàng xīn shì jiè jiāng nán diàn mài xiàng 5 wàn yì hán yuán shí dài yǐ jí xīng bā kè hán guó xīn rèn C E O zhì dìng míng nián fǎn tán cè lüè yī yàng"
+    },
+    "Wikimedia Commons": {
+      "en": "Wikimedia Commons",
+      "zh": "维基共享资源",
+      "ja": "ウィキメディア・コモンズ",
+      "es": "Wikimedia Commons",
+      "zh-pinyin": "wéi jī gòng xiǎng zī yuán"
+    },
+    "찰스 클라이드 에베츠 등 · 1932년 · Rockefeller Center Archive": {
+      "en": "Charles Clyde Ebbets et al. · 1932 · Rockefeller Center Archive",
+      "zh": "查尔斯·克莱德·埃贝茨等 · 1932年 · 洛克菲勒中心档案",
+      "ja": "チャールズ・クライド・エベッツほか · 1932年 · ロックフェラー・センター・アーカイブ",
+      "es": "Charles Clyde Ebbets y otros · 1932 · Archivo del Rockefeller Center",
+      "zh-pinyin": "chá ěr sī kè lái dé āi bèi cí děng 1 9 3 2 nián luò kè fēi lēi zhōng xīn dàng àn"
+    },
+    "신세계푸드의 사업 재편과 G마켓의 배송 지원 서비스 개시처럼, 높은 곳에서 다음 1년의 판을 짜는 현장감과 여유를 담았습니다.": {
+      "en": "Like Shinsegae Food reshaping its business and Gmarket launching delivery support, this photo captures the calm confidence of building next year's plan from high above.",
+      "zh": "就像新世界食品重组业务、Gmarket推出配送支持服务一样，这张照片定格了在高处从容规划未来一年的现场感。",
+      "ja": "新世界フードの事業再編やGマーケットの配送支援サービス開始のように、高い場所から次の1年の構想を描く臨場感と余裕を込めています。",
+      "es": "Al igual que la reestructuración de Shinsegae Food y el nuevo servicio de entrega de Gmarket, esta foto transmite la calma de planear el próximo año desde las alturas.",
+      "zh-pinyin": "jiù xiàng xīn shì jiè shí pǐn chóng zǔ yè wù G m a r k e t tuī chū pèi sòng zhī chí fú wù yī yàng zhè zhāng zhào piān dìng gé le zài gāo chù cóng róng guī huà wèi lái yī nián de xiàn chǎng gǎn"
+    },
+    "이육사 · 1945년 《자유신문》 발표": {
+      "en": "Yi Yuksa · Published in Jayu Shinmun, 1945",
+      "zh": "李陆史 · 1945年发表于《自由新闻》",
+      "ja": "李陸史（イ・ユクサ） · 1945年『自由新聞』発表",
+      "es": "Yi Yuksa · Publicado en Jayu Shinmun, 1945",
+      "zh-pinyin": "lǐ lù shǐ 1 9 4 5 nián fā biǎo yú zì yóu xīn wén"
+    },
+    "한겨울의 일요일, 다가올 2027년을 향해 지금 작은 씨앗을 심고 준비하는 의지를 가장 묵직하게 전합니다.": {
+      "en": "On a midwinter Sunday, this poem deeply expresses the determination to plant tiny seeds right now for the coming year of 2027.",
+      "zh": "在隆冬的星期天，这首诗沉稳地传递着此刻就为即将到来的2027年播下小种子、做好准备的决心。",
+      "ja": "真冬の日曜日、訪れる2027年に向けて今小さな種をまき準備する意志を、最も力強く伝えてくれます。",
+      "es": "En un domingo de pleno invierno, este poema expresa con firmeza la decisión de plantar pequeñas semillas hoy para el próximo 2027.",
+      "zh-pinyin": "zài lóng dōng de xīng qī tiān zhè shǒu shī chén wěn dì chuán dì zhe cǐ kè jiù wèi jí jiāng dào lái de 2 0 2 7 nián bō xià xiǎo zhǒng zi zuò hǎo zhǔn bèi de jué xīn"
+    },
+    "ebr1-electricity-1951-12-20": {
+      "en": "ebr1-electricity-1951-12-20",
+      "zh": "ebr1-electricity-1951-12-20",
+      "ja": "ebr1-electricity-1951-12-20",
+      "es": "ebr1-electricity-1951-12-20",
+      "zh-pinyin": "e b r 1 e l e c t r i c i t y 1 9 5 1 1 2 2 0"
+    },
+    "On This Day: 1951년 12월 20일 · 아르곤 국립연구소 · 전구 4개 최초 점등": {
+      "en": "On This Day: December 20, 1951 · Argonne National Laboratory · First 4 light bulbs lit",
+      "zh": "历史上的今天：1951年12月20日 · 阿贡国家实验室 · 首次点亮4只灯泡",
+      "ja": "On This Day: 1951年12月20日 · アルゴンヌ国立研究所 · 電球4個を初点灯",
+      "es": "Un día como hoy: 20 de diciembre de 1951 · Laboratorio Nacional Argonne · Se encienden las primeras 4 bombillas",
+      "zh-pinyin": "lì shǐ shàng de jīn tiān 1 9 5 1 nián 1 2 yuè 2 0 rì ā gòng guó jiā shí yàn shì shǒu cì diǎn liàng 4 zhǐ dēng pào"
+    },
+    "“인류가 원자력 발전으로 실용 전기를 생산해 전구 4개를 밝힌 날.” (DOE/ANL 기록)": {
+      "en": "\"The day humanity first generated usable electricity from nuclear power to light four bulbs.\" (DOE/ANL record)",
+      "zh": "“人类首次利用核能产生实用电力，点亮4只灯泡的日子。”（美国能源部/阿贡实验室记录）",
+      "ja": "「人類が原子力発電で実用的な電気を生み出し、電球4個を灯した日。」（DOE/ANL記録）",
+      "es": "\"El día en que la humanidad generó por primera vez electricidad útil con energía nuclear para encender cuatro bombillas.\" (registro DOE/ANL)",
+      "zh-pinyin": "rén lèi shǒu cì lì yòng hé néng chǎn shēng shí yòng diàn lì diǎn liàng 4 zhǐ dēng pào de rì zi měi guó néng yuán bù / ā gòng shí yàn shì jì lù"
+    },
+    "Public Domain (PD-USGov-DOE, Argonne National Laboratory)": {
+      "en": "Public Domain (PD-USGov-DOE, Argonne National Laboratory)",
+      "zh": "公有领域（美国能源部，阿贡国家实验室）",
+      "ja": "パブリックドメイン（アメリカ合衆国エネルギー省・アルゴンヌ国立研究所）",
+      "es": "Dominio público (PD-USGov-DOE, Laboratorio Nacional Argonne)",
+      "zh-pinyin": "gōng yǒu lǐng yù měi guó néng yuán bù ā gòng guó jiā shí yàn shì"
+    },
+    "DOE / Wikimedia Commons (PD)": {
+      "en": "DOE / Wikimedia Commons (Public Domain)",
+      "zh": "美国能源部 / 维基共享资源（公有领域）",
+      "ja": "DOE / ウィキメディア・コモンズ（PD）",
+      "es": "DOE / Wikimedia Commons (Dominio público)",
+      "zh-pinyin": "měi guó néng yuán bù / wéi jī gòng xiǎng zī yuán gōng yǒu lǐng yù"
+    },
+    "작은 전구 4개에서 시작된 에너지 실험처럼, 신세계푸드 ‘이츠굿마켓’이나 신임 대표의 반등 실험도 결국 작은 실증에서 거대한 판도를 엽니다.": {
+      "en": "Just like an energy experiment that began with four small bulbs, Shinsegae Food's Eats Good Market and the new CEO's comeback plan show how tiny trials can open up huge new worlds.",
+      "zh": "就像从4只小灯泡开始的能源实验一样，新世界食品的Eats Good Market和新任CEO的反弹计划，也都从小小的试点打开巨大的新格局。",
+      "ja": "小さな電球4個から始まったエネルギー実験のように、新世界フードの「イーツグッドマーケット」や新任代表の反撃実験も、小さな実証から大きな変化を切り開きます。",
+      "es": "Igual que un experimento energético que empezó con cuatro pequeñas bombillas, Eats Good Market de Shinsegae Food y la estrategia del nuevo CEO demuestran cómo las pequeñas pruebas abren grandes cambios.",
+      "zh-pinyin": "jiù xiàng cóng 4 zhǐ xiǎo dēng pào kāi shǐ de néng yuán shí yàn yī yàng xīn shì jiè shí pǐn de E a t s G o o d M a r k e t hé xīn rèn C E O de fǎn tán jì huà yě dōu cóng xiǎo xiǎo de shì diǎn dǎ kāi jù dà de xīn gé jú"
+    },
+    "joseph-schumpeter": {
+      "en": "joseph-schumpeter",
+      "zh": "joseph-schumpeter",
+      "ja": "joseph-schumpeter",
+      "es": "joseph-schumpeter",
+      "zh-pinyin": "j o s e p h s c h u m p e t e r"
+    },
+    "오스트리아 경제학자 · 『자본주의, 사회주의 그리고 민주주의』(1942)": {
+      "en": "Austrian Economist · Capitalism, Socialism and Democracy (1942)",
+      "zh": "奥地利经济学家 · 《资本主义、社会主义与民主》（1942）",
+      "ja": "オーストリアの経済学者 · 『資本主義・社会主義・民主主義』（1942）",
+      "es": "Economista austriaco · Capitalismo, socialismo y democracia (1942)",
+      "zh-pinyin": "ào dì lì jīng jì xué jiā zī běn zhǔ yì shè huì zhǔ yì yǔ mín zhǔ 1 9 4 2"
+    },
+    "Wikiquote (Ch. VII, 1942)": {
+      "en": "Wikiquote (Ch. VII, 1942)",
+      "zh": "维基语录（第7章，1942）",
+      "ja": "Wikiquote（第7章・1942年）",
+      "es": "Wikiquote (Cap. VII, 1942)",
+      "zh-pinyin": "wéi jī yǔ lù dì 7 zhāng 1 9 4 2"
+    },
+    "\"This process of Creative Destruction is the essential fact about capitalism.\" (이 '창조적 파괴'의 과정이 자본주의의 본질적 사실이다.)": {
+      "en": "\"This process of Creative Destruction is the essential fact about capitalism.\"",
+      "zh": "“这种‘创造性破坏’的过程正是资本主义的本质事实。”",
+      "ja": "「この『創造的破壊』の過程こそが、資本主義の本質的な事実である。」",
+      "es": "\"Este proceso de destrucción creativa es el hecho esencial sobre el capitalismo.\"",
+      "zh-pinyin": "zhè zhǒng chuàng zào xìng pò huài de guò chéng zhèng shì zī běn zhǔ yì de běn zhì shì shí"
+    },
+    "전통 리테일이 AI 커머스와 하이엔드 리뉴얼로 재편되는 흐름을 가장 정확히 관통하는 경제사적 통찰입니다.": {
+      "en": "This economic-history insight cuts right to the heart of how traditional retail is being reshaped by AI commerce and high-end renewals.",
+      "zh": "这一经济史洞察精准地揭示了传统零售业如何被AI商业和高端翻新所重塑。",
+      "ja": "伝統的な小売業がAIコマースやハイエンドのリニューアルへと再編される流れを、最も的確にとらえた経済史の洞察です。",
+      "es": "Esta idea de la historia económica explica con exactitud cómo el comercio tradicional se transforma con el comercio de IA y las renovaciones de lujo.",
+      "zh-pinyin": "zhè yī jīng jì shǐ dòng chá jīng zhǔn dì jiē shì le chuán tǒng líng shòu yè rú hé bèi A I shāng yè hé gāo duān fān xīn suǒ zhòng sù"
+    },
+    "hannah-arendt": {
+      "en": "hannah-arendt",
+      "zh": "hannah-arendt",
+      "ja": "hannah-arendt",
+      "es": "hannah-arendt",
+      "zh-pinyin": "h a n n a h a r e n d t"
+    },
+    "정치철학자 · 『예루살렘의 아이히만』(1963)": {
+      "en": "Political Philosopher · Eichmann in Jerusalem (1963)",
+      "zh": "政治哲学家 · 《耶路撒冷的艾希曼》（1963）",
+      "ja": "政治哲学者 · 『エルサレムのアイヒマン』（1963）",
+      "es": "Filósofa política · Eichmann en Jerusalén (1963)",
+      "zh-pinyin": "zhèng zhì zhé xué jiā yé lù sā lěng de ài xī màn 1 9 6 3"
+    },
+    "Wikipedia / Eichmann in Jerusalem": {
+      "en": "Wikipedia / Eichmann in Jerusalem",
+      "zh": "维基百科 / 《耶路撒冷的艾希曼》",
+      "ja": "Wikipedia / エルサレムのアイヒマン",
+      "es": "Wikipedia / Eichmann en Jerusalén",
+      "zh-pinyin": "wéi jī bǎi kē / yé lù sā lěng de ài xī màn"
+    },
+    "악은 거창한 광기가 아니라, 스스로 생각하기를 멈춘 평범한 '사유 없음(thoughtlessness)'과 맹목적 순응에서 비롯된다.": {
+      "en": "Evil does not come from grand madness, but from ordinary 'thoughtlessness'—stopping yourself from thinking and blindly following along.",
+      "zh": "恶并非源自宏大的疯狂，而是来自停止独立思考的平凡“不思考（thoughtlessness）”与盲目顺从。",
+      "ja": "悪とは大げさな狂気ではなく、自分で考えることをやめたありふれた「思考停止（thoughtlessness）」と盲目的な服従から生まれます。",
+      "es": "El mal no nace de una gran locura, sino de la simple 'falta de pensamiento' de dejar de pensar por uno mismo y obedecer a ciegas.",
+      "zh-pinyin": "è bìng fēi yuán zì hóng dà de fēng kuáng ér shì lái zì tíng zhǐ dú lì sī kǎo de píng fán bù sī kǎo t h o u g h t l e s s n e s s yǔ máng mù shùn cóng"
+    },
+    "알고리즘과 관성이 강한 시대일수록, 매일 스스로 질문하고 검증하며 판단의 책임을 잃지 않는 태도가 중요합니다.": {
+      "en": "In an era shaped by algorithms and habit, questioning things yourself, checking facts, and taking responsibility for your own judgment matter more than ever.",
+      "zh": "在算法和惯性愈发强大的时代，每天自己提问、核实信息并承担判断责任的态度格外重要。",
+      "ja": "アルゴリズムや惰性が強い時代だからこそ、毎日自分で問いかけ検証し、判断の責任を失わない姿勢が大切です。",
+      "es": "En una época guiada por algoritmos y costumbres, preguntarse cada día, verificar los datos y asumir la responsabilidad de nuestro juicio es más importante que nunca.",
+      "zh-pinyin": "zài suàn fǎ hé guàn xìng yù fā qiáng dà de shí dài měi tiān zì jǐ tí wèn hé shí xìn xī bìng chéng dān pàn duàn zé rèn de tài dù gé wài zhòng yào"
+    },
+    "The Shawshank Redemption (1994) 포스터": {
+      "en": "The Shawshank Redemption (1994) Poster",
+      "zh": "《肖申克的救赎》（1994）海报",
+      "ja": "『ショーシャンクの空に』（1994）ポスター",
+      "es": "Póster de Cadena Perpetua / Sueño de Fuga (1994)",
+      "zh-pinyin": "xiào shēn kè de jiù shú 1 9 9 4 hǎi bào"
+    },
+    "감독: 프랭크 다라본트 · 등장인물: 앤디 듀프레인": {
+      "en": "Director: Frank Darabont · Character: Andy Dufresne",
+      "zh": "导演：弗兰克·达拉邦特 · 角色：安迪·杜佛兰",
+      "ja": "監督：フランク・ダラボン · 登場人物：アンディ・デュフレーン",
+      "es": "Director: Frank Darabont · Personaje: Andy Dufresne",
+      "zh-pinyin": "dǎo yǎn fú lán kè dá lā bāng tè jué sè ān dí dù fú lán"
+    },
+    "“Hope is a good thing, maybe the best of things, and no good thing ever dies.” (희망은 좋은 것이야, 아마도 가장 좋은 것이지. 그리고 좋은 것은 결코 사라지지 않아.)": {
+      "en": "\"Hope is a good thing, maybe the best of things, and no good thing ever dies.\"",
+      "zh": "“希望是件好东西，也许是最好的东西，而好东西永远不会消逝。”",
+      "ja": "「希望は良いものだ、たぶん最高のものだ。そして良いものは決して消えない。」",
+      "es": "\"La esperanza es algo bueno, quizá lo mejor de todo, y nada bueno muere jamás.\"",
+      "zh-pinyin": "xī wàng shì jiàn hǎo dōng xī yě xǔ shì zuì hǎo de dōng xī ér hǎo dōng xī yǒng yuǎn bú huì xiāo shì"
+    },
+    "Wikiquote (Movie)": {
+      "en": "Wikiquote (Movie)",
+      "zh": "维基语录（电影）",
+      "ja": "Wikiquote（映画）",
+      "es": "Wikiquote (Película)",
+      "zh-pinyin": "wéi jī yǔ lù diàn yǐng"
+    },
+    "길었던 한 주의 뉴스와 학습을 차분히 정리하며, 다음 주에도 흔들리지 않을 단단한 낙관을 건넵니다.": {
+      "en": "As we calmly wrap up a long week of news and learning, this line offers steady optimism to carry into next week.",
+      "zh": "在平静整理完漫长一周的新闻与学习后，这句话为我们带来下周依然不会动摇的坚定乐观。",
+      "ja": "長かった一週間のニュースと学びを静かに整理しながら、来週も揺るがない確かな前向きさを手渡してくれます。",
+      "es": "Al cerrar con calma una larga semana de noticias y aprendizaje, esta frase nos regala un optimismo firme para la próxima semana.",
+      "zh-pinyin": "zài píng jìng zhěng lǐ wán màn cháng yī zhōu de xīn wén yǔ xué xí hòu zhè jù huà wèi wǒ men dài lái xià zhōu yī rán bú huì dòng yáo de jiān dìng lè guān"
+    },
+    "Official/Media": {
+      "en": "Official/Media",
+      "zh": "官方/媒体",
+      "ja": "公式・メディア",
+      "es": "Oficial/Medios",
+      "zh-pinyin": "guān fāng / méi tǐ"
+    },
+    "슬램덩크 (SLAM DUNK) 1권 완전판 표지": {
+      "en": "SLAM DUNK Vol. 1 Kanzenban Cover",
+      "zh": "《灌篮高手》第1卷完全版封面",
+      "ja": "『SLAM DUNK』第1巻完全版カバー",
+      "es": "Portada de SLAM DUNK Vol. 1 Edición Kanzenban",
+      "zh-pinyin": "guàn lán gāo shǒu dì 1 juǎn wán quán bǎn fēng miàn"
+    },
+    "작가: 이노우에 다케히코 · 등장인물: 안 선생님": {
+      "en": "Author: Takehiko Inoue · Character: Coach Anzai",
+      "zh": "作者：井上雄彦 · 角色：安西教练",
+      "ja": "作者：井上雄彦 · 登場人物：安西先生",
+      "es": "Autor: Takehiko Inoue · Personaje: Entrenador Anzai",
+      "zh-pinyin": "zuò zhě jǐng shàng xióng yàn jué sè ān xī jiào liàn"
+    },
+    "“포기하면 그 순간이 바로 시합 종료예요.”": {
+      "en": "\"The moment you give up, the game is over.\"",
+      "zh": "“现在放弃的话，比赛就提前结束了哦。”",
+      "ja": "「あきらめたらそこで試合終了ですよ。」",
+      "es": "\"En el momento en que te rindes, el partido se acaba.\"",
+      "zh-pinyin": "xiàn zài fàng qì de huà bǐ sài jiù tí qián jié shù le ó"
+    },
+    "내년 반등을 노리는 유통·외식 경영진에게도, 매일 기록을 쌓는 나 자신에게도 가장 분명한 마무리 문장입니다.": {
+      "en": "It is the clearest closing line both for retail and dining leaders aiming for a comeback next year and for anyone building daily notes.",
+      "zh": "无论是瞄准明年反弹的零售餐饮管理者，还是每天坚持积累记录的自己，这都是最清晰的收尾一句话。",
+      "ja": "来年の反撃を狙う流通・外食の経営陣にも、毎日記録を積み上げる自分自身にも、最も明確な結びの言葉です。",
+      "es": "Es la mejor frase de cierre tanto para los líderes que buscan remontar el próximo año como para quien construye sus notas día tras día.",
+      "zh-pinyin": "wú lùn shì miáo zhǔn míng nián fǎn tán de líng shòu cān yǐn guǎn lǐ zhě hái shì měi tiān jiān chí jī lěi jì lù de zì jǐ zhè dōu shì zuì qīng xī de shōu wěi yī jù huà"
+    },
+    "goryeo-celadon-inlay-12c": {
+      "en": "goryeo-celadon-inlay-12c",
+      "zh": "goryeo-celadon-inlay-12c",
+      "ja": "goryeo-celadon-inlay-12c",
+      "es": "goryeo-celadon-inlay-12c",
+      "zh-pinyin": "g o r y e o c e l a d o n i n l a y 1 2 c"
+    },
+    "고려 중기 · 의종·명종 대": {
+      "en": "Mid-Goryeo · Reigns of Kings Uijong & Myeongjong",
+      "zh": "高丽中期 · 毅宗、明宗时期",
+      "ja": "高麗中期 · 毅宗・明宗代",
+      "es": "Mediados de Goryeo · Reinados de Uijong y Myeongjong",
+      "zh-pinyin": "gāo lí zhōng qī yì zōng míng zōng shí qī"
+    },
+    "12세기 전성기": {
+      "en": "12th-century golden age",
+      "zh": "12世纪全盛期",
+      "ja": "12世紀の全盛期",
+      "es": "Época dorada del siglo XII",
+      "zh-pinyin": "1 2 shì jì quán shèng qī"
+    },
+    "고려 중기 · 전남 강진·전북 부안 도요지 · 독창적 상감 기법": {
+      "en": "Mid-Goryeo · Gangjin & Buan kilns · Original inlaid celadon technique",
+      "zh": "高丽中期 · 全南康津与全北扶安窑址 · 独创镶嵌青瓷技艺",
+      "ja": "高麗中期 · 全羅南道康津・全羅北道扶安の窯跡 · 独創的な象嵌技法",
+      "es": "Mediados de Goryeo · Hornos de Gangjin y Buan · Técnica original de incrustación",
+      "zh-pinyin": "gāo lí zhōng qī quán nán kāng jīn yǔ quán běi fú ān yáo zhǐ dú chuàng xiāng qiàn qīng cí jì yì"
+    },
+    "CC BY-SA 3.0 / GFDL · Wikimedia Commons (en.wikipedia transfer, 2007/2018) · 457×591": {
+      "en": "CC BY-SA 3.0 / GFDL · Wikimedia Commons (en.wikipedia transfer, 2007/2018) · 457×591",
+      "zh": "CC BY-SA 3.0 / GFDL · 维基共享资源（2007/2018）· 457×591",
+      "ja": "CC BY-SA 3.0 / GFDL · ウィキメディア・コモンズ（2007/2018）· 457×591",
+      "es": "CC BY-SA 3.0 / GFDL · Wikimedia Commons (2007/2018) · 457×591",
+      "zh-pinyin": "C C B Y S A 3 0 / G F D L wéi jī gòng xiǎng zī yuán 2 0 0 7 / 2 0 1 8 4 5 7 × 5 9 1"
+    },
+    "고려 왕실·귀족층과 강진·부안의 도공 장인들": {
+      "en": "Goryeo royal court, aristocrats, and master potters of Gangjin and Buan",
+      "zh": "高丽王室、贵族阶层及康津、扶安的陶艺工匠",
+      "ja": "高麗の王室・貴族層と康津・扶安の陶工たち",
+      "es": "La corte real de Goryeo, aristócratas y maestros alfareros de Gangjin y Buan",
+      "zh-pinyin": "gāo lí wáng shì guì zú jiē céng jí kāng jīn fú ān de táo yì gōng jiàng"
+    },
+    "12세기 중반 비색(翡色) 청자와 상감 기법의 전성기": {
+      "en": "Mid-12th century heyday of jade-green 'bisaek' celadon and inlaid craft",
+      "zh": "12世纪中叶翡翠色青瓷与镶嵌技法的全盛时期",
+      "ja": "12世紀半ばの翡色青磁と象嵌技法の全盛期",
+      "es": "Auge del siglo XII del celadón verde jade 'bisaek' y la técnica de incrustación",
+      "zh-pinyin": "1 2 shì jì zhōng yè fěi cuì sè qīng cí yǔ xiāng qiàn jì fǎ de quán shèng shí qī"
+    },
+    "전라남도 강진군·전라북도 부안군 등 서남해안 도요지": {
+      "en": "Southwestern coastal kilns such as Gangjin (South Jeolla) and Buan (North Jeolla)",
+      "zh": "全罗南道康津郡、全罗北道扶安郡等西南海岸窑址",
+      "ja": "全羅南道康津郡・全羅北道扶安郡などの西南海岸の窯跡",
+      "es": "Hornos de la costa suroeste como Gangjin (Jeolla del Sur) y Buan (Jeolla del Norte)",
+      "zh-pinyin": "quán luó nán dào kāng jīn jùn quán luó běi dào fú ān jùn děng xī nán hǎi àn yáo zhǐ"
+    },
+    "표면에 무늬를 파내고 백토·자토를 메워 굽는 독창적 '상감청자' 완성": {
+      "en": "Perfected original 'inlaid celadon' by carving patterns and filling them with white and dark clay before firing",
+      "zh": "在坯体表面刻出纹饰，填入白土与紫土后烧制，完成独创的“镶嵌青瓷”",
+      "ja": "表面に文様を彫り白土・紫土を埋めて焼成する独創的な「象嵌青磁」を完成",
+      "es": "Perfeccionó el celadón incrustado tallando motivos y rellenándolos con arcilla blanca y oscura antes de hornear",
+      "zh-pinyin": "zài pī tǐ biǎo miàn kè chū wén shì tián rù bái tǔ yǔ zǐ tǔ hòu shāo zhì wán chéng dú chuàng de xiāng qiàn qīng cí"
+    },
+    "철분 함량이 낮은 태토와 천연 유약, 환원 소성(1,250~1,300℃) 온도 제어 기술 결합": {
+      "en": "Combined low-iron clay, natural glaze, and reduction firing at 1,250–1,300°C",
+      "zh": "结合低铁胎土、天然釉料以及1,250~1,300℃还原焰控温技术",
+      "ja": "鉄分の少ない胎土と天然釉薬、還元焼成（1,250〜1,300℃）の温度制御技術を融合",
+      "es": "Combinó arcilla baja en hierro, esmalte natural y cocción reductora de 1.250 a 1.300 °C",
+      "zh-pinyin": "jié hé dī tiě tāi tǔ tiān rán yòu liào yǐ jí 1 2 5 0 ~ 1 3 0 0 ℃ huán yuán yàn kòng wēn jì shù"
+    },
+    "중국 송나라 청자 기술을 흡수한 뒤 고려만의 미감과 고급 공예 경쟁력을 확립하기 위해": {
+      "en": "To absorb Song dynasty celadon techniques and build Goryeo's own beauty and luxury craft edge",
+      "zh": "在吸收中国宋代青瓷技术后，建立高丽独有的审美与高端工艺竞争力",
+      "ja": "中国宋の青磁技術を吸収したうえで、高麗ならではの美意識と高級工芸の競争力を確立するため",
+      "es": "Para absorber las técnicas Song y crear la belleza propia y la ventaja artesanal de Goryeo",
+      "zh-pinyin": "zài xī shōu zhōng guó sòng dài qīng cí jì shù hòu jiàn lì gāo lí dú yǒu de shěn měi yǔ gāo duān gōng yì jìng zhēng lì"
+    },
+    "“고려 비색(翡色)은 천하제일이다” — 송나라 사신 서긍 『선화봉사고려도경』(1123) 및 태평노인 『수중금』 취지": {
+      "en": "\"Goryeo's jade-green celadon is the finest under heaven\" — Song envoy Xu Jing's Illustrated Account of Goryeo (1123)",
+      "zh": "“高丽翡色天下第一” — 宋代使臣徐兢《宣和奉使高丽图经》（1123）及太平老人《袖中锦》记载",
+      "ja": "「高麗の翡色は天下第一である」— 宋の使者・徐兢『宣和奉使高麗図経』（1123）および太平老人『袖中錦』の趣旨",
+      "es": "\"El celadón verde jade de Goryeo es el mejor bajo el cielo\" — Relato ilustrado de Goryeo de Xu Jing (1123)",
+      "zh-pinyin": "gāo lí fěi sè tiān xià dì yī sòng dài shǐ chén xú jīng xuān hé fèng shǐ gāo lí tú jīng 1 1 2 3 jí tài píng lǎo rén xiù zhōng jǐn jì zǎi"
+    },
+    "유사 사례: 오늘 신세계백화점 강남점의 연매출 4조 원 돌파·5조 시대 가시권(m20-1)과 광주신세계의 팝업 흥행(m20-5)처럼, 치열한 경쟁 시장에서 초격차를 만드는 힘은 모방을 넘어선 독창적 디테일입니다. 송나라 청자를 배우고도 상감 기법으로 독자적 명품 경지를 연 고려청자의 혁신과 맞닿아 있습니다.": {
+      "en": "Analogy: Like Shinsegae Gangnam topping 4 trillion won (m20-1) and Gwangju Shinsegae's hit pop-up (m20-5), creating a true gap in tough markets comes from original detail beyond imitation—just like Goryeo celadon innovating with inlay.",
+      "zh": "类似案例：就像今天新世界江南店年销售额突破4万亿韩元迈向5万亿（m20-1）以及光州新世界快闪店火爆（m20-5）一样，在激烈竞争中拉开差距的力量来自超越模仿的独创细节。",
+      "ja": "類似事例：今日の新世界百貨店江南店の年商4兆ウォン突破（m20-1）や光州新世界のポップアップ盛況（m20-5）のように、厳しい市場で圧倒的な差をつくる力は模倣を超えた独創的な細部です。",
+      "es": "Ejemplo similar: Como Shinsegae Gangnam superando los 4 billones de wones (m20-1) y el éxito del pop-up de Gwangju Shinsegae (m20-5), destacar en mercados reñidos nace de detalles originales más allá de imitar.",
+      "zh-pinyin": "lèi sì àn lì jiù xiàng jīn tiān xīn shì jiè jiāng nán diàn nián xiāo shòu é tū pò 4 wàn yì hán yuán mài xiàng 5 wàn yì m 2 0 1 yǐ jí guāng zhōu xīn shì jiè kuài shǎn diàn huǒ bào m 2 0 5 yī yàng zài jī liè jìng zhēng zhōng lā kāi chā jù de lì liàng lái zì chāo yuè mó fǎng de dú chuàng xì jié"
+    },
+    "coffee-ethiopia-global-trade": {
+      "en": "coffee-ethiopia-global-trade",
+      "zh": "coffee-ethiopia-global-trade",
+      "ja": "coffee-ethiopia-global-trade",
+      "es": "coffee-ethiopia-global-trade",
+      "zh-pinyin": "c o f f e e e t h i o p i a g l o b a l t r a d e"
+    },
+    "동아프리카·중동 기원 · 글로벌": {
+      "en": "Origins in East Africa & Middle East · Global",
+      "zh": "起源于东非与中东 · 全球",
+      "ja": "東アフリカ・中東起源 · グローバル",
+      "es": "Orígenes en África Oriental y Oriente Medio · Global",
+      "zh-pinyin": "qǐ yuán yú dōng fēi yǔ zhōng dōng quán qiú"
+    },
+    "해외(아프리카·중동→전 세계) · 세계 최대 교역 기호음료 중 하나": {
+      "en": "International (Africa/Middle East → Worldwide) · One of the world's largest traded beverages",
+      "zh": "海外（非洲·中东→全球）· 全球贸易规模最大的饮品之一",
+      "ja": "海外（アフリカ・中東→世界）· 世界最大級の交易嗜好飲料",
+      "es": "Internacional (África/Oriente Medio → Todo el mundo) · Una de las bebidas más comerciadas",
+      "zh-pinyin": "hǎi wài fēi zhōu zhōng dōng → quán qiú quán qiú mào yì guī mó zuì dà de yǐn pǐn zhī yī"
+    },
+    "CC BY-SA 2.0 · Julius Schorzman (2003-06-04 / 2005) · 1,600×1,200": {
+      "en": "CC BY-SA 2.0 · Julius Schorzman (2003-06-04 / 2005) · 1,600×1,200",
+      "zh": "CC BY-SA 2.0 · Julius Schorzman (2003-06-04 / 2005) · 1,600×1,200",
+      "ja": "CC BY-SA 2.0 · Julius Schorzman (2003-06-04 / 2005) · 1,600×1,200",
+      "es": "CC BY-SA 2.0 · Julius Schorzman (2003-06-04 / 2005) · 1,600×1,200",
+      "zh-pinyin": "C C B Y S A 2 0 J u l i u s S c h o r z m a n 2 0 0 3 0 6 0 4 / 2 0 0 5 1 6 0 0 × 1 2 0 0"
+    },
+    "유래 여러 설: 에티오피아 고원 목동 칼디(Kaldi)가 붉은 열매를 먹고 활기를 찾은 염소들을 보고 발견했다는 전설이 가장 유명하지만, 학계에서는 15세기 예멘 수피(Sufi) 수도사들이 밤샘 기도를 위해 커피를 달여 마시며 중동 전역의 커피하우스(카흐베하네) 문화로 확산시켰다는 기록을 실질적 시발점으로 봅니다.": {
+      "en": "Origins: The legend of Ethiopian goatherd Kaldi spotting lively goats after eating red berries is best known, while historians trace the real start to 15th-century Yemeni Sufi monks brewing coffee for night prayers and spreading coffeehouse culture.",
+      "zh": "起源：埃塞俄比亚牧羊人卡尔迪发现山羊吃了红果子后精力充沛的传说最著名，但学界认为15世纪也门苏菲派修士为通宵祈祷煮咖啡并推广咖啡馆文化才是真正起点。",
+      "ja": "起源：エチオピアの羊飼いカルディの伝説が有名ですが、学界では15世紀イエメンのスーフィー修道士が夜通しの祈りのためコーヒーを煎じ、中東各地のコーヒーハウス文化を広げた記録を実質的な出発点としています。",
+      "es": "Orígenes: La leyenda más famosa habla del pastor etíope Kaldi y sus cabras, pero los historiadores señalan como inicio real a los monjes sufíes de Yemen en el siglo XV, quienes impulsaron las casas de café.",
+      "zh-pinyin": "qǐ yuán āi sāi é bǐ yà mù yáng rén kǎ ěr dí fā xiàn shān yáng chī le hóng guǒ zi hòu jīng lì chōng pèi de chuán shuō zuì zhù míng dàn xué jiè rèn wéi 1 5 shì jì yě mén sū fēi pài xiū shì wèi tōng xiāo qí dǎo zhǔ kā fēi bìng tuī guǎng kā fēi guǎn wén huà cái shì zhēn zhèng qǐ diǎn"
+    },
+    "15~16세기 에티오피아·예멘·오스만 제국 커피하우스 → 17세기 유럽 상업 도시의 '페니 유니버시티'(지식·금융 거래 공간) → 19~20세기 중남미 플랜테이션·인스턴트 커피 대량 보급 → 현대 스페셜티·로컬 카페 제3의 공간.": {
+      "en": "15th–16th c. Ethiopia, Yemen & Ottoman coffeehouses → 17th c. Europe's 'penny universities' (idea and finance hubs) → 19th–20th c. Latin American plantations and instant coffee → modern specialty cafés as third places.",
+      "zh": "15~16世纪埃塞俄比亚、也门与奥斯曼帝国咖啡馆 → 17世纪欧洲商业城市的“一便士大学”（知识与金融交流空间）→ 19~20世纪拉美种植园与速溶咖啡普及 → 现代精品咖啡馆成为第三空间。",
+      "ja": "15〜16世紀エチオピア・イエメン・オスマン帝国のコーヒーハウス → 17世紀欧州商業都市の「ペニー・ユニバーシティ」 → 19〜20世紀中南米プランテーションとインスタントコーヒー普及 → 現代のスペシャルティカフェ（第3の場所）。",
+      "es": "Siglos XV–XVI: casas de café en Etiopía, Yemen y el Imperio otomano → siglo XVII: 'universidades de un penique' en Europa → siglos XIX–XX: plantaciones y café instantáneo → cafeterías de especialidad actuales.",
+      "zh-pinyin": "1 5 ~ 1 6 shì jì āi sāi é bǐ yà yě mén yǔ ào sī màn dì guó kā fēi guǎn → 1 7 shì jì ōu zhōu shāng yè chéng shì de yī biàn shì dà xué zhī shí yǔ jīn róng jiāo liú kōng jiān → 1 9 ~ 2 0 shì jì lā měi zhòng zhí yuán yǔ sù róng kā fēi pǔ jí → xiàn dài jīng pǐn kā fēi guǎn chéng wéi dì sān kōng jiān"
+    },
+    "1896년 고종이 아관파천 시기 러시아 공사관에서 처음 맛본 뒤 '가배(珈琲)'로 불리며 궁중과 개화기 다방 문화로 퍼졌습니다. 오늘날 한국은 1인당 커피 소비량이 세계 최상위권에 속하며, 글로벌 체인과 독자적 로스터리 카페가 공존하는 핵심 시험 시장입니다.": {
+      "en": "King Gojong first tasted coffee at the Russian legation in 1896, and it spread through the palace and early teahouses as 'gabae.' Today Korea ranks among the world's top per-capita coffee drinkers, blending global chains with independent roasteries.",
+      "zh": "1896年高宗在俄国公使馆首次品尝咖啡，随后被称为“珈琲”传入宫廷与早期茶房。如今韩国人均咖啡消费量位居世界前列，是全球连锁与独立烘焙店共存的核心试验市场。",
+      "ja": "1896年に高宗がロシア公使館で初めて味わった後、「珈琲（カベ）」として宮中や開化期の茶房文化に広まりました。現代の韓国は1人あたりコーヒー消費量が世界トップクラスです。",
+      "es": "El rey Gojong probó el café por primera vez en la legación rusa en 1896. Hoy Corea del Sur figura entre los mayores consumidores por persona, mezclando cadenas globales y tostadores independientes.",
+      "zh-pinyin": "1 8 9 6 nián gāo zōng zài é guó gōng shǐ guǎn shǒu cì pǐn cháng kā fēi suí hòu bèi chēng wéi jiā bèi chuán rù gōng tíng yǔ zǎo qī chá fáng rú jīn hán guó rén jūn kā fēi xiāo fèi liàng wèi jū shì jiè qián liè shì quán qiú lián suǒ yǔ dú lì hōng bèi diàn gòng cún de hé xīn shì yàn shì chǎng"
+    },
+    "오늘 신동우 스타벅스코리아 신임 대표의 내년 반등 전략 뉴스(m20-3)와 신세계푸드의 간편식 판로 실험(m20-2)은 커피·외식 산업이 원두 가격·환율·소비 심리 변화에 얼마나 민감한지 보여줍니다. 에티오피아의 작은 열매가 전 세계 금융·문화·리테일의 중심 음료가 된 여정은 글로벌 원자재 무역과 공간 비즈니스의 축소판입니다.": {
+      "en": "Today's news on Starbucks Korea's new CEO strategy (m20-3) and Shinsegae Food's ready-meal pivot (m20-2) shows how sensitive coffee and dining are to bean prices, exchange rates, and consumer mood. Coffee's journey from a tiny berry to global trade captures commodity and space business in miniature.",
+      "zh": "今天星巴克韩国新任CEO的反弹战略（m20-3）和新世界食品拓展简餐渠道（m20-2），展现了咖啡餐饮业对咖啡豆价格、汇率和消费心理的敏感。一颗埃塞俄比亚小果实走向世界的过程，正是全球商品贸易与空间生意的缩影。",
+      "ja": "今日のスターバックス・コリア新任代表の反撃戦略（m20-3）や新世界フードの簡便食販路実験（m20-2）は、コーヒー・外食産業が豆価格・為替・消費心理にどれほど敏感かを示しています。",
+      "es": "Las noticias de hoy sobre el nuevo CEO de Starbucks Corea (m20-3) y el giro de Shinsegae Food (m20-2) muestran lo sensible que es el sector cafetero al precio del grano, el tipo de cambio y el ánimo del consumidor.",
+      "zh-pinyin": "jīn tiān xīng bā kè hán guó xīn rèn C E O de fǎn tán zhàn lüè m 2 0 3 hé xīn shì jiè shí pǐn tuò zhǎn jiǎn cān qú dào m 2 0 2 zhǎn xiàn le kā fēi cān yǐn yè duì kā fēi dòu jià gé huì lǜ hé xiāo fèi xīn lǐ de mǐn gǎn yī kē āi sāi é bǐ yà xiǎo guǒ shí zǒu xiàng shì jiè de guò chéng zhèng shì quán qiú shāng pǐn mào yì yǔ kōng jiān shēng yì de suō yǐng"
+    },
+    "Wikimedia Commons · 메트로폴리탄 박물관 모래시계 (CC0)": {
+      "en": "Wikimedia Commons · Metropolitan Museum Hourglass (CC0)",
+      "zh": "维基共享资源 · 大都会艺术博物馆沙漏（CC0）",
+      "ja": "ウィキメディア・コモンズ · メトロポリタン美術館の砂時計（CC0）",
+      "es": "Wikimedia Commons · Reloj de arena del Museo Metropolitano (CC0)",
+      "zh-pinyin": "wéi jī gòng xiǎng zī yuán dà dū huì yì shù bó wù guǎn shā lòu C C 0"
+    },
+    "표제어: 광음 (명사) · 어원: 빛 광(光=낮) + 그늘 음(陰=밤), 곧 흐르는 세월": {
+      "en": "Headword: Gwang-eum / 光陰 (noun) · Etymology: light (光 = day) + shade (陰 = night), meaning the flowing passage of time",
+      "zh": "词条：光阴（名词）· 词源：光（白昼）+ 阴（黑夜），即流逝的岁月",
+      "ja": "見出し語：光陰（名詞）· 語源：光（昼）＋陰（夜）、すなわち流れ去る歳月",
+      "es": "Entrada: Gwang-eum / 光陰 (sustantivo) · Etimología: luz (光 = día) + sombra (陰 = noche), el paso del tiempo",
+      "zh-pinyin": "cí tiáo guāng yīn míng cí cí yuán guāng bái zhòu + yīn hēi yè jí liú shì de suì yuè"
+    },
+    "“낮과 밤이 번갈아 지나가며 쌓이는 시간의 결. 1940년대 시와 신문 운문에서 세월의 무상함과 역사의 길이를 나타낼 때 자주 쓰였다.”": {
+      "en": "\"The texture of time built up as day and night alternate. Often used in 1940s poetry and newspaper verse to evoke the fleeting nature of time and the length of history.\"",
+      "zh": "“昼夜交替中累积出的时间质感。在20世纪40年代的诗歌与报纸韵文中，常用来表达岁月的无常与历史的漫长。”",
+      "ja": "「昼と夜が交互に過ぎながら積み重なる時間の風合い。1940年代の詩や新聞韻文で、歳月の無常さや歴史の長さを表す際によく用いられた。」",
+      "es": "\"La textura del tiempo que se acumula al alternarse el día y la noche. Muy usada en la poesía de los años 40 para expresar lo fugaz de la vida y la extensión de la historia.\"",
+      "zh-pinyin": "zhòu yè jiāo tì zhōng lěi jī chū de shí jiān zhì gǎn zài 2 0 shì jì 4 0 nián dài de shī gē yǔ bào zhǐ yùn wén zhōng cháng yòng lái biǎo dá suì yuè de wú cháng yǔ lì shǐ de màn cháng"
+    },
+    "이육사 「광야」(1945) — “끊임없는 광음(光陰)을 부지런한 계절이 피어선 지고 큰 강물이 비로소 길을 열었다.”": {
+      "en": "Yi Yuksa, \"The Wilderness\" (1945) — \"Through endless passing time (光陰), diligent seasons bloom and fall, and a great river finally opens its path.\"",
+      "zh": "李陆史《旷野》（1945）——“在无尽的光阴里，勤勉的季节花开花落，大江终于开辟了道路。”",
+      "ja": "李陸史「曠野」（1945）—「絶え間ない光陰（こういん）を、勤勉な季節が咲いては散り、大河がようやく道を開いた。」",
+      "es": "Yi Yuksa, \"La llanura\" (1945) — \"A través del tiempo sin fin (光陰), las estaciones florecen y caen, y un gran río al fin abre su camino.\"",
+      "zh-pinyin": "lǐ lù shǐ kuàng yě 1 9 4 5 zài wú jìn de guāng yīn lǐ qín miǎn de jì jié huā kāi huā luò dà jiāng zhōng yú kāi pì le dào lù"
+    },
+    "세월 — 오래 흘러온 시간의 두께와 감정적 회상을 강조": {
+      "en": "Sewol — emphasizes the emotional weight and thickness of long years passed",
+      "zh": "岁月 — 强调漫长时光的厚度与情感回味",
+      "ja": "歳月（セウォル）— 長く流れた時間の厚みと感情的な回想を強調",
+      "es": "Sewol — destaca el peso emocional de los años transcurridos",
+      "zh-pinyin": "suì yuè qiáng diào màn cháng shí guāng de hòu dù yǔ qíng gǎn huí wèi"
+    },
+    "시간 — 객관적으로 측정하고 관리하는 현대의 표준어": {
+      "en": "Sigan — the modern standard word for objectively measuring and managing time",
+      "zh": "时间 — 客观测量与管理的现代标准用语",
+      "ja": "時間（シガン）— 客観的に測って管理する現代の標準語",
+      "es": "Sigan — palabra moderna estándar para medir y organizar el tiempo",
+      "zh-pinyin": "shí jiān kè guān cè liáng yǔ guǎn lǐ de xiàn dài biāo zhǔn yòng yǔ"
+    },
+    "연월 — 해와 달 단위의 역사적·행정적 경과를 가리킴": {
+      "en": "Yeonwol — refers to historical or administrative spans in years and months",
+      "zh": "年月 — 指以年和月计算的历史与行政经过",
+      "ja": "年月（ヨンウォル）— 年と月単位の歴史的・行政的経過を指す",
+      "es": "Yeonwol — alude al paso histórico o administrativo de años y meses",
+      "zh-pinyin": "nián yuè zhǐ yǐ nián hé yuè jì suàn de lì shǐ yǔ xíng zhèng jīng guò"
+    },
+    "위키문헌 (광야, 1945)": {
+      "en": "Wikisource (The Wilderness, 1945)",
+      "zh": "维基文库（《旷野》，1945）",
+      "ja": "ウィキソース（曠野・1945年）",
+      "es": "Wikisource (La llanura, 1945)",
+      "zh-pinyin": "wéi jī wén kù kuàng yě 1 9 4 5"
+    },
+    "일요일 저녁, 한 주와 한 해의 끝을 정리하며 단순한 일정(시간)이 아니라 쌓아 올린 ‘광음’의 의미를 되새기게 합니다.": {
+      "en": "On a Sunday evening closing out the week and the year, this word invites us to reflect not on schedules, but on the meaningful time we have built up.",
+      "zh": "在星期天傍晚整理一周与一年尾声时，它提醒我们回味的不只是日程（时间），而是自己积累下来的“光阴”。",
+      "ja": "日曜日の夕方、一週間と一年の終わりを整理しながら、単なる予定（時間）ではなく積み上げた「光陰」の意味を味わわせてくれます。",
+      "es": "Al cerrar la semana y el año el domingo por la tarde, nos invita a valorar no solo la agenda, sino el tiempo vivido y acumulado.",
+      "zh-pinyin": "zài xīng qī tiān bàng wǎn zhěng lǐ yī zhōu yǔ yī nián wěi shēng shí tā tí xǐng wǒ men huí wèi de bù zhǐ shì rì chéng shí jiān ér shì zì jǐ jī lěi xià lái de guāng yīn"
+    },
+    "중세/한문: 빛 광(光=낮)·그늘 음(陰=밤)이 합쳐진 한자어 '光陰'은 동아시아 고전 한문권에서 오래 쓰임(중국 고전 초출 문헌 확인 필요) → 근대: 1940년대 시(이육사 「광야」 1945)와 신문 운문에서 세월의 무상함과 역사의 길이를 표상 → 현대: 일상에서는 '세월/시간'으로 대체, 문어·추모문·시어에 잔존": {
+      "en": "Classical Chinese: '光陰' (day and night) has long been used across East Asia → Modern: featured in 1940s poetry such as Yi Yuksa's \"The Wilderness\" (1945) to evoke fleeting time and history → Present: mostly replaced by 'sewol/sigan' in daily speech, kept in literary and poetic writing.",
+      "zh": "古典汉文：“光阴”（昼与夜）长期通用于东亚汉文圈 → 近代：1940年代诗歌（李陆史《旷野》1945）常用来象征岁月无常与历史长河 → 现代：日常多用“岁月/时间”替代，保留于书面语与诗句中。",
+      "ja": "古典漢文：「光陰」（昼と夜）は東アジアで長く使用 → 近代：1940年代の詩（李陸史「曠野」1945）で歳月の無常さを表現 → 現代：日常では「歳月／時間」に置き換わり、文語や詩語に残存。",
+      "es": "Chino clásico: '光陰' (día y noche) se usó durante siglos en Asia Oriental → Moderno: brilló en poemas de los años 40 como \"La llanura\" (1945) → Actual: reemplazado en el habla diaria por 'sewol/sigan', conservado en poesía.",
+      "zh-pinyin": "gǔ diǎn hàn wén guāng yīn zhòu yǔ yè cháng qī tōng yòng yú dōng yà hàn wén quān → jìn dài 1 9 4 0 nián dài shī gē lǐ lù shǐ kuàng yě 1 9 4 5 cháng yòng lái xiàng zhēng suì yuè wú cháng yǔ lì shǐ cháng hé → xiàn dài rì cháng duō yòng suì yuè / shí jiān tì dài bǎo liú yú shū miàn yǔ yǔ shī jù zhōng"
+    },
+    "고전 한시 관용(작자·연도 확인 필요): '일촌광음불가경(一寸光陰不可輕)' — 짧은 시간이라도 가벼이 여기지 말라는 경구": {
+      "en": "Classical proverb: '一寸光陰不可輕' — never take even an inch of time lightly.",
+      "zh": "古典警句：“一寸光阴不可轻”——哪怕极短的时光也不可轻视。",
+      "ja": "古典の警句：「一寸光陰不可軽」— わずかな時間でも軽んじてはならない。",
+      "es": "Proverbio clásico: '一寸光陰不可輕' — nunca subestimes ni siquiera un instante de tiempo.",
+      "zh-pinyin": "gǔ diǎn jǐng jù yī cùn guāng yīn bù kě qīng nǎ pà jí duǎn de shí guāng yě bù kě qīng shì"
+    },
+    "근대 시: 이육사 「광야」(1945) — '끊임없는 광음(光陰)'으로 태초부터 이어진 역사의 흐름을 장엄하게 형상화": {
+      "en": "Modern poem: Yi Yuksa's \"The Wilderness\" (1945) vividly portrays history flowing since creation as 'endless passing time (光陰).'",
+      "zh": "近代诗：李陆史《旷野》（1945）用“无尽的光阴”壮阔地描绘了自太古延续至今的历史长流。",
+      "ja": "近代詩：李陸史「曠野」（1945）—「絶え間ない光陰」で太古から続く歴史の流れを壮大に描いています。",
+      "es": "Poema moderno: \"La llanura\" (1945) de Yi Yuksa describe con fuerza el curso de la historia como un 'tiempo sin fin (光陰)'.",
+      "zh-pinyin": "jìn dài shī lǐ lù shǐ kuàng yě 1 9 4 5 yòng wú jìn de guāng yīn zhuàng kuò dì miáo huì le zì tài gǔ yán xù zhì jīn de lì shǐ cháng liú"
+    },
+    "광음(光陰)": {
+      "en": "광음(光陰)",
+      "zh": "光阴",
+      "ja": "光陰",
+      "es": "광음(光陰)",
+      "zh-pinyin": "guāng yīn"
+    },
+    "문어·역사성": {
+      "en": "Literary · Historical",
+      "zh": "书面语·历史感",
+      "ja": "文語・歴史性",
+      "es": "Literario · Histórico",
+      "zh-pinyin": "shū miàn yǔ lì shǐ gǎn"
+    },
+    "낮과 밤의 순환이 쌓인 장엄하고 무상한 세월의 결": {
+      "en": "The majestic yet fleeting texture of time built by alternating days and nights",
+      "zh": "昼夜循环累积而成的壮阔而无常的岁月质感",
+      "ja": "昼夜の循環が積み重なった壮大で無常な歳月の風合い",
+      "es": "La textura majestuosa y fugaz del tiempo tejido por el ir y venir del día y la noche",
+      "zh-pinyin": "zhòu yè xún huán lěi jī ér chéng de zhuàng kuò ér wú cháng de suì yuè zhì gǎn"
+    },
+    "세월": {
+      "en": "Sewol (years)",
+      "zh": "岁月",
+      "ja": "歳月",
+      "es": "Sewol (años)",
+      "zh-pinyin": "suì yuè"
+    },
+    "기억·정서": {
+      "en": "Memory · Emotion",
+      "zh": "记忆·情感",
+      "ja": "記憶・情緒",
+      "es": "Memoria · Emoción",
+      "zh-pinyin": "jì yì qíng gǎn"
+    },
+    "오래 흘러온 시간의 두께와 사람의 회상을 담는 말": {
+      "en": "A word holding the depth of long-passed years and human remembrance",
+      "zh": "承载漫长岁月厚度与人们回想的词语",
+      "ja": "長く流れた時間の厚みと人の回想を込める言葉",
+      "es": "Una palabra que guarda la profundidad de los años pasados y el recuerdo humano",
+      "zh-pinyin": "chéng zài màn cháng suì yuè hòu dù yǔ rén men huí xiǎng de cí yǔ"
+    },
+    "시간": {
+      "en": "Sigan (time)",
+      "zh": "时间",
+      "ja": "時間",
+      "es": "Sigan (tiempo)",
+      "zh-pinyin": "shí jiān"
+    },
+    "측정·실무": {
+      "en": "Measurement · Practical",
+      "zh": "测量·实务",
+      "ja": "測定・実務",
+      "es": "Medición · Práctico",
+      "zh-pinyin": "cè liáng shí wù"
+    },
+    "일정과 비용처럼 객관적으로 재고 관리하는 현대 표준어": {
+      "en": "The modern standard word for objectively measuring and managing schedules and costs",
+      "zh": "像日程与成本一样客观衡量和管理的现代标准词",
+      "ja": "予定や費用のように客観的に測り管理する現代標準語",
+      "es": "El término estándar moderno para medir y gestionar horarios y costes con objetividad",
+      "zh-pinyin": "xiàng rì chéng yǔ chéng běn yī yàng kè guān héng liáng hé guǎn lǐ de xiàn dài biāo zhǔn cí"
+    },
+    "연월": {
+      "en": "Yeonwol (year-month)",
+      "zh": "年月",
+      "ja": "年月",
+      "es": "Yeonwol (año y mes)",
+      "zh-pinyin": "nián yuè"
+    },
+    "행정·기록": {
+      "en": "Administrative · Record",
+      "zh": "行政·记录",
+      "ja": "行政・記録",
+      "es": "Administrativo · Registro",
+      "zh-pinyin": "xíng zhèng jì lù"
+    },
+    "해와 달의 경과를 담담하게 적는 공식·역사 문서어": {
+      "en": "A calm official and historical term marking the passage of years and months",
+      "zh": "平淡记录年与月经过的官方及历史文献用语",
+      "ja": "年と月の経過を淡々と記す公式・歴史文書語",
+      "es": "Un término oficial e histórico para anotar con calma el paso de los años y meses",
+      "zh-pinyin": "píng dàn jì lù nián yǔ yuè jīng guò de guān fāng jí lì shǐ wén xiàn yòng yǔ"
+    },
+    "일촌광음(一寸光陰)": {
+      "en": "An inch of time (一寸光陰)",
+      "zh": "一寸光阴",
+      "ja": "一寸光陰",
+      "es": "Un instante de tiempo (一寸光陰)",
+      "zh-pinyin": "yī cùn guāng yīn"
+    },
+    "광음여전(光陰如箭, 세월이 화살 같다)": {
+      "en": "Time flies like an arrow (光陰如箭)",
+      "zh": "光阴如箭（岁月如飞）",
+      "ja": "光陰矢のごとし（歳月が矢のようだ）",
+      "es": "El tiempo vuela como una flecha (光陰如箭)",
+      "zh-pinyin": "guāng yīn rú jiàn suì yuè rú fēi"
+    },
+    "광음을 보내다 (문어구)": {
+      "en": "To spend/pass the years (literary phrase)",
+      "zh": "度过光阴（书面语）",
+      "ja": "光陰を送る（文語句）",
+      "es": "Pasar el tiempo (expresión literaria)",
+      "zh-pinyin": "dù guò guāng yīn shū miàn yǔ"
+    },
+    "passage of time (시간의 흐름)": {
+      "en": "passage of time",
+      "zh": "时间的流逝",
+      "ja": "時の流れ（passage of time）",
+      "es": "el paso del tiempo",
+      "zh-pinyin": "shí jiān de liú shì"
+    },
+    "fleet of days and nights (낮과 밤의 덧없는 경과)": {
+      "en": "fleet of days and nights",
+      "zh": "昼夜飞逝",
+      "ja": "昼と夜の儚い移ろい",
+      "es": "el rápido pasar de los días y las noches",
+      "zh-pinyin": "zhòu yè fēi shì"
+    },
+    "<ruby>光<rt>guāng</rt></ruby><ruby>阴<rt>yīn</rt></ruby>(세월·광음), <ruby>岁<rt>suì</rt></ruby><ruby>月<rt>yuè</rt></ruby>(세월)": {
+      "en": "光阴 (guāng yīn — passing time), 岁月 (suì yuè — years and months)",
+      "zh": "光阴（guāng yīn），岁月（suì yuè）",
+      "ja": "光陰（guāng yīn）、歳月（suì yuè）",
+      "es": "光阴 (guāng yīn — tiempo fugaz), 岁月 (suì yuè — años transcurridos)",
+      "zh-pinyin": "guāng yīn g u ā n g y ī n suì yuè s u ì y u è"
+    },
+    "영어 passage of time이 추상적 흐름이라면, 光陰·광음은 밝음(낮)과 어둠(밤)이 교대하는 빛의 감각을 선명히 품습니다.": {
+      "en": "While English 'passage of time' feels abstract, 光陰 carries the vivid sense of light (day) and shadow (night) taking turns.",
+      "zh": "如果说英语 passage of time 偏向抽象流动，那么“光阴”则鲜明地蕴含着光明（白昼）与黑暗（黑夜）交替的光感。",
+      "ja": "英語の passage of time が抽象的な流れなら、光陰は明るさ（昼）と暗さ（夜）が交代する光の感覚を鮮やかに宿しています。",
+      "es": "Mientras que en inglés 'passage of time' suena abstracto, 光陰 transmite de forma vívida la alternancia entre la luz del día y la sombra de la noche.",
+      "zh-pinyin": "rú guǒ shuō yīng yǔ p a s s a g e o f t i m e piān xiàng chōu xiàng liú dòng nà me guāng yīn zé xiān míng dì yùn hán zhe guāng míng bái zhòu yǔ hēi àn hēi yè jiāo tì de guāng gǎn"
+    },
+    "3조에서 4조로 뛴 한 줄의 성적표 뒤에는, 계절이 몇 번이고 바뀌며 쌓아 올린 수많은 사람의 광음이 잠겨 있다.": {
+      "en": "Behind a single line jumping from 3 trillion to 4 trillion won lies the passing time (光陰) of countless people across changing seasons.",
+      "zh": "从3万亿跃升至4万亿的一行成绩单背后，藏着无数人在季节更替中累积下的光阴。",
+      "ja": "3兆から4兆へと跳ねた一行の成績表の裏には、季節が幾度も巡る中で積み上げられた数多くの人々の光陰が眠っています。",
+      "es": "Detrás de una simple línea que salta de 3 a 4 billones de wones yace el tiempo acumulado de muchas personas a lo largo de las estaciones.",
+      "zh-pinyin": "cóng 3 wàn yì yuè shēng zhì 4 wàn yì de yī xíng chéng jì dān bèi hòu cáng zhe wú shù rén zài jì jié gēng tì zhōng lěi jī xià de guāng yīn"
+    },
+    "일요일 밤 달력의 마지막 장을 덮으며, 지나간 일정을 따지기보다 올해의 광음이 무엇을 남겼는지 천천히 헤아려 본다.": {
+      "en": "Closing the last page of the calendar on Sunday night, we quietly reflect on what this year's passing time has left behind rather than just counting schedules.",
+      "zh": "星期天夜晚合上日历的最后一页，比起盘点过去的日程，我们更愿慢慢思量今年的光阴留下了什么。",
+      "ja": "日曜日の夜、カレンダーの最後のページを閉じながら、過ぎた予定を数えるよりも今年一年の光陰が何を残したかを静かに振り返ります。",
+      "es": "Al cerrar la última página del calendario el domingo por la noche, reflexionamos con calma sobre lo que nos dejó el tiempo vivido este año.",
+      "zh-pinyin": "xīng qī tiān yè wǎn hé shàng rì lì de zuì hòu yī yè bǐ qǐ pán diǎn guò qù de rì chéng wǒ men gèng yuàn màn màn sī liáng jīn nián de guāng yīn liú xià le shén me"
+    },
+    "Openverse": {
+      "en": "Openverse",
+      "zh": "Openverse",
+      "ja": "Openverse",
+      "es": "Openverse",
+      "zh-pinyin": "O p e n v e r s e"
+    },
+    "북미 (미국)": {
+      "en": "North America (United States)",
+      "zh": "北美（美国）",
+      "ja": "北米（アメリカ）",
+      "es": "América del Norte (Estados Unidos)",
+      "zh-pinyin": "běi měi měi guó"
+    },
+    "south-carolina-secession-1860-12-20": {
+      "en": "south-carolina-secession-1860-12-20",
+      "zh": "south-carolina-secession-1860-12-20",
+      "ja": "south-carolina-secession-1860-12-20",
+      "es": "south-carolina-secession-1860-12-20",
+      "zh-pinyin": "s o u t h c a r o l i n a s e c e s s i o n 1 8 6 0 1 2 2 0"
+    },
+    "1860년 12월 20일 · 미국 사우스캐롤라이나 찰스턴 · 북미": {
+      "en": "December 20, 1860 · Charleston, South Carolina, USA · North America",
+      "zh": "1860年12月20日 · 美国南卡罗来纳州查尔斯顿 · 北美",
+      "ja": "1860年12月20日 · アメリカ サウスカロライナ州チャールストン · 北米",
+      "es": "20 de diciembre de 1860 · Charleston, Carolina del Sur, EE. UU. · Norteamérica",
+      "zh-pinyin": "1 8 6 0 nián 1 2 yuè 2 0 rì měi guó nán kǎ luó lái nà zhōu chá ěr sī dùn běi měi"
+    },
+    "Wikimedia Commons · Public Domain (1860년 미국 원문 문서, 저작권 만료 PD)": {
+      "en": "Wikimedia Commons · Public Domain (1860 original U.S. document, expired copyright)",
+      "zh": "维基共享资源 · 公有领域（1860年美国原件，版权已过期）",
+      "ja": "ウィキメディア・コモンズ · パブリックドメイン（1860年米国原文文書）",
+      "es": "Wikimedia Commons · Dominio público (documento original de EE. UU. de 1860)",
+      "zh-pinyin": "wéi jī gòng xiǎng zī yuán gōng yǒu lǐng yù 1 8 6 0 nián měi guó yuán jiàn bǎn quán yǐ guò qī"
+    },
+    "Wikipedia / SC Dept. of Archives (PD)": {
+      "en": "Wikipedia / SC Dept. of Archives (PD)",
+      "zh": "维基百科 / 南卡罗来纳州档案馆（公有领域）",
+      "ja": "Wikipedia / SC Dept. of Archives（PD）",
+      "es": "Wikipedia / Archivo de Carolina del Sur (DP)",
+      "zh-pinyin": "wéi jī bǎi kē / nán kǎ luó lái nà zhōu dàng àn guǎn gōng yǒu lǐng yù"
+    },
+    "사우스캐롤라이나주 주민대회 대표 169명(만장일치 찬성) 및 선언문 기초위원장 크리스토퍼 메밍거(Memminger)": {
+      "en": "169 South Carolina convention delegates (unanimous) and drafting chair Christopher Memminger",
+      "zh": "南卡罗来纳州代表大会169名代表（一致赞成）及宣言起草主席克里斯托弗·梅明格",
+      "ja": "サウスカロライナ州民大会代表169名（全会一致）および起草委員長クリストファー・メミンガー",
+      "es": "169 delegados de la convención de Carolina del Sur (voto unánime) y Christopher Memminger",
+      "zh-pinyin": "nán kǎ luó lái nà zhōu dài biǎo dà huì 1 6 9 míng dài biǎo yí zhì zàn chéng jí xuān yán qǐ cǎo zhǔ xí kè lǐ sī tuō fú méi míng gé"
+    },
+    "1860년 12월 20일 (사유 선언문 채택은 12월 24일)": {
+      "en": "December 20, 1860 (Declaration of Causes adopted December 24)",
+      "zh": "1860年12月20日（退联原因宣言于12月24日通过）",
+      "ja": "1860年12月20日（理由宣言の採択は12月24日）",
+      "es": "20 de diciembre de 1860 (Declaración de causas adoptada el 24 de diciembre)",
+      "zh-pinyin": "1 8 6 0 nián 1 2 yuè 2 0 rì tuì lián yuán yīn xuān yán yú 1 2 yuè 2 4 rì tōng guò"
+    },
+    "미국 사우스캐롤라이나주 찰스턴(Charleston)": {
+      "en": "Charleston, South Carolina, USA",
+      "zh": "美国南卡罗来纳州查尔斯顿",
+      "ja": "アメリカ・サウスカロライナ州チャールストン",
+      "es": "Charleston, Carolina del Sur, EE. UU.",
+      "zh-pinyin": "měi guó nán kǎ luó lái nà zhōu chá ěr sī dùn"
+    },
+    "미국 11개 탈퇴 주 중 최초로 미연방(USA) 탈퇴 조례를 169대 0 만장일치로 통과시켜 미국 남북전쟁(1861~1865)의 도화선을 당김": {
+      "en": "First of the 11 seceding states to pass an Ordinance of Secession from the United States (169–0), igniting the American Civil War (1861–1865)",
+      "zh": "成为11个脱离联邦的州中第一个以169比0一致通过脱离美利坚合众国条例的州，点燃了美国内战（1861~1865）的导火索",
+      "ja": "離脱した11州の中で最初に合衆国離脱条例を169対0で可決し、アメリカ南北戦争（1861〜1865）の引き金を引いた",
+      "es": "Fue el primero de los 11 estados en aprobar la separación de EE. UU. (169-0), encendiendo la Guerra Civil estadounidense (1861-1865)",
+      "zh-pinyin": "chéng wéi 1 1 gè tuō lí lián bāng de zhōu zhōng dì yí gè yǐ 1 6 9 bǐ 0 yí zhì tōng guò tuō lí měi lì jiān hé zhòng guó tiáo lì de zhōu diǎn rán le měi guó nèi zhàn 1 8 6 1 ~ 1 8 6 5 de dǎo huǒ suǒ"
+    },
+    "1860년 11월 에이브러햄 링컨 대통령 당선 직후 주 의회가 주민대회를 소집해 탈퇴를 의결함": {
+      "en": "Immediately after Abraham Lincoln was elected president in November 1860, the state legislature called a convention and voted to secede.",
+      "zh": "1860年11月亚伯拉罕·林肯当选总统后，州议会立即召集代表大会表决脱离联邦。",
+      "ja": "1860年11月のエイブラハム・リンカーン大統領当選直後、州議会が州民大会を招集し離脱を議決した。",
+      "es": "Poco después de la elección de Abraham Lincoln en noviembre de 1860, la legislatura estatal convocó una convención y votó por separarse.",
+      "zh-pinyin": "1 8 6 0 nián 1 1 yuè yà bó lā hǎn lín kěn dāng xuǎn zǒng tǒng hòu zhōu yì huì lì jí zhào jí dài biǎo dà huì biǎo jué tuō lí lián bāng"
+    },
+    "선언문 원문에 명시된 바와 같이 노예제 유지를 둘러싼 북부·남부 간 정치·경제·사회 체제의 극단적 대립 때문": {
+      "en": "As stated in the original declaration, it stemmed from extreme political, economic, and social conflict between North and South over preserving slavery.",
+      "zh": "正如宣言原文所述，这源于南北方围绕维持奴隶制而产生的极端政治、经济与社会体制对立。",
+      "ja": "宣言原文に明記されている通り、奴隷制維持をめぐる北部と南部の政治・経済・社会体制の極端な対立が原因でした。",
+      "es": "Como señala el texto original, nació del choque extremo político, económico y social entre el Norte y el Sur por mantener la esclavitud.",
+      "zh-pinyin": "zhèng rú xuān yán yuán wén suǒ shù zhè yuán yú nán běi fāng wéi rào wéi chí nú lì zhì ér chǎn shēng de jí duān zhèng zhì jīng jì yǔ shè huì tǐ zhì duì lì"
+    },
+    "크리스토퍼 메밍거 (Christopher G. Memminger)": {
+      "en": "Christopher G. Memminger",
+      "zh": "克里斯托弗·G·梅明格",
+      "ja": "クリストファー・G・メミンガー",
+      "es": "Christopher G. Memminger",
+      "zh-pinyin": "kè lǐ sī tuō fú G méi míng gé"
+    },
+    "로런스 케이트 (Laurence M. Keitt)": {
+      "en": "Laurence M. Keitt",
+      "zh": "劳伦斯·M·凯特",
+      "ja": "ローレンス・M・ケイト",
+      "es": "Laurence M. Keitt",
+      "zh-pinyin": "láo lún sī M kǎi tè"
+    },
+    "에이브러햄 링컨 (당시 대통령 당선인)": {
+      "en": "Abraham Lincoln (President-elect at the time)",
+      "zh": "亚伯拉罕·林肯（当时当选总统）",
+      "ja": "エイブラハム・リンカーン（当時の次期大統領）",
+      "es": "Abraham Lincoln (entonces presidente electo)",
+      "zh-pinyin": "yà bó lā hǎn lín kěn dāng shí dāng xuǎn zǒng tǒng"
+    },
+    "[추정·유사 사례] 오늘 신세계 강남점 매출 3조→4조 원 도약처럼, 단일 국가·시장 안에서도 지역별·계층별 경제 구조 차이가 누적되면 결국 기존 균형이 깨집니다. 1860년 연방 분열과 현대 유통 매출 양극화는 직접 인과가 없는 유사 사례입니다.": {
+      "en": "[Analogy] Just as Shinsegae Gangnam jumped from 3 to 4 trillion won, deepening regional or group gaps inside one market can break the old balance. The 1860 split and modern retail polarization share no direct cause, only a structural echo.",
+      "zh": "[推测·类似案例] 就像新世界江南店销售额从3万亿跃至4万亿一样，同一国家或市场内若地区与阶层差异不断累积，旧平衡终会被打破。两者并无直接因果关系。",
+      "ja": "[推定・類似事例] 新世界江南店の3兆→4兆ウォン飛躍のように、単一の市場内でも構造差が積み上がると既存の均衡が崩れます。直接の因果はない類似事例です。",
+      "es": "[Ejemplo similar] Así como Shinsegae Gangnam saltó de 3 a 4 billones de wones, cuando las brechas internas se acumulan en un sistema, el equilibrio anterior termina rompiéndose.",
+      "zh-pinyin": "tuī cè lèi sì àn lì jiù xiàng xīn shì jiè jiāng nán diàn xiāo shòu é cóng 3 wàn yì yuè zhì 4 wàn yì yī yàng tóng yī guó jiā huò shì chǎng nèi ruò dì qū yǔ jiē céng chā yì bù duàn lěi jī jiù píng héng zhōng huì bèi dǎ pò liǎng zhě bìng wú zhí jiē yīn guǒ guān xì"
+    },
+    "같은 시기 조선에서는 철종 11년(1860)으로, 삼정의 문란 속에 최제우가 동학(東學)을 창시해 백성들의 새로운 사회·신앙 운동이 싹트던 전환점이었습니다.": {
+      "en": "In the same year of 1860 (11th year of King Cheoljong), Choe Je-u founded Donghak in Joseon amid tax corruption, sparking a new social and spiritual movement among ordinary people.",
+      "zh": "同一时期的1860年（朝鲜哲宗11年），在三政紊乱背景下，崔济愚创立东学，开启了百姓全新的社会与信仰运动。",
+      "ja": "同じ1860年（朝鮮・哲宗11年）、三政の乱れの中で崔済愚が東学を創始し、民衆の新しい社会・信仰運動が芽生えていました。",
+      "es": "Ese mismo año 1860 en Joseon, Choe Je-u fundó el movimiento Donghak en medio de la corrupción fiscal, iniciando una nueva corriente social y espiritual.",
+      "zh-pinyin": "tóng yī shí qī de 1 8 6 0 nián cháo xiān zhé zōng 1 1 nián zài sān zhèng wěn luàn bèi jǐng xià cuī jì yú chuàng lì dōng xué kāi qǐ le bǎi xìng quán xīn de shè huì yǔ xìn yǎng yùn dòng"
+    },
+    "오래된 균열을 외면하면 결국 큰 파국을 부른다 — 「빙동삼척 비일일지한(氷凍三尺 非一日之寒)」(석 자나 언 얼음은 하루아침의 추위로 생긴 것이 아니다).": {
+      "en": "Ignoring old cracks eventually brings a big collapse — 'Ice three feet thick did not freeze in a single cold day.'",
+      "zh": "忽视日积月累的裂痕终将酿成大祸——“冰冻三尺，非一日之寒”。",
+      "ja": "長年の亀裂を見過ごせば大きな破局を招く —「氷凍三尺 非一日之寒」（三尺の氷は一日の寒さでできたものではない）。",
+      "es": "Ignorar viejas grietas acaba causando un gran derrumbe: 'El hielo de tres pies de espesor no se congeló en un solo día de frío.'",
+      "zh-pinyin": "hū shì rì jī yuè lěi de liè hén zhōng jiāng niàng chéng dà huò bīng dòng sān chǐ fēi yī rì zhī hán"
+    },
+    "민주주의와 연방제, 인권의 기준을 송두리째 시험한 북미 현대사의 결정적 분기점입니다.": {
+      "en": "A decisive turning point in North American history that tested democracy, federalism, and human rights to the core.",
+      "zh": "这是彻底考验民主制度、联邦制与人权标准的北美现代史关键转折点。",
+      "ja": "民主主義や連邦制、人権の基準を根底から試した北米現代史の決定的な分岐点です。",
+      "es": "Un punto de inflexión decisivo en la historia de Norteamérica que puso a prueba la democracia, el federalismo y los derechos humanos.",
+      "zh-pinyin": "zhè shì chè dǐ kǎo yàn mín zhǔ zhì dù lián bāng zhì yǔ rén quán biāo zhǔn de běi měi xiàn dài shǐ guān jiàn zhuǎn zhé diǎn"
+    },
+    "증시·환율·원자재": {
+      "en": "Stocks · FX · Commodities",
+      "zh": "股市·汇率·大宗商品",
+      "ja": "株式・為替・コモディティ",
+      "es": "Bolsa · Divisas · Materias primas",
+      "zh-pinyin": "gǔ shì huì lǜ dà zōng shāng pǐn"
+    },
+    "내년 주가 원화·유가에 달렸다 … 코스피 반등場 이끌 4인방 주목": {
+      "en": "Next year's stock market hinges on the won and oil prices — 4 leaders to watch for a KOSPI rebound",
+      "zh": "明年股价取决于韩元与油价…关注引领KOSPI反弹的4大主角",
+      "ja": "来年の株価はウォンと原油次第…KOSPI反騰を牽引する4銘柄に注目",
+      "es": "La bolsa del próximo año depende del won y el petróleo: 4 líderes clave para el rebote del KOSPI",
+      "zh-pinyin": "míng nián gǔ jià qǔ jué yú hán yuán yǔ yóu jià guān zhù yǐn lǐng K O S P I fǎn tán de 4 dà zhǔ jué"
+    },
+    "매일경제 증권·IT팀": {
+      "en": "Maeil Business Newspaper Securities & IT Team",
+      "zh": "每日经济证券·IT团队",
+      "ja": "毎日経済 証券・ITチーム",
+      "es": "Equipo de Bolsa y TI de Maeil Business Newspaper",
+      "zh-pinyin": "měi rì jīng jì zhèng quàn I T tuán duì"
+    },
+    "시장 전망 칼럼·해설": {
+      "en": "Market outlook column & commentary",
+      "zh": "市场展望专栏·评论",
+      "ja": "市場見通しコラム・解説",
+      "es": "Columna y comentario de perspectivas de mercado",
+      "zh-pinyin": "shì chǎng zhǎn wàng zhuān lán píng lùn"
+    },
+    "자본시장·포트폴리오·환율": {
+      "en": "Capital markets · Portfolio · FX",
+      "zh": "资本市场·投资组合·汇率",
+      "ja": "資本市場・ポートフォリオ・為替",
+      "es": "Mercados de capital · Cartera · Divisas",
+      "zh-pinyin": "zī běn shì chǎng tóu zī zǔ hé huì lǜ"
+    },
+    "2027년 국내 증시 방향성은 개별 기업 실적을 넘어 원화 환율과 국제유가라는 거시 변수의 안정 여부에 크게 좌우된다고 분석했습니다.": {
+      "en": "The analysis argues that Korea's 2027 stock direction will depend heavily on macro stability—specifically the Korean won exchange rate and global oil prices—not just individual company earnings.",
+      "zh": "分析指出，2027年韩国股市走向不仅取决于个别企业业绩，更受韩元汇率与国际油价这两大宏观变量是否稳定的深刻影响。",
+      "ja": "2027年の韓国株式市場の方向性は個別企業業績だけでなく、ウォン相場と国際原油価格というマクロ変数の安定に大きく左右されると分析しています。",
+      "es": "El análisis señala que el rumbo de la bolsa coreana en 2027 dependerá mucho de la estabilidad del won y del precio del petróleo, no solo de los resultados de cada empresa.",
+      "zh-pinyin": "fēn xī zhǐ chū 2 0 2 7 nián hán guó gǔ shì zǒu xiàng bù jǐn qǔ jué yú gè bié qǐ yè yè jì gèng shòu hán yuán huì lǜ yǔ guó jì yóu jià zhè liǎng dà hóng guān biàn liàng shì fǒu wěn dìng de shēn kè yǐng xiǎng"
+    },
+    "반도체·자동차·소비재 등 주요 업종의 환율·원가 민감도와 연말 외국인 수급 흐름을 근거로 들었습니다.": {
+      "en": "It cites how sensitive major sectors like semiconductors, autos, and consumer goods are to exchange rates and input costs, along with year-end foreign investor flows.",
+      "zh": "文章以半导体、汽车、消费品等主要行业对汇率与成本的敏感度，以及年末外资流向作为依据。",
+      "ja": "半導体・自動車・消費財など主要業種の為替・原価感応度と、年末の外国人需給フローを根拠に挙げています。",
+      "es": "Cita la sensibilidad de los semiconductores, autos y consumo al tipo de cambio y a los costes, junto con los flujos de inversión extranjera de fin de año.",
+      "zh-pinyin": "wén zhāng yǐ bàn dǎo tǐ qì chē xiāo fèi pǐn děng zhǔ yào háng yè duì huì lǜ yǔ chéng běn de mǐn gǎn dù yǐ jí nián mò wài zī liú xiàng zuò wéi yī jù"
+    },
+    "산업·종목 분석 시 탑다운(환율·유가·금리) 매크로 체크리스트를 바텀업(실적·모멘텀) 분석과 병행해야 합니다.": {
+      "en": "When analyzing industries and stocks, pair a top-down macro checklist (FX, oil, rates) with bottom-up earnings and momentum research.",
+      "zh": "分析行业与个股时，应将自上而下（汇率·油价·利率）的宏观清单与自下而上（业绩·动能）的分析相结合。",
+      "ja": "産業・銘柄分析ではトップダウン（為替・原油・金利）のマクロ確認とボトムアップ（業績・モメンタム）分析を併用すべきです。",
+      "es": "Al analizar sectores y acciones, conviene combinar una lista macro (divisas, petróleo, tasas) con el estudio de resultados y empuje de cada empresa.",
+      "zh-pinyin": "fēn xī háng yè yǔ gè gǔ shí yīng jiāng zì shàng ér xià huì lǜ yóu jià lì lǜ de hóng guān qīng dān yǔ zì xià ér shàng yè jì dòng néng de fēn xī xiāng jié hé"
+    },
+    "글로벌 빅테크 CapEx 서프라이즈나 지정학 이슈 완화 시 매크로 변수보다 개별 성장주가 시장을 주도할 수 있습니다.": {
+      "en": "If global big tech delivers a CapEx surprise or geopolitical tensions ease, individual growth stocks could still lead the market over macro swings.",
+      "zh": "若全球科技巨头资本开支超预期或地缘局势缓和，个别成长股仍可能超越宏观变量引领市场。",
+      "ja": "世界のビッグテックの設備投資サプライズや地政学リスク緩和があれば、マクロ変数以上に個別成長株が市場を牽引する可能性があります。",
+      "es": "Si las grandes tecnológicas sorprenden con más inversión o bajan las tensiones geopolíticas, las acciones de crecimiento podrían liderar más allá del entorno macro.",
+      "zh-pinyin": "ruò quán qiú kē jì jù tóu zī běn kāi zhī chāo yù qī huò dì yuán jú shì huǎn hé gè bié chéng zhǎng gǔ réng kě néng chāo yuè hóng guān biàn liàng yǐn lǐng shì chǎng"
+    },
+    "Stock prices next year will depend a lot on the Korean won and global oil prices.": {
+      "en": "Stock prices next year will depend a lot on the Korean won and global oil prices.",
+      "zh": "明年的股价走势将很大程度上取决于韩元汇率和国际油价。",
+      "ja": "来年の株価は韓国ウォンと国際原油価格に大きく左右されるでしょう。",
+      "es": "Los precios de las acciones el próximo año dependerán mucho del won coreano y del petróleo global.",
+      "zh-pinyin": "míng nián de gǔ jià zǒu shì jiāng hěn dà chéng dù shàng qǔ jué yú hán yuán huì lǜ hé guó jì yóu jià"
+    },
+    "내년 증시 흐름은 기업 실적뿐 아니라 원화 가치와 국제유가의 움직임에 크게 좌우될 전망입니다.": {
+      "en": "Next year's market trend is expected to hinge heavily on the value of the won and global oil prices as well as corporate earnings.",
+      "zh": "明年股市走势预计不仅取决于企业业绩，还将大幅受韩元价值与国际油价波动影响。",
+      "ja": "来年の株式市場の流れは企業業績だけでなく、ウォン価値と国際原油価格の動きに大きく左右される見通しです。",
+      "es": "Se prevé que la tendencia bursátil del próximo año dependa tanto del valor del won y del petróleo como de las ganancias empresariales.",
+      "zh-pinyin": "míng nián gǔ shì zǒu shì yù jì bù jǐn qǔ jué yú qǐ yè yè jì hái jiāng dà fú shòu hán yuán jià zhí yǔ guó jì yóu jià bō dòng yǐng xiǎng"
+    },
+    "Unsplash": {
+      "en": "Unsplash",
+      "zh": "Unsplash",
+      "ja": "Unsplash",
+      "es": "Unsplash",
+      "zh-pinyin": "U n s p l a s h"
+    },
+    "1999~2000년 · 닷컴 전환기와 수익성 회귀": {
+      "en": "1999–2000 · Dot-com transition & return to profitability",
+      "zh": "1999~2000年 · 互联网泡沫转换期与回归盈利",
+      "ja": "1999〜2000年 · ドットコム転換期と収益性回帰",
+      "es": "1999–2000 · Transición puntocom y vuelta a la rentabilidad",
+      "zh-pinyin": "1 9 9 9 ~ 2 0 0 0 nián hù lián wǎng pào mò zhuǎn huàn qī yǔ huí guī yíng lì"
+    },
+    "닷컴 버블 전야와 유통·플랫폼 생존 공식의 검증": {
+      "en": "On the eve of the dot-com bubble and the survival formula for retail platforms",
+      "zh": "互联网泡沫前夜与零售平台生存公式的检验",
+      "ja": "ドットコム・バブル前夜と流通・プラットフォーム生存公式の検証",
+      "es": "La víspera de la burbuja puntocom y la fórmula de supervivencia de las plataformas",
+      "zh-pinyin": "hù lián wǎng pào mò qián yè yǔ líng shòu píng tái shēng cún gōng shì de jiǎn yàn"
+    },
+    "AI 투자 논쟁·이커머스 수익성·옴니채널": {
+      "en": "AI investment debate · E-commerce profitability · Omnichannel",
+      "zh": "AI投资争论·电商盈利能力·全渠道",
+      "ja": "AI投資論争・EC収益性・オムニチャネル",
+      "es": "Debate sobre inversión en IA · Rentabilidad del comercio electrónico · Omnicanal",
+      "zh-pinyin": "A I tóu zī zhēng lùn diàn shāng yíng lì néng lì quán qú dào"
+    },
+    "1999년 말~2000년 초 인터넷 기술의 혁신성 자체는 진짜였지만, 수익모델 없이 외형 성장에만 자본이 몰린 수많은 닷컴 기업이 조정기에 탈락했고, 물류·현금흐름·고객 유지력을 갖춘 소수 기업(아마존 등)만 살아남아 다음 20년을 주도했습니다.": {
+      "en": "In late 1999 and early 2000, internet innovation was very real—but countless dot-coms focused only on size without profit failed during the downturn, while a few with strong logistics, cash flow, and loyal customers (like Amazon) led the next 20 years.",
+      "zh": "1999年末至2000年初，互联网技术创新本身是真实的，但只顾外延扩张而缺乏盈利模式的众多网站在调整期被淘汰，唯有具备物流、现金流与客户留存能力的少数企业（如亚马逊）活了下来并引领了之后20年。",
+      "ja": "1999年末〜2000年初め、インターネット革新自体は本物でしたが、収益モデルなく外形拡大に偏った多くのドットコム企業は調整期に脱落し、物流・キャッシュフロー・顧客維持力を持つ少数企業（アマゾン等）だけが次の20年を牽引しました。",
+      "es": "A fines de 1999, la innovación de internet era real, pero muchas puntocom sin modelo de ganancias cayeron en el ajuste. Solo unas pocas con logística, flujo de caja y clientes fieles (como Amazon) lideraron los siguientes 20 años.",
+      "zh-pinyin": "1 9 9 9 nián mò zhì 2 0 0 0 nián chū hù lián wǎng jì shù chuàng xīn běn shēn shì zhēn shí de dàn zhǐ gù wài yán kuò zhāng ér quē fá yíng lì mó shì de zhòng duō wǎng zhàn zài tiáo zhěng qī bèi táo tài wéi yǒu jù bèi wù liú xiàn jīn liú yǔ kè hù liú cún néng lì de shǎo shù qǐ yè rú yà mǎ xùn huó le xià lái bìng yǐn lǐng le zhī hòu 2 0 nián"
+    },
+    "1999년 나스닥 지수 급등 및 인터넷 기업 IPO 붐": {
+      "en": "1999 Nasdaq surge and internet IPO boom",
+      "zh": "1999年纳斯达克指数暴涨及互联网企业IPO热潮",
+      "ja": "1999年ナスダック指数急騰とネット企業IPOブーム",
+      "es": "Auge del Nasdaq en 1999 y fiebre de salidas a bolsa en internet",
+      "zh-pinyin": "1 9 9 9 nián nà sī dá kè zhǐ shù bào zhǎng jí hù lián wǎng qǐ yè I P O rè cháo"
+    },
+    "2000년 3월 나스닥 정점 기록 후 장기 조정": {
+      "en": "March 2000 Nasdaq peak followed by a long downturn",
+      "zh": "2000年3月纳斯达克见顶后进入长期调整",
+      "ja": "2000年3月ナスダック頂点記録後の長期調整",
+      "es": "Máximo del Nasdaq en marzo de 2000 seguido de un largo ajuste",
+      "zh-pinyin": "2 0 0 0 nián 3 yuè nà sī dá kè jiàn dǐng hòu jìn rù cháng qī tiáo zhěng"
+    },
+    "2000년대 초반 물류·클라우드 기반 살아남은 플랫폼의 지배력 강화": {
+      "en": "Early 2000s rise of surviving platforms built on logistics and cloud",
+      "zh": "2000年代初凭借物流与云能力存活的平台巩固主导地位",
+      "ja": "2000年代初頭、物流・クラウド基盤の生存プラットフォームが支配力強化",
+      "es": "A comienzos de los 2000, las plataformas supervivientes basadas en logística y nube se fortalecieron",
+      "zh-pinyin": "2 0 0 0 nián dài chū píng jiè wù liú yǔ yún néng lì cún huó de píng tái gǒng gù zhǔ dǎo dì wèi"
+    },
+    "초기 인터넷 벤처, 월가 벤처캐피탈, 생존형 플랫폼 기업(아마존·이베이 등)": {
+      "en": "Early internet startups, Wall Street venture capital, surviving platforms (Amazon, eBay, etc.)",
+      "zh": "早期互联网创业公司、华尔街风险投资、存活型平台企业（亚马逊、eBay等）",
+      "ja": "初期ネットベンチャー、ウォール街VC、生存型プラットフォーム（アマゾン・eBay等）",
+      "es": "Startups iniciales de internet, capital riesgo de Wall Street y plataformas supervivientes (Amazon, eBay, etc.)",
+      "zh-pinyin": "zǎo qī hù lián wǎng chuàng yè gōng sī huá ěr jiē fēng xiǎn tóu zī cún huó xíng píng tái qǐ yè yà mǎ xùn e B a y děng"
+    },
+    "기술 혁신에 대한 과도한 선반영은 자금 조달 환경 변화와 맞물려 단기 밸류에이션 조정을 불러왔습니다.": {
+      "en": "Priced-in hype around new tech collided with tighter funding conditions, triggering a sharp short-term valuation reset.",
+      "zh": "对技术革新的过度提前透支，叠加融资环境变化，引发了短期估值回调。",
+      "ja": "技術革新への過度な先取りが資金調達環境の変化と重なり、短期的なバリュエーション調整を招きました。",
+      "es": "El exceso de entusiasmo adelantado por la nueva tecnología chocó con menos financiación y provocó una caída rápida en las valoraciones.",
+      "zh-pinyin": "duì jì shù gé xīn de guò dù tí qián tòu zhī dié jiā róng zī huán jìng biàn huà yǐn fā le duǎn qī gū zhí huí diào"
+    },
+    "AI 투자 거품 논쟁과 이커머스의 '속도 경쟁 → 비용·수익성·집객력 경쟁' 전환은, 기술 도입 이후 결국 현금흐름과 단위 경제학(Unit Economics)이 최종 승자를 가른다는 닷컴 교훈을 떠올리게 합니다.": {
+      "en": "The AI bubble debate and e-commerce's shift from speed wars to cost, profit, and traffic recall the dot-com lesson: after tech arrives, cash flow and unit economics pick the real winner.",
+      "zh": "AI投资泡沫争论以及电商从“速度竞争”转向“成本·盈利·集客力竞争”，令人想起互联网泡沫的教训：技术普及之后，最终决定胜负的是现金流与单位经济效益。",
+      "ja": "AI投資バブル論争とECの「スピード競争→コスト・収益性・集客力競争」への転換は、最終的にキャッシュフローとユニットエコノミクスが勝者を決めるというドットコムの教訓を思い出させます。",
+      "es": "El debate sobre la burbuja de IA y el cambio del comercio electrónico hacia rentabilidad recuerdan la lección puntocom: tras la llegada de la tecnología, el flujo de caja decide al ganador.",
+      "zh-pinyin": "A I tóu zī pào mò zhēng lùn yǐ jí diàn shāng cóng sù dù jìng zhēng zhuǎn xiàng chéng běn yíng lì jí kè lì jìng zhēng lìng rén xiǎng qǐ hù lián wǎng pào mò de jiào xùn jì shù pǔ jí zhī hòu zuì zhōng jué dìng shèng fù de shì xiàn jīn liú yǔ dān wèi jīng jì xiào yì"
+    },
+    "신기술 보급기에 기대와 실제 수익화 시차 사이에서 옥석 가리기가 발생하는 점": {
+      "en": "During tech adoption waves, the gap between high expectations and real revenue separates lasting businesses from fragile ones.",
+      "zh": "在新技术普及期，高预期与实际变现之间的时间差会触发大浪淘沙。",
+      "ja": "新技術普及期において、期待と実際の収益化の時差が玉石混交の選別を生む点",
+      "es": "En las olas de nueva tecnología, la brecha entre las grandes expectativas y los ingresos reales separa a las empresas sólidas de las débiles.",
+      "zh-pinyin": "zài xīn jì shù pǔ jí qī gāo yù qī yǔ shí jì biàn xiàn zhī jiān de shí jiān chà huì chù fā dà làng táo shā"
+    },
+    "닷컴 시기는 초기 스타트업 중심이었으나, 현재 AI 인프라는 막대한 현금흐름을 보유한 빅테크가 직접 주도": {
+      "en": "Unlike the startup-led dot-com era, today's AI infrastructure is funded directly by cash-rich Big Tech giants.",
+      "zh": "与早期创业公司主导的互联网时代不同，当前的AI基础设施由拥有庞大现金流的科技巨头直接推进。",
+      "ja": "ドットコム期は初期スタートアップ中心でしたが、現在のAIインフラは巨額のキャッシュフローを持つビッグテックが直接主導",
+      "es": "A diferencia de la era puntocom liderada por startups, la infraestructura actual de IA está impulsada por gigantes tecnológicos con enorme caja.",
+      "zh-pinyin": "yǔ zǎo qī chuàng yè gōng sī zhǔ dǎo de hù lián wǎng shí dài bù tóng dāng qián de A I jī chǔ shè shī yóu yōng yǒu páng dà xiàn jīn liú de kē jì jù tóu zhí jiē tuī jìn"
+    },
+    "Wikipedia · Dot-com bubble": {
+      "en": "Wikipedia · Dot-com bubble",
+      "zh": "维基百科 · 互联网泡沫",
+      "ja": "Wikipedia · ドットコム・バブル",
+      "es": "Wikipedia · Burbuja puntocom",
+      "zh-pinyin": "wéi jī bǎi kē hù lián wǎng pào mò"
+    },
+    "Pixabay": {
+      "en": "Pixabay",
+      "zh": "Pixabay",
+      "ja": "Pixabay",
+      "es": "Pixabay",
+      "zh-pinyin": "P i x a b a y"
+    },
+    "식품·HMR": {
+      "en": "Food · HMR",
+      "zh": "食品·方便餐(HMR)",
+      "ja": "食品・HMR",
+      "es": "Alimentación · HMR",
+      "zh-pinyin": "shí pǐn fāng biàn cān H M R"
+    },
+    "스타벅스·F&B": {
+      "en": "Starbucks · F&B",
+      "zh": "星巴克·餐饮(F&B)",
+      "ja": "スターバックス・F&B",
+      "es": "Starbucks · Restauración",
+      "zh-pinyin": "xīng bā kè cān yǐn F & B"
+    },
+    "단순 외형 확장보다 강남점의 초격차 콘텐츠, 신세계푸드의 급식 매각 후 B2B HMR 집중, SCK컴퍼니 리더십 재정비처럼 핵심 수익원으로 무게중심을 모으고 있습니다.": {
+      "en": "Rather than chasing pure size, the group is focusing on core profit engines: standout content at Gangnam, B2B ready meals after Shinsegae Food's catering sale, and new leadership at SCK Company.",
+      "zh": "比起单纯扩张规模，集团正把重心集中到核心盈利来源：江南店的超强内容、新世界食品出售团餐后聚焦B2B方便餐，以及SCK公司重组领导层。",
+      "ja": "単なる外形拡大より、江南店の突出したコンテンツ、新世界フードの給食売却後のB2B HMR集中、SCKカンパニーの体制刷新など核心収益源に重心を寄せています。",
+      "es": "Más que crecer por crecer, el grupo se concentra en sus motores rentables: contenido exclusivo en Gangnam, comidas listas B2B tras vender el catering y nuevo liderazgo en Starbucks Corea.",
+      "zh-pinyin": "bǐ qǐ dān chún kuò zhāng guī mó jí tuán zhèng bǎ zhòng xīn jí zhōng dào hé xīn yíng lì lái yuán jiāng nán diàn de chāo qiáng nèi róng xīn shì jiè shí pǐn chū shòu tuán cān hòu jù jiāo B 2 B fāng biàn cān yǐ jí S C K gōng sī chóng zǔ lǐng dǎo céng"
+    },
+    "백화점은 공간 독점, 푸드는 상품·제조 구조 재편, 스타벅스는 브랜드 경험과 회전율의 균형이 핵심입니다.": {
+      "en": "Department stores rely on unique space, Food on reshaping product and manufacturing, and Starbucks on balancing brand experience with table turnover.",
+      "zh": "百货店重在空间独特性，食品重在重构产品与制造结构，星巴克重在平衡品牌体验与翻台率。",
+      "ja": "百貨店は空間独占、フードは商品・製造構造の再編、スターバックスはブランド体験と回転率のバランスが核心です。",
+      "es": "Los grandes almacenes se basan en el espacio único, Food en renovar la producción y Starbucks en equilibrar experiencia y rotación.",
+      "zh-pinyin": "bǎi huò diàn zhòng zài kōng jiān dú tè xìng shí pǐn zhòng zài zhòng gòu chǎn pǐn yǔ zhì zào jié gòu xīng bā kè zhòng zài píng héng pǐn pái tǐ yàn yǔ fān tái lǜ"
+    },
+    "m20-1": {
+      "en": "m20-1",
+      "zh": "m20-1",
+      "ja": "m20-1",
+      "es": "m20-1",
+      "zh-pinyin": "m 2 0 1"
+    },
+    "m20-2": {
+      "en": "m20-2",
+      "zh": "m20-2",
+      "ja": "m20-2",
+      "es": "m20-2",
+      "zh-pinyin": "m 2 0 2"
+    },
+    "m20-3": {
+      "en": "m20-3",
+      "zh": "m20-3",
+      "ja": "m20-3",
+      "es": "m20-3",
+      "zh-pinyin": "m 2 0 3"
+    },
+    "신세계그룹 지원·분석 시 계열사 뉴스를 따로 보지 말고 '저수익 정리 + 고마진 경험 집중'이라는 그룹 공통 문법으로 엮어 보세요.": {
+      "en": "When researching Shinsegae Group, don't read affiliate news separately—connect them under the shared theme of 'trimming low-margin units + focusing on high-margin experiences.'",
+      "zh": "分析或申请新世界集团时，不要孤立看子公司新闻，而要串联为“精简低收益业务+聚焦高利润体验”的集团共同主线。",
+      "ja": "新世界グループの志望・分析時は各社のニュースを別々に見ず、「低収益整理＋高利益体験への集中」という共通文脈でつなげてみてください。",
+      "es": "Al estudiar el grupo Shinsegae, conecta las noticias de sus filiales bajo una misma idea: 'recortar negocios de bajo margen y apostar por experiencias de alto valor.'",
+      "zh-pinyin": "fēn xī huò shēn qǐng xīn shì jiè jí tuán shí bú yào gū lì kàn zi gōng sī xīn wén ér yào chuàn lián wèi jīng jiǎn dī shōu yì yè wù + jù jiāo gāo lì rùn tǐ yàn de jí tuán gòng tóng zhǔ xiàn"
+    },
+    "거시·AI 투자": {
+      "en": "Macro · AI investment",
+      "zh": "宏观·AI投资",
+      "ja": "マクロ・AI投資",
+      "es": "Macro · Inversión en IA",
+      "zh-pinyin": "hóng guān A I tóu zī"
+    },
+    "반도체·지정학": {
+      "en": "Semiconductors · Geopolitics",
+      "zh": "半导体·地缘政治",
+      "ja": "半導体・地政学",
+      "es": "Semiconductores · Geopolítica",
+      "zh-pinyin": "bàn dǎo tǐ dì yuán zhèng zhì"
+    },
+    "물류·웨어러블": {
+      "en": "Logistics · Wearables",
+      "zh": "物流·可穿戴设备",
+      "ja": "物流・ウェアラブル",
+      "es": "Logística · Wearables",
+      "zh-pinyin": "wù liú kě chuān dài shè bèi"
+    },
+    "AI 투자 기대가 거시 지표를 끌어올리는 동시에, 시장은 그 투자가 실제 생산성(아마존 배송 효율 등)으로 회수되는지 엄격히 따지기 시작했습니다.": {
+      "en": "While AI hopes lift macro indicators, markets are now strictly checking whether those investments turn into real productivity—like faster Amazon deliveries.",
+      "zh": "在AI投资预期推高宏观指标的同时，市场也开始严格检验这些投资能否真正转化为生产效率（如亚马逊配送效率）。",
+      "ja": "AI投資期待がマクロ指標を押し上げる一方、市場はその投資が実際の生産性（アマゾン配送効率など）として回収されるか厳しく問い始めています。",
+      "es": "Mientras el entusiasmo por la IA impulsa los indicadores, el mercado exige comprobar si esas inversiones realmente aumentan la productividad real.",
+      "zh-pinyin": "zài A I tóu zī yù qī tuī gāo hóng guān zhǐ biāo dì tóng shí shì chǎng yě kāi shǐ yán gé jiǎn yàn zhè xiē tóu zī néng fǒu zhēn zhèng zhuǎn huà wéi shēng chǎn xiào lǜ rú yà mǎ xùn pèi sòng xiào lǜ"
+    },
+    "블룸버그 논쟁은 자산 가격·밸류에이션 시각이고, 아마존 스마트안경은 현장 작업 시간 단축이라는 실물 효율입니다.": {
+      "en": "The Bloomberg debate focuses on asset prices and valuations, while Amazon's smart glasses represent real-world time savings on the job.",
+      "zh": "彭博社争论聚焦于资产价格与估值，而亚马逊智能眼镜体现的是现场作业时间缩短的实打实效率。",
+      "ja": "ブルームバーグ論争は資産価格・バリュエーション視点であり、アマゾンのスマートグラスは現場作業時間の短縮という実物効率です。",
+      "es": "El debate de Bloomberg trata sobre precios y valoraciones, mientras que las gafas inteligentes de Amazon representan ahorro real de tiempo en el trabajo.",
+      "zh-pinyin": "péng bó shè zhēng lùn jù jiāo yú zī chǎn jià gé yǔ gū zhí ér yà mǎ xùn zhì néng yǎn jìng tǐ xiàn de shì xiàn chǎng zuò yè shí jiān suō duǎn de shí dǎ shí xiào lǜ"
+    },
+    "m20-8": {
+      "en": "m20-8",
+      "zh": "m20-8",
+      "ja": "m20-8",
+      "es": "m20-8",
+      "zh-pinyin": "m 2 0 8"
+    },
+    "m20-9": {
+      "en": "m20-9",
+      "zh": "m20-9",
+      "ja": "m20-9",
+      "es": "m20-9",
+      "zh-pinyin": "m 2 0 9"
+    },
+    "m20-11": {
+      "en": "m20-11",
+      "zh": "m20-11",
+      "ja": "m20-11",
+      "es": "m20-11",
+      "zh-pinyin": "m 2 0 1 1"
+    },
+    "AI 기획안에는 거창한 비전 대신 '현장 몇 분 단축, 오류율 몇 % 감소' 같은 회수 지표를 먼저 제시하세요.": {
+      "en": "In any AI proposal, lead with concrete payback metrics like 'minutes saved on site' or 'error rate cut by X%' instead of grand slogans.",
+      "zh": "在AI企划案中，与其描绘宏大愿景，不如先拿出“现场节省几分钟、错误率降低百分之几”等可衡量的回报指标。",
+      "ja": "AI企画案には大きなビジョンではなく、「現場何分短縮・誤り率何％減少」のような回収指標を先に提示してください。",
+      "es": "En tus propuestas de IA, presenta primero cifras concretas como 'minutos ahorrados en campo' o 'porcentaje menos de errores' en lugar de grandes promesas.",
+      "zh-pinyin": "zài A I qǐ huà àn zhōng yǔ qí miáo huì hóng dà yuàn jǐng bù rú xiān ná chū xiàn chǎng jié shěng jǐ fēn zhōng cuò wù lǜ jiàng dī bǎi fēn zhī jǐ děng kě héng liáng de huí bào zhǐ biāo"
+    },
+    "2026-12-20 · 백화점 × 모빌리티 × 패션 O2O": {
+      "en": "2026-12-20 · Department stores × Mobility × Fashion O2O",
+      "zh": "2026-12-20 · 百货 × 出行 × 时尚O2O",
+      "ja": "2026-12-20 · 百貨店 × モビリティ × ファッションO2O",
+      "es": "2026-12-20 · Grandes almacenes × Movilidad × Moda O2O",
+      "zh-pinyin": "2 0 2 6 1 2 2 0 bǎi huò × chū xíng × shí shàng O 2 O"
+    },
+    "공간을 '판매처'에서 '체험 플랫폼'으로 — 광주신세계·스타필드·W컨셉 도쿄": {
+      "en": "Turning spaces from 'stores' into 'experience platforms' — Gwangju Shinsegae, Starfield & W Concept Tokyo",
+      "zh": "将空间从“销售处”升级为“体验平台”——光州新世界·Starfield·W Concept东京",
+      "ja": "空間を「売り場」から「体験プラットフォーム」へ — 光州新世界・スターフィールド・Wコンセプト東京",
+      "es": "De 'tiendas' a 'plataformas de experiencia': Gwangju Shinsegae, Starfield y W Concept Tokio",
+      "zh-pinyin": "jiāng kōng jiān cóng xiāo shòu chù shēng jí wèi tǐ yàn píng tái guāng zhōu xīn shì jiè S t a r f i e l d W C o n c e p t dōng jīng"
+    },
+    "지역 백화점": {
+      "en": "Regional department store",
+      "zh": "地区百货店",
+      "ja": "地域百貨店",
+      "es": "Gran almacén regional",
+      "zh-pinyin": "dì qū bǎi huò diàn"
+    },
+    "광주신세계 팝업": {
+      "en": "Gwangju Shinsegae pop-up",
+      "zh": "光州新世界快闪店",
+      "ja": "光州新世界ポップアップ",
+      "es": "Pop-up de Gwangju Shinsegae",
+      "zh-pinyin": "guāng zhōu xīn shì jiè kuài shǎn diàn"
+    },
+    "m20-5": {
+      "en": "m20-5",
+      "zh": "m20-5",
+      "ja": "m20-5",
+      "es": "m20-5",
+      "zh-pinyin": "m 2 0 5"
+    },
+    "인기 캐릭터 굿즈 '나가노마켓' 팝업으로 지역 2030 유입을 끌어올렸습니다.": {
+      "en": "The hit 'Nagano Market' character goods pop-up drew crowds of local 20s and 30s shoppers.",
+      "zh": "人气IP周边“长野市集”快闪店成功吸引了当地20~30岁年轻客群。",
+      "ja": "人気キャラクターグッズ「ナガノマーケット」のポップアップで地域の20・30代来店を引き上げました。",
+      "es": "El pop-up de productos 'Nagano Market' atrajo a muchos jóvenes locales de entre 20 y 30 años.",
+      "zh-pinyin": "rén qì I P zhōu biān zhǎng yě shì jí kuài shǎn diàn chéng gōng xī yǐn liǎo dàng dì 2 0 ~ 3 0 suì nián qīng kè qún"
+    },
+    "복합쇼핑몰·EV": {
+      "en": "Mall complex · EV",
+      "zh": "综合购物中心·电动车",
+      "ja": "複合商業施設・EV",
+      "es": "Centro comercial · Vehículos eléctricos",
+      "zh-pinyin": "zōng hé gòu wù zhōng xīn diàn dòng chē"
+    },
+    "스타필드 × BYD": {
+      "en": "Starfield × BYD",
+      "zh": "Starfield × 比亚迪",
+      "ja": "スターフィールド × BYD",
+      "es": "Starfield × BYD",
+      "zh-pinyin": "S t a r f i e l d × bǐ yà dí"
+    },
+    "m20-7": {
+      "en": "m20-7",
+      "zh": "m20-7",
+      "ja": "m20-7",
+      "es": "m20-7",
+      "zh-pinyin": "m 2 0 7"
+    },
+    "전기차 브랜드가 대형 쇼핑몰 체험 팝업으로 일상 동선에 들어왔습니다.": {
+      "en": "The EV brand stepped into everyday shopping paths with hands-on pop-up experiences at large malls.",
+      "zh": "电动汽车品牌通过大型购物中心体验快闪店，走进了消费者的日常动线。",
+      "ja": "EVブランドが大型ショッピングモールの体験ポップアップで日常導線に入り込みました。",
+      "es": "La marca de autos eléctricos entró en la rutina diaria mediante pop-ups interactivos en grandes centros comerciales.",
+      "zh-pinyin": "diàn dòng qì chē pǐn pái tōng guò dà xíng gòu wù zhōng xīn tǐ yàn kuài shǎn diàn zǒu jìn le xiāo fèi zhě de rì cháng dòng xiàn"
+    },
+    "패션 플랫폼": {
+      "en": "Fashion platform",
+      "zh": "时尚平台",
+      "ja": "ファッションプラットフォーム",
+      "es": "Plataforma de moda",
+      "zh-pinyin": "shí shàng píng tái"
+    },
+    "W컨셉 도쿄 팝업": {
+      "en": "W Concept Tokyo pop-up",
+      "zh": "W Concept东京快闪店",
+      "ja": "Wコンセプト東京ポップアップ",
+      "es": "Pop-up de W Concept en Tokio",
+      "zh-pinyin": "W C o n c e p t dōng jīng kuài shǎn diàn"
+    },
+    "m20-6": {
+      "en": "m20-6",
+      "zh": "m20-6",
+      "ja": "m20-6",
+      "es": "m20-6",
+      "zh-pinyin": "m 2 0 6"
+    },
+    "도쿄 매장에서 보고 앱으로 구매하는 O2O 해외 진출을 확장 중입니다.": {
+      "en": "Expanding O2O overseas growth where shoppers try items in a Tokyo store and buy via the app.",
+      "zh": "正在拓展“在东京门店体验、通过App下单”的O2O海外业务。",
+      "ja": "東京の店舗で見てアプリで購入するO2O海外進出を拡大中です。",
+      "es": "Amplía su expansión O2O en el extranjero: probar en la tienda de Tokio y comprar en la aplicación.",
+      "zh-pinyin": "zhèng zài tuò zhǎn zài dōng jīng mén diàn tǐ yàn tōng guò A p p xià dān de O 2 O hǎi wài yè wù"
+    },
+    "세 업종 모두 오프라인 공간을 재고 적재 창고가 아니라 '경험·신규 유입·수요 검증'의 무대로 씁니다.": {
+      "en": "All three industries use offline space not as a stock warehouse, but as a stage for experience, new visitors, and demand testing.",
+      "zh": "这三个行业都不再把线下空间当成库存仓库，而是用作“体验·拉新·需求验证”的舞台。",
+      "ja": "3業種ともオフライン空間を在庫倉庫ではなく「体験・新規流入・需要検証」の舞台として使います。",
+      "es": "Los tres sectores usan la tienda física no como bodega, sino como escenario para la experiencia, atraer visitantes y probar la demanda.",
+      "zh-pinyin": "zhè sān gè háng yè dōu bù zài bǎ xiàn xià kōng jiān dàng chéng kù cún cāng kù ér shì yòng zuò tǐ yàn lā xīn xū qiú yàn zhèng de wǔ tái"
+    },
+    "지역 백화점은 체류 시간, BYD는 시승·브랜드 접점, W컨셉은 해외 앱 전환이 핵심 성과 지표입니다.": {
+      "en": "Regional department stores track dwell time, BYD tracks test drives and touchpoints, and W Concept tracks overseas app conversion.",
+      "zh": "地区百货关注停留时间，比亚迪关注试驾与品牌触点，W Concept关注海外App转化率。",
+      "ja": "地域百貨店は滞在時間、BYDは試乗・ブランド接点、Wコンセプトは海外アプリ転換が核心KPIです。",
+      "es": "Los grandes almacenes miden el tiempo de estancia, BYD las pruebas de manejo y W Concept las compras en su app.",
+      "zh-pinyin": "dì qū bǎi huò guān zhù tíng liú shí jiān bǐ yà dí guān zhù shì jià yǔ pǐn pái chù diǎn W C o n c e p t guān zhù hǎi wài A p p zhuǎn huà lǜ"
+    },
+    "온라인 비중이 30%에 육박할수록 오프라인 공간의 가치는 '집객력과 경험 밀도'로 재정의됩니다.": {
+      "en": "As online shopping nears 30%, the true value of physical space is redefined by foot traffic and experience density.",
+      "zh": "随着线上占比逼近30%，线下空间的价值正被重新定义为“集客力与体验密度”。",
+      "ja": "オンライン比率が30％に迫るほど、オフライン空間の価値は「集客力と体験密度」で再定義されます。",
+      "es": "Cuanto más se acerca lo digital al 30%, el valor del espacio físico se mide más por su poder de atracción y la calidad de la experiencia.",
+      "zh-pinyin": "suí zhe xiàn shàng zhàn bǐ bī jìn 3 0 % xiàn xià kōng jiān de jià zhí zhèng bèi chóng xīn dìng yì wèi jí kè lì yǔ tǐ yàn mì dù"
+    },
+    "2026-12-20 · AI 반도체 × 통상·EV × 조직문화": {
+      "en": "2026-12-20 · AI chips × Trade/EV × Workplace culture",
+      "zh": "2026-12-20 · AI芯片 × 贸易/EV × 组织文化",
+      "ja": "2026-12-20 · AI半導体 × 通商・EV × 組織文化",
+      "es": "2026-12-20 · Chips de IA × Comercio/EV × Cultura laboral",
+      "zh-pinyin": "2 0 2 6 1 2 2 0 A I xīn piàn × mào yì / E V × zǔ zhī wén huà"
+    },
+    "기술 통제(美 GPU 차단·EU 부품 배제) 속에서 빛나는 실행과 안전감": {
+      "en": "Execution and psychological safety amid tech controls (U.S. GPU curbs & EU parts exclusions)",
+      "zh": "技术管制（美国GPU封锁·欧盟零部件排除）背景下闪光的执行力与安全感",
+      "ja": "技術統制（米GPU遮断・EU部品排除）の中で光る実行と安全感",
+      "es": "Ejecución y seguridad psicológica frente a los controles tecnológicos (bloqueo de GPU y exclusiones de la UE)",
+      "zh-pinyin": "jì shù guǎn zhì měi guó G P U fēng suǒ ōu méng líng bù jiàn pái chú bèi jǐng xià shǎn guāng de zhí xíng lì yǔ ān quán gǎn"
+    },
+    "반도체·규제": {
+      "en": "Semiconductors · Regulation",
+      "zh": "半导体·监管",
+      "ja": "半導体・規制",
+      "es": "Semiconductores · Regulación",
+      "zh-pinyin": "bàn dǎo tǐ jiān guǎn"
+    },
+    "美 GPU 통제": {
+      "en": "U.S. GPU controls",
+      "zh": "美国GPU管制",
+      "ja": "米GPU統制",
+      "es": "Controles de GPU de EE. UU.",
+      "zh-pinyin": "měi guó G P U guǎn zhì"
+    },
+    "m20-12": {
+      "en": "m20-12",
+      "zh": "m20-12",
+      "ja": "m20-12",
+      "es": "m20-12",
+      "zh-pinyin": "m 2 0 1 2"
+    },
+    "유출된 AI 반도체의 작동 차단까지 추진하며 공급망 통제가 깊어집니다.": {
+      "en": "Supply-chain controls are deepening, even exploring ways to shut down leaked AI chips remotely.",
+      "zh": "甚至推进对流出AI芯片的运行阻断，供应链管制不断加深。",
+      "ja": "流出したAI半導体の稼働遮断まで推進され、サプライチェーン統制が深まっています。",
+      "es": "Los controles de suministro se endurecen hasta plantear cómo bloquear a distancia chips de IA filtrados.",
+      "zh-pinyin": "shèn zhì tuī jìn duì liú chū A I xīn piàn de yùn xíng zǔ duàn gōng yìng liàn guǎn zhì bù duàn jiā shēn"
+    },
+    "자동차·배터리": {
+      "en": "Autos · Batteries",
+      "zh": "汽车·电池",
+      "ja": "自動車・バッテリー",
+      "es": "Autos · Baterías",
+      "zh-pinyin": "qì chē diàn chí"
+    },
+    "EU 부품 배제": {
+      "en": "EU parts exclusion",
+      "zh": "欧盟零部件排除",
+      "ja": "EU部品排除",
+      "es": "Exclusión de piezas en la UE",
+      "zh-pinyin": "ōu méng líng bù jiàn pái chú"
+    },
+    "m20-16": {
+      "en": "m20-16",
+      "zh": "m20-16",
+      "ja": "m20-16",
+      "es": "m20-16",
+      "zh-pinyin": "m 2 0 1 6"
+    },
+    "EU 전기차 보조금에서 한·일 부품 배제 논의로 보호무역이 심화됩니다.": {
+      "en": "Protectionism is rising as the EU considers excluding Korean and Japanese parts from EV subsidies.",
+      "zh": "欧盟讨论在电动车补贴中排除韩日零部件，贸易保护主义不断加剧。",
+      "ja": "EUのEV補助金における韓日部品排除の議論で保護貿易が深まっています。",
+      "es": "El proteccionismo crece con el debate europeo para excluir piezas coreanas y japonesas de los subsidios a autos eléctricos.",
+      "zh-pinyin": "ōu méng tǎo lùn zài diàn dòng chē bǔ tiē zhōng pái chú hán rì líng bù jiàn mào yì bǎo hù zhǔ yì bù duàn jiā jù"
+    },
+    "조직·HR": {
+      "en": "Organization · HR",
+      "zh": "组织·人事",
+      "ja": "組織・HR",
+      "es": "Organización · RR. HH.",
+      "zh-pinyin": "zǔ zhī rén shì"
+    },
+    "HBR AI 안전감": {
+      "en": "HBR AI safety culture",
+      "zh": "HBR AI安全感",
+      "ja": "HBR AI安全感",
+      "es": "Seguridad con la IA (HBR)",
+      "zh-pinyin": "H B R A I ān quán gǎn"
+    },
+    "m20-17": {
+      "en": "m20-17",
+      "zh": "m20-17",
+      "ja": "m20-17",
+      "es": "m20-17",
+      "zh-pinyin": "m 2 0 1 7"
+    },
+    "AI 한계·오류를 솔직히 말할 수 있는 조직 문화가 리스크를 줄입니다.": {
+      "en": "A workplace culture where people can speak honestly about AI limits and mistakes reduces risk.",
+      "zh": "能够坦诚说出AI局限与失误的组织文化可以降低风险。",
+      "ja": "AIの限界や誤りを率直に語れる組織文化がリスクを減らします。",
+      "es": "Una cultura laboral donde se puede hablar con sinceridad de los límites y errores de la IA reduce riesgos.",
+      "zh-pinyin": "néng gòu tǎn chéng shuō chū A I jú xiàn yǔ shī wù de zǔ zhī wén huà kě yǐ jiàng dī fēng xiǎn"
+    },
+    "외부 규제와 내부 불확실성이 동시에 커지는 국면에서는 '조기 경보 체계'가 생존력입니다.": {
+      "en": "When external rules and internal uncertainty rise together, an 'early warning system' is what keeps you alive.",
+      "zh": "当外部监管与内部不确定性同时升高时，“早期预警体系”就是生存力。",
+      "ja": "外部規制と内部不確実性が同時に高まる局面では「早期警戒体制」が生存力です。",
+      "es": "Cuando crecen a la vez las reglas externas y las dudas internas, un 'sistema de alerta temprana' es clave para sobrevivir.",
+      "zh-pinyin": "dāng wài bù jiān guǎn yǔ nèi bù bù què dìng xìng tóng shí shēng gāo shí zǎo qī yù jǐng tǐ xì jiù shì shēng cún lì"
+    },
+    "반도체·자동차는 국가 간 무역 장벽이고, HBR 인사이트는 기업 내부 의사소통 구조입니다.": {
+      "en": "Semiconductors and autos face trade barriers between nations, while HBR focuses on communication inside companies.",
+      "zh": "半导体与汽车面对的是国家间的贸易壁垒，而HBR洞察聚焦于企业内部沟通结构。",
+      "ja": "半導体・自動車は国家間の貿易障壁であり、HBRの知見は企業内部の意思疎通構造です。",
+      "es": "Los semiconductores y autos enfrentan barreras comerciales entre países, mientras que HBR se enfoca en la comunicación interna.",
+      "zh-pinyin": "bàn dǎo tǐ yǔ qì chē miàn duì de shì guó jiā jiān de mào yì bì lěi ér H B R dòng chá jù jiāo yú qǐ yè nèi bù gōu tōng jié gòu"
+    },
+    "2027년 경쟁력은 공격적 속도만큼 '위험을 먼저 드러내고 대응하는 거버넌스'에서 갈립니다.": {
+      "en": "In 2027, competitiveness will hinge as much on 'governance that spots and handles risk first' as on aggressive speed.",
+      "zh": "2027年的竞争力不仅取决于进取速度，同样取决于“率先暴露并应对风险的治理能力”。",
+      "ja": "2027年の競争力は攻めのスピードと同じく「リスクを先に明らかにして対応するガバナンス」で分かれます。",
+      "es": "En 2027, competir bien dependerá tanto de la velocidad como de una gestión que detecte y resuelva los riesgos a tiempo.",
+      "zh-pinyin": "2 0 2 7 nián de jìng zhēng lì bù jǐn qǔ jué yú jìn qǔ sù dù tóng yàng qǔ jué yú shuài xiān bào lù bìng yìng duì fēng xiǎn de zhì lǐ néng lì"
+    }
+  },
+  "keepOriginal": {
+    "지금 눈 내리고 / 매화 향기 홀로 아득하니 / 내 여기 가난한 노래의 씨를 뿌려라. / 다시 천고(千古)의 뒤에 / 백마 타고 오는 초인(超人)이 있어 / 이 광야에서 목놓아 부르게 하리라": {
+      "keepOriginal": true,
+      "category": "poem_original_verse",
+      "cardId": "dc-20-poem",
+      "reason": "Yi Yuksa 'The Wilderness' (1945) original Korean verse preserved verbatim; title, metadata, and rationale are translated."
+    },
+    "광음(光陰)": {
+      "keepOriginal": true,
+      "category": "archaic_korean_headword",
+      "cardId": "dc-20-kor",
+      "reason": "Archaic Korean/Hanja headword preserved verbatim; definition, comparison, etymology, and rationale are translated."
+    }
+  },
+  "literaryKept": [
+    {
+      "key": "지금 눈 내리고 / 매화 향기 홀로 아득하니 / 내 여기 가난한 노래의 씨를 뿌려라. / 다시 천고(千古)의 뒤에 / 백마 타고 오는 초인(超人)이 있어 / 이 광야에서 목놓아 부르게 하리라",
+      "category": "poem_original_verse",
+      "cardId": "dc-20-poem"
+    },
+    {
+      "key": "광음(光陰)",
+      "category": "archaic_korean_headword",
+      "cardId": "dc-20-kor"
+    }
+  ]
+}

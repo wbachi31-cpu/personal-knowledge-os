@@ -40,7 +40,7 @@ const DEFAULT_CONFIG = {
  * 3) 원문(제목+요약+본문) 변경 시 computeSourceHash_()가 달라지면 무조건 skip하지 않고 덮어쓰기(Upsert)
  * 4) 대량 작업은 PKOS_MAX_EXEC_MS(270초) 가드 + PropertiesService 커서 + 중복 제거된 이어받기 트리거 사용
  * ========================================================= */
-const PKOS_PHASE_VERSION = '6.58';
+const PKOS_PHASE_VERSION = '6.60';
 const PKOS_MAX_EXEC_MS = 180000; // 3분 하드 컷 (v5.34: Apps Script 6분=360초 제한 안전 마진 180초)
 const PKOS_I18N_CURSOR_KEY = 'PKOS_I18N_CURSOR_V435';
 const PKOS_RESUME_HANDLER = 'resumeI18nSync_';
@@ -388,7 +388,7 @@ function setupSheets() {
   if (typeof ensurePeriodRollupTabs_ === 'function') {
     ensurePeriodRollupTabs_(ss);
   }
-  Logger.log('Phase ' + (typeof PKOS_VERSION_645_ !== 'undefined' ? PKOS_VERSION_645_ : '6.58') + ' 시트 탭 초기화 완료');
+  Logger.log('Phase ' + (typeof PKOS_VERSION_645_ !== 'undefined' ? PKOS_VERSION_645_ : '6.60') + ' 시트 탭 초기화 완료');
 }
 
 function installDailyTriggers() {
@@ -3876,16 +3876,16 @@ function probeGeminiModelHealth476_() {
 
 // Phase 6.44: Resilient Gemini 429/5xx retry, Retry-After, jitter, multi-key & model failover
 const PKOS_GEMINI_RETRY_STATS_644 = 'PKOS_GEMINI_RETRY_STATS_644';
-const PKOS_VERSION_644_ = '6.58';
-const PKOS_VERSION_645_ = '6.58';
-const PKOS_VERSION_646_ = '6.58';
-const PKOS_VERSION_647_ = '6.58';
-const PKOS_VERSION_648_ = '6.58';
-const PKOS_VERSION_649_ = '6.58';
-const PKOS_VERSION_650_ = '6.58';
-const PKOS_VERSION_651_ = '6.58';
-const PKOS_VERSION_652_ = '6.58';
-const PKOS_VERSION_653_ = '6.58';
+const PKOS_VERSION_644_ = '6.60';
+const PKOS_VERSION_645_ = '6.60';
+const PKOS_VERSION_646_ = '6.60';
+const PKOS_VERSION_647_ = '6.60';
+const PKOS_VERSION_648_ = '6.60';
+const PKOS_VERSION_649_ = '6.60';
+const PKOS_VERSION_650_ = '6.60';
+const PKOS_VERSION_651_ = '6.60';
+const PKOS_VERSION_652_ = '6.60';
+const PKOS_VERSION_653_ = '6.60';
 const PKOS_GEMINI_BUDGET_MS_644 = 45000;
 
 function parseRetryAfterMs644_(res) {
@@ -4762,8 +4762,8 @@ function buildPodcastStarSummary453_(showTitle, epTitle, rawDesc) {
 /* =========================================================
  * Phase 4.73 — 신규 이미지 중복 방지(usedImageUrls) & 자가복구 보강
  * ========================================================= */
-const PKOS_VERSION_641_ = '6.58';
-const PKOS_VERSION_642_ = '6.58';
+const PKOS_VERSION_641_ = '6.60';
+const PKOS_VERSION_642_ = '6.60';
 const PKOS_USED_IMG_RING_KEY_641_ = 'PKOS_USED_IMG_RING_641';
 const PKOS_USED_IMG_RING_MAX_641_ = 300;
 const PKOS_USED_IMG_RING_MAX_BYTES_641_ = 8000;
@@ -14356,7 +14356,7 @@ function runCrossDateParityAudit646_(dateStr, items) {
     if (issues === 0) okCount++;
   });
   const result = {
-    version: '6.58',
+    version: '6.60',
     baseline: '2026-12-15~24',
     date: ds,
     totalCards: arr.length,
@@ -14427,7 +14427,7 @@ function backfillMissingImages647_(opts) {
         }
       }
     }
-    const summary = { ok: true, version: '6.58', checked: checked, updated: updated, at: new Date().toISOString() };
+    const summary = { ok: true, version: '6.60', checked: checked, updated: updated, at: new Date().toISOString() };
     try {
       PropertiesService.getScriptProperties().setProperty('PKOS_IMG_BACKFILL_647', JSON.stringify(summary));
     } catch (e2) {}
@@ -14510,14 +14510,29 @@ function fetchYoutubePodcastFeed648_(channelId, showKey, limit) {
 
 /** Manual test function for Apps Script execution log */
 function testYoutubePodcastFeeds648() {
-  const jh = fetchYoutubePodcastFeed648_('UCmGSJVG3mCRXVOP4yZrU1Dw', 'johnnyharris', 10);
-  const md = fetchYoutubePodcastFeed648_('UCJ24N4O0bP7LGLBDvye7oCA', 'mattdavella', 10);
-  const summary = {
-    version: '6.58',
-    johnnyHarris: { ok: jh.ok, count: jh.count || 0, sample: (jh.episodes && jh.episodes[0]) ? jh.episodes[0].videoId : '' },
-    mattDAvella: { ok: md.ok, count: md.count || 0, sample: (md.episodes && md.episodes[0]) ? md.episodes[0].videoId : '' }
-  };
-  Logger.log('testYoutubePodcastFeeds648: ' + JSON.stringify(summary));
+  const defs = [
+    ['mattdavella', 'UCJ24N4O0bP7LGLBDvye7oCA'],
+    ['johnnyharris', 'UCmGSJVG3mCRXVOP4yZrU1Dw'],
+    ['piachia', 'UCuKKkBSGK4e9fuaquWXorJg'],
+    ['zapzisa', 'UC1PqFAlePcXy419VNXVOqCA'],
+    ['sebasi', 'UCgheNMc3gGHLsT-RISdCzDQ'],
+    ['knowledgeinside', 'UCA_hgsFzmynpv1zkvA5A7jA'],
+    ['chimchakman', 'UCUj6rrhMTR9pipbAWBAMvUQ']
+  ];
+  const summary = { version: '6.60', channels: {} };
+  for (let i = 0; i < defs.length; i++) {
+    const key = defs[i][0];
+    const chId = defs[i][1];
+    const r = fetchYoutubePodcastFeed648_(chId, key, 10);
+    summary.channels[key] = {
+      ok: r.ok,
+      count: r.count || 0,
+      mediaType: 'youtube',
+      sampleVideoId: (r.episodes && r.episodes[0]) ? r.episodes[0].videoId : '',
+      sampleEmbedUrl: (r.episodes && r.episodes[0]) ? r.episodes[0].embedUrl : ''
+    };
+  }
+  Logger.log('testYoutubePodcastFeeds648 (7 YT channels): ' + JSON.stringify(summary));
   return summary;
 }
 

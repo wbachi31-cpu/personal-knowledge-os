@@ -9337,7 +9337,12 @@ html[data-theme="espresso-dark"] .ind-ref-disclaimer,
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  position: static;
+}
+.pod-controls-390 > * {
+  position: static;
+  flex-shrink: 0;
 }
 .pod-ctrl-btn-390,
 .pod-play-btn-390,

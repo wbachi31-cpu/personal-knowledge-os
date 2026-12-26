@@ -21789,3 +21789,49 @@ html[data-theme="dark"] .pkos636-sum-link {
   background: rgba(244, 236, 216, 0.75);
   border-color: rgba(124, 74, 29, 0.45);
 }
+
+
+/* === PKOS Phase 6.45: xlarge (더 크게) Overflow & Wrap Guard === */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+html[data-fontsize="xlarge"] .site-header,
+html[data-fontsize="xlarge"] .header-inner,
+html[data-fontsize="xlarge"] .brand-wrap,
+html[data-fontsize="xlarge"] .header-controls,
+html[data-fontsize="xlarge"] .row-between,
+html[data-fontsize="xlarge"] .row,
+html[data-fontsize="xlarge"] .global-period-bar,
+html[data-fontsize="xlarge"] .pod-topbar-row-391,
+html[data-fontsize="xlarge"] .pod-drawer-row-391,
+html[data-fontsize="xlarge"] .pod-show-tabs-390,
+html[data-fontsize="xlarge"] .p465-chips {
+  flex-wrap: wrap !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+html[data-fontsize="xlarge"] .card,
+html[data-fontsize="xlarge"] .subcard,
+html[data-fontsize="xlarge"] #periodInsightBanner465,
+html[data-fontsize="xlarge"] main,
+html[data-fontsize="xlarge"] .shell {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+html[data-fontsize="xlarge"] .brand-sub,
+html[data-fontsize="xlarge"] .pod-top-title-391,
+html[data-fontsize="xlarge"] #periodInsightBanner465 div {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow-wrap: anywhere;
+}
+html[data-fontsize="xlarge"] .btn,
+html[data-fontsize="xlarge"] .badge,
+html[data-fontsize="xlarge"] .p465-chip {
+  white-space: normal !important;
+  max-width: 100%;
+}

@@ -40,7 +40,7 @@ const DEFAULT_CONFIG = {
  * 3) 원문(제목+요약+본문) 변경 시 computeSourceHash_()가 달라지면 무조건 skip하지 않고 덮어쓰기(Upsert)
  * 4) 대량 작업은 PKOS_MAX_EXEC_MS(270초) 가드 + PropertiesService 커서 + 중복 제거된 이어받기 트리거 사용
  * ========================================================= */
-const PKOS_PHASE_VERSION = '6.38';
+const PKOS_PHASE_VERSION = '6.46';
 const PKOS_MAX_EXEC_MS = 180000; // 3분 하드 컷 (v5.34: Apps Script 6분=360초 제한 안전 마진 180초)
 const PKOS_I18N_CURSOR_KEY = 'PKOS_I18N_CURSOR_V435';
 const PKOS_RESUME_HANDLER = 'resumeI18nSync_';
@@ -388,7 +388,7 @@ function setupSheets() {
   if (typeof ensurePeriodRollupTabs_ === 'function') {
     ensurePeriodRollupTabs_(ss);
   }
-  Logger.log('Phase 1~4.38 시트 탭 초기화 완료');
+  Logger.log('Phase ' + (typeof PKOS_VERSION_645_ !== 'undefined' ? PKOS_VERSION_645_ : '6.46') + ' 시트 탭 초기화 완료');
 }
 
 function installDailyTriggers() {
@@ -3876,7 +3876,9 @@ function probeGeminiModelHealth476_() {
 
 // Phase 6.44: Resilient Gemini 429/5xx retry, Retry-After, jitter, multi-key & model failover
 const PKOS_GEMINI_RETRY_STATS_644 = 'PKOS_GEMINI_RETRY_STATS_644';
-const PKOS_VERSION_644_ = '6.44';
+const PKOS_VERSION_644_ = '6.46';
+const PKOS_VERSION_645_ = '6.46';
+const PKOS_VERSION_646_ = '6.46';
 const PKOS_GEMINI_BUDGET_MS_644 = 45000;
 
 function parseRetryAfterMs644_(res) {
@@ -4753,8 +4755,8 @@ function buildPodcastStarSummary453_(showTitle, epTitle, rawDesc) {
 /* =========================================================
  * Phase 4.73 — 신규 이미지 중복 방지(usedImageUrls) & 자가복구 보강
  * ========================================================= */
-const PKOS_VERSION_641_ = '6.44';
-const PKOS_VERSION_642_ = '6.44';
+const PKOS_VERSION_641_ = '6.46';
+const PKOS_VERSION_642_ = '6.46';
 const PKOS_USED_IMG_RING_KEY_641_ = 'PKOS_USED_IMG_RING_641';
 const PKOS_USED_IMG_RING_MAX_641_ = 300;
 const PKOS_USED_IMG_RING_MAX_BYTES_641_ = 8000;
@@ -14251,4 +14253,115 @@ function fetchArticleLeadSafe642_(url, opts) {
   } catch (e) {
     return { ok: false, error: String(e), excerpt: '', paywall: false };
   }
+}
+
+
+/**
+ * Phase 6.45: Multi-source Public Domain Image Resolver (Wikimedia -> Wikipedia -> NASA -> Met)
+ * Safe for future daily curation/news/company/language enrichment with cross-date dedup.
+ */
+function resolvePublicDomainImage645_(query, kindHint, usedSet) {
+  const q = String(query || '').replace(/\(.*?\)/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 72);
+  if (!q || q.length < 2) return '';
+  const used = usedSet || {};
+  const isOk = function (u) {
+    return /^https?:\/\//i.test(String(u || '')) && !used[String(u)];
+  };
+
+  // 1) NASA Images API for space/science topics
+  if (/성운|우주|NASA|JWST|Nebula|Cosmic|Galaxy|Mars|Moon|Star|EBR/i.test(q + ' ' + (kindHint || ''))) {
+    try {
+      const r = UrlFetchApp.fetch('https://images-api.nasa.gov/search?q=' + encodeURIComponent(q) + '&media_type=image&page_size=3', { muteHttpExceptions: true });
+      if (r.getResponseCode() === 200) {
+        const items = ((JSON.parse(r.getContentText()) || {}).collection || {}).items || [];
+        for (let i = 0; i < items.length; i++) {
+          const href = items[i] && items[i].links && items[i].links[0] && items[i].links[0].href;
+          if (isOk(href)) return href;
+        }
+      }
+    } catch (_e) {}
+  }
+
+  // 2) Wikimedia Commons (existing helper)
+  try {
+    if (typeof searchWikimediaReplacementImage439_ === 'function') {
+      const wm = searchWikimediaReplacementImage439_(q);
+      if (isOk(wm)) return wm;
+    }
+  } catch (_e) {}
+
+  // 3) Wikipedia pageimages thumbnail fallback
+  try {
+    const wu = 'https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=2&gsrsearch=' +
+      encodeURIComponent(q) + '&prop=pageimages&piprop=thumbnail&pithumbsize=800&format=json';
+    const wr = UrlFetchApp.fetch(wu, { muteHttpExceptions: true });
+    if (wr.getResponseCode() === 200) {
+      const pages = ((JSON.parse(wr.getContentText()) || {}).query || {}).pages || {};
+      const keys = Object.keys(pages);
+      for (let i = 0; i < keys.length; i++) {
+        const src = pages[keys[i]] && pages[keys[i]].thumbnail && pages[keys[i]].thumbnail.source;
+        if (isOk(src)) return src;
+      }
+    }
+  } catch (_e) {}
+
+  // 4) The Met Collection API for fine art
+  try {
+    const mr = UrlFetchApp.fetch('https://collectionapi.metmuseum.org/public/collection/v1/search?hasImages=true&q=' + encodeURIComponent(q), { muteHttpExceptions: true });
+    if (mr.getResponseCode() === 200) {
+      const ids = (JSON.parse(mr.getContentText()) || {}).objectIDs || [];
+      if (ids.length) {
+        const or = UrlFetchApp.fetch('https://collectionapi.metmuseum.org/public/collection/v1/objects/' + ids[0], { muteHttpExceptions: true });
+        if (or.getResponseCode() === 200) {
+          const obj = JSON.parse(or.getContentText()) || {};
+          const img = obj.primaryImageSmall || obj.primaryImage || '';
+          if (isOk(img)) return img;
+        }
+      }
+    }
+  } catch (_e) {}
+
+  return '';
+}
+
+
+/**
+ * Phase 6.46: Cross-Date Parity Guard & Self-Audit
+ * Compares incoming rollover curation items against golden 2026-12-15~24 schema.
+ */
+function runCrossDateParityAudit646_(dateStr, items) {
+  const ds = String(dateStr || '').trim() || Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  const arr = Array.isArray(items) ? items : [];
+  let okCount = 0;
+  let missingImg = 0;
+  let missingStruct = 0;
+  let placeholderHits = 0;
+  arr.forEach(function (it) {
+    if (!it) return;
+    let issues = 0;
+    if (!it.imageUrl && !it.img) { missingImg++; issues++; }
+    if (it.kindKey === 'korean_history' && (!it.fiveW1H || !it.era)) { missingStruct++; issues++; }
+    if (it.kindKey === 'food_culture' && (!it.originPath || !it.eraChanges || !it.koreanLink)) { missingStruct++; issues++; }
+    if (it.kindKey === 'world_history' && !it.fiveW1H) { missingStruct++; issues++; }
+    const joined = String(it.rationale || '') + ' ' + String(it.whyPicked || '');
+    if (/라이브 갱신 전|undefined|null/i.test(joined)) { placeholderHits++; issues++; }
+    if (issues === 0) okCount++;
+  });
+  const result = {
+    version: '6.46',
+    baseline: '2026-12-15~24',
+    date: ds,
+    totalCards: arr.length,
+    okCount: okCount,
+    missingImg: missingImg,
+    missingStruct: missingStruct,
+    placeholderHits: placeholderHits,
+    checkedAt: new Date().toISOString()
+  };
+  try {
+    PropertiesService.getScriptProperties().setProperty('PKOS_PARITY_AUDIT_646', JSON.stringify(result));
+  } catch (e) {
+    Logger.log('PKOS_PARITY_AUDIT_646 save skipped: ' + e);
+  }
+  return result;
 }

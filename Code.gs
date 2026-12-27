@@ -40,7 +40,7 @@ const DEFAULT_CONFIG = {
  * 3) 원문(제목+요약+본문) 변경 시 computeSourceHash_()가 달라지면 무조건 skip하지 않고 덮어쓰기(Upsert)
  * 4) 대량 작업은 PKOS_MAX_EXEC_MS(270초) 가드 + PropertiesService 커서 + 중복 제거된 이어받기 트리거 사용
  * ========================================================= */
-const PKOS_PHASE_VERSION = '6.78';
+const PKOS_PHASE_VERSION = '6.86';
 const PKOS_MAX_EXEC_MS = 180000; // 3분 하드 컷 (v5.34: Apps Script 6분=360초 제한 안전 마진 180초)
 const PKOS_I18N_CURSOR_KEY = 'PKOS_I18N_CURSOR_V435';
 const PKOS_RESUME_HANDLER = 'resumeI18nSync_';
@@ -388,7 +388,7 @@ function setupSheets() {
   if (typeof ensurePeriodRollupTabs_ === 'function') {
     ensurePeriodRollupTabs_(ss);
   }
-  Logger.log('Phase ' + (typeof PKOS_VERSION_645_ !== 'undefined' ? PKOS_VERSION_645_ : '6.78') + ' 시트 탭 초기화 완료');
+  Logger.log('Phase ' + (typeof PKOS_VERSION_645_ !== 'undefined' ? PKOS_VERSION_645_ : '6.86') + ' 시트 탭 초기화 완료');
 }
 
 function installDailyTriggers() {
@@ -535,12 +535,12 @@ function runDailySync(opts) {
     const _imgBudget667 = Math.max(15000, Math.min(60000, budgetMs - (Date.now() - startMs) - 10000));
     if (_imgBudget667 >= 15000 && typeof backfillMissingImages647_ === 'function') {
       const _bfRes667 = backfillMissingImages647_({ maxItems: 25, budgetMs: _imgBudget667 });
-      Logger.log('[6.78] runDailySync auto image backfill -> ' + JSON.stringify(_bfRes667));
+      Logger.log('[6.86] runDailySync auto image backfill -> ' + JSON.stringify(_bfRes667));
       if (_bfRes667 && _bfRes667.remaining > 0 && typeof scheduleImageBackfillResume667_ === 'function') {
         scheduleImageBackfillResume667_(120 * 1000);
       }
     }
-  } catch (eImg667) { Logger.log('[6.78] runDailySync auto image backfill WARN: ' + eImg667); }
+  } catch (eImg667) { Logger.log('[6.86] runDailySync auto image backfill WARN: ' + eImg667); }
   Logger.log('[5.30] runDailySync COMPLETE (analyzed=' + analyzedCount + ', elapsed=' + el() + ')');
   return { ok: true, partial: false, status: quotaExhausted ? 'partial_quota_fallback' : 'ok', phase: PKOS_PHASE_VERSION, count: deduped.unique.length, analyzed: analyzedCount, elapsedMs: Date.now() - startMs };
 }
@@ -3938,16 +3938,16 @@ function probeGeminiModelHealth476_() {
 
 // Phase 6.44: Resilient Gemini 429/5xx retry, Retry-After, jitter, multi-key & model failover
 const PKOS_GEMINI_RETRY_STATS_644 = 'PKOS_GEMINI_RETRY_STATS_644';
-const PKOS_VERSION_644_ = '6.78';
-const PKOS_VERSION_645_ = '6.78';
-const PKOS_VERSION_646_ = '6.78';
-const PKOS_VERSION_647_ = '6.78';
-const PKOS_VERSION_648_ = '6.78';
-const PKOS_VERSION_649_ = '6.78';
-const PKOS_VERSION_650_ = '6.78';
-const PKOS_VERSION_651_ = '6.78';
-const PKOS_VERSION_652_ = '6.78';
-const PKOS_VERSION_653_ = '6.78';
+const PKOS_VERSION_644_ = '6.86';
+const PKOS_VERSION_645_ = '6.86';
+const PKOS_VERSION_646_ = '6.86';
+const PKOS_VERSION_647_ = '6.86';
+const PKOS_VERSION_648_ = '6.86';
+const PKOS_VERSION_649_ = '6.86';
+const PKOS_VERSION_650_ = '6.86';
+const PKOS_VERSION_651_ = '6.86';
+const PKOS_VERSION_652_ = '6.86';
+const PKOS_VERSION_653_ = '6.86';
 const PKOS_GEMINI_BUDGET_MS_644 = 45000;
 const PKOS_GEMINI_LAST_CALL_TS_669 = 'PKOS_GEMINI_LAST_CALL_TS_669';
 const PKOS_GEMINI_MIN_GAP_MS_669 = 1200;
@@ -4056,7 +4056,7 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
   const minGapMs = (typeof o.minGapMs === 'number') ? Math.max(0, Math.min(5000, o.minGapMs)) : PKOS_GEMINI_MIN_GAP_MS_669;
   const hasFallbackKey = keys.length > 1;
 
-  // Phase 6.78: Respect active 429 cooldown unless caller explicitly bypasses
+  // Phase 6.86: Respect active 429 cooldown unless caller explicitly bypasses
   if (!o.bypassCooldown) {
     const cdUntil669 = Number(props.getProperty(PKOS_GEMINI_429_COOLDOWN_KEY_485) || '0');
     if (cdUntil669 > nowFn()) {
@@ -4070,7 +4070,7 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
     }
   }
 
-  // Phase 6.78: Minimum spacing between consecutive Gemini requests to avoid burst RPM 429s
+  // Phase 6.86: Minimum spacing between consecutive Gemini requests to avoid burst RPM 429s
   if (minGapMs > 0) {
     const lastCallTs669 = Number(props.getProperty(PKOS_GEMINI_LAST_CALL_TS_669) || '0');
     const elapsed669 = nowFn() - lastCallTs669;
@@ -4158,7 +4158,7 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
             }
             const retryAfterMs = parseRetryAfterMs644_(res);
             if (retryAfterMs > 0) retryAfterHonored = true;
-            // Phase 6.78: Early-exit remaining models for this key once 429 hits threshold -> fail over to fallback key immediately
+            // Phase 6.86: Early-exit remaining models for this key once 429 hits threshold -> fail over to fallback key immediately
             if (code === 429 && key429Hits >= PKOS_GEMINI_429_KEY_EARLY_EXIT_669) {
               key429Exhausted = true;
               break;
@@ -4879,8 +4879,8 @@ function buildPodcastStarSummary453_(showTitle, epTitle, rawDesc) {
 /* =========================================================
  * Phase 4.73 — 신규 이미지 중복 방지(usedImageUrls) & 자가복구 보강
  * ========================================================= */
-const PKOS_VERSION_641_ = '6.78';
-const PKOS_VERSION_642_ = '6.78';
+const PKOS_VERSION_641_ = '6.86';
+const PKOS_VERSION_642_ = '6.86';
 const PKOS_USED_IMG_RING_KEY_641_ = 'PKOS_USED_IMG_RING_641';
 const PKOS_USED_IMG_RING_MAX_641_ = 300;
 const PKOS_USED_IMG_RING_MAX_BYTES_641_ = 8000;
@@ -5055,7 +5055,7 @@ function refreshWeeklyEventsMonday6am_() {
 }
 
 /**
- * Phase 6.78: 주간 행사·전시·공연·컨퍼런스·채용 기준일 즉시 갱신 (수동/자동 겸용)
+ * Phase 6.86: 주간 행사·전시·공연·컨퍼런스·채용 기준일 즉시 갱신 (수동/자동 겸용)
  */
 function runRefreshEventsNow674() {
   return refreshWeeklyEventsMonday6am_();
@@ -14483,7 +14483,7 @@ function runCrossDateParityAudit646_(dateStr, items) {
     if (issues === 0) okCount++;
   });
   const result = {
-    version: '6.78',
+    version: '6.86',
     baseline: '2026-12-15~24',
     date: ds,
     totalCards: arr.length,
@@ -14589,7 +14589,7 @@ function backfillMissingImages647_(opts) {
       }
     }
     if (!hitBudget) cursor = { sheetIdx: 0, rowIdx: 1 };
-    const summary = { ok: true, version: '6.78', checked: checked, updated: updated, remaining: remaining, cursor: cursor, at: new Date().toISOString() };
+    const summary = { ok: true, version: '6.86', checked: checked, updated: updated, remaining: remaining, cursor: cursor, at: new Date().toISOString() };
     try {
       const props = PropertiesService.getScriptProperties();
       props.setProperty('PKOS_IMG_BACKFILL_647', JSON.stringify(summary));
@@ -14612,7 +14612,7 @@ function runBackfillImagesNow647() {
   return res;
 }
 
-/** Phase 6.78: Register single deduplicated every-4-hours automatic image backfill trigger */
+/** Phase 6.86: Register single deduplicated every-4-hours automatic image backfill trigger */
 function setupAutoImageBackfillTrigger667_() {
   const handler = 'runAutoImageBackfillTick667';
   let removed = 0;
@@ -14631,7 +14631,7 @@ function setupAutoImageBackfillTrigger667_() {
   }
 }
 
-/** Phase 6.78: Schedule single deduplicated one-shot continuation trigger when remaining > 0 */
+/** Phase 6.86: Schedule single deduplicated one-shot continuation trigger when remaining > 0 */
 function scheduleImageBackfillResume667_(delayMs) {
   const handler = 'runAutoImageBackfillResume667';
   const wait = Math.max(60 * 1000, Math.min(Number(delayMs || 120 * 1000), 15 * 60 * 1000));
@@ -14644,7 +14644,7 @@ function scheduleImageBackfillResume667_(delayMs) {
   }
 }
 
-/** Phase 6.78: Remove finished one-shot continuation triggers */
+/** Phase 6.86: Remove finished one-shot continuation triggers */
 function clearImageBackfillResumeTriggers667_() {
   const handler = 'runAutoImageBackfillResume667';
   let removed = 0;
@@ -14660,7 +14660,7 @@ function clearImageBackfillResumeTriggers667_() {
   return { ok: true, removed: removed };
 }
 
-/** Phase 6.78: Compact log/backoff hygiene helper */
+/** Phase 6.86: Compact log/backoff hygiene helper */
 function pruneImageBackfillLogs667_() {
   try {
     const props = PropertiesService.getScriptProperties();
@@ -14679,24 +14679,26 @@ function pruneImageBackfillLogs667_() {
   }
 }
 
-/** Phase 6.78: Recurring unattended image backfill tick */
+/** Phase 6.86: Recurring unattended image backfill tick */
 function runAutoImageBackfillTick667() {
+  return withScriptLock686_('runAutoImageBackfillTick667', 5000, function () {
   pruneImageBackfillLogs667_();
   const res = backfillMissingImages647_({ maxItems: 30, budgetMs: 75000 });
-  Logger.log('[6.78] runAutoImageBackfillTick667: ' + JSON.stringify(res));
+  Logger.log('[6.86] runAutoImageBackfillTick667: ' + JSON.stringify(res));
   if (res && res.remaining > 0) {
     scheduleImageBackfillResume667_(120 * 1000);
   } else {
     clearImageBackfillResumeTriggers667_();
   }
   return res;
+  });
 }
 
-/** Phase 6.78: One-shot self-resuming continuation handler */
+/** Phase 6.86: One-shot self-resuming continuation handler */
 function runAutoImageBackfillResume667() {
   clearImageBackfillResumeTriggers667_();
   const res = backfillMissingImages647_({ maxItems: 30, budgetMs: 75000 });
-  Logger.log('[6.78] runAutoImageBackfillResume667: ' + JSON.stringify(res));
+  Logger.log('[6.86] runAutoImageBackfillResume667: ' + JSON.stringify(res));
   if (res && res.remaining > 0) {
     scheduleImageBackfillResume667_(120 * 1000);
   }
@@ -14779,7 +14781,7 @@ function testYoutubePodcastFeeds648() {
     ['knowledgeinside', 'UCA_hgsFzmynpv1zkvA5A7jA'],
     ['chimchakman', 'UCUj6rrhMTR9pipbAWBAMvUQ']
   ];
-  const summary = { version: '6.78', channels: {} };
+  const summary = { version: '6.86', channels: {} };
   for (let i = 0; i < defs.length; i++) {
     const key = defs[i][0];
     const chId = defs[i][1];
@@ -14843,7 +14845,7 @@ function clearExecCache652_() {
   Object.keys(__PKOS_EXEC_CACHE_652_).forEach(function (k) { delete __PKOS_EXEC_CACHE_652_[k]; });
 }
 
-// Phase 6.78: Manual one-click refresh wrapper covering all 17 podcast RSS + YouTube Atom feeds
+// Phase 6.86: Manual one-click refresh wrapper covering all 17 podcast RSS + YouTube Atom feeds
 function runPodcastSyncNow670() {
   if (typeof syncPodcastsAuto535_ === 'function') {
     return syncPodcastsAuto535_({ startMs: Date.now(), budgetMs: 120000 });
@@ -14852,7 +14854,7 @@ function runPodcastSyncNow670() {
 }
 
 
-// === Phase 6.78: Daily 12-Item Curation Cross-Date Persistent Signature Registry (1,000+ Check Guard) ===
+// === Phase 6.86: Daily 12-Item Curation Cross-Date Persistent Signature Registry (1,000+ Check Guard) ===
 const PKOS_CURATION_USED_SIGS_670 = 'PKOS_CURATION_USED_SIGS_670';
 function normCurSig670_(s) {
   return String(s || '').toLowerCase().replace(/\([^)]*\)/g, '').replace(/[\s·.,'"“”‘’!?—–:/\\|_-]+/g, '').trim();
@@ -14912,7 +14914,7 @@ function verifyAndPersistCurationDedup670_(items, props) {
 }
 
 
-/* ===== PKOS Phase 6.78: Honest RSS/Atom Description -> STAR Preview & Real Chapters Auto-Enricher ===== */
+/* ===== PKOS Phase 6.86: Honest RSS/Atom Description -> STAR Preview & Real Chapters Auto-Enricher ===== */
 function extractRealChapters672_(plainText) {
   var re = /(?:^|\n)\s*[\[(]?(\d{1,2}:\d{2}(?::\d{2})?)[\])]?\s*[-–—:.·]?\s*([^\n]{3,90})/g;
   var out = [];
@@ -14942,4 +14944,153 @@ function enrichEpisodeWithHonestStar672_(showKey, ep) {
     ep.starSummary = buildPodcastStarSummary453_(showKey, ep.title, cleanDesc);
   }
   return ep;
+}
+
+/**
+ * Phase 6.86: 초기 데이터 즉시 동기화 원클릭 실행 함수
+ * - bootstrapFullAutoSystem()이 트리거 등록 전용인 점을 보완합니다.
+ * - 실행 시간 예산(~210초) 안에서 행사 기준일 → 팟캐스트 → 이미지 백필 → RSS·번역 큐 순으로 실행합니다.
+ */
+function runInitialSyncAllNow680() {
+  var startMs = Date.now();
+  var out = { ok: true, phase: '6.86', startedAt: new Date().toISOString(), steps: {} };
+  var steps = [
+    ['events674', function () { return (typeof runRefreshEventsNow674 === 'function') ? runRefreshEventsNow674() : { ok: true, skipped: true }; }],
+    ['podcasts670', function () { return (typeof runPodcastSyncNow670 === 'function') ? runPodcastSyncNow670() : { ok: true, skipped: true }; }],
+    ['images647', function () { return (typeof runBackfillImagesNow647 === 'function') ? runBackfillImagesNow647() : { ok: true, skipped: true }; }],
+    ['rssAndEnrich525', function () {
+      var remain = Math.max(20000, 210000 - (Date.now() - startMs));
+      return (typeof runRssAndEnrichSync === 'function') ? runRssAndEnrichSync({ budgetMs: Math.min(90000, remain) }) : { ok: true, skipped: true };
+    }]
+  ];
+  for (var i = 0; i < steps.length; i++) {
+    var name = steps[i][0];
+    var fn = steps[i][1];
+    if (Date.now() - startMs > 230000) {
+      out.steps[name] = { ok: true, deferredToTrigger: true };
+      continue;
+    }
+    try {
+      out.steps[name] = fn();
+    } catch (e) {
+      out.ok = false;
+      out.steps[name] = { ok: false, error: String(e) };
+    }
+  }
+  out.elapsedMs = Date.now() - startMs;
+  if (typeof Logger !== 'undefined' && Logger.log) {
+    Logger.log('[Phase 6.86 runInitialSyncAllNow680] ' + JSON.stringify(out));
+  }
+  return out;
+}
+// Phase 6.86: Allow full December 2026 RSS episode retention (YouTube Atom XML naturally returns latest 15).
+var PKOS_PODCAST_SYNC_CAP_681 = 60;
+
+/**
+ * Phase 6.86: 아침 브리핑 SLA 상태 반환 및 하루 1회 중복방지 지연 알림 발송
+ */
+function getMorningSlaStatus682_(nowDate) {
+  var d = nowDate instanceof Date ? nowDate : new Date();
+  var kstMs = d.getTime() + 9 * 3600 * 1000;
+  var kst = new Date(kstMs);
+  var dateStr = kst.toISOString().slice(0, 10);
+  var mins = kst.getUTCHours() * 60 + kst.getUTCMinutes();
+  var state = mins < 390 ? 'waiting' : (mins < 450 ? 'retrying' : 'overdue');
+  return {
+    date: dateStr,
+    state: state,
+    expectedWindow: '06:15~06:30 KST',
+    cutoffRetry: '07:30 KST'
+  };
+}
+
+function sendMorningMissingAlert682_(dateStr, details) {
+  var dStr = String(dateStr || getMorningSlaStatus682_().date);
+  var propKey = 'PKOS_MORNING_ALERT_SENT_682_' + dStr;
+  var props = (typeof PropertiesService !== 'undefined' && PropertiesService.getScriptProperties)
+    ? PropertiesService.getScriptProperties() : null;
+  if (props && typeof pruneOldMorningAlertKeys686_ === 'function') { pruneOldMorningAlertKeys686_(props, 14); }
+    if (props && props.getProperty(propKey)) {
+    return { ok: true, sent: false, skippedDuplicate: true, key: propKey, date: dStr };
+  }
+  var toEmail = (typeof Session !== 'undefined' && Session.getEffectiveUser)
+    ? Session.getEffectiveUser().getEmail() : '';
+  var subject = '[PKOS 알림] ' + dStr + ' 아침 브리핑 지연 (07:30 KST 초과)';
+  var body = [
+    'PKOS 아침 브리핑 자동 복구 워치독 알림입니다.',
+    '',
+    '- 누락 기준일: ' + dStr,
+    '- 정상 수신 예정: 06:15~06:30 KST (재시도 종료 07:30 KST)',
+    '- 점검 내용: Gmail 수신함(GLOBAL KNOWLEDGE BRIEF) 미확인 또는 동기화 미완료',
+    details ? ('- 세부 정보: ' + String(details)) : '',
+    '',
+    '조치 방법:',
+    '1. Gmail 받은편지함/스팸함에서 ' + dStr + ' 아침 브리핑 메일 도착 여부 확인',
+    '2. 필요 시 Apps Script에서 runMorningSlaRetryNow() 또는 runInitialSyncAllNow680() 수동 실행'
+  ].filter(Boolean).join('\n');
+  if (toEmail && typeof MailApp !== 'undefined' && MailApp.sendEmail) {
+    MailApp.sendEmail(toEmail, subject, body);
+  }
+  if (props) props.setProperty(propKey, new Date().toISOString());
+  return { ok: true, sent: true, skippedDuplicate: false, to: toEmail, key: propKey, date: dStr, subject: subject };
+}
+
+
+// ===== PKOS Phase 6.86: Re-entrant ScriptLock Guard & PropertiesService Hygiene =====
+function withScriptLock686_(name, waitMs, fn) {
+  if (typeof LockService === 'undefined' || !LockService.getScriptLock) {
+    return fn();
+  }
+  var lock = LockService.getScriptLock();
+  var acquiredHere = false;
+  try {
+    if (lock.hasLock && lock.hasLock()) {
+      return fn();
+    }
+    acquiredHere = !!lock.tryLock(Math.max(1000, Number(waitMs) || 8000));
+    if (!acquiredHere) {
+      return { ok: true, skippedLocked: true, lockName: String(name || 'sync') };
+    }
+    return fn();
+  } finally {
+    if (acquiredHere) {
+      try { lock.releaseLock(); } catch (_e) {}
+    }
+  }
+}
+
+function pruneOldMorningAlertKeys686_(props, keepDays) {
+  try {
+    if (!props || !props.getKeys || !props.deleteProperty) return 0;
+    var days = Math.max(7, Number(keepDays) || 14);
+    var cutoffMs = Date.now() - days * 86400 * 1000;
+    var prefix = 'PKOS_MORNING_ALERT_SENT_682_';
+    var keys = props.getKeys();
+    var removed = 0;
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (k.indexOf(prefix) !== 0) continue;
+      var ds = k.slice(prefix.length);
+      var t = Date.parse(ds + 'T00:00:00Z');
+      if (!isNaN(t) && t < cutoffMs) {
+        props.deleteProperty(k);
+        removed++;
+      }
+    }
+    return removed;
+  } catch (_e) {
+    return 0;
+  }
+}
+
+function runDailySyncLocked686_(opts) {
+  return withScriptLock686_('runDailySync', 10000, function () {
+    return runDailySync(opts);
+  });
+}
+
+function runInitialSyncAllNow686_() {
+  return withScriptLock686_('runInitialSyncAllNow680', 10000, function () {
+    return runInitialSyncAllNow680();
+  });
 }

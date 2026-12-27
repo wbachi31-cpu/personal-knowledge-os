@@ -40,7 +40,7 @@ const DEFAULT_CONFIG = {
  * 3) 원문(제목+요약+본문) 변경 시 computeSourceHash_()가 달라지면 무조건 skip하지 않고 덮어쓰기(Upsert)
  * 4) 대량 작업은 PKOS_MAX_EXEC_MS(270초) 가드 + PropertiesService 커서 + 중복 제거된 이어받기 트리거 사용
  * ========================================================= */
-const PKOS_PHASE_VERSION = '6.69';
+const PKOS_PHASE_VERSION = '6.78';
 const PKOS_MAX_EXEC_MS = 180000; // 3분 하드 컷 (v5.34: Apps Script 6분=360초 제한 안전 마진 180초)
 const PKOS_I18N_CURSOR_KEY = 'PKOS_I18N_CURSOR_V435';
 const PKOS_RESUME_HANDLER = 'resumeI18nSync_';
@@ -388,7 +388,7 @@ function setupSheets() {
   if (typeof ensurePeriodRollupTabs_ === 'function') {
     ensurePeriodRollupTabs_(ss);
   }
-  Logger.log('Phase ' + (typeof PKOS_VERSION_645_ !== 'undefined' ? PKOS_VERSION_645_ : '6.69') + ' 시트 탭 초기화 완료');
+  Logger.log('Phase ' + (typeof PKOS_VERSION_645_ !== 'undefined' ? PKOS_VERSION_645_ : '6.78') + ' 시트 탭 초기화 완료');
 }
 
 function installDailyTriggers() {
@@ -410,6 +410,7 @@ function runDailySync(opts) {
   const startMs = (opts && typeof opts.startMs === 'number') ? opts.startMs : Date.now();
   const budgetMs = (opts && typeof opts.budgetMs === 'number') ? Math.min(opts.budgetMs, 180000) : 180000; // v5.34: 180s hard cut
   const el = function () { return (Date.now() - startMs) + 'ms'; };
+  try { if (typeof refreshWeeklyEventsMonday6am_ === 'function') refreshWeeklyEventsMonday6am_(); } catch (_ev674) {}
   Logger.log('[5.30] runDailySync START (budgetMs=' + budgetMs + ')');
 
   const runId = 'RUN-' + Utilities.formatDate(new Date(), DEFAULT_CONFIG.TIMEZONE, 'yyyyMMdd-HHmmss');
@@ -534,12 +535,12 @@ function runDailySync(opts) {
     const _imgBudget667 = Math.max(15000, Math.min(60000, budgetMs - (Date.now() - startMs) - 10000));
     if (_imgBudget667 >= 15000 && typeof backfillMissingImages647_ === 'function') {
       const _bfRes667 = backfillMissingImages647_({ maxItems: 25, budgetMs: _imgBudget667 });
-      Logger.log('[6.69] runDailySync auto image backfill -> ' + JSON.stringify(_bfRes667));
+      Logger.log('[6.78] runDailySync auto image backfill -> ' + JSON.stringify(_bfRes667));
       if (_bfRes667 && _bfRes667.remaining > 0 && typeof scheduleImageBackfillResume667_ === 'function') {
         scheduleImageBackfillResume667_(120 * 1000);
       }
     }
-  } catch (eImg667) { Logger.log('[6.69] runDailySync auto image backfill WARN: ' + eImg667); }
+  } catch (eImg667) { Logger.log('[6.78] runDailySync auto image backfill WARN: ' + eImg667); }
   Logger.log('[5.30] runDailySync COMPLETE (analyzed=' + analyzedCount + ', elapsed=' + el() + ')');
   return { ok: true, partial: false, status: quotaExhausted ? 'partial_quota_fallback' : 'ok', phase: PKOS_PHASE_VERSION, count: deduped.unique.length, analyzed: analyzedCount, elapsedMs: Date.now() - startMs };
 }
@@ -2076,19 +2077,30 @@ const CURATION_SLOT_SCHEMA_P343 = [
 function handleAskGemini_(body) {
   const question = String(body.question || '').trim();
   if (!question) {
-    return { ok: false, error: '질문을 입력해 주세요.' };
+    return { ok: false, mode: 'empty_query', error: '질문을 입력해 주세요.' };
   }
   const ctx = body.context || {};
-  const apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
-  const model = getActiveGeminiModel445_();
-
-  if (!apiKey) {
+  const props = PropertiesService.getScriptProperties();
+  const primaryKey = String(props.getProperty('GEMINI_API_KEY') || '').trim();
+  const fallbackKey = String(props.getProperty('GEMINI_API_KEY_FALLBACK') || props.getProperty('GEMINI_API_KEY_2') || '').trim();
+  if (!primaryKey && !fallbackKey) {
     return {
       ok: false,
       mode: 'missing_key',
-      error: 'Apps Script Script Properties에 GEMINI_API_KEY가 설정되어 있지 않습니다.'
+      error: 'API 키 미설정: Apps Script 스크립트 속성에 GEMINI_API_KEY(선택: GEMINI_API_KEY_FALLBACK)를 등록하세요.'
     };
   }
+  try {
+    const cdKey = (typeof PKOS_GEMINI_429_COOLDOWN_KEY_485 !== 'undefined') ? PKOS_GEMINI_429_COOLDOWN_KEY_485 : 'PKOS_GEMINI_429_COOLDOWN_UNTIL_485';
+    const cdUntil = Number(props.getProperty(cdKey) || 0);
+    if (cdUntil && Date.now() < cdUntil) {
+      return {
+        ok: false,
+        mode: 'cooldown_429',
+        error: '429 쿨다운 중: 일시적 호출 한도로 잠시 로컬 검색으로 전환합니다.'
+      };
+    }
+  } catch (_ce) {}
 
   const artSummary = Array.isArray(ctx.topArticles)
     ? ctx.topArticles.slice(0, 10).map(function (a, i) {
@@ -2106,6 +2118,15 @@ function handleAskGemini_(body) {
   ].filter(Boolean).join('\n\n');
 
   try {
+    if (typeof callGeminiWithSelfHeal439_ === 'function') {
+      const text = callGeminiWithSelfHeal439_(prompt, { temperature: 0.35, maxOutputTokens: 640, isJson: false });
+      if (text) {
+        return { ok: true, mode: 'live', reply: String(text).trim() };
+      }
+      return { ok: false, mode: 'http_error', error: 'Gemini 응답이 비어 있습니다.' };
+    }
+    const model = getActiveGeminiModel445_();
+    const apiKey = primaryKey || fallbackKey;
     const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
     const res = UrlFetchApp.fetch(endpoint, {
       method: 'post',
@@ -2117,19 +2138,22 @@ function handleAskGemini_(body) {
       })
     });
     const code = res.getResponseCode();
+    if (code === 429) {
+      return { ok: false, mode: 'cooldown_429', error: '429 쿨다운 중: 잠시 후 다시 시도하세요.' };
+    }
     if (code >= 400) {
-      return { ok: false, mode: 'http_error', error: 'Gemini 호출 오류(HTTP ' + code + '). 잠시 후 다시 시도하세요.' };
+      return { ok: false, mode: 'http_error', error: 'Gemini 호출 오류(HTTP ' + code + ').' };
     }
     const json = JSON.parse(res.getContentText() || '{}');
-    const text = json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0]
-      ? json.candidates[0].content.parts[0].text
-      : '';
-    if (!text) {
-      return { ok: false, mode: 'empty_response', error: '응답이 비어 있습니다. 질문을 구체적으로 바꿔 다시 시도해 주세요.' };
-    }
-    return { ok: true, mode: 'gemini_live', model: model, reply: text };
+    const text = json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text;
+    if (!text) return { ok: false, mode: 'http_error', error: 'Gemini 응답이 비어 있습니다.' };
+    return { ok: true, mode: 'live', reply: String(text).trim() };
   } catch (err) {
-    return { ok: false, mode: 'exception', error: '서버 처리 중 오류: ' + String(err) };
+    const msg = String(err || '');
+    if (/429|cooldown/i.test(msg)) {
+      return { ok: false, mode: 'cooldown_429', error: '429 쿨다운 중: ' + msg.slice(0, 120) };
+    }
+    return { ok: false, mode: 'http_error', error: msg.slice(0, 160) };
   }
 }
 
@@ -2440,7 +2464,8 @@ function handleGetPodcasts390_(showKey, limit, isFresh) {
     }
     if (results[k] && Array.isArray(results[k].episodes)) {
       results[k].episodes = results[k].episodes.map(function (ep) {
-        if (!ep.starSummary) ep.starSummary = buildPodcastStarSummary453_(k, ep.title, ep.description || ep.summary || '');
+        if (typeof enrichEpisodeWithHonestStar672_ === 'function') enrichEpisodeWithHonestStar672_(k, ep);
+        else if (!ep.starSummary) ep.starSummary = buildPodcastStarSummary453_(k, ep.title, ep.description || ep.summary || '');
         return ep;
       });
     }
@@ -3913,16 +3938,16 @@ function probeGeminiModelHealth476_() {
 
 // Phase 6.44: Resilient Gemini 429/5xx retry, Retry-After, jitter, multi-key & model failover
 const PKOS_GEMINI_RETRY_STATS_644 = 'PKOS_GEMINI_RETRY_STATS_644';
-const PKOS_VERSION_644_ = '6.69';
-const PKOS_VERSION_645_ = '6.69';
-const PKOS_VERSION_646_ = '6.69';
-const PKOS_VERSION_647_ = '6.69';
-const PKOS_VERSION_648_ = '6.69';
-const PKOS_VERSION_649_ = '6.69';
-const PKOS_VERSION_650_ = '6.69';
-const PKOS_VERSION_651_ = '6.69';
-const PKOS_VERSION_652_ = '6.69';
-const PKOS_VERSION_653_ = '6.69';
+const PKOS_VERSION_644_ = '6.78';
+const PKOS_VERSION_645_ = '6.78';
+const PKOS_VERSION_646_ = '6.78';
+const PKOS_VERSION_647_ = '6.78';
+const PKOS_VERSION_648_ = '6.78';
+const PKOS_VERSION_649_ = '6.78';
+const PKOS_VERSION_650_ = '6.78';
+const PKOS_VERSION_651_ = '6.78';
+const PKOS_VERSION_652_ = '6.78';
+const PKOS_VERSION_653_ = '6.78';
 const PKOS_GEMINI_BUDGET_MS_644 = 45000;
 const PKOS_GEMINI_LAST_CALL_TS_669 = 'PKOS_GEMINI_LAST_CALL_TS_669';
 const PKOS_GEMINI_MIN_GAP_MS_669 = 1200;
@@ -4031,7 +4056,7 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
   const minGapMs = (typeof o.minGapMs === 'number') ? Math.max(0, Math.min(5000, o.minGapMs)) : PKOS_GEMINI_MIN_GAP_MS_669;
   const hasFallbackKey = keys.length > 1;
 
-  // Phase 6.69: Respect active 429 cooldown unless caller explicitly bypasses
+  // Phase 6.78: Respect active 429 cooldown unless caller explicitly bypasses
   if (!o.bypassCooldown) {
     const cdUntil669 = Number(props.getProperty(PKOS_GEMINI_429_COOLDOWN_KEY_485) || '0');
     if (cdUntil669 > nowFn()) {
@@ -4045,7 +4070,7 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
     }
   }
 
-  // Phase 6.69: Minimum spacing between consecutive Gemini requests to avoid burst RPM 429s
+  // Phase 6.78: Minimum spacing between consecutive Gemini requests to avoid burst RPM 429s
   if (minGapMs > 0) {
     const lastCallTs669 = Number(props.getProperty(PKOS_GEMINI_LAST_CALL_TS_669) || '0');
     const elapsed669 = nowFn() - lastCallTs669;
@@ -4133,7 +4158,7 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
             }
             const retryAfterMs = parseRetryAfterMs644_(res);
             if (retryAfterMs > 0) retryAfterHonored = true;
-            // Phase 6.69: Early-exit remaining models for this key once 429 hits threshold -> fail over to fallback key immediately
+            // Phase 6.78: Early-exit remaining models for this key once 429 hits threshold -> fail over to fallback key immediately
             if (code === 429 && key429Hits >= PKOS_GEMINI_429_KEY_EARLY_EXIT_669) {
               key429Exhausted = true;
               break;
@@ -4496,7 +4521,10 @@ function bootstrapFullAutoSystem() {
     ['onThisDayTrigger468', function () { return (typeof setupOnThisDayTrigger468_ === 'function') ? setupOnThisDayTrigger468_() : { ok: true, skipped: true }; }],
     ['rssAndEnrichTrigger525', function () { return (typeof setupRssAndEnrichTrigger525_ === 'function') ? setupRssAndEnrichTrigger525_() : { ok: true, skipped: true }; }],
     ['populationSyncTrigger525', function () { return (typeof setupPopulationSyncTrigger525_ === 'function') ? setupPopulationSyncTrigger525_() : { ok: true, skipped: true }; }],
-    ['autoImageBackfillTrigger667', function () { return (typeof setupAutoImageBackfillTrigger667_ === 'function') ? setupAutoImageBackfillTrigger667_() : { ok: true, skipped: true }; }]
+    ['autoImageBackfillTrigger667', function () { return (typeof setupAutoImageBackfillTrigger667_ === 'function') ? setupAutoImageBackfillTrigger667_() : { ok: true, skipped: true }; }],
+    ['dailyLinkCheckTrigger674', function () { return (typeof installDailyLinkCheckTrigger === 'function') ? installDailyLinkCheckTrigger() : { ok: true, skipped: true }; }],
+    ['weeklyHealthTrigger674', function () { return (typeof installWeeklyHealthTrigger587_ === 'function') ? installWeeklyHealthTrigger587_() : { ok: true, skipped: true }; }],
+    ['morningSlaTriggers674', function () { return (typeof installMorningSlaTriggersNow === 'function') ? installMorningSlaTriggersNow() : { ok: true, skipped: true }; }]
   ];
 
   for (let i = 0; i < _triggerInstallers.length; i++) {
@@ -4851,8 +4879,8 @@ function buildPodcastStarSummary453_(showTitle, epTitle, rawDesc) {
 /* =========================================================
  * Phase 4.73 — 신규 이미지 중복 방지(usedImageUrls) & 자가복구 보강
  * ========================================================= */
-const PKOS_VERSION_641_ = '6.69';
-const PKOS_VERSION_642_ = '6.69';
+const PKOS_VERSION_641_ = '6.78';
+const PKOS_VERSION_642_ = '6.78';
 const PKOS_USED_IMG_RING_KEY_641_ = 'PKOS_USED_IMG_RING_641';
 const PKOS_USED_IMG_RING_MAX_641_ = 300;
 const PKOS_USED_IMG_RING_MAX_BYTES_641_ = 8000;
@@ -5018,11 +5046,19 @@ function refreshWeeklyEventsMonday6am_() {
       const prev = props.getProperty('PKOS_WEEKLY_EVENT_ANCHOR_456');
       if (prev === nowKst) return { ok: true, anchorDate: nowKst, skipped: true };
       props.setProperty('PKOS_WEEKLY_EVENT_ANCHOR_456', nowKst);
-      return { ok: true, anchorDate: nowKst, updated: true };
+      props.setProperty('PKOS_EVENTS_LAST_CHECKED_674', nowKst);
+      return { ok: true, anchorDate: nowKst, checkedDate: nowKst, updated: true };
     } catch (e) {
       return { ok: false, error: String(e) };
     }
   }, 8000);
+}
+
+/**
+ * Phase 6.78: 주간 행사·전시·공연·컨퍼런스·채용 기준일 즉시 갱신 (수동/자동 겸용)
+ */
+function runRefreshEventsNow674() {
+  return refreshWeeklyEventsMonday6am_();
 }
 
 function normalizeFlashcardFields456_(card) {
@@ -8457,8 +8493,10 @@ function dedupAndCapEpisodes535_(existing, incoming, cap) {
     const ep = list[i];
     if (!ep || !ep.title) continue;
     const key = String(ep.vid || ep.audioUrl || ep.pageUrl || ep.id || ep.title).trim();
-    if (!key || seen[key]) continue;
+    const tdKey670 = 'td:' + String(ep.pubDate || '').slice(0, 10) + '|' + String(ep.title || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    if (!key || seen[key] || (tdKey670.length > 14 && seen[tdKey670])) continue;
     seen[key] = true;
+    if (tdKey670.length > 14) seen[tdKey670] = true;
     merged.push(ep);
     if (merged.length >= maxItems) break;
   }
@@ -9447,7 +9485,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "앙리 카르티에브레송",
       "quote": "물웅덩이 위 도약의 ‘결정적 순간’을 붙잡은 스트리트 포토그래피의 교과서.",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://www.britannica.com/biography/Henri-Cartier-Bresson"
     },
     {
@@ -9773,7 +9811,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "경영학자 · 『경영의 실제』",
       "quote": "\"The best way to predict the future is to create it.\" (미래를 예측하는 가장 좋은 방법은 미래를 직접 만드는 것이다.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Peter_Drucker",
       "used_quote_person_key": "peter-drucker"
     },
@@ -9854,7 +9892,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "영국 경제학자",
       "quote": "\"In the long run we are all dead.\" (장기적으로는 우리 모두 죽는다.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/John_Maynard_Keynes",
       "used_quote_person_key": "john-maynard-keynes"
     },
@@ -9863,7 +9901,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "오스트리아·미국 경제학자",
       "quote": "\"Creative destruction is the essential fact about capitalism.\" (창조적 파괴는 자본주의의 본질적 사실이다.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Joseph_Schumpeter",
       "used_quote_person_key": "joseph-schumpeter"
     },
@@ -9881,7 +9919,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "영국 소설가 · 언론인",
       "quote": "\"If liberty means anything at all, it means the right to tell people what they do not want to hear.\" (자유가 의미가 있다면, 사람들이 듣고 싶지 않은 말을 할 권리다.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/George_Orwell",
       "used_quote_person_key": "george-orwell"
     },
@@ -9890,7 +9928,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "영국 자연과학자",
       "quote": "\"It is not the strongest of the species that survives... but the one most responsive to change.\" (살아남는 것은 가장 강한 종이 아니라 변화에 가장 잘 적응하는 종이다.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Charles_Darwin",
       "used_quote_person_key": "charles-darwin"
     }
@@ -9910,7 +9948,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "남아프리카공화국 전 대통령",
       "quote": "\"It always seems impossible until it's done.\" (모든 일은 해내기 전까지는 언제나 불가능해 보인다.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Nelson_Mandela",
       "used_quote_person_key": "nelson-mandela"
     },
@@ -9928,7 +9966,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "페르시아 시인 · 사상가",
       "quote": "\"Yesterday I was clever, so I wanted to change the world. Today I am wise, so I am changing myself.\" (어제 나는 영리해 세상을 바꾸려 했고, 오늘 나는 지혜로워 나를 바꾼다.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Rumi",
       "used_quote_person_key": "rumi"
     },
@@ -9937,7 +9975,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "영국 소설가 · 비평가",
       "quote": "\"A woman must have money and a room of her own if she is to write fiction.\" (소설을 쓰려면 여성에게 돈과 자기만의 방이 있어야 한다.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Virginia_Woolf",
       "used_quote_person_key": "virginia-woolf"
     },
@@ -9946,7 +9984,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "독일·미국 정치철학자",
       "quote": "\"There are no dangerous thoughts; thinking itself is dangerous.\" (위험한 사상은 없다. 생각하는 것 자체가 위험하다.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Hannah_Arendt",
       "used_quote_person_key": "hannah-arendt"
     },
@@ -9955,7 +9993,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "인도 시인 · 노벨문학상",
       "quote": "\"You can't cross the sea merely by standing and staring at the water.\" (바다를 바라보며 서 있기만 해서는 결코 건널 수 없다.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Rabindranath_Tagore",
       "used_quote_person_key": "rabindranath-tagore"
     },
@@ -9964,7 +10002,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "아르헨티나 작가",
       "quote": "\"I have always imagined that Paradise will be a kind of library.\" (나는 천국이 일종의 도서관일 거라고 늘 상상해 왔다.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Jorge_Luis_Borges",
       "used_quote_person_key": "jorge-luis-borges"
     },
@@ -9982,7 +10020,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "케냐 환경운동가 · 노벨평화상",
       "quote": "\"It's the little things citizens do. That's what will make the difference.\" (변화를 만드는 것은 시민들이 하는 작은 실천들이다.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Wangari_Maathai",
       "used_quote_person_key": "wangari-maathai"
     },
@@ -9991,7 +10029,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "프랑스 철학자 · 작가",
       "quote": "\"Change your life today. Don't gamble on the future, act now, without delay.\" (오늘 삶을 바꾸어라. 미래에 도박하지 말고 지금 지체 없이 행동하라.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Simone_de_Beauvoir",
       "used_quote_person_key": "simone-de-beauvoir"
     },
@@ -10000,7 +10038,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "인도 독립운동가 · 사상가",
       "quote": "\"Strength does not come from physical capacity. It comes from an indomitable will.\" (힘은 육체적 능력에서 오지 않는다. 꺾이지 않는 의지에서 온다.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Mahatma_Gandhi",
       "used_quote_person_key": "mahatma-gandhi"
     },
@@ -10009,7 +10047,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "멕시코 화가",
       "quote": "\"Feet, what do I need you for when I have wings to fly?\" (날 날개가 있는데 발이 왜 필요하겠는가?)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Frida_Kahlo",
       "used_quote_person_key": "frida-kahlo"
     },
@@ -10018,7 +10056,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "애플 공동창업자",
       "quote": "\"Stay hungry, stay foolish.\" (늘 갈망하고, 우직하게 나아가라.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Steve_Jobs",
       "used_quote_person_key": "steve-jobs"
     },
@@ -10054,7 +10092,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "이론물리학자 · 노벨물리학상",
       "quote": "\"Everything should be made as simple as possible, but not simpler.\" (모든 것은 가능한 한 단순하게 만들어야 하지만, 그보다 더 단순해져서는 안 된다.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Albert_Einstein",
       "used_quote_person_key": "albert-einstein-simplicity"
     },
@@ -10099,7 +10137,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "오스트리아·영국 철학자",
       "quote": "\"The limits of my language mean the limits of my world.\" (내 언어의 한계는 곧 내 세계의 한계다.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Ludwig_Wittgenstein",
       "used_quote_person_key": "ludwig-wittgenstein"
     },
@@ -10108,7 +10146,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "미국 이론물리학자 · 노벨물리학상",
       "quote": "\"The first principle is that you must not fool yourself — and you are the easiest person to fool.\" (첫 번째 원칙은 자기 자신을 속이지 않는 것이다.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Richard_Feynman",
       "used_quote_person_key": "richard-feynman"
     }
@@ -10119,7 +10157,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "감독: 크리스토퍼 놀란",
       "quote": "“An idea is like a virus. Resilient, highly contagious.” (아이디어는 바이러스와 같다. 회복력이 강하고 전염성이 높다.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Inception"
     },
     {
@@ -10127,7 +10165,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "감독: 프랭크 다라본트",
       "quote": "“Hope is a good thing, maybe the best of things, and no good thing ever dies.” (희망은 좋은 것이다. 어쩌면 가장 좋은 것이며, 좋은 것은 결코 사라지지 않는다.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/The_Shawshank_Redemption"
     },
     {
@@ -10135,7 +10173,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "감독: 피터 위어 · 존 키팅",
       "quote": "“Carpe diem. Seize the day, boys. Make your lives extraordinary.” (카르페 디엠. 오늘을 붙잡아라.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Dead_Poets_Society"
     },
     {
@@ -10143,7 +10181,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "감독: 크리스토퍼 놀란 · 쿠퍼",
       "quote": "“We used to look up at the sky and wonder at our place in the stars.” (우리는 하늘을 올려다보며 별 사이 우리의 자리를 궁금해하곤 했다.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Interstellar_(film)"
     },
     {
@@ -10151,7 +10189,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "감독: 거스 밴 샌트 · 숀 맥과이어",
       "quote": "“You'll have bad times, but it'll always wake you up to the good stuff you weren't paying attention to.”",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Good_Will_Hunting"
     },
     {
@@ -10159,7 +10197,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "감독: 미야자키 하야오 · 제니바",
       "quote": "“한 번 만난 인연은 잊히는 것이 아니라 단지 기억해 내지 못할 뿐이다.”",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Spirited_Away"
     },
     {
@@ -10167,7 +10205,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "감독: 로버트 저메키스",
       "quote": "“Life was like a box of chocolates. You never know what you're gonna get.”",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Forrest_Gump"
     },
     {
@@ -10175,7 +10213,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "감독: 베넷 밀러 · 빌리 빈",
       "quote": "“Adapt or die.” (적응하거나, 아니면 도태되거나.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Moneyball_(film)"
     },
     {
@@ -10183,7 +10221,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "감독: 웨스 앤더슨 · 구스타브 H.",
       "quote": "“야만의 도살장 속에서도 여전히 희미한 문명의 불빛이 남아 있다.”",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/The_Grand_Budapest_Hotel"
     },
     {
@@ -10191,7 +10229,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "감독: 크리스토퍼 놀란 · 하비 덴트",
       "quote": "“The night is darkest just before the dawn.” (새벽이 오기 직전이 가장 어둡다.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/The_Dark_Knight_(film)"
     },
     {
@@ -10199,7 +10237,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "감독: 피트 닥터",
       "quote": "“내 안의 불꽃(Spark)은 목적이 아니라, 살 준비가 되었다는 신호다.”",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikipedia.org/wiki/Soul_(2020_film)"
     },
     {
@@ -10207,7 +10245,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "감독: 데이미언 셔젤",
       "quote": "“Here's to the ones who dream, foolish as they may seem.” (어리석어 보일지라도 꿈꾸는 이들을 위하여.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/La_La_Land_(film)"
     },
     {
@@ -10215,7 +10253,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "감독: 피터 잭슨 · 간달프",
       "quote": "“All we have to decide is what to do with the time that is given us.” (우리가 결정해야 할 것은 주어진 시간을 어떻게 쓸지뿐이다.)",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/The_Lord_of_the_Rings:_The_Fellowship_of_the_Ring"
     },
     {
@@ -10223,7 +10261,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "감독: 드니 빌뇌브",
       "quote": "언어는 단순한 전달 수단이 아니라 시간을 인식하는 프레임 자체를 바꿉니다.",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikiquote.org/wiki/Arrival_(film)"
     }
   ],
@@ -10233,7 +10271,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "작가: 이노우에 다케히코 · 안 선생님",
       "quote": "“포기하면 그 순간이 바로 시합 종료다.”",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikipedia.org/wiki/Slam_Dunk_(manga)"
     },
     {
@@ -10241,7 +10279,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "작가: 미우라 겐타로",
       "quote": "자신의 길과 동료를 위해 꺾이지 않는 의지로 하루를 버텨내는 인간 찬가.",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikipedia.org/wiki/Berserk_(manga)"
     },
     {
@@ -10249,7 +10287,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "작가: 고야마 주야",
       "quote": "“약간의 실패라면 오히려 다행이야. 진짜 중요한 건 멈추지 않고 다시 설계하는 것.”",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikipedia.org/wiki/Space_Brothers_(manga)"
     },
     {
@@ -10257,7 +10295,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "작가: 유키무라 마코토 · 토르즈",
       "quote": "“진짜 전사에게는 칼이 필요 없다.”",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikipedia.org/wiki/Vinland_Saga_(manga)"
     },
     {
@@ -10265,7 +10303,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "작가: 고토게 코요하루 · 렌고쿠 쿄주로",
       "quote": "“마음을 불태워라. 이를 악물고 앞으로 나아가라.”",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba"
     },
     {
@@ -10273,7 +10311,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "작가: 이노우에 다케히코",
       "quote": "칼끝의 강함보다 마음을 비우고 세상을 관찰하는 성숙을 그린 서사.",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikipedia.org/wiki/Vagabond_(manga)"
     },
     {
@@ -10281,7 +10319,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "작가: 기시모토 마사시",
       "quote": "규칙을 어기는 이는 쓰러지지만, 동료를 저버리는 선택은 더 큰 대가를 부릅니다.",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikipedia.org/wiki/Naruto"
     },
     {
@@ -10289,7 +10327,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "작가: 후루다테 하루이치",
       "quote": "“재능은 꽃피우는 것, 센스는 갈고닦는 것.”",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikipedia.org/wiki/Haikyu!!"
     },
     {
@@ -10297,7 +10335,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "작가: 우라사와 나오키",
       "quote": "작은 거짓말과 침묵이 누적될 때 공동체가 어떻게 흔들리는지 경고하는 미스터리.",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikipedia.org/wiki/20th_Century_Boys"
     },
     {
@@ -10305,7 +10343,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "작가: 이사야마 하지메",
       "quote": "벽 안의 안온함과 벽 밖의 진실 사이에서 자유의 값을 묻는 현대 우화.",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikipedia.org/wiki/Attack_on_Titan"
     },
     {
@@ -10313,7 +10351,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "작가: 토가시 요시히로 · 진 프릭스",
       "quote": "“목적지보다 중요한 건, 그 길을 걸으며 옆에서 만난 작은 샛길들이다.”",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter"
     },
     {
@@ -10321,7 +10359,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "작가: 이와아키 히토시",
       "quote": "인간 중심의 시선을 거두고 생태계 전체의 균형을 되묻는 SF 고전.",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikipedia.org/wiki/Parasyte"
     },
     {
@@ -10329,7 +10367,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "작가: 윤태호",
       "quote": "“길이란 모두에게 열려 있지만, 모두가 그 길을 가질 수 있는 것은 아니다.”",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikipedia.org/wiki/Misaeng"
     },
     {
@@ -10337,7 +10375,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "작가: 유키무라 마코토",
       "quote": "화려한 우주 개척의 뒷면, 궤도 쓰레기를 수거하는 노동자들의 시선을 담은 하드 SF.",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikipedia.org/wiki/Planetes"
     },
     {
@@ -10345,7 +10383,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "작가: ONE · 무라타 유스케",
       "quote": "진지한 노력의 반복이 결국 한계를 넘는 힘의 원천이 된다는 유쾌한 우화.",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikipedia.org/wiki/One-Punch_Man"
     },
     {
@@ -10353,7 +10391,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "작가: 토리야마 아키라",
       "quote": "어제의 자신을 넘기 위해 오늘도 수련을 멈추지 않는 소년 만화의 원형.",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikipedia.org/wiki/Dragon_Ball_(manga)"
     },
     {
@@ -10361,7 +10399,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "작가: 미야자키 하야오",
       "quote": "오염된 세계와 공존의 길을 찾는 지도자의 용기와 생태적 성찰.",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikipedia.org/wiki/Nausica%C3%A4_of_the_Valley_of_the_Wind_(manga)"
     },
     {
@@ -10369,7 +10407,7 @@ const CURATION_SEED_POOL_541_ = {
       "meta": "작가: 우라사와 나오키",
       "quote": "고도화된 인공지능과 증오의 연쇄 속에서 인간의 존엄을 되묻는 미스터리.",
       "imageUrl": "",
-      "license": "Editorial Reference",
+      "license": "편집 참고",
       "sourceUrl": "https://en.wikipedia.org/wiki/Pluto_(manga)"
     }
   ],
@@ -14445,7 +14483,7 @@ function runCrossDateParityAudit646_(dateStr, items) {
     if (issues === 0) okCount++;
   });
   const result = {
-    version: '6.69',
+    version: '6.78',
     baseline: '2026-12-15~24',
     date: ds,
     totalCards: arr.length,
@@ -14551,7 +14589,7 @@ function backfillMissingImages647_(opts) {
       }
     }
     if (!hitBudget) cursor = { sheetIdx: 0, rowIdx: 1 };
-    const summary = { ok: true, version: '6.69', checked: checked, updated: updated, remaining: remaining, cursor: cursor, at: new Date().toISOString() };
+    const summary = { ok: true, version: '6.78', checked: checked, updated: updated, remaining: remaining, cursor: cursor, at: new Date().toISOString() };
     try {
       const props = PropertiesService.getScriptProperties();
       props.setProperty('PKOS_IMG_BACKFILL_647', JSON.stringify(summary));
@@ -14574,7 +14612,7 @@ function runBackfillImagesNow647() {
   return res;
 }
 
-/** Phase 6.69: Register single deduplicated every-4-hours automatic image backfill trigger */
+/** Phase 6.78: Register single deduplicated every-4-hours automatic image backfill trigger */
 function setupAutoImageBackfillTrigger667_() {
   const handler = 'runAutoImageBackfillTick667';
   let removed = 0;
@@ -14593,7 +14631,7 @@ function setupAutoImageBackfillTrigger667_() {
   }
 }
 
-/** Phase 6.69: Schedule single deduplicated one-shot continuation trigger when remaining > 0 */
+/** Phase 6.78: Schedule single deduplicated one-shot continuation trigger when remaining > 0 */
 function scheduleImageBackfillResume667_(delayMs) {
   const handler = 'runAutoImageBackfillResume667';
   const wait = Math.max(60 * 1000, Math.min(Number(delayMs || 120 * 1000), 15 * 60 * 1000));
@@ -14606,7 +14644,7 @@ function scheduleImageBackfillResume667_(delayMs) {
   }
 }
 
-/** Phase 6.69: Remove finished one-shot continuation triggers */
+/** Phase 6.78: Remove finished one-shot continuation triggers */
 function clearImageBackfillResumeTriggers667_() {
   const handler = 'runAutoImageBackfillResume667';
   let removed = 0;
@@ -14622,7 +14660,7 @@ function clearImageBackfillResumeTriggers667_() {
   return { ok: true, removed: removed };
 }
 
-/** Phase 6.69: Compact log/backoff hygiene helper */
+/** Phase 6.78: Compact log/backoff hygiene helper */
 function pruneImageBackfillLogs667_() {
   try {
     const props = PropertiesService.getScriptProperties();
@@ -14641,11 +14679,11 @@ function pruneImageBackfillLogs667_() {
   }
 }
 
-/** Phase 6.69: Recurring unattended image backfill tick */
+/** Phase 6.78: Recurring unattended image backfill tick */
 function runAutoImageBackfillTick667() {
   pruneImageBackfillLogs667_();
   const res = backfillMissingImages647_({ maxItems: 30, budgetMs: 75000 });
-  Logger.log('[6.69] runAutoImageBackfillTick667: ' + JSON.stringify(res));
+  Logger.log('[6.78] runAutoImageBackfillTick667: ' + JSON.stringify(res));
   if (res && res.remaining > 0) {
     scheduleImageBackfillResume667_(120 * 1000);
   } else {
@@ -14654,11 +14692,11 @@ function runAutoImageBackfillTick667() {
   return res;
 }
 
-/** Phase 6.69: One-shot self-resuming continuation handler */
+/** Phase 6.78: One-shot self-resuming continuation handler */
 function runAutoImageBackfillResume667() {
   clearImageBackfillResumeTriggers667_();
   const res = backfillMissingImages647_({ maxItems: 30, budgetMs: 75000 });
-  Logger.log('[6.69] runAutoImageBackfillResume667: ' + JSON.stringify(res));
+  Logger.log('[6.78] runAutoImageBackfillResume667: ' + JSON.stringify(res));
   if (res && res.remaining > 0) {
     scheduleImageBackfillResume667_(120 * 1000);
   }
@@ -14741,7 +14779,7 @@ function testYoutubePodcastFeeds648() {
     ['knowledgeinside', 'UCA_hgsFzmynpv1zkvA5A7jA'],
     ['chimchakman', 'UCUj6rrhMTR9pipbAWBAMvUQ']
   ];
-  const summary = { version: '6.69', channels: {} };
+  const summary = { version: '6.78', channels: {} };
   for (let i = 0; i < defs.length; i++) {
     const key = defs[i][0];
     const chId = defs[i][1];
@@ -14803,4 +14841,105 @@ function memoizeExec652_(key, fn) {
 }
 function clearExecCache652_() {
   Object.keys(__PKOS_EXEC_CACHE_652_).forEach(function (k) { delete __PKOS_EXEC_CACHE_652_[k]; });
+}
+
+// Phase 6.78: Manual one-click refresh wrapper covering all 17 podcast RSS + YouTube Atom feeds
+function runPodcastSyncNow670() {
+  if (typeof syncPodcastsAuto535_ === 'function') {
+    return syncPodcastsAuto535_({ startMs: Date.now(), budgetMs: 120000 });
+  }
+  return { ok: false, error: 'syncPodcastsAuto535_ missing' };
+}
+
+
+// === Phase 6.78: Daily 12-Item Curation Cross-Date Persistent Signature Registry (1,000+ Check Guard) ===
+const PKOS_CURATION_USED_SIGS_670 = 'PKOS_CURATION_USED_SIGS_670';
+function normCurSig670_(s) {
+  return String(s || '').toLowerCase().replace(/\([^)]*\)/g, '').replace(/[\s·.,'"“”‘’!?—–:/\\|_-]+/g, '').trim();
+}
+function extractCurationSigs670_(item) {
+  const sigs = [];
+  if (!item || typeof item !== 'object') return sigs;
+  const t = normCurSig670_(item.title);
+  if (t) sigs.push('t:' + t);
+  const creator = normCurSig670_(item.creator || item.author || item.person || String(item.meta || '').split('·')[0]);
+  if (creator && creator.length >= 2) sigs.push('c:' + creator);
+  const q = normCurSig670_(String(item.quote || item.poem || '').slice(0, 48));
+  if (q && q.length >= 8) sigs.push('q:' + q);
+  const img = String(item.imageUrl || item.img || '').trim();
+  if (img && img.indexOf('data:image/svg') !== 0) sigs.push('i:' + img.split('?')[0].toLowerCase());
+  const src = String(item.sourceUrl || '').trim();
+  if (src) sigs.push('s:' + src.split('#')[0].split('?')[0].replace(/\/+$/, '').toLowerCase());
+  return sigs;
+}
+function verifyAndPersistCurationDedup670_(items, props) {
+  const sp = props || (typeof PropertiesService !== 'undefined' ? PropertiesService.getScriptProperties() : null);
+  const used = {};
+  let stored = [];
+  try {
+    const raw = sp ? sp.getProperty(PKOS_CURATION_USED_SIGS_670) : '';
+    if (raw) {
+      stored = JSON.parse(raw) || [];
+      stored.forEach(function (k) { if (k) used[k] = true; });
+    }
+  } catch (_e) {}
+  let collisions = 0;
+  let checks = 0;
+  const kept = [];
+  const list = Array.isArray(items) ? items : [];
+  for (let i = 0; i < list.length; i++) {
+    const it = list[i];
+    const sigs = extractCurationSigs670_(it);
+    let hit = false;
+    for (let j = 0; j < sigs.length; j++) {
+      checks++;
+      if (used[sigs[j]]) { hit = true; collisions++; break; }
+    }
+    if (!hit) {
+      sigs.forEach(function (s) { used[s] = true; stored.push(s); });
+      kept.push(it);
+    } else {
+      kept.push(Object.assign({}, it, { dedupFlag670: 'prior_collision_detected' }));
+    }
+  }
+  try {
+    if (sp) {
+      if (stored.length > 300) stored = stored.slice(stored.length - 300);
+      sp.setProperty(PKOS_CURATION_USED_SIGS_670, JSON.stringify(stored));
+    }
+  } catch (_e2) {}
+  return { ok: true, checksRun: checks, collisionsDetected: collisions, items: kept, storedSigCount: stored.length };
+}
+
+
+/* ===== PKOS Phase 6.78: Honest RSS/Atom Description -> STAR Preview & Real Chapters Auto-Enricher ===== */
+function extractRealChapters672_(plainText) {
+  var re = /(?:^|\n)\s*[\[(]?(\d{1,2}:\d{2}(?::\d{2})?)[\])]?\s*[-–—:.·]?\s*([^\n]{3,90})/g;
+  var out = [];
+  var seen = {};
+  var m;
+  while ((m = re.exec(String(plainText || ''))) !== null) {
+    var ts = m[1];
+    var label = String(m[2] || '').replace(/\s+/g, ' ').trim();
+    if (!seen[ts] && label.length >= 3) {
+      seen[ts] = true;
+      out.push({ ts: ts, text: label.slice(0, 120) });
+      if (out.length >= 12) break;
+    }
+  }
+  return out;
+}
+
+function enrichEpisodeWithHonestStar672_(showKey, ep) {
+  if (!ep || !ep.title) return ep;
+  var rawDesc = String(ep.description || ep.summary || ep.itunesSummary || '').trim();
+  var cleanDesc = (typeof stripHtml538_ === 'function') ? stripHtml538_(rawDesc) : rawDesc.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  ep.summaryPreview = cleanDesc.slice(0, 480);
+  ep.provenance = cleanDesc ? '공식 소개·설명 기반 STAR 예상 요약' : '공식 링크에서 확인 필요';
+  var chaps = extractRealChapters672_(rawDesc.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ' '));
+  if (chaps.length) ep.chapters = chaps;
+  if (!ep.starSummary && typeof buildPodcastStarSummary453_ === 'function') {
+    ep.starSummary = buildPodcastStarSummary453_(showKey, ep.title, cleanDesc);
+  }
+  return ep;
 }

@@ -40,7 +40,7 @@ const DEFAULT_CONFIG = {
  * 3) 원문(제목+요약+본문) 변경 시 computeSourceHash_()가 달라지면 무조건 skip하지 않고 덮어쓰기(Upsert)
  * 4) 대량 작업은 PKOS_MAX_EXEC_MS(270초) 가드 + PropertiesService 커서 + 중복 제거된 이어받기 트리거 사용
  * ========================================================= */
-const PKOS_PHASE_VERSION = '6.60';
+const PKOS_PHASE_VERSION = '6.69';
 const PKOS_MAX_EXEC_MS = 180000; // 3분 하드 컷 (v5.34: Apps Script 6분=360초 제한 안전 마진 180초)
 const PKOS_I18N_CURSOR_KEY = 'PKOS_I18N_CURSOR_V435';
 const PKOS_RESUME_HANDLER = 'resumeI18nSync_';
@@ -388,7 +388,7 @@ function setupSheets() {
   if (typeof ensurePeriodRollupTabs_ === 'function') {
     ensurePeriodRollupTabs_(ss);
   }
-  Logger.log('Phase ' + (typeof PKOS_VERSION_645_ !== 'undefined' ? PKOS_VERSION_645_ : '6.60') + ' 시트 탭 초기화 완료');
+  Logger.log('Phase ' + (typeof PKOS_VERSION_645_ !== 'undefined' ? PKOS_VERSION_645_ : '6.69') + ' 시트 탭 초기화 완료');
 }
 
 function installDailyTriggers() {
@@ -530,6 +530,16 @@ function runDailySync(opts) {
     var autoCur541 = syncDailyCurationAuto541_(ss, todayStr, { articles: deduped.unique });
     Logger.log('[5.48] syncDailyCurationAuto541_ -> ' + JSON.stringify({ ok: autoCur541.ok, count: autoCur541.count, status: autoCur541.status }));
   } catch (eCur541) { Logger.log('[5.48] syncDailyCurationAuto541_ WARN: ' + eCur541); }
+  try {
+    const _imgBudget667 = Math.max(15000, Math.min(60000, budgetMs - (Date.now() - startMs) - 10000));
+    if (_imgBudget667 >= 15000 && typeof backfillMissingImages647_ === 'function') {
+      const _bfRes667 = backfillMissingImages647_({ maxItems: 25, budgetMs: _imgBudget667 });
+      Logger.log('[6.69] runDailySync auto image backfill -> ' + JSON.stringify(_bfRes667));
+      if (_bfRes667 && _bfRes667.remaining > 0 && typeof scheduleImageBackfillResume667_ === 'function') {
+        scheduleImageBackfillResume667_(120 * 1000);
+      }
+    }
+  } catch (eImg667) { Logger.log('[6.69] runDailySync auto image backfill WARN: ' + eImg667); }
   Logger.log('[5.30] runDailySync COMPLETE (analyzed=' + analyzedCount + ', elapsed=' + el() + ')');
   return { ok: true, partial: false, status: quotaExhausted ? 'partial_quota_fallback' : 'ok', phase: PKOS_PHASE_VERSION, count: deduped.unique.length, analyzed: analyzedCount, elapsedMs: Date.now() - startMs };
 }
@@ -2398,12 +2408,36 @@ function handleSaveUserState390_(body) {
   };
 }
 
+const PKOS_YT_CHANNELS_661_ = {
+  mattdavella: { channelId: 'UCJ24N4O0bP7LGLBDvye7oCA', title: "Matt D'Avella" },
+  johnnyharris: { channelId: 'UCmGSJVG3mCRXVOP4yZrU1Dw', title: 'Johnny Harris' },
+  piachia: { channelId: 'UCuKKkBSGK4e9fuaquWXorJg', title: '파이아키아 (이동진)' },
+  zapzisa: { channelId: 'UC1PqFAlePcXy419VNXVOqCA', title: '이강민의 잡지사' },
+  sebasi: { channelId: 'UCgheNMc3gGHLsT-RISdCzDQ', title: '세바시 강연 Sebasi Talk' },
+  knowledgeinside: { channelId: 'UCA_hgsFzmynpv1zkvA5A7jA', title: '지식인사이드' },
+  chimchakman: { channelId: 'UCUj6rrhMTR9pipbAWBAMvUQ', title: '침착맨' }
+};
+
 function handleGetPodcasts390_(showKey, limit, isFresh) {
   const safeLimit = Math.max(1, Math.min(25, Number(limit) || 12));
-  const targetKeys = showKey && PODCAST_FEEDS_390[showKey] ? [showKey] : Object.keys(PODCAST_FEEDS_390);
+  const allKeys = Array.from(new Set(Object.keys(PODCAST_FEEDS_390).concat(Object.keys(PKOS_YT_CHANNELS_661_))));
+  const targetKeys = showKey && (PODCAST_FEEDS_390[showKey] || PKOS_YT_CHANNELS_661_[showKey]) ? [showKey] : allKeys;
   const results = {};
   targetKeys.forEach(function (k) {
-    results[k] = fetchPodcastFeedEpisodes390_(k, safeLimit, isFresh);
+    if (PKOS_YT_CHANNELS_661_[k] && typeof fetchYoutubePodcastFeed648_ === 'function') {
+      const ytMeta = PKOS_YT_CHANNELS_661_[k];
+      const ytRes = fetchYoutubePodcastFeed648_(ytMeta.channelId, k, safeLimit, isFresh);
+      results[k] = Object.assign({
+        show: k,
+        title: ytMeta.title,
+        mediaType: 'youtube',
+        channelId: ytMeta.channelId,
+        rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=' + ytMeta.channelId,
+        officialUrl: 'https://www.youtube.com/channel/' + ytMeta.channelId + '/videos'
+      }, ytRes);
+    } else {
+      results[k] = fetchPodcastFeedEpisodes390_(k, safeLimit, isFresh);
+    }
     if (results[k] && Array.isArray(results[k].episodes)) {
       results[k].episodes = results[k].episodes.map(function (ep) {
         if (!ep.starSummary) ep.starSummary = buildPodcastStarSummary453_(k, ep.title, ep.description || ep.summary || '');
@@ -3766,8 +3800,11 @@ function discoverActiveGeminiModel445_(apiKey, excludeModels) {
 function probeGeminiModelHealth477_() {
   try {
     const props = PropertiesService.getScriptProperties();
-    const key = String(props.getProperty('GEMINI_API_KEY') || '').trim();
-    if (!key) return { ok: false, reason: 'missing_key', activeModel: '', pingStatus: 0 };
+    const keys669 = (typeof collectGeminiApiKeys644_ === 'function')
+      ? collectGeminiApiKeys644_(props, '')
+      : [String(props.getProperty('GEMINI_API_KEY') || '').trim()].filter(Boolean);
+    const key = keys669[0] || '';
+    if (!key) return { ok: false, reason: 'missing_key', activeModel: '', pingStatus: 0, keyCount: 0 };
     const _cdUntil485 = Number(props.getProperty(PKOS_GEMINI_429_COOLDOWN_KEY_485) || '0');
     const _now485 = Date.now();
     const _rawPrev485 = getActiveGeminiModel445_();
@@ -3876,17 +3913,20 @@ function probeGeminiModelHealth476_() {
 
 // Phase 6.44: Resilient Gemini 429/5xx retry, Retry-After, jitter, multi-key & model failover
 const PKOS_GEMINI_RETRY_STATS_644 = 'PKOS_GEMINI_RETRY_STATS_644';
-const PKOS_VERSION_644_ = '6.60';
-const PKOS_VERSION_645_ = '6.60';
-const PKOS_VERSION_646_ = '6.60';
-const PKOS_VERSION_647_ = '6.60';
-const PKOS_VERSION_648_ = '6.60';
-const PKOS_VERSION_649_ = '6.60';
-const PKOS_VERSION_650_ = '6.60';
-const PKOS_VERSION_651_ = '6.60';
-const PKOS_VERSION_652_ = '6.60';
-const PKOS_VERSION_653_ = '6.60';
+const PKOS_VERSION_644_ = '6.69';
+const PKOS_VERSION_645_ = '6.69';
+const PKOS_VERSION_646_ = '6.69';
+const PKOS_VERSION_647_ = '6.69';
+const PKOS_VERSION_648_ = '6.69';
+const PKOS_VERSION_649_ = '6.69';
+const PKOS_VERSION_650_ = '6.69';
+const PKOS_VERSION_651_ = '6.69';
+const PKOS_VERSION_652_ = '6.69';
+const PKOS_VERSION_653_ = '6.69';
 const PKOS_GEMINI_BUDGET_MS_644 = 45000;
+const PKOS_GEMINI_LAST_CALL_TS_669 = 'PKOS_GEMINI_LAST_CALL_TS_669';
+const PKOS_GEMINI_MIN_GAP_MS_669 = 1200;
+const PKOS_GEMINI_429_KEY_EARLY_EXIT_669 = 2;
 
 function parseRetryAfterMs644_(res) {
   try {
@@ -3915,7 +3955,7 @@ function parseRetryAfterMs644_(res) {
 function calcBackoffMs644_(attempt, retryAfterMs, remainingBudgetMs, rngFn) {
   const r = (typeof rngFn === 'function') ? Number(rngFn()) : Math.random();
   const safeR = isFinite(r) ? Math.max(0, Math.min(1, r)) : 0.5;
-  const base = Math.min(8000, 1000 * Math.pow(2, Math.max(0, attempt)));
+  const base = Math.min(12000, 2000 * Math.pow(2, Math.max(0, attempt)));
   const jitter = Math.round(safeR * 400);
   let delay = base + jitter;
   if (retryAfterMs > 0) {
@@ -3952,6 +3992,9 @@ function recordGeminiRetryStats644_(props, stats) {
       http429Count: Number((stats && stats.http429Count) || 0),
       http5xxCount: Number((stats && stats.http5xxCount) || 0),
       retryAfterHonored: Boolean(stats && stats.retryAfterHonored),
+      keyCount: Number((stats && stats.keyCount) || 0),
+      hasFallbackKey: Boolean(stats && stats.hasFallbackKey),
+      cooldownTriggered: Boolean(stats && stats.cooldownTriggered),
       streak: Number((stats && stats.streak) || 0),
       updatedAtIso: new Date().toISOString(),
       version: PKOS_VERSION_644_
@@ -3985,9 +4028,35 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
   const maxRetriesPerModel = (typeof o.maxAttempts === 'number') ? Math.max(1, Math.min(4, o.maxAttempts)) : 3;
   const budgetMs = (typeof o.budgetMs === 'number') ? Math.max(1000, o.budgetMs) : PKOS_GEMINI_BUDGET_MS_644;
   const startedAt = nowFn();
+  const minGapMs = (typeof o.minGapMs === 'number') ? Math.max(0, Math.min(5000, o.minGapMs)) : PKOS_GEMINI_MIN_GAP_MS_669;
+  const hasFallbackKey = keys.length > 1;
+
+  // Phase 6.69: Respect active 429 cooldown unless caller explicitly bypasses
+  if (!o.bypassCooldown) {
+    const cdUntil669 = Number(props.getProperty(PKOS_GEMINI_429_COOLDOWN_KEY_485) || '0');
+    if (cdUntil669 > nowFn()) {
+      recordGeminiRetryStats644_(props, {
+        ok: false, status: 'GEMINI_429_COOLDOWN', model: primaryModel, keySlot: -1,
+        attempts: 0, http429Count: 0, http5xxCount: 0,
+        retryAfterHonored: false, keyCount: keys.length, hasFallbackKey: hasFallbackKey,
+        cooldownTriggered: true, streak: Number(props.getProperty(PKOS_GEMINI_FAIL_STREAK_KEY_V439) || '0')
+      });
+      throw new Error('GEMINI_HTTP_429');
+    }
+  }
+
+  // Phase 6.69: Minimum spacing between consecutive Gemini requests to avoid burst RPM 429s
+  if (minGapMs > 0) {
+    const lastCallTs669 = Number(props.getProperty(PKOS_GEMINI_LAST_CALL_TS_669) || '0');
+    const elapsed669 = nowFn() - lastCallTs669;
+    if (lastCallTs669 > 0 && elapsed669 >= 0 && elapsed669 < minGapMs) {
+      sleepFn(minGapMs - elapsed669);
+    }
+  }
 
   let lastErr = null;
   let authErrorSeen = false;
+  let key429Exhausted = false;
   let discoveredTried = false;
   let totalAttempts = 0;
   let http429Count = 0;
@@ -3997,9 +4066,12 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
 
   for (let kIdx = 0; kIdx < keys.length; kIdx++) {
     const key = keys[kIdx];
+    let key429Hits = 0;
+    key429Exhausted = false;
     for (let mIdx = 0; mIdx < models.length; mIdx++) {
       const model = models[mIdx];
       for (let attempt = 0; attempt < maxRetriesPerModel; attempt++) {
+        try { props.setProperty(PKOS_GEMINI_LAST_CALL_TS_669, String(nowFn())); } catch (_tsErr) {}
         totalAttempts++;
         try {
           const cleanModel502 = String(model || '').replace(/^models\//i, '').trim();
@@ -4022,12 +4094,13 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
               parsed.candidates[0].content.parts[0].text;
             if (!txt) throw new Error('GEMINI_EMPTY');
             props.setProperty(PKOS_GEMINI_FAIL_STREAK_KEY_V439, '0');
+            try { props.deleteProperty(PKOS_GEMINI_429_COOLDOWN_KEY_485); } catch (_cdDel) {}
             props.setProperty(PKOS_ACTIVE_GEMINI_MODEL_KEY_V445, model);
             props.setProperty(PKOS_ACTIVE_GEMINI_MODEL_ALIAS_476, model);
             recordGeminiRetryStats644_(props, {
               ok: true, status: 'OK_200', model: cleanModel502, keySlot: kIdx,
               attempts: totalAttempts, http429Count: http429Count, http5xxCount: http5xxCount,
-              retryAfterHonored: retryAfterHonored, streak: 0
+              retryAfterHonored: retryAfterHonored, keyCount: keys.length, hasFallbackKey: hasFallbackKey, cooldownTriggered: false, streak: 0
             });
             return JSON.parse(txt);
           }
@@ -4052,10 +4125,19 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
             break; // 404 모델은 즉시 건너뛰고 동적 탐색된 유효 모델로 재시도
           }
           if (code === 429 || code === 500 || code === 503 || code >= 500) {
-            if (code === 429) http429Count++;
-            else http5xxCount++;
+            if (code === 429) {
+              http429Count++;
+              key429Hits++;
+            } else {
+              http5xxCount++;
+            }
             const retryAfterMs = parseRetryAfterMs644_(res);
             if (retryAfterMs > 0) retryAfterHonored = true;
+            // Phase 6.69: Early-exit remaining models for this key once 429 hits threshold -> fail over to fallback key immediately
+            if (code === 429 && key429Hits >= PKOS_GEMINI_429_KEY_EARLY_EXIT_669) {
+              key429Exhausted = true;
+              break;
+            }
             const remainingBudgetMs = budgetMs - (nowFn() - startedAt);
             if (attempt < maxRetriesPerModel - 1 && remainingBudgetMs > 1000) {
               const delayMs = calcBackoffMs644_(attempt, retryAfterMs, remainingBudgetMs, rngFn);
@@ -4074,9 +4156,10 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
           }
         }
       }
-      if (authErrorSeen) {
+      if (authErrorSeen || key429Exhausted) {
         authErrorSeen = false;
-        break; // 같은 키의 다른 모델 시도 생략하고 다음 키로
+        key429Exhausted = false;
+        break; // 같은 키의 다른 모델 시도 생략하고 다음 예비 키로 즉시 전환
       }
     }
   }
@@ -4085,16 +4168,21 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
   const nextStreak = prevStreak + 1;
   props.setProperty(PKOS_GEMINI_FAIL_STREAK_KEY_V439, String(nextStreak));
   const errMsg = lastErr ? String(lastErr.message || lastErr) : 'UNKNOWN';
+  const all429Exhausted669 = (/GEMINI_HTTP_429/.test(errMsg) || http429Count >= 2);
+  if (all429Exhausted669) {
+    try { props.setProperty(PKOS_GEMINI_429_COOLDOWN_KEY_485, String(nowFn() + PKOS_GEMINI_429_COOLDOWN_MS_485)); } catch (_cdSet) {}
+  }
   recordGeminiRetryStats644_(props, {
     ok: false, status: errMsg, model: String(models[models.length - 1] || primaryModel), keySlot: keys.length - 1,
     attempts: totalAttempts, http429Count: http429Count, http5xxCount: http5xxCount,
-    retryAfterHonored: retryAfterHonored, streak: nextStreak
+    retryAfterHonored: retryAfterHonored, keyCount: keys.length, hasFallbackKey: hasFallbackKey,
+    cooldownTriggered: all429Exhausted669, streak: nextStreak
   });
   const isAuthErr539 = /GEMINI_HTTP_40[13]/.test(errMsg);
   const isModel404_539 = /GEMINI_HTTP_404/.test(errMsg);
   if (isAuthErr539 || isModel404_539 || nextStreak >= 3) {
     const alertType539 = isAuthErr539 ? 'GEMINI_AUTH_ERROR' : (isModel404_539 ? 'GEMINI_MODEL_404' : 'GEMINI_CONSECUTIVE_FAIL');
-    const detail539 = '오류=' + errMsg + ', 연속실패=' + nextStreak + ', 시도=' + totalAttempts + ', 429횟수=' + http429Count + (failed404Log539.length ? ', 실패모델URL=[' + failed404Log539.join(', ') + ']' : '');
+    const detail539 = '오류=' + errMsg + ', 연속실패=' + nextStreak + ', 시도=' + totalAttempts + ', 429횟수=' + http429Count + ', 예비키설정=' + (hasFallbackKey ? 'ON(' + keys.length + '개)' : 'OFF') + (all429Exhausted669 ? ', 30분쿨다운=ON' : '') + (failed404Log539.length ? ', 실패모델URL=[' + failed404Log539.join(', ') + ']' : '');
     try { notifyAdminOncePerDay439_(alertType539, detail539); } catch (_ne) {}
   }
   throw lastErr || new Error('GEMINI_SELF_HEAL_EXHAUSTED');
@@ -4407,7 +4495,8 @@ function bootstrapFullAutoSystem() {
     ['artCurationTrigger468', function () { return (typeof setupArtCurationTrigger468_ === 'function') ? setupArtCurationTrigger468_() : { ok: true, skipped: true }; }],
     ['onThisDayTrigger468', function () { return (typeof setupOnThisDayTrigger468_ === 'function') ? setupOnThisDayTrigger468_() : { ok: true, skipped: true }; }],
     ['rssAndEnrichTrigger525', function () { return (typeof setupRssAndEnrichTrigger525_ === 'function') ? setupRssAndEnrichTrigger525_() : { ok: true, skipped: true }; }],
-    ['populationSyncTrigger525', function () { return (typeof setupPopulationSyncTrigger525_ === 'function') ? setupPopulationSyncTrigger525_() : { ok: true, skipped: true }; }]
+    ['populationSyncTrigger525', function () { return (typeof setupPopulationSyncTrigger525_ === 'function') ? setupPopulationSyncTrigger525_() : { ok: true, skipped: true }; }],
+    ['autoImageBackfillTrigger667', function () { return (typeof setupAutoImageBackfillTrigger667_ === 'function') ? setupAutoImageBackfillTrigger667_() : { ok: true, skipped: true }; }]
   ];
 
   for (let i = 0; i < _triggerInstallers.length; i++) {
@@ -4762,8 +4851,8 @@ function buildPodcastStarSummary453_(showTitle, epTitle, rawDesc) {
 /* =========================================================
  * Phase 4.73 — 신규 이미지 중복 방지(usedImageUrls) & 자가복구 보강
  * ========================================================= */
-const PKOS_VERSION_641_ = '6.60';
-const PKOS_VERSION_642_ = '6.60';
+const PKOS_VERSION_641_ = '6.69';
+const PKOS_VERSION_642_ = '6.69';
 const PKOS_USED_IMG_RING_KEY_641_ = 'PKOS_USED_IMG_RING_641';
 const PKOS_USED_IMG_RING_MAX_641_ = 300;
 const PKOS_USED_IMG_RING_MAX_BYTES_641_ = 8000;
@@ -14356,7 +14445,7 @@ function runCrossDateParityAudit646_(dateStr, items) {
     if (issues === 0) okCount++;
   });
   const result = {
-    version: '6.60',
+    version: '6.69',
     baseline: '2026-12-15~24',
     date: ds,
     totalCards: arr.length,
@@ -14382,17 +14471,37 @@ function runCrossDateParityAudit646_(dateStr, items) {
  */
 function backfillMissingImages647_(opts) {
   const o = opts || {};
-  const maxItems = Math.min(Math.max(Number(o.maxItems || 12), 1), 30);
-  const deadlineMs = Date.now() + Math.min(Number(o.budgetMs || 25000), 45000);
+  const maxItems = Math.min(Math.max(Number(o.maxItems || 12), 1), 40);
+  const deadlineMs = Date.now() + Math.min(Number(o.budgetMs || 25000), 90000);
+  let domainBackoff = {};
+  try {
+    const _rawBo = PropertiesService.getScriptProperties().getProperty('PKOS_IMG_DOMAIN_BACKOFF_667');
+    if (_rawBo) domainBackoff = JSON.parse(_rawBo) || {};
+  } catch (_be) { domainBackoff = {}; }
+  const _nowBo = Date.now();
+  Object.keys(domainBackoff).forEach(function (dk) {
+    if (!domainBackoff[dk] || (_nowBo - Number(domainBackoff[dk].lastTs || 0)) > 6 * 3600 * 1000) delete domainBackoff[dk];
+  });
   const usedSet = {};
   let checked = 0;
   let updated = 0;
+  let remaining = 0;
+  let cursor = { sheetIdx: 0, rowIdx: 1 };
+  try {
+    if (!o.resetCursor) {
+      const rawCur = PropertiesService.getScriptProperties().getProperty('PKOS_IMG_BACKFILL_CURSOR_666');
+      if (rawCur) {
+        const parsed = JSON.parse(rawCur);
+        if (parsed && typeof parsed.sheetIdx === 'number' && typeof parsed.rowIdx === 'number') cursor = parsed;
+      }
+    }
+  } catch (_ce) {}
   try {
     const ss = (typeof getOrCreateSpreadsheet_ === 'function') ? getOrCreateSpreadsheet_() : SpreadsheetApp.getActiveSpreadsheet();
     if (!ss) return { ok: false, reason: 'no_spreadsheet', checked: 0, updated: 0 };
     const sheetNames = ['DailyCuration', 'Curation', 'News', 'Companies'];
-    for (let s = 0; s < sheetNames.length; s++) {
-      if (Date.now() > deadlineMs || updated >= maxItems) break;
+    let hitBudget = false;
+    for (let s = cursor.sheetIdx; s < sheetNames.length; s++) {
       const sh = ss.getSheetByName(sheetNames[s]);
       if (!sh || sh.getLastRow() < 2) continue;
       const values = sh.getDataRange().getValues();
@@ -14401,8 +14510,8 @@ function backfillMissingImages647_(opts) {
       const titleCol = headers.findIndex(function (h) { return h === 'title' || h === 'name' || h === 'imagequery'; });
       const kindCol = headers.findIndex(function (h) { return h === 'kindkey' || h === 'category' || h === 'kind'; });
       if (imgCol < 0 || titleCol < 0) continue;
-      for (let r = 1; r < values.length; r++) {
-        if (Date.now() > deadlineMs || updated >= maxItems) break;
+      const startRow = (s === cursor.sheetIdx) ? Math.max(1, cursor.rowIdx) : 1;
+      for (let r = startRow; r < values.length; r++) {
         const curImg = String(values[r][imgCol] || '').trim();
         if (/^https:\/\//i.test(curImg) && !/data:image\/svg/i.test(curImg)) {
           usedSet[curImg] = true;
@@ -14410,6 +14519,14 @@ function backfillMissingImages647_(opts) {
         }
         const q = String(values[r][titleCol] || '').trim();
         if (!q) continue;
+        if (Date.now() > deadlineMs || updated >= maxItems) {
+          remaining++;
+          if (!hitBudget) {
+            cursor = { sheetIdx: s, rowIdx: r };
+            hitBudget = true;
+          }
+          continue;
+        }
         checked++;
         const kindHint = kindCol >= 0 ? String(values[r][kindCol] || '').trim().toLowerCase() : 'general';
         let foundUrl = '';
@@ -14418,6 +14535,12 @@ function backfillMissingImages647_(opts) {
             foundUrl = String(resolvePublicDomainImage645_(q, kindHint, usedSet) || '').trim();
           }
         } catch (e1) {
+          const _em = String(e1 || '');
+          if (/(403|429)/.test(_em)) {
+            const _dm = _em.match(/https?:\/\/([^\/\s:]+)/i);
+            const _dk = _dm ? _dm[1].toLowerCase() : 'rate_limit';
+            domainBackoff[_dk] = { count: ((domainBackoff[_dk] && domainBackoff[_dk].count) || 0) + 1, lastTs: Date.now() };
+          }
           Logger.log('backfillMissingImages647_ resolve error: ' + e1);
         }
         if (/^https:\/\//i.test(foundUrl)) {
@@ -14427,9 +14550,13 @@ function backfillMissingImages647_(opts) {
         }
       }
     }
-    const summary = { ok: true, version: '6.60', checked: checked, updated: updated, at: new Date().toISOString() };
+    if (!hitBudget) cursor = { sheetIdx: 0, rowIdx: 1 };
+    const summary = { ok: true, version: '6.69', checked: checked, updated: updated, remaining: remaining, cursor: cursor, at: new Date().toISOString() };
     try {
-      PropertiesService.getScriptProperties().setProperty('PKOS_IMG_BACKFILL_647', JSON.stringify(summary));
+      const props = PropertiesService.getScriptProperties();
+      props.setProperty('PKOS_IMG_BACKFILL_647', JSON.stringify(summary));
+      props.setProperty('PKOS_IMG_BACKFILL_CURSOR_666', JSON.stringify(cursor));
+      props.setProperty('PKOS_IMG_DOMAIN_BACKOFF_667', JSON.stringify(domainBackoff));
     } catch (e2) {}
     return summary;
   } catch (e) {
@@ -14438,10 +14565,103 @@ function backfillMissingImages647_(opts) {
   }
 }
 
-/** Manual trigger wrapper for Apps Script UI */
+/** Manual trigger wrapper for Apps Script UI (delegates to cursor-aware helper) */
 function runBackfillImagesNow647() {
-  const res = backfillMissingImages647_({ maxItems: 20, budgetMs: 35000 });
+  const res = backfillMissingImages647_({ maxItems: 30, budgetMs: 75000 });
   Logger.log('runBackfillImagesNow647: ' + JSON.stringify(res));
+  if (res && res.remaining > 0) scheduleImageBackfillResume667_(120 * 1000);
+  else clearImageBackfillResumeTriggers667_();
+  return res;
+}
+
+/** Phase 6.69: Register single deduplicated every-4-hours automatic image backfill trigger */
+function setupAutoImageBackfillTrigger667_() {
+  const handler = 'runAutoImageBackfillTick667';
+  let removed = 0;
+  try {
+    const triggers = ScriptApp.getProjectTriggers();
+    for (let i = 0; i < triggers.length; i++) {
+      if (triggers[i].getHandlerFunction() === handler) {
+        ScriptApp.deleteTrigger(triggers[i]);
+        removed++;
+      }
+    }
+    ScriptApp.newTrigger(handler).timeBased().everyHours(4).create();
+    return { ok: true, handler: handler, intervalHours: 4, removedDuplicates: removed };
+  } catch (e) {
+    return { ok: false, handler: handler, error: String(e) };
+  }
+}
+
+/** Phase 6.69: Schedule single deduplicated one-shot continuation trigger when remaining > 0 */
+function scheduleImageBackfillResume667_(delayMs) {
+  const handler = 'runAutoImageBackfillResume667';
+  const wait = Math.max(60 * 1000, Math.min(Number(delayMs || 120 * 1000), 15 * 60 * 1000));
+  try {
+    clearImageBackfillResumeTriggers667_();
+    ScriptApp.newTrigger(handler).timeBased().after(wait).create();
+    return { ok: true, handler: handler, delayMs: wait };
+  } catch (e) {
+    return { ok: false, handler: handler, error: String(e) };
+  }
+}
+
+/** Phase 6.69: Remove finished one-shot continuation triggers */
+function clearImageBackfillResumeTriggers667_() {
+  const handler = 'runAutoImageBackfillResume667';
+  let removed = 0;
+  try {
+    const triggers = ScriptApp.getProjectTriggers();
+    for (let i = 0; i < triggers.length; i++) {
+      if (triggers[i].getHandlerFunction() === handler) {
+        ScriptApp.deleteTrigger(triggers[i]);
+        removed++;
+      }
+    }
+  } catch (_e) {}
+  return { ok: true, removed: removed };
+}
+
+/** Phase 6.69: Compact log/backoff hygiene helper */
+function pruneImageBackfillLogs667_() {
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const rawBo = props.getProperty('PKOS_IMG_DOMAIN_BACKOFF_667');
+    if (rawBo) {
+      const bo = JSON.parse(rawBo) || {};
+      const now = Date.now();
+      Object.keys(bo).forEach(function (k) {
+        if (!bo[k] || (now - Number(bo[k].lastTs || 0)) > 6 * 3600 * 1000) delete bo[k];
+      });
+      props.setProperty('PKOS_IMG_DOMAIN_BACKOFF_667', JSON.stringify(bo));
+    }
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: String(e) };
+  }
+}
+
+/** Phase 6.69: Recurring unattended image backfill tick */
+function runAutoImageBackfillTick667() {
+  pruneImageBackfillLogs667_();
+  const res = backfillMissingImages647_({ maxItems: 30, budgetMs: 75000 });
+  Logger.log('[6.69] runAutoImageBackfillTick667: ' + JSON.stringify(res));
+  if (res && res.remaining > 0) {
+    scheduleImageBackfillResume667_(120 * 1000);
+  } else {
+    clearImageBackfillResumeTriggers667_();
+  }
+  return res;
+}
+
+/** Phase 6.69: One-shot self-resuming continuation handler */
+function runAutoImageBackfillResume667() {
+  clearImageBackfillResumeTriggers667_();
+  const res = backfillMissingImages647_({ maxItems: 30, budgetMs: 75000 });
+  Logger.log('[6.69] runAutoImageBackfillResume667: ' + JSON.stringify(res));
+  if (res && res.remaining > 0) {
+    scheduleImageBackfillResume667_(120 * 1000);
+  }
   return res;
 }
 
@@ -14450,16 +14670,18 @@ function runBackfillImagesNow647() {
  * Phase 6.48: Live YouTube Atom RSS Podcast Sync (ZERO API key required!)
  * Fetches official YouTube Atom feeds for Johnny Harris and Matt D'Avella.
  */
-function fetchYoutubePodcastFeed648_(channelId, showKey, limit) {
+function fetchYoutubePodcastFeed648_(channelId, showKey, limit, isFresh) {
   const chId = String(channelId || '').trim();
   const maxN = Math.min(Math.max(Number(limit || 12), 1), 25);
   const feedUrl = 'https://www.youtube.com/feeds/videos.xml?channel_id=' + encodeURIComponent(chId);
   const cacheKey = 'PKOS_YT_POD_648_' + chId;
-  try {
-    const cache = CacheService.getScriptCache();
-    const cached = cache.get(cacheKey);
-    if (cached) return JSON.parse(cached);
-  } catch (e0) {}
+  if (!isFresh) {
+    try {
+      const cache = CacheService.getScriptCache();
+      const cached = cache.get(cacheKey);
+      if (cached) return JSON.parse(cached);
+    } catch (e0) {}
+  }
 
   try {
     const res = UrlFetchApp.fetch(feedUrl, {
@@ -14519,7 +14741,7 @@ function testYoutubePodcastFeeds648() {
     ['knowledgeinside', 'UCA_hgsFzmynpv1zkvA5A7jA'],
     ['chimchakman', 'UCUj6rrhMTR9pipbAWBAMvUQ']
   ];
-  const summary = { version: '6.60', channels: {} };
+  const summary = { version: '6.69', channels: {} };
   for (let i = 0; i < defs.length; i++) {
     const key = defs[i][0];
     const chId = defs[i][1];

@@ -1,8 +1,8 @@
 /* PKOS Phase 6.34: Survey-Strict OPIc IH->AL Hub (EN/ZH/JA/ES, 13 Selected + 8 High-Priority Unexpected Topics) */
 window.PKOS_OPIC_SURVEY_634_ = {
-  "version": "6.86",
+  "version": "6.88",
   "meta": {
-    "version": "6.86",
+    "version": "6.88",
     "background": [
       {
         "key": "no_work",

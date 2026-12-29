@@ -23644,3 +23644,33 @@ html[data-theme="warm-brown"] .fpd-full-archive-700 {
   object-fit: cover;
 }
 
+/* PKOS Phase 7.02: Fix svgZero & Initial Hydration CLS Reservations */
+.pkos-img-fb-icon-440 svg {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px;
+  min-height: 24px;
+  flex-shrink: 0;
+}
+#app, main.app-main, main {
+  min-height: 60vh;
+}
+#pkos691MarketFlowHub, #pkos694CareerWorksheet, #pkos684RunbookCard {
+  contain: layout style;
+}
+header.topbar, .topbar {
+  contain: layout style;
+}
+#floatingPeriodDock {
+  contain: layout style;
+}
+.dc-media, .curation-media, .region-media-359 {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+.region-media-359 img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+

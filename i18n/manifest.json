@@ -2,8 +2,8 @@
   "schemaVersion": "4.37",
   "generatedAt": "2026-12-22T03:23:51Z",
   "architecture": "on-demand-manifest-lazy-loading",
-  "totalChunks": 24,
-  "totalBytes": 21313044,
+  "totalChunks": 28,
+  "totalBytes": 21389268,
   "chunks": [
     {
       "id": "core-ui",
@@ -367,6 +367,45 @@
       "dates": [
         "2026-12-24"
       ]
+    },
+    {
+      "id": "articles-2026-12-23-26",
+      "path": "pack-articles-2026-12-23-26.json",
+      "scope": "articles",
+      "date": "2026-12-23",
+      "dates": [
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25",
+        "2026-12-26"
+      ],
+      "tabs": [
+        "home",
+        "news",
+        "detail",
+        "map"
+      ],
+      "bytes": 372,
+      "translationStatus": "source-ko-preserved"
+    },
+    {
+      "id": "curation-2026-12-25-26",
+      "path": "pack-curation-2026-12-25-26.json",
+      "scope": "curation",
+      "date": "2026-12-25",
+      "dates": [
+        "2026-12-25",
+        "2026-12-26"
+      ],
+      "tabs": [
+        "home",
+        "news",
+        "detail",
+        "blog",
+        "brunch"
+      ],
+      "bytes": 352,
+      "translationStatus": "source-ko-preserved"
     }
   ],
   "chunkCount": 24,

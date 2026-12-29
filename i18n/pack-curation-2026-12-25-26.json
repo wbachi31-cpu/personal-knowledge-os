@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "7.01",
+  "scope": "curation",
+  "dates": [
+    "2026-12-25",
+    "2026-12-26"
+  ],
+  "translationStatus": "source-ko-preserved",
+  "note": "Expanded curation pool entries preserved verbatim without fabricated translations. UI chrome & editorial fallbacks translate across 6 languages via PKOS_I18N_CHROME_699_.",
+  "entries": {}
+}

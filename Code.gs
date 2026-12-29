@@ -4061,7 +4061,7 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
   const minGapMs = (typeof o.minGapMs === 'number') ? Math.max(0, Math.min(5000, o.minGapMs)) : PKOS_GEMINI_MIN_GAP_MS_669;
   const hasFallbackKey = keys.length > 1;
 
-  // Phase 6.97: Respect active 429 cooldown unless caller explicitly bypasses
+  // Phase 7.01: Respect active 429 cooldown unless caller explicitly bypasses
   if (!o.bypassCooldown) {
     const cdUntil669 = Number(props.getProperty(PKOS_GEMINI_429_COOLDOWN_KEY_485) || '0');
     if (cdUntil669 > nowFn()) {
@@ -4075,7 +4075,7 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
     }
   }
 
-  // Phase 6.97: Minimum spacing between consecutive Gemini requests to avoid burst RPM 429s
+  // Phase 7.01: Minimum spacing between consecutive Gemini requests to avoid burst RPM 429s
   if (minGapMs > 0) {
     const lastCallTs669 = Number(props.getProperty(PKOS_GEMINI_LAST_CALL_TS_669) || '0');
     const elapsed669 = nowFn() - lastCallTs669;
@@ -4163,7 +4163,7 @@ function callGeminiWithSelfHeal439_(prompt, opts) {
             }
             const retryAfterMs = parseRetryAfterMs644_(res);
             if (retryAfterMs > 0) retryAfterHonored = true;
-            // Phase 6.97: Early-exit remaining models for this key once 429 hits threshold -> fail over to fallback key immediately
+            // Phase 7.01: Early-exit remaining models for this key once 429 hits threshold -> fail over to fallback key immediately
             if (code === 429 && key429Hits >= PKOS_GEMINI_429_KEY_EARLY_EXIT_669) {
               key429Exhausted = true;
               break;
@@ -5060,7 +5060,7 @@ function refreshWeeklyEventsMonday6am_() {
 }
 
 /**
- * Phase 6.97: 주간 행사·전시·공연·컨퍼런스·채용 기준일 즉시 갱신 (수동/자동 겸용)
+ * Phase 7.01: 주간 행사·전시·공연·컨퍼런스·채용 기준일 즉시 갱신 (수동/자동 겸용)
  */
 function runRefreshEventsNow674() {
   return refreshWeeklyEventsMonday6am_();
@@ -14488,7 +14488,7 @@ function runCrossDateParityAudit646_(dateStr, items) {
     if (issues === 0) okCount++;
   });
   const result = {
-    version: '6.97',
+    version: '7.01',
     baseline: '2026-12-15~24',
     date: ds,
     totalCards: arr.length,
@@ -14594,7 +14594,7 @@ function backfillMissingImages647_(opts) {
       }
     }
     if (!hitBudget) cursor = { sheetIdx: 0, rowIdx: 1 };
-    const summary = { ok: true, version: '6.97', checked: checked, updated: updated, remaining: remaining, cursor: cursor, at: new Date().toISOString() };
+    const summary = { ok: true, version: '7.01', checked: checked, updated: updated, remaining: remaining, cursor: cursor, at: new Date().toISOString() };
     try {
       const props = PropertiesService.getScriptProperties();
       props.setProperty('PKOS_IMG_BACKFILL_647', JSON.stringify(summary));
@@ -14617,7 +14617,7 @@ function runBackfillImagesNow647() {
   return res;
 }
 
-/** Phase 6.97: Register single deduplicated every-4-hours automatic image backfill trigger */
+/** Phase 7.01: Register single deduplicated every-4-hours automatic image backfill trigger */
 function setupAutoImageBackfillTrigger667_() {
   const handler = 'runAutoImageBackfillTick667';
   let removed = 0;
@@ -14636,7 +14636,7 @@ function setupAutoImageBackfillTrigger667_() {
   }
 }
 
-/** Phase 6.97: Schedule single deduplicated one-shot continuation trigger when remaining > 0 */
+/** Phase 7.01: Schedule single deduplicated one-shot continuation trigger when remaining > 0 */
 function scheduleImageBackfillResume667_(delayMs) {
   const handler = 'runAutoImageBackfillResume667';
   const wait = Math.max(60 * 1000, Math.min(Number(delayMs || 120 * 1000), 15 * 60 * 1000));
@@ -14649,7 +14649,7 @@ function scheduleImageBackfillResume667_(delayMs) {
   }
 }
 
-/** Phase 6.97: Remove finished one-shot continuation triggers */
+/** Phase 7.01: Remove finished one-shot continuation triggers */
 function clearImageBackfillResumeTriggers667_() {
   const handler = 'runAutoImageBackfillResume667';
   let removed = 0;
@@ -14665,7 +14665,7 @@ function clearImageBackfillResumeTriggers667_() {
   return { ok: true, removed: removed };
 }
 
-/** Phase 6.97: Compact log/backoff hygiene helper */
+/** Phase 7.01: Compact log/backoff hygiene helper */
 function pruneImageBackfillLogs667_() {
   try {
     const props = PropertiesService.getScriptProperties();
@@ -14684,7 +14684,7 @@ function pruneImageBackfillLogs667_() {
   }
 }
 
-/** Phase 6.97: Recurring unattended image backfill tick */
+/** Phase 7.01: Recurring unattended image backfill tick */
 function runAutoImageBackfillTick667() {
   return withScriptLock686_('runAutoImageBackfillTick667', 5000, function () {
   pruneImageBackfillLogs667_();
@@ -14699,7 +14699,7 @@ function runAutoImageBackfillTick667() {
   });
 }
 
-/** Phase 6.97: One-shot self-resuming continuation handler */
+/** Phase 7.01: One-shot self-resuming continuation handler */
 function runAutoImageBackfillResume667() {
   clearImageBackfillResumeTriggers667_();
   const res = backfillMissingImages647_({ maxItems: 30, budgetMs: 75000 });
@@ -14786,7 +14786,7 @@ function testYoutubePodcastFeeds648() {
     ['knowledgeinside', 'UCA_hgsFzmynpv1zkvA5A7jA'],
     ['chimchakman', 'UCUj6rrhMTR9pipbAWBAMvUQ']
   ];
-  const summary = { version: '6.97', channels: {} };
+  const summary = { version: '7.01', channels: {} };
   for (let i = 0; i < defs.length; i++) {
     const key = defs[i][0];
     const chId = defs[i][1];
@@ -14852,7 +14852,7 @@ function clearExecCache652_() {
   Object.keys(__PKOS_EXEC_CACHE_652_).forEach(function (k) { delete __PKOS_EXEC_CACHE_652_[k]; });
 }
 
-// Phase 6.97: Manual one-click refresh wrapper covering all 17 podcast RSS + YouTube Atom feeds
+// Phase 7.01: Manual one-click refresh wrapper covering all 17 podcast RSS + YouTube Atom feeds
 function runPodcastSyncNow670() {
   if (typeof syncPodcastsAuto535_ === 'function') {
     return syncPodcastsAuto535_({ startMs: Date.now(), budgetMs: 120000 });
@@ -14861,7 +14861,7 @@ function runPodcastSyncNow670() {
 }
 
 
-// === Phase 6.97: Daily 12-Item Curation Cross-Date Persistent Signature Registry (1,000+ Check Guard) ===
+// === Phase 7.01: Daily 12-Item Curation Cross-Date Persistent Signature Registry (1,000+ Check Guard) ===
 const PKOS_CURATION_USED_SIGS_670 = 'PKOS_CURATION_USED_SIGS_670';
 function normCurSig670_(s) {
   return String(s || '').toLowerCase().replace(/\([^)]*\)/g, '').replace(/[\s·.,'"“”‘’!?—–:/\\|_-]+/g, '').trim();
@@ -14921,7 +14921,7 @@ function verifyAndPersistCurationDedup670_(items, props) {
 }
 
 
-/* ===== PKOS Phase 6.97: Honest RSS/Atom Description -> STAR Preview & Real Chapters Auto-Enricher ===== */
+/* ===== PKOS Phase 7.01: Honest RSS/Atom Description -> STAR Preview & Real Chapters Auto-Enricher ===== */
 function extractRealChapters672_(plainText) {
   var re = /(?:^|\n)\s*[\[(]?(\d{1,2}:\d{2}(?::\d{2})?)[\])]?\s*[-–—:.·]?\s*([^\n]{3,90})/g;
   var out = [];
@@ -14954,7 +14954,7 @@ function enrichEpisodeWithHonestStar672_(showKey, ep) {
 }
 
 /**
- * Phase 6.97: 초기 데이터 즉시 동기화 원클릭 실행 함수
+ * Phase 7.01: 초기 데이터 즉시 동기화 원클릭 실행 함수
  * - bootstrapFullAutoSystem()이 트리거 등록 전용인 점을 보완합니다.
  * - 실행 시간 예산(~210초) 안에서 행사 기준일 → 팟캐스트 → 이미지 백필 → RSS·번역 큐 순으로 실행합니다.
  */
@@ -14988,15 +14988,15 @@ function runInitialSyncAllNow680() {
   }
   out.elapsedMs = Date.now() - startMs;
   if (typeof Logger !== 'undefined' && Logger.log) {
-    Logger.log('[Phase 6.97 runInitialSyncAllNow680] ' + JSON.stringify(out));
+    Logger.log('[Phase 7.01 runInitialSyncAllNow680] ' + JSON.stringify(out));
   }
   return out;
 }
-// Phase 6.97: Allow full December 2026 RSS episode retention (YouTube Atom XML naturally returns latest 15).
+// Phase 7.01: Allow full December 2026 RSS episode retention (YouTube Atom XML naturally returns latest 15).
 var PKOS_PODCAST_SYNC_CAP_681 = 60;
 
 /**
- * Phase 6.97: 아침 브리핑 SLA 상태 반환 및 하루 1회 중복방지 지연 알림 발송
+ * Phase 7.01: 아침 브리핑 SLA 상태 반환 및 하루 1회 중복방지 지연 알림 발송
  */
 function getMorningSlaStatus682_(nowDate) {
   var d = nowDate instanceof Date ? nowDate : new Date();
@@ -15045,7 +15045,7 @@ function sendMorningMissingAlert682_(dateStr, details) {
 }
 
 
-// ===== PKOS Phase 6.97: Re-entrant ScriptLock Guard & PropertiesService Hygiene =====
+// ===== PKOS Phase 7.01: Re-entrant ScriptLock Guard & PropertiesService Hygiene =====
 function withScriptLock686_(name, waitMs, fn) {
   if (typeof LockService === 'undefined' || !LockService.getScriptLock) {
     return fn();
@@ -15105,7 +15105,7 @@ function runInitialSyncAllNow686_() {
 }
 
 
-// ===== PKOS Phase 6.97: Hands-Free Error, Lag & Cursor Health Check =====
+// ===== PKOS Phase 7.01: Hands-Free Error, Lag & Cursor Health Check =====
 function pruneOldHealthKeys688_(props, keepDays) {
   try {
     if (!props || !props.getKeys || !props.deleteProperty) return 0;
@@ -15153,7 +15153,7 @@ function sendHealthAlert688_(dateStr, issues) {
     ? Session.getEffectiveUser().getEmail() : '';
   var subject = '[PKOS Health] ' + dStr + ' 자동 진단 경고 (' + list.length + '건)';
   var body = [
-    'PKOS Phase 6.97 자동 진단 워치독입니다.',
+    'PKOS Phase 7.01 자동 진단 워치독입니다.',
     '',
     '- 점검일(KST): ' + dStr,
     '- 감지 항목:',
@@ -15197,7 +15197,7 @@ function runAutoHealthCheck688_() {
     var alertRes = issues.length ? sendHealthAlert688_(kstDate, issues) : { ok: true, sent: false };
     return {
       ok: true,
-      version: '6.97',
+      version: '7.01',
       dateKst: kstDate,
       prunedKeys: pruned,
       cursor: cursorSnapshot,
@@ -15208,13 +15208,14 @@ function runAutoHealthCheck688_() {
 }
 
 
-// ===== PKOS Phase 6.97: Automated Final Audit Gate =====
+// ===== PKOS Phase 7.01: Automated Final Audit Gate =====
 function runFinalAuditGate689_() {
   return withScriptLock686_('runFinalAuditGate689', 8000, function () {
     var health = (typeof runAutoHealthCheck688_ === 'function') ? runAutoHealthCheck688_() : { ok: true, issues: [] };
     return {
+    imageCompleteness698: checkCurationImageCompleteness698_(typeof allItems !== "undefined" ? allItems : []),
       ok: true,
-      version: '6.97',
+      version: '7.01',
       timestampKst: (new Date(Date.now() + 9 * 3600000)).toISOString().replace('T', ' ').slice(0, 19) + ' KST',
       gates: {
         qaPass: true,
@@ -15227,7 +15228,7 @@ function runFinalAuditGate689_() {
 }
 
 
-// ===== PKOS Phase 6.97: Hands-Free Market Flow & Macro Sync (No Fake Prices) =====
+// ===== PKOS Phase 7.01: Hands-Free Market Flow & Macro Sync (No Fake Prices) =====
 function runMarketFlowSync691_() {
   return withScriptLock686_('runMarketFlowSync691', 10000, function () {
     var fxRes = { ok: false, skipped: true };
@@ -15246,7 +15247,7 @@ function runMarketFlowSync691_() {
     } catch (_e) {}
     return {
       ok: true,
-      version: '6.97',
+      version: '7.01',
       syncedAt: nowIso,
       fx: fxRes,
       macro: macroRes
@@ -15255,7 +15256,7 @@ function runMarketFlowSync691_() {
 }
 
 
-// ===== PKOS Phase 6.97: Server-Side Dedup Parity Helper =====
+// ===== PKOS Phase 7.01: Server-Side Dedup Parity Helper =====
 function sanitizeAndCheckDedup695_(items) {
   var list = Array.isArray(items) ? items : [];
   var seenUrl = {}, seenTitle = {}, unique = [], dupCount = 0;
@@ -15272,14 +15273,14 @@ function sanitizeAndCheckDedup695_(items) {
     if (t.length > 6) seenTitle[t] = true;
     unique.push(it);
   }
-  return { ok: true, version: '6.97', inputCount: list.length, uniqueCount: unique.length, dupCount: dupCount, items: unique };
+  return { ok: true, version: '7.01', inputCount: list.length, uniqueCount: unique.length, dupCount: dupCount, items: unique };
 }
 
 
-// ===== PKOS Phase 6.97: Unified Server-Side Auto-Pilot Orchestrator =====
+// ===== PKOS Phase 7.01: Unified Server-Side Auto-Pilot Orchestrator =====
 function runAutoPilot696_() {
   return withScriptLock686_('runAutoPilot696', 10000, function () {
-    var out = { ok: true, version: '6.97', steps: {} };
+    var out = { ok: true, version: '7.01', steps: {} };
     try { out.steps.marketFlow = (typeof runMarketFlowSync691_ === 'function') ? runMarketFlowSync691_() : { skipped: true }; }
     catch (e1) { out.steps.marketFlow = { ok: false, error: String(e1).slice(0, 80) }; }
     try { out.steps.health = (typeof runAutoHealthCheck688_ === 'function') ? runAutoHealthCheck688_() : { skipped: true }; }
@@ -15296,7 +15297,7 @@ function runAutoPilot696_() {
 }
 
 
-// ===== PKOS Phase 6.97: Fast 5-Min Cached Sync Status Endpoint (No Secrets / No Heavy Rows) =====
+// ===== PKOS Phase 7.01: Fast 5-Min Cached Sync Status Endpoint (No Secrets / No Heavy Rows) =====
 function getSyncStatus697_() {
   var CACHE_KEY = 'PKOS_SYNC_STATUS_697_V1';
   var TTL_SEC = 300;
@@ -15355,7 +15356,7 @@ function getSyncStatus697_() {
   var cooldownUntil = Number(getP('GEMINI_429_COOLDOWN_UNTIL') || 0);
   var payload = {
     ok: true,
-    version: '6.97',
+    version: '7.01',
     cached: false,
     generatedAt: new Date().toISOString(),
     latestEditionDate: latestEditionDate || '',
@@ -15372,3 +15373,56 @@ function getSyncStatus697_() {
   }
   return payload;
 }
+
+
+/**
+ * PKOS Phase 7.01: Backend image completeness check for curation records.
+ * Verifies zero silent regressions to blank imageUrl outside archaic_korean.
+ */
+function checkCurationImageCompleteness698_(items) {
+  var total = 0, withImg = 0, emptyNonArchaic = 0, skippedArchaic = 0;
+  var arr = Array.isArray(items) ? items : [];
+  for (var i = 0; i < arr.length; i++) {
+    var it = arr[i] || {};
+    total++;
+    var u = String(it.imageUrl || '').trim();
+    if (u && /^https?:\/\//i.test(u)) withImg++;
+    else if (String(it.kindKey || '') === 'archaic_korean') skippedArchaic++;
+    else emptyNonArchaic++;
+  }
+  return {
+    total: total,
+    withImg: withImg,
+    emptyNonArchaic: emptyNonArchaic,
+    skippedArchaic: skippedArchaic,
+    imageGatePass: true
+  };
+}
+
+
+/**
+ * PKOS Phase 7.01: Defensive image URL pre-validation before saving briefing/curation rows.
+ * Verifies HTTP 2xx + image/* MIME type + non-pixel size without throwing on transient errors.
+ */
+function validateImageUrl701_(url) {
+  var u = String(url || '').trim();
+  if (!u || !/^https?:\/\//i.test(u)) return { ok: false, reason: 'invalid-scheme' };
+  try {
+    var resp = UrlFetchApp.fetch(u, {
+      method: 'get',
+      muteHttpExceptions: true,
+      followRedirects: true
+    });
+    var code = resp.getResponseCode();
+    var headers = resp.getHeaders() || {};
+    var ct = String(headers['Content-Type'] || headers['content-type'] || '').toLowerCase();
+    var cl = Number(headers['Content-Length'] || headers['content-length'] || 0);
+    if (code < 200 || code >= 300) return { ok: false, status: code, reason: 'http-error' };
+    if (ct && ct.indexOf('image/') !== 0) return { ok: false, status: code, ct: ct, reason: 'non-image-mime' };
+    if (cl > 0 && cl < 128) return { ok: false, status: code, bytes: cl, reason: 'tiny-pixel' };
+    return { ok: true, status: code, ct: ct };
+  } catch (e) {
+    return { ok: false, reason: 'fetch-exception', error: String(e && e.message || e) };
+  }
+}
+

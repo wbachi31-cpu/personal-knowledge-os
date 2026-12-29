@@ -23468,3 +23468,179 @@ html[data-theme="espresso-dark"] .pkos694-input {
 html[data-theme="espresso-dark"] .pkos694-btn-primary {
   background: #d2a679 !important; color: #1b1512 !important; border-color: #f5ede2 !important;
 }
+
+/* PKOS Phase 6.98: Editorial fallback card polish */
+.curation-media.dc-media, .dc-media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+}
+.dc-media-fallback[data-curation-fallback="1"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 16px 12px;
+  height: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: linear-gradient(155deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.015) 100%);
+  border: 1px solid rgba(255,255,255,0.09);
+}
+.dc-media-fallback[data-curation-fallback="1"] .dc-fb-title {
+  font-size: 0.92rem;
+  line-height: 1.38;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+}
+.dc-media-fallback[data-curation-fallback="1"] .dc-fb-meta {
+  font-size: 0.72rem;
+  opacity: 0.78;
+}
+
+/* PKOS Phase 6.99: Multi-language notice & archive row */
+.pkos699-lang-notice {
+  display: none;
+  margin: 6px auto 10px;
+  max-width: 1280px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  opacity: 0.92;
+  word-break: keep-all;
+}
+html[data-theme="classic-green"] .pkos699-lang-notice,
+html[data-theme="warm-brown"] .pkos699-lang-notice {
+  background: rgba(0, 0, 0, 0.045);
+  border-color: rgba(0, 0, 0, 0.12);
+}
+.fpd-archive-row-699 {
+  margin: 8px 0 6px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.16);
+}
+.fpd-archive-btn-699 {
+  width: 100%;
+  text-align: center;
+  font-size: 0.72rem !important;
+  padding: 5px 8px !important;
+  margin-top: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#langSwitcher424 {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.floating-lang-dock-440 .fl-lang-btn-440.is-active {
+  outline: 2px solid currentColor;
+  outline-offset: -1px;
+}
+
+/* PKOS Phase 7.00: Dynamic Full-History Archive Navigator */
+.fpd-full-archive-700 {
+  margin: 8px 0 6px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.16);
+}
+html[data-theme="classic-green"] .fpd-full-archive-700,
+html[data-theme="warm-brown"] .fpd-full-archive-700 {
+  border-top-color: rgba(0, 0, 0, 0.14);
+}
+.fpd-archive-summary-700 {
+  cursor: pointer;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 5px 6px;
+  border-radius: 7px;
+  list-style: none;
+  user-select: none;
+}
+.fpd-archive-body-700 {
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 4px 2px 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fpd-archive-month-hdr-700 {
+  font-size: 0.69rem;
+  font-weight: 700;
+  opacity: 0.8;
+  margin-bottom: 4px;
+}
+.fpd-archive-grid-700 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.fpd-archive-date-700 {
+  font-size: 0.68rem !important;
+  padding: 4px 5px !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+.fpd-archive-empty-700 {
+  font-size: 0.7rem;
+  opacity: 0.75;
+  padding: 4px 2px;
+}
+
+/* PKOS Phase 7.01: Aspect-Ratio Locks & CLS Prevention */
+.hero-banner, .opinion-banner, .history-banner, .briefing-hero-media {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+.hero-banner img, .opinion-banner img, .history-banner img, .briefing-hero-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 600px) {
+  .hero-banner, .opinion-banner, .history-banner, .briefing-hero-media {
+    aspect-ratio: 4 / 3;
+  }
+}
+.yt-thumb, .podcast-thumb, .video-thumb-wrap {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+.yt-thumb img, .podcast-thumb img, .video-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.book-cover, .book-card-media {
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+}
+.book-cover img, .book-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.company-logo img, .company-thumb img, .region-map svg, .causal-svg svg {
+  object-fit: contain;
+}
+/* OPIc flashcard reveal containers (immutable opic-exko-*.js untouched) */
+.opic-card-media, .opic-flashcard-img-wrap, .exko-media {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+.opic-card-media img, .opic-flashcard-img-wrap img, .exko-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+

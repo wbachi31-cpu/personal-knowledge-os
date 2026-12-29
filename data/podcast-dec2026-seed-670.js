@@ -836,7 +836,7 @@ window.PKOS_PODCAST_DEC2026_SEED_670_ = {
       "provenance": "PKOS 6.70 verified public feed (2026-12)"
     },
     {
-      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMYPLUS_20",
+      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMYPLUS_20-d1",
       "title": "[플러스] 12/25(금) 산타클로스의 경제학",
       "pubDate": "2026-12-25",
       "pageUrl": "https://miniwebapp.imbc.com/index?service=podcast&program=1000671100000100000",
@@ -863,7 +863,7 @@ window.PKOS_PODCAST_DEC2026_SEED_670_ = {
       "provenance": "PKOS 6.70 verified public feed (2026-12)"
     },
     {
-      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMYPLUS_20",
+      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMYPLUS_20-d2",
       "title": "[플러스] 12/24(목) 미·중·러 밀착에 달라지는 세계질서",
       "pubDate": "2026-12-24",
       "pageUrl": "https://miniwebapp.imbc.com/index?service=podcast&program=1000671100000100000",
@@ -872,7 +872,7 @@ window.PKOS_PODCAST_DEC2026_SEED_670_ = {
       "provenance": "PKOS 6.70 verified public feed (2026-12)"
     },
     {
-      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMY_202612",
+      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMY_202612-d3",
       "title": "[손경제] 12/24(목) 금리 인상과 집값｜AI 결제｜첫 재판소원",
       "pubDate": "2026-12-23",
       "pageUrl": "https://miniwebapp.imbc.com/index?service=podcast&program=1000671100000100000",
@@ -881,7 +881,7 @@ window.PKOS_PODCAST_DEC2026_SEED_670_ = {
       "provenance": "PKOS 6.70 verified public feed (2026-12)"
     },
     {
-      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMYPLUS_20",
+      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMYPLUS_20-d4",
       "title": "[플러스] 12/23(수) 프랑스 실물경제 위기 (하수정 기자)｜제 5차 철도망 계획 (최진석 철도경제연구소장)",
       "pubDate": "2026-12-23",
       "pageUrl": "https://miniwebapp.imbc.com/index?service=podcast&program=1000671100000100000",
@@ -890,7 +890,7 @@ window.PKOS_PODCAST_DEC2026_SEED_670_ = {
       "provenance": "PKOS 6.70 verified public feed (2026-12)"
     },
     {
-      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMY_202612",
+      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMY_202612-d5",
       "title": "[손경제] 12/23(수) 50조 민생 대책｜'GPT-에이다' 공개",
       "pubDate": "2026-12-22",
       "pageUrl": "https://miniwebapp.imbc.com/index?service=podcast&program=1000671100000100000",
@@ -899,7 +899,7 @@ window.PKOS_PODCAST_DEC2026_SEED_670_ = {
       "provenance": "PKOS 6.70 verified public feed (2026-12)"
     },
     {
-      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMYPLUS_20",
+      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMYPLUS_20-d6",
       "title": "[플러스] 12/22(화) 고금리 시대의 투자전략 - 이선엽 AFW파트너스 대표",
       "pubDate": "2026-12-22",
       "pageUrl": "https://miniwebapp.imbc.com/index?service=podcast&program=1000671100000100000",
@@ -908,7 +908,7 @@ window.PKOS_PODCAST_DEC2026_SEED_670_ = {
       "provenance": "PKOS 6.70 verified public feed (2026-12)"
     },
     {
-      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMY_202612",
+      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMY_202612-d7",
       "title": "[손경제] 12/22(화) 노동 시장 인력 불균형｜구리·로봇 급락｜소프트뱅크 자금난",
       "pubDate": "2026-12-21",
       "pageUrl": "https://miniwebapp.imbc.com/index?service=podcast&program=1000671100000100000",
@@ -917,7 +917,7 @@ window.PKOS_PODCAST_DEC2026_SEED_670_ = {
       "provenance": "PKOS 6.70 verified public feed (2026-12)"
     },
     {
-      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMYPLUS_20",
+      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMYPLUS_20-d8",
       "title": "[플러스] 12/21(월) 오픈AI 스카이다이브 공개 (김덕진 소장) | 우주에서 술 빚는 日 | 인도 탄광 사고 | 美 부자들 세차장 투자 열풍 (이혜인 기자)",
       "pubDate": "2026-12-21",
       "pageUrl": "https://miniwebapp.imbc.com/index?service=podcast&program=1000671100000100000",
@@ -926,7 +926,7 @@ window.PKOS_PODCAST_DEC2026_SEED_670_ = {
       "provenance": "PKOS 6.70 verified public feed (2026-12)"
     },
     {
-      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMY_202612",
+      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMY_202612-d9",
       "title": "[손경제] 12/21(월) 中 자동차 규제｜대미 투자 압박｜새벽배송 규제",
       "pubDate": "2026-12-20",
       "pageUrl": "https://miniwebapp.imbc.com/index?service=podcast&program=1000671100000100000",
@@ -935,7 +935,7 @@ window.PKOS_PODCAST_DEC2026_SEED_670_ = {
       "provenance": "PKOS 6.70 verified public feed (2026-12)"
     },
     {
-      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMYPLUS_20",
+      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMYPLUS_20-d10",
       "title": "[플러스] 12/20(일) 한정선 논란과 한국 F&B 시장 - 유정수 대표 (글로우 서울)",
       "pubDate": "2026-12-20",
       "pageUrl": "https://miniwebapp.imbc.com/index?service=podcast&program=1000671100000100000",
@@ -944,7 +944,7 @@ window.PKOS_PODCAST_DEC2026_SEED_670_ = {
       "provenance": "PKOS 6.70 verified public feed (2026-12)"
     },
     {
-      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMYPLUS_20",
+      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMYPLUS_20-d11",
       "title": "[플러스] 12/19(토) AI 해킹 사건의 전말 - 박정호 교수 (명지대)",
       "pubDate": "2026-12-19",
       "pageUrl": "https://miniwebapp.imbc.com/index?service=podcast&program=1000671100000100000",
@@ -953,7 +953,7 @@ window.PKOS_PODCAST_DEC2026_SEED_670_ = {
       "provenance": "PKOS 6.70 verified public feed (2026-12)"
     },
     {
-      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMYPLUS_20",
+      "id": "https://podcastfile.imbc.com/cgi-bin/podcast.fcgi/podcast/economy/ECONOMYPLUS_20-d12",
       "title": "[플러스] 12/18(금) 네타냐후 실각 이스라엘 전환점? - 성일광 교수 (서강대)",
       "pubDate": "2026-12-18",
       "pageUrl": "https://miniwebapp.imbc.com/index?service=podcast&program=1000671100000100000",

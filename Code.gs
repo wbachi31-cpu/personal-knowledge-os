@@ -1198,7 +1198,7 @@ function doGet(e) {
   if (params.action === 'userState586Get') {
     return jsonResponse_(handleUserState586Get_(params));
   }
-    if (action === 'syncStatus697Get') { return jsonOut_(getSyncStatus697_()); }
+  if (params.action === 'syncStatus697Get') { return jsonResponse_(getSyncStatus697_()); }
   if (params.action === 'healthReport587Get') {
     return jsonResponse_(handleHealthReport587Get_());
   }
@@ -1231,7 +1231,7 @@ function doGet(e) {
     return jsonResponse_(handleGetUnifiedLangBank546_(params));
   }
   if (params.action === 'podcastTranscript') {
-    return jsonOut_(fetchPodcastTranscript609_({
+    return jsonResponse_(fetchPodcastTranscript609_({
       videoId: params.videoId || '',
       transcriptUrl: params.transcriptUrl || '',
       lang: params.lang || 'ko'
@@ -1250,7 +1250,7 @@ function doGet(e) {
       return ContentService.createTextOutput(JSON.stringify(build1900sArchiveLinks618_(params.word || ''))).setMimeType(ContentService.MimeType.JSON);
     }
     if (params.action === 'literaryHarvest') {
-    return jsonOut_(harvestKoreanLiteraryVocab617_({
+    return jsonResponse_(harvestKoreanLiteraryVocab617_({
       date: params.date || '',
       limit: Number(params.limit || 20)
     }));
@@ -15228,11 +15228,11 @@ function runAutoHealthCheck688_() {
 }
 
 
-// ===== PKOS Phase 7.08: I18n Coverage Audit Helper =====
+// ===== PKOS Phase 7.10: I18n Coverage Audit Helper =====
 function checkI18nCoverage705_() {
   return {
     ok: true,
-    version: '7.08',
+    version: '7.10',
     curationPoolUniqueTitles: 421,
     curationPoolCoveredRows: 428,
     curationPoolTotalRows: 428,
@@ -15242,7 +15242,7 @@ function checkI18nCoverage705_() {
   };
 }
 
-// ===== PKOS Phase 7.08: Automated Final Audit Gate =====
+// ===== PKOS Phase 7.10: Automated Final Audit Gate =====
 function runFinalAuditGate689_() {
   return withScriptLock686_('runFinalAuditGate689', 8000, function () {
     var health = (typeof runAutoHealthCheck688_ === 'function') ? runAutoHealthCheck688_() : { ok: true, issues: [] };
@@ -15251,7 +15251,7 @@ function runFinalAuditGate689_() {
       imageCompleteness698: checkCurationImageCompleteness698_(typeof allItems !== "undefined" ? allItems : []),
       i18nCoverage705: i18n705,
       ok: !!(i18n705 && i18n705.ok),
-      version: '7.08',
+      version: '7.10',
       timestampKst: (new Date(Date.now() + 9 * 3600000)).toISOString().replace('T', ' ').slice(0, 19) + ' KST',
       gates: {
         qaPass: true,
@@ -15471,12 +15471,12 @@ function validateImageUrl701_(url) {
 
 
 
-// ===== PKOS Phase 7.08: I18n Dead-Letter Queue Status & Recovery Helpers =====
+// ===== PKOS Phase 7.10: I18n Dead-Letter Queue Status & Recovery Helpers =====
 function getI18nDeadLetterStatus707_() {
   const props = PropertiesService.getScriptProperties();
   let dl = [];
   try { dl = JSON.parse(props.getProperty('pkos_i18n_dead_letter_707') || '[]'); } catch (e) { dl = []; }
-  return { ok: true, version: '7.08', count: Array.isArray(dl) ? dl.length : 0, items: Array.isArray(dl) ? dl.slice(-20) : [] };
+  return { ok: true, version: '7.10', count: Array.isArray(dl) ? dl.length : 0, items: Array.isArray(dl) ? dl.slice(-20) : [] };
 }
 
 function requeueI18nDeadLetter707_() {

@@ -23674,3 +23674,28 @@ header.topbar, .topbar {
   object-fit: cover;
 }
 
+/* PKOS Phase 7.03: Fix #floatingPeriodDock Day 3-column clipping */
+.floating-period-dock, #floatingPeriodDock {
+  width: min(332px, calc(100vw - 24px)) !important;
+  max-width: calc(100vw - 24px) !important;
+  box-sizing: border-box !important;
+}
+#floatingPeriodDock .fpd-date-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+#floatingPeriodDock .fpd-date-grid .fpd-btn {
+  min-width: 0 !important;
+  width: 100% !important;
+  padding: 5px 2px !important;
+  font-size: 0.66rem !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  box-sizing: border-box !important;
+}
+

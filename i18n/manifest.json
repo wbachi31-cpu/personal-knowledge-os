@@ -1,9 +1,9 @@
 {
-  "schemaVersion": "4.37",
+  "schemaVersion": "7.08",
   "generatedAt": "2026-12-22T03:23:51Z",
   "architecture": "on-demand-manifest-lazy-loading",
-  "totalChunks": 28,
-  "totalBytes": 21389268,
+  "totalChunks": 32,
+  "totalBytes": 21737676,
   "chunks": [
     {
       "id": "core-ui",
@@ -79,7 +79,7 @@
         "blog",
         "brunch"
       ],
-      "bytes": 204768,
+      "bytes": 217538,
       "dates": [
         "2026-12-17",
         "2026-12-18"
@@ -406,9 +406,75 @@
       ],
       "bytes": 352,
       "translationStatus": "source-ko-preserved"
+    },
+    {
+      "id": "curation-pool-extra-704",
+      "path": "pack-curation-pool-extra-704.json",
+      "scope": "curation",
+      "date": "2026-12-27",
+      "dates": [
+        "2026-12-27",
+        "2026-12-28",
+        "2026-12-29"
+      ],
+      "tabs": [
+        "home",
+        "news",
+        "detail"
+      ],
+      "bytes": 34545,
+      "translatedItems": 38
+    },
+    {
+      "id": "curation-pool-extra-705-part1",
+      "path": "pack-curation-pool-extra-705-part1.json",
+      "scope": "curation",
+      "date": "2026-12-29",
+      "dates": [
+        "all"
+      ],
+      "tabs": [
+        "home",
+        "news",
+        "detail"
+      ],
+      "bytes": 111515,
+      "translatedItems": 131
+    },
+    {
+      "id": "curation-pool-extra-705-part2",
+      "path": "pack-curation-pool-extra-705-part2.json",
+      "scope": "curation",
+      "date": "2026-12-29",
+      "dates": [
+        "all"
+      ],
+      "tabs": [
+        "home",
+        "news",
+        "detail"
+      ],
+      "bytes": 91176,
+      "translatedItems": 122
+    },
+    {
+      "id": "curation-pool-extra-705-part3",
+      "path": "pack-curation-pool-extra-705-part3.json",
+      "scope": "curation",
+      "date": "2026-12-29",
+      "dates": [
+        "all"
+      ],
+      "tabs": [
+        "home",
+        "news",
+        "detail"
+      ],
+      "bytes": 98402,
+      "translatedItems": 130
     }
   ],
-  "chunkCount": 24,
-  "phase": "4.71",
-  "updatedAt": "2026-12-22T14:45:00+09:00"
+  "chunkCount": 32,
+  "phase": "7.08",
+  "updatedAt": "2026-12-30"
 }

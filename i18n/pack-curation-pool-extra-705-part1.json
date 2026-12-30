@@ -1,0 +1,2929 @@
+{
+  "schemaVersion": "7.05",
+  "scope": "curation-pool-extra-part1 (art, photo, poem, science_space)",
+  "translatedItems": 131,
+  "languages": [
+    "en",
+    "zh",
+    "zh-pinyin",
+    "ja",
+    "es"
+  ],
+  "entries": {
+    "별이 빛나는 밤 (The Starry Night, 1889)": {
+      "en": {
+        "title": "The Starry Night (1889)",
+        "why": "Van Gogh's swirling night sky turns insomnia and wonder into living light."
+      },
+      "zh": {
+        "title": "星月夜 (1889)",
+        "why": "梵高以漩涡状夜空将失眠与惊叹化作跃动的星光。"
+      },
+      "zh-pinyin": {
+        "title": "星月夜 (Xīngyuèyè, 1889)",
+        "why": "Fàngāo yǐ xuánwō zhuàng yèkōng jiāng jīngtàn huàzuò xīngguāng."
+      },
+      "ja": {
+        "title": "星月夜 (1889)",
+        "why": "ゴッホがうねる夜空で孤独と憧れを生きる光に変えた代表作。"
+      },
+      "es": {
+        "title": "La noche estrellada (1889)",
+        "why": "El cielo arremolinado de Van Gogh transforma el asombro nocturno en luz viva."
+      }
+    },
+    "진주 귀걸이를 한 소녀 (Girl with a Pearl Earring, 1665)": {
+      "en": {
+        "title": "Girl with a Pearl Earring (1665)",
+        "why": "Vermeer's Dutch Baroque masterpiece captures centuries of stillness with restrained light."
+      },
+      "zh": {
+        "title": "戴珍珠耳环的少女 (1665)",
+        "why": "维米尔以克制的光影与回眸凝望留住数百年静谧。"
+      },
+      "zh-pinyin": {
+        "title": "戴珍珠耳环的少女 (Dài zhēnzhū ěrhuán de shàonǚ, 1665)",
+        "why": "Wéimǐ'ěr yǐ kèzhì guāngyǐng liúzhù bǎinián jìngmì."
+      },
+      "ja": {
+        "title": "真珠の耳飾りの少女 (1665)",
+        "why": "フェルメールが抑制された光と視線で静寂を永遠にとどめた傑作。"
+      },
+      "es": {
+        "title": "La joven de la perla (1665)",
+        "why": "Obra maestra barroca de Vermeer que atrapa la quietud con luz contenida."
+      }
+    },
+    "모나리자 (Mona Lisa, 1503~1519)": {
+      "en": {
+        "title": "Mona Lisa (1503–1519)",
+        "why": "Da Vinci's sfumato technique blurs edges to deepen observation and mystery."
+      },
+      "zh": {
+        "title": "蒙娜丽莎 (1503–1519)",
+        "why": "达·芬奇以晕涂法柔化轮廓，加深观者的凝视与想象。"
+      },
+      "zh-pinyin": {
+        "title": "蒙娜丽莎 (Méngnà Lìshā, 1503–1519)",
+        "why": "Dá Fēnqí yǐ yūntúfǎ róuhuà lúnkuò, jiāshēn guānchá."
+      },
+      "ja": {
+        "title": "モナ・リザ (1503–1519)",
+        "why": "ダ・ヴィンチのスフマート技法が輪郭をぼかし、観察の深みを生む。"
+      },
+      "es": {
+        "title": "La Mona Lisa (1503–1519)",
+        "why": "El esfumado de Da Vinci difumina los bordes y profundiza el misterio."
+      }
+    },
+    "야경 (The Night Watch, 1642)": {
+      "en": {
+        "title": "The Night Watch (1642)",
+        "why": "Rembrandt turns a static group portrait into dramatic motion and light."
+      },
+      "zh": {
+        "title": "夜巡 (1642)",
+        "why": "伦勃朗将静态群像转化为充满戏剧光影与动感的叙事。"
+      },
+      "zh-pinyin": {
+        "title": "夜巡 (Yèxún, 1642)",
+        "why": "Lúnbólǎng jiāng jìngtài qúnxiàng zhuǎnhuà wéi dònggǎn xùshì."
+      },
+      "ja": {
+        "title": "夜警 (1642)",
+        "why": "レンブラントが静的な集団肖像を劇的な光と動きの物語へ変えた作品。"
+      },
+      "es": {
+        "title": "La ronda de noche (1642)",
+        "why": "Rembrandt convierte un retrato grupal en acción y luz dramática."
+      }
+    },
+    "그랑드 자트 섬의 일요일 오후 (1884~1886)": {
+      "en": {
+        "title": "A Sunday Afternoon on the Island of La Grande Jatte (1884–1886)",
+        "why": "Seurat's pointillism arranges tiny dots so the eye mixes radiant light."
+      },
+      "zh": {
+        "title": "大碗岛的星期天下午 (1884–1886)",
+        "why": "修拉以精密点彩让色彩在视觉中自然混合成光。"
+      },
+      "zh-pinyin": {
+        "title": "大碗岛的星期天下午 (Dàwǎndǎo de xīngqītiān xiàwǔ)",
+        "why": "Xiūlā yǐ jīngmì diǎncǎi ràng sècǎi zìrán hùnhé."
+      },
+      "ja": {
+        "title": "グランド・ジャット島の日曜日の午後 (1884–1886)",
+        "why": "スーラの点描画法が小さな色点で光の混合と秩序を描き出す。"
+      },
+      "es": {
+        "title": "Tarde de domingo en la isla de la Grande Jatte (1884–1886)",
+        "why": "El puntillismo de Seurat mezcla colores en la mirada del espectador."
+      }
+    },
+    "아메리칸 고딕 (American Gothic, 1930)": {
+      "en": {
+        "title": "American Gothic (1930)",
+        "why": "Grant Wood blends diligence and stubbornness in early Depression-era America."
+      },
+      "zh": {
+        "title": "美国哥特式 (1930)",
+        "why": "格兰特·伍德在大萧条前夕捕捉勤劳与固执的双重神情。"
+      },
+      "zh-pinyin": {
+        "title": "美国哥特式 (Měiguó Gētèshì, 1930)",
+        "why": "Wǔdé bǔzhuō qínláo yǔ gùzhí de shuāngchóng shénqíng."
+      },
+      "ja": {
+        "title": "アメリカン・ゴシック (1930)",
+        "why": "大恐慌期の厳格な表情に勤勉さと頑固さの二面性を込めた作品。"
+      },
+      "es": {
+        "title": "Gótico estadounidense (1930)",
+        "why": "Grant Wood retrata laboriosidad y tenacidad en la víspera de la Gran Depresión."
+      }
+    },
+    "인상, 해돋이 (Impression, Sunrise, 1872)": {
+      "en": {
+        "title": "Impression, Sunrise (1872)",
+        "why": "Monet's harbor dawn gave Impressionism its enduring name in art history."
+      },
+      "zh": {
+        "title": "印象·日出 (1872)",
+        "why": "莫奈笔下的港口晨曦为印象派命名。"
+      },
+      "zh-pinyin": {
+        "title": "印象·日出 (Yìnxiàng Rìchū, 1872)",
+        "why": "Mònài de gǎngkǒu chénxī wéi Yìnxiàngpài mìngmíng."
+      },
+      "ja": {
+        "title": "印象・日の出 (1872)",
+        "why": "モネが描いた港の朝焼けが「印象派」の名を生んだ。"
+      },
+      "es": {
+        "title": "Impresión, sol naciente (1872)",
+        "why": "El amanecer portuario de Monet dio nombre al movimiento impresionista."
+      }
+    },
+    "아테네 학당 (The School of Athens, 1509~1511)": {
+      "en": {
+        "title": "The School of Athens (1509–1511)",
+        "why": "Raphael's fresco unites reason, observation, ideals, and reality in one hall."
+      },
+      "zh": {
+        "title": "雅典学院 (1509–1511)",
+        "why": "拉斐尔壁画将理性、观察、理想与现实汇于同一空间。"
+      },
+      "zh-pinyin": {
+        "title": "雅典学院 (Yǎdiǎn Xuéyuàn, 1509–1511)",
+        "why": "Lāfěi'ěr bihuà jiāng lǐxìng yǔ xiànshí huìyú yīshì."
+      },
+      "ja": {
+        "title": "アテネの学堂 (1509–1511)",
+        "why": "ラファエロが理性と観察、理想と現実の対話を一つの空間に描いた壁画。"
+      },
+      "es": {
+        "title": "La escuela de Atenas (1509–1511)",
+        "why": "Fresco de Rafael que reúne la razón, el ideal y la realidad."
+      }
+    },
+    "비너스의 탄생 (The Birth of Venus, 1485년경)": {
+      "en": {
+        "title": "The Birth of Venus (c. 1485)",
+        "why": "Botticelli reinterprets classical myth with graceful rhythm and early Renaissance harmony."
+      },
+      "zh": {
+        "title": "维纳斯的诞生 (约1485)",
+        "why": "波提切利以优雅线条重塑古典神话，象征文艺复兴早期美学。"
+      },
+      "zh-pinyin": {
+        "title": "维纳斯的诞生 (Wéinàsī de dànshēng, c. 1485)",
+        "why": "Bōtíqiēlì yǐ yōuyǎ xiàntiáo chóngsù gǔdiǎn shénhuà."
+      },
+      "ja": {
+        "title": "ヴィーナスの誕生 (1485頃)",
+        "why": "ボッティチェッリが古典神話を優美な線と調和で描いた初期ルネサンスの象徴。"
+      },
+      "es": {
+        "title": "El nacimiento de Venus (c. 1485)",
+        "why": "Botticelli reinterpreta el mito clásico con gracia y equilibrio renacentista."
+      }
+    },
+    "민중을 이끄는 자유의 여신 (1830)": {
+      "en": {
+        "title": "Liberty Leading the People (1830)",
+        "why": "Delacroix condenses July Revolution fervor and civic resolve into a bold diagonal."
+      },
+      "zh": {
+        "title": "自由引导人民 (1830)",
+        "why": "德拉克洛瓦以对角线构图凝聚七月革命的热血与公民决心。"
+      },
+      "zh-pinyin": {
+        "title": "自由引导人民 (Zìyóu yǐndǎo rénmín, 1830)",
+        "why": "Délākèluòwǎ níngjù Qīyuè gémìng de rèxuè."
+      },
+      "ja": {
+        "title": "民衆を導く自由の女神 (1830)",
+        "why": "7月革命の熱気と市民の決意を大胆な対角線構図に凝縮したロマン主義絵画。"
+      },
+      "es": {
+        "title": "La libertad guiando al pueblo (1830)",
+        "why": "Delacroix plasma el fervor revolucionario en una poderosa diagonal romántica."
+      }
+    },
+    "이삭 줍는 사람들 (The Gleaners, 1857)": {
+      "en": {
+        "title": "The Gleaners (1857)",
+        "why": "Millet honors the quiet dignity of labor instead of grand heroic myths."
+      },
+      "zh": {
+        "title": "拾穗者 (1857)",
+        "why": "米勒摒弃宏大英雄，赞美俯身田间劳作的尊严。"
+      },
+      "zh-pinyin": {
+        "title": "拾穗者 (Shísuìzhě, 1857)",
+        "why": "Mǐlè zànměi fǔshēn tiánjiān láozuò de zūnyán."
+      },
+      "ja": {
+        "title": "落穂拾い (1857)",
+        "why": "英雄ではなく大地で働く人々の静かな尊厳を描いたミレーの代表作。"
+      },
+      "es": {
+        "title": "Las espigadoras (1857)",
+        "why": "Millet celebra la dignidad cotidiana del trabajo agrícola."
+      }
+    },
+    "양산을 든 여인 (Woman with a Parasol, 1875)": {
+      "en": {
+        "title": "Woman with a Parasol (1875)",
+        "why": "Monet seizes midday wind, clouds, and sunlight with spontaneous brushstrokes."
+      },
+      "zh": {
+        "title": "撑阳伞的女人 (1875)",
+        "why": "莫奈以率性笔触捕捉微风、流云与正午阳光的瞬间。"
+      },
+      "zh-pinyin": {
+        "title": "撑阳伞的女人 (Chēng yángsǎn de nǚrén, 1875)",
+        "why": "Mònài bǔzhuō wēifēng yǔ yángguāng de shùnjiān."
+      },
+      "ja": {
+        "title": "散歩、日傘をさす女性 (1875)",
+        "why": "風と雲、真昼の光を即興的な筆致で捉えた印象派の瞬間。"
+      },
+      "es": {
+        "title": "Mujer con sombrilla (1875)",
+        "why": "Monet atrapa la brisa y la luz del mediodía con pinceladas espontáneas."
+      }
+    },
+    "진주 목걸이를 한 여인 (Woman with a Pearl Necklace, 1664)": {
+      "en": {
+        "title": "Woman with a Pearl Necklace (1664)",
+        "why": "Vermeer reveals quiet inner reflection through luminous interior composition."
+      },
+      "zh": {
+        "title": "戴珍珠项链的女人 (1664)",
+        "why": "维米尔在静谧室内光中呈现人物细腻的内心世界。"
+      },
+      "zh-pinyin": {
+        "title": "戴珍珠项链的女人 (Dài zhēnzhū xiàngliàn de nǚrén, 1664)",
+        "why": "Wéimǐ'ěr zài shìnèi guāng zhōng chéngxiàn nèixīn."
+      },
+      "ja": {
+        "title": "真珠の首飾りの女 (1664)",
+        "why": "静かな室内の光が人物の内面を浮かび上がらせるフェルメールの一作。"
+      },
+      "es": {
+        "title": "Mujer con collar de perlas (1664)",
+        "why": "Vermeer desvela la serenidad interior mediante una luz luminosa."
+      }
+    },
+    "모나리자 (Mona Lisa, 1503)": {
+      "en": {
+        "title": "Mona Lisa (1503)",
+        "why": "Sfumato softens the smile's edge, inviting endless viewer interpretation."
+      },
+      "zh": {
+        "title": "蒙娜丽莎 (1503)",
+        "why": "晕涂法模糊微笑边界，开启观者无限遐想。"
+      },
+      "zh-pinyin": {
+        "title": "蒙娜丽莎 (Méngnà Lìshā, 1503)",
+        "why": "Yūntúfǎ móhú wēixiào biānjiè, kāiqǐ wúxiàn xiáxiǎng."
+      },
+      "ja": {
+        "title": "モナ・リザ (1503)",
+        "why": "スフマートが微笑みの境界をぼかし、見る人の想像を開く。"
+      },
+      "es": {
+        "title": "Mona Lisa (1503)",
+        "why": "El esfumado suaviza la sonrisa e invita a la imaginación del espectador."
+      }
+    },
+    "아테네 학당 (The School of Athens, 1511)": {
+      "en": {
+        "title": "The School of Athens (1511)",
+        "why": "Plato and Aristotle anchor a grand Renaissance dialogue of ancient minds."
+      },
+      "zh": {
+        "title": "雅典学院 (1511)",
+        "why": "柏拉图与亚里士多德居中，汇聚古代智慧的巅峰对话。"
+      },
+      "zh-pinyin": {
+        "title": "雅典学院 (Yǎdiǎn Xuéyuàn, 1511)",
+        "why": "Bólātú yǔ Yàlǐshìduōdé huìjù gǔdài zhìhuì."
+      },
+      "ja": {
+        "title": "アテネの学堂 (1511)",
+        "why": "プラトンとアリストテレスを中心に古代知性の対話を集約。"
+      },
+      "es": {
+        "title": "La escuela de Atenas (1511)",
+        "why": "Platón y Aristóteles presiden el gran diálogo del saber clásico."
+      }
+    },
+    "비너스의 탄생 (The Birth of Venus, 1485)": {
+      "en": {
+        "title": "The Birth of Venus (1485)",
+        "why": "Graceful lines and classical myth embody Renaissance humanist beauty."
+      },
+      "zh": {
+        "title": "维纳斯的诞生 (1485)",
+        "why": "优美线条与古典神话诠释文艺复兴人文理想。"
+      },
+      "zh-pinyin": {
+        "title": "维纳斯的诞生 (Wéinàsī de dànshēng, 1485)",
+        "why": "Yōuměi xiàntiáo quánshì Wényì fùxīng lǐxiǎng."
+      },
+      "ja": {
+        "title": "ヴィーナスの誕生 (1485)",
+        "why": "優美な線と古典神話でルネサンス人文主義の理想美を表現。"
+      },
+      "es": {
+        "title": "El nacimiento de Venus (1485)",
+        "why": "Líneas graciosas y mito clásico encarnan la belleza humanista."
+      }
+    },
+    "기억의 지속 (The Persistence of Memory, 1931)": {
+      "en": {
+        "title": "The Persistence of Memory (1931)",
+        "why": "Dalí's melting clocks visualize the relativity of time and unconscious fluidity."
+      },
+      "zh": {
+        "title": "记忆的永恒 (1931)",
+        "why": "达利以融化的时钟具象化时间的相对与潜意识流动。"
+      },
+      "zh-pinyin": {
+        "title": "记忆的永恒 (Jìyì de yǒnghéng, 1931)",
+        "why": "Dálì yǐ rónghuà shízhōng jùxiànghuà shíjiān xiāngduì."
+      },
+      "ja": {
+        "title": "記憶の固執 (1931)",
+        "why": "溶け落ちる時計で時間の相対性と無意識の柔軟さを描いた超現実主義作。"
+      },
+      "es": {
+        "title": "La persistencia de la memoria (1931)",
+        "why": "Los relojes blandos de Dalí visualizan el tiempo relativo y el inconsciente."
+      }
+    },
+    "절규 (The Scream, 1893)": {
+      "en": {
+        "title": "The Scream (1893)",
+        "why": "Munch compresses modern anxiety into urgent curves and blazing color."
+      },
+      "zh": {
+        "title": "呐喊 (1893)",
+        "why": "蒙克以剧烈曲线与浓烈色彩浓缩现代人的焦虑与共鸣。"
+      },
+      "zh-pinyin": {
+        "title": "呐喊 (Nàhǎn, 1893)",
+        "why": "Méngkè yǐ jùliè qūxiàn nóngsuō xiàndàirén jiāolǜ."
+      },
+      "ja": {
+        "title": "叫び (1893)",
+        "why": "強烈な曲線と色彩で現代人の不安を凝縮した表現主義の象徴。"
+      },
+      "es": {
+        "title": "El grito (1893)",
+        "why": "Munch condensa la angustia moderna en curvas vibrantes y color intenso."
+      }
+    },
+    "수련 (Water Lilies, 1916)": {
+      "en": {
+        "title": "Water Lilies (1916)",
+        "why": "Repeated studies of light on water guided Impressionism toward abstraction."
+      },
+      "zh": {
+        "title": "睡莲 (1916)",
+        "why": "莫奈反复观察水面光影，推动印象派迈向抽象。"
+      },
+      "zh-pinyin": {
+        "title": "睡莲 (Shuìlián, 1916)",
+        "why": "Mònài fǎnfù guānchá shuǐmiàn guāngyǐng mài xiàng chōuxiàng."
+      },
+      "ja": {
+        "title": "睡蓮 (1916)",
+        "why": "光と水面の反射を繰り返し観察し、印象派を抽象の入口へ導いた連作。"
+      },
+      "es": {
+        "title": "Nenúfares (1916)",
+        "why": "Estudios de luz sobre el agua que acercaron el impresionismo a la abstracción."
+      }
+    },
+    "그랑드 자트 섬의 일요일 오후 (1886)": {
+      "en": {
+        "title": "A Sunday Afternoon on the Island of La Grande Jatte (1886)",
+        "why": "Optical dot mixing evokes the calm geometry of urban leisure."
+      },
+      "zh": {
+        "title": "大碗岛的星期天下午 (1886)",
+        "why": "点彩光学混色呈现都市闲暇的静谧秩序。"
+      },
+      "zh-pinyin": {
+        "title": "大碗岛的星期天下午 (1886)",
+        "why": "Diǎncǎi guāngxué hùnsè chéngxiàn dūshì jìngmì zhìxù."
+      },
+      "ja": {
+        "title": "グランド・ジャット島の日曜日の午後 (1886)",
+        "why": "点描画の光学的混合で都市の余暇と静的な秩序を描く。"
+      },
+      "es": {
+        "title": "Tarde de domingo en la isla de la Grande Jatte (1886)",
+        "why": "Puntos de color construyen la serena geometría del ocio urbano."
+      }
+    },
+    "가나가와 해변의 높은 파도 아래 (1831)": {
+      "en": {
+        "title": "The Great Wave off Kanagawa (1831)",
+        "why": "Hokusai's bold Prussian blue wave inspired both Eastern and Western modern art."
+      },
+      "zh": {
+        "title": "神奈川冲浪里 (1831)",
+        "why": "北斋以普鲁士蓝与动态巨浪启发东西方现代艺术。"
+      },
+      "zh-pinyin": {
+        "title": "神奈川冲浪里 (Shénnàichuān Chōnglànglǐ, 1831)",
+        "why": "Běizhāi de Pǔlǔshìlán jùlàng qǐfā dōngxīfāng yìshù."
+      },
+      "ja": {
+        "title": "神奈川沖浪裏 (1831)",
+        "why": "大胆なベロ藍とダイナミックな波で東西の美術史に影響を与えた浮世絵。"
+      },
+      "es": {
+        "title": "La gran ola de Kanagawa (1831)",
+        "why": "La ola en azul de Prusia de Hokusai influyó en el arte moderno global."
+      }
+    },
+    "인왕제색도 (1751)": {
+      "en": {
+        "title": "Clearing After Rain at Mt. Inwang (1751)",
+        "why": "Jeong Seon's bold brushwork immortalizes rain-washed granite cliffs."
+      },
+      "zh": {
+        "title": "仁王霁色图 (1751)",
+        "why": "郑敾以雄健笔墨描绘雨后仁王山厚重岩壁。"
+      },
+      "zh-pinyin": {
+        "title": "仁王霁色图 (Rénwáng jìsè tú, 1751)",
+        "why": "Zhèng Shàn miáohuì yǔhòu Rénwángshān yánbì."
+      },
+      "ja": {
+        "title": "仁王霽色図 (1751)",
+        "why": "雨上がりの仁王山の岩壁を力強い筆致で捉えた真景山水画。"
+      },
+      "es": {
+        "title": "Despejando tras la lluvia en el monte Inwang (1751)",
+        "why": "Trazos audaces de Jeong Seon retratan la roca tras la lluvia."
+      }
+    },
+    "세한도 (1844)": {
+      "en": {
+        "title": "Winter Scene / Sehando (1844)",
+        "why": "Kim Jeong-hui expresses unwavering integrity and scholarly friendship in austere ink."
+      },
+      "zh": {
+        "title": "岁寒图 (1844)",
+        "why": "金正喜以极致简淡的水墨寄托逆境气节与学问情谊。"
+      },
+      "zh-pinyin": {
+        "title": "岁寒图 (Suìhántú, 1844)",
+        "why": "Jīn Zhèngxǐ yǐ jiǎndàn shuǐmò jìtuō qìjié yǔ yǒuyì."
+      },
+      "ja": {
+        "title": "歳寒図 (1844)",
+        "why": "極度に抑制された水墨で試練の中の節操と友情を表した文人画。"
+      },
+      "es": {
+        "title": "Sehando / Escena invernal (1844)",
+        "why": "Tinta austera que simboliza lealtad y amistad académica en la adversidad."
+      }
+    },
+    "미인도 (조선 후기)": {
+      "en": {
+        "title": "Portrait of a Beauty (Late Joseon)",
+        "why": "Shin Yun-bok captures timeless grace with delicate line and poised expression."
+      },
+      "zh": {
+        "title": "美人图 (朝鲜后期)",
+        "why": "申润福以细腻线条与克制神态定格朝鲜后期审美。"
+      },
+      "zh-pinyin": {
+        "title": "美人图 (Měiréntú)",
+        "why": "Shēn Yùnfú yǐ xìnì xiàntiáo dìnggé Cháoxiǎn shěnměi."
+      },
+      "ja": {
+        "title": "美人図 (朝鮮後期)",
+        "why": "繊細な線と控えめな表情で朝鮮後期の美意識をとらえた名画。"
+      },
+      "es": {
+        "title": "Retrato de una belleza (Joseon tardío)",
+        "why": "Líneas delicadas de Shin Yun-bok capturan la gracia de la época."
+      }
+    },
+    "몽유도원도 (1447)": {
+      "en": {
+        "title": "Dream Journey to the Peach Blossom Land (1447)",
+        "why": "An Gyeon weaves reality and dream into a pinnacle of early Joseon landscape art."
+      },
+      "zh": {
+        "title": "梦游桃源图 (1447)",
+        "why": "安坚以流畅构图交织现实与梦境，成就朝鲜山水高峰。"
+      },
+      "zh-pinyin": {
+        "title": "梦游桃源图 (Mèngyóu Táoyuántú, 1447)",
+        "why": "Ān Jiān jiāozhī xiànshí yǔ mèngjìng de shānshuǐ."
+      },
+      "ja": {
+        "title": "夢遊桃源図 (1447)",
+        "why": "現実と夢の境界を流麗な構図で結んだ朝鮮前期山水画の頂点。"
+      },
+      "es": {
+        "title": "Viaje onírico a la tierra de los melocotoneros (1447)",
+        "why": "An Gyeon une realidad y ensueño en una cumbre del paisaje Joseon."
+      }
+    },
+    "달과 육펜스 시대 고갱의 타히티 여인들 (1891)": {
+      "en": {
+        "title": "Tahitian Women on the Beach (1891)",
+        "why": "Gauguin breaks Western realism using flat color planes and primal vitality."
+      },
+      "zh": {
+        "title": "海滩上的塔希提女人 (1891)",
+        "why": "高更以平涂色面与原始生命力突破西方写实传统。"
+      },
+      "zh-pinyin": {
+        "title": "塔希提女人 (Tǎxītí nǚrén, 1891)",
+        "why": "Gāogēng yǐ píngtú sèmiàn tūpò xīfāng xiěshí."
+      },
+      "ja": {
+        "title": "浜辺のタヒチの女たち (1891)",
+        "why": "平面的な色面と原初的な生命力で西洋写実主義を超えた作品。"
+      },
+      "es": {
+        "title": "Mujeres tahitianas en la playa (1891)",
+        "why": "Gauguin rompe el realismo con planos de color y vitalidad primitiva."
+      }
+    },
+    "키스 (The Kiss, 1908)": {
+      "en": {
+        "title": "The Kiss (1908)",
+        "why": "Klimt fuses gold leaf and geometric ornament with fin-de-siècle intimacy."
+      },
+      "zh": {
+        "title": "吻 (1908)",
+        "why": "克林姆特以金箔与几何纹样融合爱意与世纪末情调。"
+      },
+      "zh-pinyin": {
+        "title": "吻 (Wěn, 1908)",
+        "why": "Kèlínmǔtè yǐ jīnbó yǔ jǐhé wényàng rónghé àiyì."
+      },
+      "ja": {
+        "title": "接吻 (1908)",
+        "why": "金箔装飾と幾何学模様で愛の親密さと世紀末の美を結んだ傑作。"
+      },
+      "es": {
+        "title": "El beso (1908)",
+        "why": "Klimt une pan de oro y geometría con la intimidad modernista."
+      }
+    },
+    "게르니카 (Guernica, 1937)": {
+      "en": {
+        "title": "Guernica (1937)",
+        "why": "Picasso's monochrome Cubist outcry exposes war's horror and pleads for peace."
+      },
+      "zh": {
+        "title": "格尔尼卡 (1937)",
+        "why": "毕加索以黑白立体主义解构控诉战争残酷，呼唤和平。"
+      },
+      "zh-pinyin": {
+        "title": "格尔尼卡 (Gé'ěrníqiǎ, 1937)",
+        "why": "Bìjiāsuǒ yǐ hēibái lìtǐzhǔyì kòngsù zhànzhēng."
+      },
+      "ja": {
+        "title": "ゲルニカ (1937)",
+        "why": "モノクロのキュビスム表現で戦争の悲劇と平和の尊さを訴えた大作。"
+      },
+      "es": {
+        "title": "Guernica (1937)",
+        "why": "Grito monocromo y cubista de Picasso contra el horror de la guerra."
+      }
+    },
+    "안개 바다 위의 방랑자 (1818)": {
+      "en": {
+        "title": "Wanderer above the Sea of Fog (1818)",
+        "why": "Friedrich embodies Romantic awe and contemplation before vast nature."
+      },
+      "zh": {
+        "title": "雾海上的旅人 (1818)",
+        "why": "弗里德里希以背影凝聚人类面对壮阔自然的敬畏与沉思。"
+      },
+      "zh-pinyin": {
+        "title": "雾海上的旅人 (Wùhǎi shàng de lǚrén, 1818)",
+        "why": "Níngjù rénlèi miànduì zhuàngkuò zìrán de jìngwèi."
+      },
+      "ja": {
+        "title": "雲海の上の旅人 (1818)",
+        "why": "広大な自然の前に立つ人間の畏敬と省察を象徴するロマン主義作。"
+      },
+      "es": {
+        "title": "El caminante sobre el mar de nubes (1818)",
+        "why": "Símbolo romántico de asombro humano ante la inmensidad natural."
+      }
+    },
+    "고흐의 아를의 침실 (Bedroom in Arles, 1888)": {
+      "en": {
+        "title": "Bedroom in Arles (1888)",
+        "why": "Tilted perspective and warm primaries infuse a humble room with emotion."
+      },
+      "zh": {
+        "title": "在阿尔勒的卧室 (1888)",
+        "why": "非对称透视与温暖原色为朴素空间注入真挚情感。"
+      },
+      "zh-pinyin": {
+        "title": "在阿尔勒的卧室 (Ā'ěrlè de wòshì, 1888)",
+        "why": "Wēnnuǎn yuánsè wéi pǔsù kōngjiān zhùrù qínggǎn."
+      },
+      "ja": {
+        "title": "ファン・ゴッホの寝室 (1888)",
+        "why": "非対称な遠近法と温かい原色で日常の空間に感情を宿す。"
+      },
+      "es": {
+        "title": "El dormitorio en Arlés (1888)",
+        "why": "Perspectiva inclinada y colores cálidos llenan de emoción un cuarto sencillo."
+      }
+    },
+    "해바라기 (Sunflowers, 1888)": {
+      "en": {
+        "title": "Sunflowers (1888)",
+        "why": "Van Gogh's endless variations of yellow radiate vitality and friendship."
+      },
+      "zh": {
+        "title": "向日葵 (1888)",
+        "why": "梵高以无穷的黄色变奏表达生命力与友谊的温度。"
+      },
+      "zh-pinyin": {
+        "title": "向日葵 (Xiàngrìkuí, 1888)",
+        "why": "Fàngāo yǐ huángsè biànzòu biǎodá shēngmìnglì."
+      },
+      "ja": {
+        "title": "ひまわり (1888)",
+        "why": "黄色の豊かな変奏で生命力と友情の温もりを表した連作。"
+      },
+      "es": {
+        "title": "Girasoles (1888)",
+        "why": "Variaciones de amarillo que irradian vitalidad y amistad."
+      }
+    },
+    "만종 (The Angelus, 1859)": {
+      "en": {
+        "title": "The Angelus (1859)",
+        "why": "Millet paints quiet gratitude and evening prayer over twilight fields."
+      },
+      "zh": {
+        "title": "晚钟 (1859)",
+        "why": "米勒以柔和色调定格黄昏田野上的祈祷与感恩。"
+      },
+      "zh-pinyin": {
+        "title": "晚钟 (Wǎnzhōng, 1859)",
+        "why": "Mǐlè dìnggé huánghūn tiányě shàng de qídǎo."
+      },
+      "ja": {
+        "title": "晩鐘 (1859)",
+        "why": "黄昏の畑での短い祈りと感謝の沈黙を静かな色調で描く。"
+      },
+      "es": {
+        "title": "El ángelus (1859)",
+        "why": "Silencio de oración y gratitud en el campo al atardecer."
+      }
+    },
+    "지구돋이 (Earthrise, 1968)": {
+      "en": {
+        "title": "Earthrise (1968)",
+        "why": "Apollo 8's view of blue Earth over the lunar horizon transformed environmental awareness."
+      },
+      "zh": {
+        "title": "地出 (1968)",
+        "why": "阿波罗8号从月球轨道回望蓝色地球，改变了人类环境意识。"
+      },
+      "zh-pinyin": {
+        "title": "地出 (Dìchū, 1968)",
+        "why": "Ābōluó bāhào cóng yuèqiú huíwàng lánsè dìqiú."
+      },
+      "ja": {
+        "title": "地球の出 (1968)",
+        "why": "アポロ8号が月の地平線越しに捉えた地球が環境意識を変えた。"
+      },
+      "es": {
+        "title": "Salida de la Tierra (1968)",
+        "why": "La Tierra azul sobre la Luna transformó nuestra conciencia ecológica."
+      }
+    },
+    "푸른 구슬 (The Blue Marble, 1972)": {
+      "en": {
+        "title": "The Blue Marble (1972)",
+        "why": "First crisp full-disk photograph of sunlit Earth captured by Apollo 17."
+      },
+      "zh": {
+        "title": "蓝色弹珠 (1972)",
+        "why": "阿波罗17号首次清晰拍下被阳光完全照亮的地球全貌。"
+      },
+      "zh-pinyin": {
+        "title": "蓝色弹珠 (Lánsè dànzhū, 1972)",
+        "why": "Ābōluó shíqīhào pāishè de dìqiú quánmào."
+      },
+      "ja": {
+        "title": "ザ・ブルー・マーブル (1972)",
+        "why": "アポロ17号が太陽光に照らされた地球全体を初めて鮮明に記録。"
+      },
+      "es": {
+        "title": "La canica azul (1972)",
+        "why": "Primera fotografía nítida de la Tierra iluminada por completo."
+      }
+    },
+    "브라운관 너머 첫 달 발자국 (1969)": {
+      "en": {
+        "title": "First Footprint on the Moon (1969)",
+        "why": "A single bootprint in the Sea of Tranquility bears witness to human exploration."
+      },
+      "zh": {
+        "title": "月球上的第一个脚印 (1969)",
+        "why": "静海上的第一道脚印见证了人类探索宇宙的时代。"
+      },
+      "zh-pinyin": {
+        "title": "月球第一个脚印 (1969)",
+        "why": "Jìnghǎi shàng de jiǎoyìn jiànzhèng tànsuǒ shídài."
+      },
+      "ja": {
+        "title": "月面の最初の足跡 (1969)",
+        "why": "静かの海に刻まれた最初の一歩が宇宙探査の時代を証言する。"
+      },
+      "es": {
+        "title": "Primera huella en la Luna (1969)",
+        "why": "Una huella en el Mar de la Tranquilidad simboliza la era espacial."
+      }
+    },
+    "고층 건물 위의 점심 (Lunch atop a Skyscraper, 1932)": {
+      "en": {
+        "title": "Lunch atop a Skyscraper (1932)",
+        "why": "Ironworkers calmly sharing lunch on a high steel beam above Manhattan."
+      },
+      "zh": {
+        "title": "摩天大楼上的午餐 (1932)",
+        "why": "工人们在百米高空钢梁上从容享用午餐的经典瞬间。"
+      },
+      "zh-pinyin": {
+        "title": "摩天大楼上的午餐 (1932)",
+        "why": "Gōngrénmen zài gāokōng gāngliáng shàng xiǎngyòng wǔcān."
+      },
+      "ja": {
+        "title": "摩天楼の頂上でランチ (1932)",
+        "why": "地上数百メートルの鉄骨上で昼食をとる労働者の均衡を捉えた写真。"
+      },
+      "es": {
+        "title": "Almuerzo en lo alto de un rascacielos (1932)",
+        "why": "Obreros comparten almuerzo con calma sobre una viga sobre Manhattan."
+      }
+    },
+    "브레이크포인트의 증기기관차 (1888)": {
+      "en": {
+        "title": "Locomotive Motion Study (Muybridge, 1888)",
+        "why": "Sequential photography decomposed motion and paved the way for cinema."
+      },
+      "zh": {
+        "title": "连续动作摄影研究 (1888)",
+        "why": "迈布里奇分解人眼难辨的瞬间动作，奠定电影技术基础。"
+      },
+      "zh-pinyin": {
+        "title": "连续动作摄影 (1888)",
+        "why": "Fēnjiě dòngzuò diàndìng diànyǐng jìshù jīchù."
+      },
+      "ja": {
+        "title": "連続動作写真 (1888)",
+        "why": "目で追えない動きを分解し、映画技術の礎を築いた記録。"
+      },
+      "es": {
+        "title": "Estudio fotográfico del movimiento (1888)",
+        "why": "Fotografía secuencial que descompuso el movimiento y abrió paso al cine."
+      }
+    },
+    "생 라자르 역 뒤편 (Behind the Gare Saint-Lazare, 1932)": {
+      "en": {
+        "title": "Behind the Gare Saint-Lazare (1932)",
+        "why": "Cartier-Bresson's textbook 'decisive moment' leap reflected in rainwater."
+      },
+      "zh": {
+        "title": "圣拉扎尔车站后 (1932)",
+        "why": "布列松捕捉跃过积水瞬间的街头摄影“决定性瞬间”教科书。"
+      },
+      "zh-pinyin": {
+        "title": "圣拉扎尔车站后 (1932)",
+        "why": "Bùlièsōng de jiētóu shèyǐng juédìngxìng shùnjiān."
+      },
+      "ja": {
+        "title": "サン＝ラザール駅裏 (1932)",
+        "why": "水たまりの跳躍を捉えた「決定的瞬間」の教科書的写真。"
+      },
+      "es": {
+        "title": "Detrás de la estación de Saint-Lazare (1932)",
+        "why": "El salto sobre el charco que define el instante decisivo."
+      }
+    },
+    "허블 딥 필드 남반구 (HUDF, 2004)": {
+      "en": {
+        "title": "Hubble Ultra Deep Field (HUDF, 2004)",
+        "why": "Peers 13 billion light-years back through one of the darkest patches of sky."
+      },
+      "zh": {
+        "title": "哈勃超深场 (HUDF, 2004)",
+        "why": "在最黑暗的天空缝隙中窥见130亿光年外的早期宇宙。"
+      },
+      "zh-pinyin": {
+        "title": "哈勃超深场 (2004)",
+        "why": "Kuījiàn 130 yì guāngnián wài de zǎoqī yǔzhòu."
+      },
+      "ja": {
+        "title": "ハッブル・ウルトラ・ディープ・フィールド (2004)",
+        "why": "最も暗い空の隙間から130億光年先の初期宇宙を読み解いた記録。"
+      },
+      "es": {
+        "title": "Campo ultraprofundo del Hubble (2004)",
+        "why": "Observa 13.000 millones de años atrás en un rincón oscuro del cielo."
+      }
+    },
+    "브루클린 다리 케이블 위의 노동자들 (1914)": {
+      "en": {
+        "title": "Workers on the Brooklyn Bridge Cables (1914)",
+        "why": "LOC archive honoring the unseen hands maintaining the city's lifelines."
+      },
+      "zh": {
+        "title": "布鲁克林大桥缆索上的工人 (1914)",
+        "why": "美国国会图书馆档案记录维系城市脉络的无名劳动者。"
+      },
+      "zh-pinyin": {
+        "title": "布鲁克林大桥工人 (1914)",
+        "why": "Jìlù wéixì chéngshì de wúmíng láodòngzhě."
+      },
+      "ja": {
+        "title": "ブルックリン橋のケーブル作業員 (1914)",
+        "why": "都市の動脈を支えた見えない手仕事の記録写真。"
+      },
+      "es": {
+        "title": "Trabajadores en los cables del puente de Brooklyn (1914)",
+        "why": "Archivo que honra las manos anónimas que sostienen la ciudad."
+      }
+    },
+    "화성 지평선의 퍼서비어런스 (2021)": {
+      "en": {
+        "title": "Perseverance on the Martian Horizon (2021)",
+        "why": "High-resolution view of Jezero Crater's red winds and ancient rock strata."
+      },
+      "zh": {
+        "title": "毅力号火星地平线 (2021)",
+        "why": "高清记录火星耶泽罗撞击坑的红色地貌与古岩层。"
+      },
+      "zh-pinyin": {
+        "title": "毅力号火星车 (2021)",
+        "why": "Jìlù huǒxīng Yēzéluó zhuàngjīkēng de gǔyáncéng."
+      },
+      "ja": {
+        "title": "火星地平線のパーサヴィアランス (2021)",
+        "why": "ジェゼロ・クレーターの赤い風と地層を伝えた現代探査写真。"
+      },
+      "es": {
+        "title": "Perseverance en el horizonte marciano (2021)",
+        "why": "Vista en alta resolución del cráter Jezero en Marte."
+      }
+    },
+    "베르사유의 거울과 수로 (Eugene Atget, 1901)": {
+      "en": {
+        "title": "Versailles & Old Paris (Eugène Atget, 1901)",
+        "why": "Atget quietly archived vanishing streets and pools of old Paris."
+      },
+      "zh": {
+        "title": "凡尔赛与旧巴黎 (阿特热, 1901)",
+        "why": "阿特热默默记录即将消逝的旧巴黎街巷与光影。"
+      },
+      "zh-pinyin": {
+        "title": "凡尔赛与旧巴黎 (1901)",
+        "why": "Ātèrè mòmò jìlù jiù Bālí de jiēxiàng."
+      },
+      "ja": {
+        "title": "ヴェルサイユと古きパリ (ウジェーヌ・アジェ, 1901)",
+        "why": "消えゆく古きパリの街並みを黙々と記録した写真群。"
+      },
+      "es": {
+        "title": "Versalles y el viejo París (Atget, 1901)",
+        "why": "Archivo silencioso de los callejones y reflejos del París antiguo."
+      }
+    },
+    "하버 브리지 준공 전야 (1932)": {
+      "en": {
+        "title": "Sydney Harbour Bridge Before Completion (1932)",
+        "why": "Engineering tension just before the massive steel arch joined both shores."
+      },
+      "zh": {
+        "title": "悉尼海港大桥合龙前夕 (1932)",
+        "why": "巨大钢拱即将连接两岸前的工程张力瞬间。"
+      },
+      "zh-pinyin": {
+        "title": "悉尼海港大桥 (1932)",
+        "why": "Jùdà gānggǒng liánjiē liǎng'àn qián de shùnjiān."
+      },
+      "ja": {
+        "title": "ハーバーブリッジ完成前夜 (1932)",
+        "why": "巨大な鋼鉄アーチが両岸を結ぶ直前の緊張感。"
+      },
+      "es": {
+        "title": "Puente de la bahía de Sídney (1932)",
+        "why": "Tensión de ingeniería justo antes de unir el arco de acero."
+      }
+    },
+    "달의 뒷면 첫 사진 (Luna 3, 1959)": {
+      "en": {
+        "title": "First Photo of the Far Side of the Moon (Luna 3, 1959)",
+        "why": "Grainy yet historic first glimpse of the lunar hemisphere never seen from Earth."
+      },
+      "zh": {
+        "title": "月球背面首张照片 (月球3号, 1959)",
+        "why": "首次揭示人类从未见过的月球背面的历史影像。"
+      },
+      "zh-pinyin": {
+        "title": "月球背面首张照片 (1959)",
+        "why": "Shǒucì jiēshì yuèqiú bèimiàn de lìshǐ yǐngxiàng."
+      },
+      "ja": {
+        "title": "月の裏側初の写真 (ルナ3号, 1959)",
+        "why": "地球から見られなかった月の裏側を初めて写した決定的な一枚。"
+      },
+      "es": {
+        "title": "Primera foto de la cara oculta de la Luna (Luna 3, 1959)",
+        "why": "Primera visión histórica del lado lunar invisible desde la Tierra."
+      }
+    },
+    "창백한 푸른 점 (Pale Blue Dot, 1990)": {
+      "en": {
+        "title": "Pale Blue Dot (1990)",
+        "why": "Earth as a single pixel from 6 billion km away inspires humility and solidarity."
+      },
+      "zh": {
+        "title": "暗淡蓝点 (1990)",
+        "why": "60亿公里外仅占一像素的地球唤起谦逊与人类连结。"
+      },
+      "zh-pinyin": {
+        "title": "暗淡蓝点 (Àndàn lándiǎn, 1990)",
+        "why": "Liùshíyì gōnglǐ wài de yī xiàngsù dìqiú."
+      },
+      "ja": {
+        "title": "ペイル・ブルー・ドット (1990)",
+        "why": "60億km彼方から写った1画素の地球が謙虚さと連帯を促す。"
+      },
+      "es": {
+        "title": "Un punto azul pálido (1990)",
+        "why": "La Tierra en un píxel a 6.000 millones de kilómetros inspira humildad."
+      }
+    },
+    "허블 울트라 딥 필드 (2004)": {
+      "en": {
+        "title": "Hubble Ultra-Deep Field (2004)",
+        "why": "Revealed thousands of galaxies hidden inside a tiny dark sliver of sky."
+      },
+      "zh": {
+        "title": "哈勃超深场 (2004)",
+        "why": "在针眼般黑暗天区中发现数千个遥远星系。"
+      },
+      "zh-pinyin": {
+        "title": "哈勃超深场 (2004)",
+        "why": "Fāxiàn shùqiān gè yáoyuǎn xīngxì."
+      },
+      "ja": {
+        "title": "ハッブル・ウルトラ・ディープ・フィールド (2004)",
+        "why": "針穴ほどの暗い空に数千の銀河が隠れていることを証明。"
+      },
+      "es": {
+        "title": "Campo ultraprofundo del Hubble (2004)",
+        "why": "Reveló miles de galaxias ocultas en una mínima franja oscura."
+      }
+    },
+    "창조의 기둥 (Pillars of Creation, 1995)": {
+      "en": {
+        "title": "Pillars of Creation (1995)",
+        "why": "Iconic astrophotograph capturing star-forming gas towers inside the Eagle Nebula."
+      },
+      "zh": {
+        "title": "创生之柱 (1995)",
+        "why": "鹰状星云中恒星诞生气柱的经典天文摄影。"
+      },
+      "zh-pinyin": {
+        "title": "创生之柱 (Chuàngshēng zhī zhù, 1995)",
+        "why": "Yīngzhuàng xīngyún zhōng de héngxīng dànshēng."
+      },
+      "ja": {
+        "title": "創造の柱 (1995)",
+        "why": "わし星雲の中で星が生まれるガスの柱を写した天体写真の象徴。"
+      },
+      "es": {
+        "title": "Pilares de la creación (1995)",
+        "why": "Icónica foto astronómica de torres de gas donde nacen estrellas."
+      }
+    },
+    "이주 노동자 어머니 (Migrant Mother, 1936)": {
+      "en": {
+        "title": "Migrant Mother (1936)",
+        "why": "Dorothea Lange records dignity and endurance amid the Great Depression."
+      },
+      "zh": {
+        "title": "流离失所的母亲 (1936)",
+        "why": "多萝西娅·兰格记录大萧条困苦中的尊严与坚毅。"
+      },
+      "zh-pinyin": {
+        "title": "流离失所的母亲 (1936)",
+        "why": "Jìlù dàxiāotiáo zhōng de zūnyán yǔ jiānyì."
+      },
+      "ja": {
+        "title": "移民の母 (1936)",
+        "why": "大恐慌の苦難のなかでも品位を失わない人間の顔を記録。"
+      },
+      "es": {
+        "title": "Madre migrante (1936)",
+        "why": "Dorothea Lange retrata dignidad y resistencia durante la Gran Depresión."
+      }
+    },
+    "마천루 위의 점심 (1932)": {
+      "en": {
+        "title": "Lunch atop a Skyscraper (1932)",
+        "why": "Relaxed ironworkers high above New York capture Depression-era paradox."
+      },
+      "zh": {
+        "title": "摩天大楼上的午餐 (1932)",
+        "why": "高空钢梁上的轻松瞬间折射大萧条期纽约的张力。"
+      },
+      "zh-pinyin": {
+        "title": "摩天大楼上的午餐 (1932)",
+        "why": "Gāokōng gāngliáng shàng de qīngsōng shùnjiān."
+      },
+      "ja": {
+        "title": "摩天楼の上の昼食 (1932)",
+        "why": "鉄骨上の余裕と大恐慌期ニューヨークの逆説を捉えた名カット。"
+      },
+      "es": {
+        "title": "Almuerzo sobre un rascacielos (1932)",
+        "why": "Obreros relajados en las alturas reflejan la paradoja de 1932."
+      }
+    },
+    "생 라자르 역 뒤에서 (1932)": {
+      "en": {
+        "title": "Behind the Gare Saint-Lazare (1932)",
+        "why": "Pure timing and reflection embody the aesthetics of the decisive moment."
+      },
+      "zh": {
+        "title": "圣拉扎尔车站后 (1932)",
+        "why": "完美时机与倒影诠释“决定性瞬间”摄影美学。"
+      },
+      "zh-pinyin": {
+        "title": "圣拉扎尔车站后 (1932)",
+        "why": "Wánměi shíjī yǔ dàoyǐng quánshì shèyǐng měixué."
+      },
+      "ja": {
+        "title": "サン＝ラザール駅裏で (1932)",
+        "why": "完璧なタイミングと映り込みが決定的瞬間の美学を体現。"
+      },
+      "es": {
+        "title": "Detrás de la estación Saint-Lazare (1932)",
+        "why": "Sincronía perfecta y reflejo encarnan el instante decisivo."
+      }
+    },
+    "달빛과 헤르난데즈 (1941)": {
+      "en": {
+        "title": "Moonrise, Hernandez, New Mexico (1941)",
+        "why": "Ansel Adams' mastery of the Zone System in rich monochrome tone."
+      },
+      "zh": {
+        "title": "赫尔南德斯月出 (1941)",
+        "why": "安塞尔·亚当斯展现区域曝光法与黑白影调极致。"
+      },
+      "zh-pinyin": {
+        "title": "赫尔南德斯月出 (1941)",
+        "why": "Zhǎnxiàn hēibái yǐngdiào yǔ qūyù bàoguāngfǎ."
+      },
+      "ja": {
+        "title": "ヘルナンデスの月の出 (1941)",
+        "why": "ゾーンシステムの極致を示すモノクロ風景写真の教科書。"
+      },
+      "es": {
+        "title": "Salida de la luna, Hernández (1941)",
+        "why": "Obra cumbre de Ansel Adams en gama tonal blanco y negro."
+      }
+    },
+    "탱크 맨 (1989)": {
+      "en": {
+        "title": "Tank Man (1989)",
+        "why": "A lone individual standing peacefully before tanks became a global symbol of courage."
+      },
+      "zh": {
+        "title": "坦克人 (1989)",
+        "why": "独自面对庞大力量而不退缩的非暴力勇气象征。"
+      },
+      "zh-pinyin": {
+        "title": "坦克人 (Tǎnkèrén, 1989)",
+        "why": "Fēibàolì yǒngqì de lìshǐ jìlù."
+      },
+      "ja": {
+        "title": "戦車男 (1989)",
+        "why": "巨大な権力前に立ち止まった個人の非暴力の勇気を刻んだ写真。"
+      },
+      "es": {
+        "title": "El hombre del tanque (1989)",
+        "why": "Un individuo sereno frente a los tanques simbolizó el valor pacífico."
+      }
+    },
+    "아프간 소녀 (1984)": {
+      "en": {
+        "title": "Afghan Girl (1984)",
+        "why": "Unforgettable green eyes convey refugee reality and human dignity without words."
+      },
+      "zh": {
+        "title": "阿富汗女孩 (1984)",
+        "why": "震撼人心的绿眸无声传递难民现实与人的尊严。"
+      },
+      "zh-pinyin": {
+        "title": "阿富汗女孩 (Āfùhàn nǚhái, 1984)",
+        "why": "Wúshēng chuándì nànmín xiànshí yǔ zūnyán."
+      },
+      "ja": {
+        "title": "アフガンの少女 (1984)",
+        "why": "強い緑の瞳が難民の現実と尊厳を無言で伝える報道写真。"
+      },
+      "es": {
+        "title": "La niña afgana (1984)",
+        "why": "Ojos verdes inolvidables que transmiten dignidad humana."
+      }
+    },
+    "솔베이 회의 기념사진 (1927)": {
+      "en": {
+        "title": "Solvay Conference Portrait (1927)",
+        "why": "Einstein, Curie, Bohr, and giants of modern physics gathered in one frame."
+      },
+      "zh": {
+        "title": "索尔维会议合影 (1927)",
+        "why": "爱因斯坦、居里、玻尔等现代物理学巨匠同框。"
+      },
+      "zh-pinyin": {
+        "title": "索尔维会议合影 (1927)",
+        "why": "Xiàndài wùlǐxué jùjiàng tóngkuāng."
+      },
+      "ja": {
+        "title": "ソルベー会議記念写真 (1927)",
+        "why": "アインシュタインやキュリーら現代物理学の巨頭が一堂に会した一枚。"
+      },
+      "es": {
+        "title": "Conferencia Solvay (1927)",
+        "why": "Einstein, Curie y Bohr reunidos en un retrato histórico de la física."
+      }
+    },
+    "최초의 사진 (르 그라의 창밖, 1826)": {
+      "en": {
+        "title": "View from the Window at Le Gras (1826)",
+        "why": "Niépce fixed light for the first time, inaugurating photography."
+      },
+      "zh": {
+        "title": "勒格拉斯窗外景色 (1826)",
+        "why": "人类首次成功固定影像，开启摄影时代。"
+      },
+      "zh-pinyin": {
+        "title": "最早的照片 (1826)",
+        "why": "Rénlèi shǒucì chénggōng gùdìng yǐngxiàng."
+      },
+      "ja": {
+        "title": "ル・グラの窓からの眺め (1826)",
+        "why": "人類で初めて光を定着させ、写真術の時代を開いた原板。"
+      },
+      "es": {
+        "title": "Vista desde la ventana en Le Gras (1826)",
+        "why": "Primera fotografía conservada de la historia por Niépce."
+      }
+    },
+    "달 위의 첫 발자국 (1969)": {
+      "en": {
+        "title": "First Footprint on the Moon (1969)",
+        "why": "Symbolic mark of human exploration left on another celestial body."
+      },
+      "zh": {
+        "title": "月球第一脚印 (1969)",
+        "why": "人类在地球之外天体上留下的探索印记。"
+      },
+      "zh-pinyin": {
+        "title": "月球第一脚印 (1969)",
+        "why": "Rénlèi zài tiāntǐ shàng liúxià de tànsuǒ yìnjì."
+      },
+      "ja": {
+        "title": "月面の最初の足跡 (1969)",
+        "why": "地球以外の天体に刻まれた人類の探求心の象徴。"
+      },
+      "es": {
+        "title": "Primera huella lunar (1969)",
+        "why": "Marca simbólica de la exploración humana en otro mundo."
+      }
+    },
+    "파리의 거리 (1838)": {
+      "en": {
+        "title": "Boulevard du Temple, Paris (1838)",
+        "why": "Daguerre's long exposure captured the very first human silhouette on film."
+      },
+      "zh": {
+        "title": "巴黎坦普尔大道 (1838)",
+        "why": "达盖尔长曝光留下首张包含人物（擦鞋者）的城市照片。"
+      },
+      "zh-pinyin": {
+        "title": "巴黎坦普尔大道 (1838)",
+        "why": "Shǒuzhāng bāohán rénwù de chéngshì zhàopiàn."
+      },
+      "ja": {
+        "title": "パリのタンブル大通り (1838)",
+        "why": "長時間露光で初めて人物が写り込んだ都市写真。"
+      },
+      "es": {
+        "title": "Boulevard du Temple, París (1838)",
+        "why": "Primera fotografía urbana que capturó a una persona."
+      }
+    },
+    "M87 블랙홀 그림자 (2019)": {
+      "en": {
+        "title": "M87* Black Hole Shadow (2019)",
+        "why": "Global radio telescope network directly imaged a black hole's event horizon."
+      },
+      "zh": {
+        "title": "M87黑洞照片 (2019)",
+        "why": "全球射电望远镜阵列首次直接观测黑洞视界轮廓。"
+      },
+      "zh-pinyin": {
+        "title": "M87黑洞照片 (2019)",
+        "why": "Shǒucì zhíjiē guāncè hēidòng shìjiè lúnkuò."
+      },
+      "ja": {
+        "title": "M87ブラックホールの影 (2019)",
+        "why": "世界中の電波望遠鏡を繋いでブラックホールの輪郭を直接観測。"
+      },
+      "es": {
+        "title": "Sombra del agujero negro M87* (2019)",
+        "why": "Primera imagen directa del horizonte de sucesos de un agujero negro."
+      }
+    },
+    "제임스 웹 첫 딥 필드 (SMACS 0723, 2022)": {
+      "en": {
+        "title": "Webb's First Deep Field (SMACS 0723, 2022)",
+        "why": "Infrared clarity restores galaxy clusters from billions of years ago."
+      },
+      "zh": {
+        "title": "韦布首次深场 (SMACS 0723, 2022)",
+        "why": "红外视界清晰还原数十亿年前的星系团。"
+      },
+      "zh-pinyin": {
+        "title": "韦布首次深场 (2022)",
+        "why": "Hóngwài shìjiè huányuán zǎoqī xīngxìtuán."
+      },
+      "ja": {
+        "title": "ウェッブ初のディープフィールド (2022)",
+        "why": "赤外線観測で数十億年前の銀河団を鮮明に復元。"
+      },
+      "es": {
+        "title": "Primer campo profundo del Webb (2022)",
+        "why": "Imagen infrarroja que muestra cúmulos galácticos primitivos."
+      }
+    },
+    "대나무 숲의 바람 (1950s)": {
+      "en": {
+        "title": "Wind in the Bamboo Forest (1950s)",
+        "why": "Geometric repetition and fine texture reveal abstraction in everyday nature."
+      },
+      "zh": {
+        "title": "竹林之风 (1950年代)",
+        "why": "细腻纹理与几何重复探索日常自然中的抽象美。"
+      },
+      "zh-pinyin": {
+        "title": "竹林之风 (Zhúlín zhī fēng)",
+        "why": "Tànsuǒ rìcháng zìrán zhōng de chōuxiàng měi."
+      },
+      "ja": {
+        "title": "竹林の風 (1950年代)",
+        "why": "細密な質感と反復から自然の抽象美を探る表現。"
+      },
+      "es": {
+        "title": "Viento en el bosque de bambú (años 50)",
+        "why": "Textura y repetición revelan la abstracción en la naturaleza."
+      }
+    },
+    "금문교의 안개 (1930s)": {
+      "en": {
+        "title": "Golden Gate Bridge in Fog (1930s)",
+        "why": "Contrast in scale between monumental steel engineering and drifting fog."
+      },
+      "zh": {
+        "title": "金门大桥晨雾 (1930年代)",
+        "why": "宏大工程结构与自然海雾营造强烈的尺度对比。"
+      },
+      "zh-pinyin": {
+        "title": "金门大桥晨雾 (1930s)",
+        "why": "Hóngdà gōngchéng yǔ hǎiwù de chǐdù duìbǐ."
+      },
+      "ja": {
+        "title": "金門橋の霧 (1930年代)",
+        "why": "巨大な土木構造物と霧がつくるスケールの対比。"
+      },
+      "es": {
+        "title": "Niebla en el Golden Gate (años 30)",
+        "why": "Contraste de escala entre acero monumental y bruma marina."
+      }
+    },
+    "베를린 장벽 붕괴 (1989)": {
+      "en": {
+        "title": "Fall of the Berlin Wall (1989)",
+        "why": "Citizens atop the dividing wall mark the end of the Cold War."
+      },
+      "zh": {
+        "title": "柏林墙倒塌 (1989)",
+        "why": "市民登上柏林墙的瞬间见证冷战终结。"
+      },
+      "zh-pinyin": {
+        "title": "柏林墙倒塌 (Bólínqiáng dǎotā, 1989)",
+        "why": "Jiànzhèng lěngzhàn zhōngjié de lìshǐ shùnjiān."
+      },
+      "ja": {
+        "title": "ベルリンの壁崩壊 (1989)",
+        "why": "壁の上に登った市民の笑顔が冷戦終結を証明した。"
+      },
+      "es": {
+        "title": "Caída del Muro de Berlín (1989)",
+        "why": "Ciudadanos sobre el muro simbolizan el fin de la Guerra Fría."
+      }
+    },
+    "라이트 형제 첫 비행 (1903)": {
+      "en": {
+        "title": "Wright Brothers' First Flight (1903)",
+        "why": "Twelve seconds and 36 meters permanently reshaped human distance."
+      },
+      "zh": {
+        "title": "莱特兄弟首飞 (1903)",
+        "why": "12秒36米的飞行彻底改变人类的空间与时间感。"
+      },
+      "zh-pinyin": {
+        "title": "莱特兄弟首飞 (1903)",
+        "why": "Chèdǐ gǎibiàn rénlèi de kōngjiān yǔ shíjiān gǎn."
+      },
+      "ja": {
+        "title": "ライト兄弟の初飛行 (1903)",
+        "why": "12秒36メートルの飛行が人類の移動概念を一変させた。"
+      },
+      "es": {
+        "title": "Primer vuelo de los Wright (1903)",
+        "why": "Doce segundos que transformaron para siempre las distancias."
+      }
+    },
+    "비 내리는 파리의 저녁 (1950s)": {
+      "en": {
+        "title": "Rainy Evening in Paris (1950s)",
+        "why": "Wet cobblestone reflections capture urban lyricism in Doisneau's Paris."
+      },
+      "zh": {
+        "title": "雨夜巴黎 (1950年代)",
+        "why": "湿润石板路的反光与行人步幅记录都市抒情。"
+      },
+      "zh-pinyin": {
+        "title": "雨夜巴黎 (Yǔyè Bālí)",
+        "why": "Jìlù dūshì shūqíng de shèyǐng jìlù."
+      },
+      "ja": {
+        "title": "雨のパリの夕暮れ (1950年代)",
+        "why": "濡れた石畳の反射が都市の叙情を映し出す。"
+      },
+      "es": {
+        "title": "Tarde lluviosa en París (años 50)",
+        "why": "Reflejos sobre adoquines mojados evocan lirismo urbano."
+      }
+    },
+    "우주로 간 최초의 동물 라이카 (1957)": {
+      "en": {
+        "title": "Laika, First Animal in Orbit (1957)",
+        "why": "Early space-race milestone inviting reflection on ethics and respect for life."
+      },
+      "zh": {
+        "title": "莱卡：进入轨道的首只动物 (1957)",
+        "why": "早期航天史引发对生命伦理与尊重的深刻反思。"
+      },
+      "zh-pinyin": {
+        "title": "莱卡 (Láikǎ, 1957)",
+        "why": "Yǐnfā duì shēngmìng lúnlǐ de fǎnsī."
+      },
+      "ja": {
+        "title": "ライカ犬 (1957)",
+        "why": "宇宙開発初期の倫理と生命への敬意を問いかける歴史的記録。"
+      },
+      "es": {
+        "title": "Laika, primer animal en órbita (1957)",
+        "why": "Hito espacial que invita a reflexionar sobre la ética científica."
+      }
+    },
+    "If— (만약)": {
+      "en": {
+        "title": "If— (Rudyard Kipling, 1910)",
+        "why": "Keep your head steady when everyone around you loses theirs."
+      },
+      "zh": {
+        "title": "如果 (If—, 1910)",
+        "why": "吉卜林名诗：当周遭皆失理性时，仍能保持沉着与担当。"
+      },
+      "zh-pinyin": {
+        "title": "如果 (Rúguǒ, Kipling)",
+        "why": "Dāng zhōuzāo shīlǐ shí bǎochí chénzhuó."
+      },
+      "ja": {
+        "title": "もし (If—, キプリング)",
+        "why": "周囲が冷静さを失っても泰然自若を保つ心の強さをうたう。"
+      },
+      "es": {
+        "title": "Si... (Rudyard Kipling, 1910)",
+        "why": "Poema sobre mantener la calma y la integridad bajo presión."
+      },
+      "keepOriginal": true
+    },
+    "The Road Not Taken (가지 않은 길)": {
+      "en": {
+        "title": "The Road Not Taken (Robert Frost, 1915)",
+        "why": "Choosing the less traveled path in the woods—and living with the choice."
+      },
+      "zh": {
+        "title": "未选择的路 (弗罗斯特, 1915)",
+        "why": "在林中岔路口选择较少人走的路，赋予人生不同意义。"
+      },
+      "zh-pinyin": {
+        "title": "未选择的路 (Wèi xuǎnzé de lù)",
+        "why": "Fù yǔ rénshēng bùtóng de yìyì."
+      },
+      "ja": {
+        "title": "選ばれなかった道 (フロスト)",
+        "why": "分かれ道で人の少ない道を選ぶことの意味を静かに問う。"
+      },
+      "es": {
+        "title": "El camino no elegido (Robert Frost, 1915)",
+        "why": "Meditación sobre las decisiones que definen nuestra vida."
+      },
+      "keepOriginal": true
+    },
+    "Ozymandias (오지만디아스)": {
+      "en": {
+        "title": "Ozymandias (Percy Bysshe Shelley, 1818)",
+        "why": "Shelley's sonnet reminding every empire that time outlasts monuments."
+      },
+      "zh": {
+        "title": "奥兹曼迪亚斯 (雪莱, 1818)",
+        "why": "雪莱十四行诗警示再辉煌的霸权终将被时间淹没。"
+      },
+      "zh-pinyin": {
+        "title": "奥兹曼迪亚斯 (Xuělái, 1818)",
+        "why": "Jǐngshì bàquán zhōngjiāng bèi shíjiān yānmò."
+      },
+      "ja": {
+        "title": "オジマンディアス (シェリー)",
+        "why": "どれほど強大な権力も時の流れの前には朽ちることを示す。"
+      },
+      "es": {
+        "title": "Ozymandias (Shelley, 1818)",
+        "why": "Soneto sobre la fugacidad del poder y los imperios."
+      },
+      "keepOriginal": true
+    },
+    "Sonnet 18 (그대를 여름날에 비유할까요)": {
+      "en": {
+        "title": "Sonnet 18 (William Shakespeare, 1609)",
+        "why": "Shakespeare's timeless vow that poetry preserves beauty beyond summer."
+      },
+      "zh": {
+        "title": "十四行诗第18首 (莎士比亚, 1609)",
+        "why": "莎翁赞美超越夏日短暂之美的永恒诗篇。"
+      },
+      "zh-pinyin": {
+        "title": "十四行诗第18首 (Shāshìbǐyà)",
+        "why": "Chāoyuè xiàrì zhī měi de yǒnghéng shīpiān."
+      },
+      "ja": {
+        "title": "ソネット18番 (シェイクスピア)",
+        "why": "夏の美しさすら超える不滅の美を詩で永遠にとどめる。"
+      },
+      "es": {
+        "title": "Soneto 18 (Shakespeare, 1609)",
+        "why": "Promesa inmortal de que el verso preserva la belleza."
+      },
+      "keepOriginal": true
+    },
+    "진달래꽃": {
+      "en": {
+        "title": "Azaleas / 진달래꽃 (Kim So-wol, 1922)",
+        "why": "Classic Korean lyric turning heartbreak into quiet, dignified farewell."
+      },
+      "zh": {
+        "title": "金达莱花 / 진달래꽃 (金素月, 1922)",
+        "why": "韩国现代诗经典，以民谣韵律将离别化作克制祝福。"
+      },
+      "zh-pinyin": {
+        "title": "金达莱花 (Jīndáláihuā, 1922)",
+        "why": "Yǐ mínyáo yùnlǜ huà líbié wéi zhùfú."
+      },
+      "ja": {
+        "title": "つつじの花 / 진달래꽃 (金素月)",
+        "why": "別れの悲しみを控えめな民謡調で昇華した韓国詩の金字塔。"
+      },
+      "es": {
+        "title": "Azaleas / 진달래꽃 (Kim So-wol, 1922)",
+        "why": "Clásico lírico coreano sobre la despedida serena."
+      },
+      "keepOriginal": true
+    },
+    "서시 (序詩)": {
+      "en": {
+        "title": "Prologue / 서시 (Yun Dong-ju, 1941)",
+        "why": "A vow to live without a single speck of shame under the open sky."
+      },
+      "zh": {
+        "title": "序诗 / 서시 (尹东柱, 1941)",
+        "why": "仰望天空祈愿一生无愧于良心的自我省察名诗。"
+      },
+      "zh-pinyin": {
+        "title": "序诗 (Xùshī, 1941)",
+        "why": "Yǎngwàng tiānkōng qíyuàn yīshēng wúkuì."
+      },
+      "ja": {
+        "title": "序詩 / 서시 (尹東柱)",
+        "why": "天を仰いで一点の恥もない生を誓う良心の詩。"
+      },
+      "es": {
+        "title": "Prólogo / 서시 (Yun Dong-ju, 1941)",
+        "why": "Juramento poético de vivir sin vergüenza bajo el cielo."
+      },
+      "keepOriginal": true
+    },
+    "청포도": {
+      "en": {
+        "title": "Green Grapes / 청포도 (Yi Yuk-sa, 1939)",
+        "why": "Holding steadfast hope for a luminous July guest amid dark times."
+      },
+      "zh": {
+        "title": "青葡萄 / 청포도 (李陆史, 1939)",
+        "why": "在暗夜时代守望七月青葡萄成熟的坚毅抒情。"
+      },
+      "zh-pinyin": {
+        "title": "青葡萄 (Qīngpútáo, 1939)",
+        "why": "Shǒuwàng qīyuè chéngshú de jiānyì shūqíng."
+      },
+      "ja": {
+        "title": "青ぶどう / 청포도 (李陸史)",
+        "why": "暗い時代に実りの七月を待ち望む強靭な抒情詩。"
+      },
+      "es": {
+        "title": "Uvas verdes / 청포도 (Yi Yuk-sa, 1939)",
+        "why": "Esperanza firme por un nuevo amanecer en tiempos sombríos."
+      },
+      "keepOriginal": true
+    },
+    "Stillness (고요 · 강설 / 江雪)": {
+      "en": {
+        "title": "River Snow / 江雪 (Liu Zongyuan)",
+        "why": "Thousand mountains empty of birds; a lone angler fishing winter snow."
+      },
+      "zh": {
+        "title": "江雪 (柳宗元)",
+        "why": "千山鸟飞绝，万径人踪灭——极寒孤寂中的澄澈定力。"
+      },
+      "zh-pinyin": {
+        "title": "江雪 (Jiāngxuě, Liǔ Zōngyuán)",
+        "why": "Gūjì zhōng de chéngchè dìnglì."
+      },
+      "ja": {
+        "title": "江雪 (柳宗元)",
+        "why": "鳥も人も絶えた雪景色に独り釣り糸を垂れる孤高の静寂。"
+      },
+      "es": {
+        "title": "Nieve en el río / 江雪 (Liu Zongyuan)",
+        "why": "Soledad invernal y serenidad en la poesía clásica Tang."
+      },
+      "keepOriginal": true
+    },
+    "춘망 (春望)": {
+      "en": {
+        "title": "Spring View / 春望 (Du Fu, 757)",
+        "why": "Though a nation falls, mountains and rivers endure in deep spring grass."
+      },
+      "zh": {
+        "title": "春望 (杜甫, 757)",
+        "why": "国破山河在，城春草木深——乱世中的家国悲悯。"
+      },
+      "zh-pinyin": {
+        "title": "春望 (Chūnwàng, Dù Fǔ)",
+        "why": "Luànshì zhōng de jiāguó bēimǐn."
+      },
+      "ja": {
+        "title": "春望 (杜甫)",
+        "why": "国敗れて山河あり。戦乱への深い憂いを詠んだ唐詩の傑作。"
+      },
+      "es": {
+        "title": "Vista de primavera / 春望 (Du Fu, 757)",
+        "why": "Lamento clásico por la patria y la permanencia de la naturaleza."
+      },
+      "keepOriginal": true
+    },
+    "I'm Nobody! Who are you?": {
+      "en": {
+        "title": "I'm Nobody! Who are you? (Emily Dickinson)",
+        "why": "Playful defense of quiet anonymity over exhausting public fame."
+      },
+      "zh": {
+        "title": "我是无名之辈 (狄金森)",
+        "why": "幽默捍卫宁静匿名，胜过喧嚣的浮名。"
+      },
+      "zh-pinyin": {
+        "title": "我是无名之辈 (Díjīnsēn)",
+        "why": "Hànwèi níngjìng de nìmíng."
+      },
+      "ja": {
+        "title": "私は誰でもない (ディキンソン)",
+        "why": "騒がしい名声よりも静かな無名を楽しむ機知ある詩。"
+      },
+      "es": {
+        "title": "¡No soy nadie! (Emily Dickinson)",
+        "why": "Defensa ingeniosa del anonimato sereno frente a la fama."
+      },
+      "keepOriginal": true
+    },
+    "Ode to Autumn (가을에 부치는 송가)": {
+      "en": {
+        "title": "To Autumn (John Keats, 1819)",
+        "why": "Celebrates mists, ripeness, and the quiet generosity of late harvest."
+      },
+      "zh": {
+        "title": "秋颂 (济慈, 1819)",
+        "why": "赞美薄雾与丰盈成熟的秋日时节。"
+      },
+      "zh-pinyin": {
+        "title": "秋颂 (Qiūsòng, Jìcí)",
+        "why": "Zànměi fēngyíng chéngshú de qiūrì."
+      },
+      "ja": {
+        "title": "秋に (キーツ)",
+        "why": "霧と実りの豊穣を繊細な感覚で讃えたロマン派頌歌。"
+      },
+      "es": {
+        "title": "Oda al otoño (John Keats, 1819)",
+        "why": "Canto sensorial a la madurez y abundancia otoñal."
+      },
+      "keepOriginal": true
+    },
+    "Song of Myself (내 자신의 노래 1절)": {
+      "en": {
+        "title": "Song of Myself, Section 1 (Walt Whitman, 1855)",
+        "why": "Celebrates democratic kinship connecting the self and all humanity."
+      },
+      "zh": {
+        "title": "自我之歌 (惠特曼, 1855)",
+        "why": "颂扬个体与众生彼此相通的民主抒情。"
+      },
+      "zh-pinyin": {
+        "title": "自我之歌 (Huìtèmàn)",
+        "why": "Sòngyáng gètǐ yǔ zhòngshēng xiāngtōng."
+      },
+      "ja": {
+        "title": "自分自身の歌 (ホイットマン)",
+        "why": "自己と他者が響き合う開かれた人間賛歌。"
+      },
+      "es": {
+        "title": "Canto a mí mismo (Walt Whitman, 1855)",
+        "why": "Celebración democrática de la unión entre el yo y el mundo."
+      },
+      "keepOriginal": true
+    },
+    "Dover Beach (도버 해변)": {
+      "en": {
+        "title": "Dover Beach (Matthew Arnold, 1867)",
+        "why": "Amid ebbing faith, Arnold urges loyalty and tenderness between people."
+      },
+      "zh": {
+        "title": "多佛海滩 (阿诺德, 1867)",
+        "why": "在信仰退潮之际呼唤人与人之间的真诚与守护。"
+      },
+      "zh-pinyin": {
+        "title": "多佛海滩 (Ānuòdé)",
+        "why": "Hūhuàn rén yǔ rén zhījiān de zhēnchéng."
+      },
+      "ja": {
+        "title": "ドーバーの海辺 (アーノルド)",
+        "why": "確信が揺らぐ時代に人と人の誠実さを呼びかける詩。"
+      },
+      "es": {
+        "title": "La playa de Dover (Matthew Arnold, 1867)",
+        "why": "Llamado a la lealtad humana ante la incertidumbre moderna."
+      },
+      "keepOriginal": true
+    },
+    "The Tyger (호랑이)": {
+      "en": {
+        "title": "The Tyger (William Blake, 1794)",
+        "why": "Asks what awe-inspiring hand forged both the fierce tiger and the gentle lamb."
+      },
+      "zh": {
+        "title": "老虎 (布莱克, 1794)",
+        "why": "惊叹造物者如何同时铸造猛虎的烈焰与羔羊。"
+      },
+      "zh-pinyin": {
+        "title": "老虎 (Bùláikè)",
+        "why": "Jīngtàn zàowùzhě de fēnshén yǔ lìliàng."
+      },
+      "ja": {
+        "title": "虎 (ブレイク)",
+        "why": "夜の森で燃える虎の神秘と創造の力を問う。"
+      },
+      "es": {
+        "title": "El tigre (William Blake, 1794)",
+        "why": "Pregunta poética sobre el misterio de la creación."
+      },
+      "keepOriginal": true
+    },
+    "Crossing the Bar (모래톱을 건너며)": {
+      "en": {
+        "title": "Crossing the Bar (Alfred Tennyson, 1889)",
+        "why": "Serene acceptance of life's twilight voyage out to the open sea."
+      },
+      "zh": {
+        "title": "渡过沙洲 (丁尼生, 1889)",
+        "why": "以平和心境迎接生命暮色与远航。"
+      },
+      "zh-pinyin": {
+        "title": "渡过沙洲 (Dīngníshēng)",
+        "why": "Yǐ pínghé xīnjìng yíngjiē yuǎnháng."
+      },
+      "ja": {
+        "title": "砂州を越えて (テニスン)",
+        "why": "人生の夕暮れを穏やかに受け入れる別れの詩。"
+      },
+      "es": {
+        "title": "Cruzando la barra (Tennyson, 1889)",
+        "why": "Aceptación serena del último viaje al atardecer."
+      },
+      "keepOriginal": true
+    },
+    "별 헤는 밤": {
+      "en": {
+        "title": "Counting Stars at Night / 별 헤는 밤 (Yun Dong-ju, 1941)",
+        "why": "Names memories, love, and ideals across the autumn night sky."
+      },
+      "zh": {
+        "title": "数星星的夜 / 별 헤는 밤 (尹东柱, 1941)",
+        "why": "在秋夜星空下逐一呼唤回忆、爱与青春理想。"
+      },
+      "zh-pinyin": {
+        "title": "数星星的夜 (1941)",
+        "why": "Hūhuàn huíyì, ài yǔ qīngchūn lǐxiǎng."
+      },
+      "ja": {
+        "title": "星を数える夜 / 별 헤는 밤 (尹東柱)",
+        "why": "秋の夜空の星に思い出と理想を託した代表作。"
+      },
+      "es": {
+        "title": "Noche contando estrellas (Yun Dong-ju, 1941)",
+        "why": "Evoca recuerdos e ideales bajo las estrellas de otoño."
+      },
+      "keepOriginal": true
+    },
+    "서시 (1941)": {
+      "en": {
+        "title": "Prologue (1941)",
+        "why": "Yun Dong-ju's enduring meditation on conscience and self-reflection."
+      },
+      "zh": {
+        "title": "序诗 (1941)",
+        "why": "尹东柱关于良心与自省的不朽篇章。"
+      },
+      "zh-pinyin": {
+        "title": "序诗 (1941)",
+        "why": "Guānyú liángxīn yǔ zìxǐng."
+      },
+      "ja": {
+        "title": "序詩 (1941)",
+        "why": "良心と自己省察をうたった尹東柱の不朽の名詩。"
+      },
+      "es": {
+        "title": "Prólogo (1941)",
+        "why": "Reflexión inmortal de Yun Dong-ju sobre la conciencia."
+      },
+      "keepOriginal": true
+    },
+    "별 헤는 밤 (1941)": {
+      "en": {
+        "title": "Counting Stars at Night (1941)",
+        "why": "Keeps hope alive amid loss by naming beloved memories in the stars."
+      },
+      "zh": {
+        "title": "数星星的夜 (1941)",
+        "why": "在失落中借星辰守住希望与思念。"
+      },
+      "zh-pinyin": {
+        "title": "数星星的夜 (1941)",
+        "why": "Jiè xīngchén shǒuzhù xīwàng."
+      },
+      "ja": {
+        "title": "星を数える夜 (1941)",
+        "why": "喪失の中でも星に希望を託し続ける詩。"
+      },
+      "es": {
+        "title": "Noche contando estrellas (1941)",
+        "why": "Guarda la esperanza invocando recuerdos en el cielo."
+      },
+      "keepOriginal": true
+    },
+    "진달래꽃 (1922)": {
+      "en": {
+        "title": "Azaleas (1922)",
+        "why": "Sublimates parting sorrow through folk rhythm and graceful paradox."
+      },
+      "zh": {
+        "title": "金达莱花 (1922)",
+        "why": "以节制民谣调升华离愁的韩国现代诗典范。"
+      },
+      "zh-pinyin": {
+        "title": "金达莱花 (1922)",
+        "why": "Yǐ mínyáo diào shēnghuá líchóu."
+      },
+      "ja": {
+        "title": "つつじの花 (1922)",
+        "why": "民謡調と逆説の美学で別れを昇華させた名作。"
+      },
+      "es": {
+        "title": "Azaleas (1922)",
+        "why": "Sublima el adiós con ritmo folclórico y paradoja."
+      },
+      "keepOriginal": true
+    },
+    "님의 침묵 (1926)": {
+      "en": {
+        "title": "Silence of Love (Han Yong-un, 1926)",
+        "why": "Philosophy of unwavering faith and waiting despite apparent absence."
+      },
+      "zh": {
+        "title": "你的沉默 (韩龙云, 1926)",
+        "why": "以敬语体阐释缺席之中不灭的信念与守望。"
+      },
+      "zh-pinyin": {
+        "title": "你的沉默 (Hán Lóngyún)",
+        "why": "Chǎnshì bùmiè de xìnniàn yǔ shǒuwàng."
+      },
+      "ja": {
+        "title": "あなたの沈黙 (韓龍雲)",
+        "why": "不在の中にも消えない信念と待つ哲学を描く。"
+      },
+      "es": {
+        "title": "El silencio del amado (Han Yong-un, 1926)",
+        "why": "Fe inquebrantable y espera serena ante la ausencia."
+      },
+      "keepOriginal": true
+    },
+    "청포도 (1939)": {
+      "en": {
+        "title": "Green Grapes (1939)",
+        "why": "Resilient lyric waiting for a brighter season beyond despair."
+      },
+      "zh": {
+        "title": "青葡萄 (1939)",
+        "why": "跨越绝望季节、迎候蓝色黎明的坚韧抒情。"
+      },
+      "zh-pinyin": {
+        "title": "青葡萄 (1939)",
+        "why": "Kuàyuè juéwàng yínghòu límíng."
+      },
+      "ja": {
+        "title": "青ぶどう (1939)",
+        "why": "絶望の季節を越えて来る日を待つ強靭な抒情。"
+      },
+      "es": {
+        "title": "Uvas verdes (1939)",
+        "why": "Lírica resiliente que aguarda un tiempo luminoso."
+      },
+      "keepOriginal": true
+    },
+    "광야 (1945)": {
+      "en": {
+        "title": "The Wilderness (Yi Yuk-sa, 1945)",
+        "why": "Sweeping resistance poem sowing seeds of a new era across vast time."
+      },
+      "zh": {
+        "title": "旷野 (李陆史, 1945)",
+        "why": "在辽阔时空上播撒新时代种子的壮阔抗争诗。"
+      },
+      "zh-pinyin": {
+        "title": "旷野 (Kuàngyě, 1945)",
+        "why": "Bōsǎ xīnshídài zhǒngzi de kàngzhēng shī."
+      },
+      "ja": {
+        "title": "広野 (李陸史, 1945)",
+        "why": "雄大な時の地平に新時代の種をまく抵抗詩。"
+      },
+      "es": {
+        "title": "La llanura (Yi Yuk-sa, 1945)",
+        "why": "Poema épico que siembra esperanza para una nueva era."
+      },
+      "keepOriginal": true
+    },
+    "꽃 (1955)": {
+      "en": {
+        "title": "Flower (Kim Chun-su, 1955)",
+        "why": "Explores how naming someone gives existence meaning and relationship."
+      },
+      "zh": {
+        "title": "花 (金春洙, 1955)",
+        "why": "追问呼唤名字如何赋予存在意义与连结。"
+      },
+      "zh-pinyin": {
+        "title": "花 (Huā, 1955)",
+        "why": "Hūhuàn míngzì fùyǔ cúnzài yìyì."
+      },
+      "ja": {
+        "title": "花 (金春洙, 1955)",
+        "why": "名を呼ぶことが存在に意味を与えることを探究。"
+      },
+      "es": {
+        "title": "Flor (Kim Chun-su, 1955)",
+        "why": "Indaga cómo nombrar da sentido y vínculo a la existencia."
+      },
+      "keepOriginal": true
+    },
+    "풀 (1968)": {
+      "en": {
+        "title": "Grass (Kim Su-yeong, 1968)",
+        "why": "Concise repetition celebrating the resilient vitality of ordinary people."
+      },
+      "zh": {
+        "title": "草 (金洙暎, 1968)",
+        "why": "比风先倒下又先站起——歌颂民众顽强生命力。"
+      },
+      "zh-pinyin": {
+        "title": "草 (Cǎo, 1968)",
+        "why": "Gēsòng mínzhòng wánqiáng shēngmìnglì."
+      },
+      "ja": {
+        "title": "草 (金洙暎, 1968)",
+        "why": "風より先に倒れ先に起きる民衆の生命力を詠う。"
+      },
+      "es": {
+        "title": "Hierba (Kim Su-yeong, 1968)",
+        "why": "Canto conciso a la vitalidad resistente del pueblo."
+      },
+      "keepOriginal": true
+    },
+    "국화 옆에서 (1947)": {
+      "en": {
+        "title": "Beside a Chrysanthemum (Seo Jeong-ju, 1947)",
+        "why": "Uses a single autumn bloom as metaphor for seasons endured to mature."
+      },
+      "zh": {
+        "title": "在菊花旁 (徐廷柱, 1947)",
+        "why": "借一朵秋菊喻指经历四季风雨方得成熟。"
+      },
+      "zh-pinyin": {
+        "title": "在菊花旁 (1947)",
+        "why": "Jīnglì sìjì fēngyǔ fāngdé chéngshú."
+      },
+      "ja": {
+        "title": "菊のそばで (徐廷柱, 1947)",
+        "why": "一輪の菊を成熟の歳月になぞらえた抒情詩。"
+      },
+      "es": {
+        "title": "Junto a un crisantemo (1947)",
+        "why": "Metáfora de la madurez lograda tras superar las estaciones."
+      },
+      "keepOriginal": true
+    },
+    "나그네 (1946)": {
+      "en": {
+        "title": "The Wayfarer (Pak Mok-wol, 1946)",
+        "why": "Contemplates life's journey through river ferries, clouds, and moonlight."
+      },
+      "zh": {
+        "title": "过客 (朴木月, 1946)",
+        "why": "在渡口、云影与月色间静观人生旅途。"
+      },
+      "zh-pinyin": {
+        "title": "过客 (Guòkè, 1946)",
+        "why": "Jìngguān rénshēng lǚtú."
+      },
+      "ja": {
+        "title": "旅人 (朴木月, 1946)",
+        "why": "渡し場と雲、月明かりの中で人生の旅を静かに見つめる。"
+      },
+      "es": {
+        "title": "El caminante (Pak Mok-wol, 1946)",
+        "why": "Contemplación serena del viaje vital bajo la luna."
+      },
+      "keepOriginal": true
+    },
+    "향수 (1927)": {
+      "en": {
+        "title": "Nostalgia (Jeong Ji-yong, 1927)",
+        "why": "Vivid sensory imagery calling home the heart's native village."
+      },
+      "zh": {
+        "title": "乡愁 (郑芝溶, 1927)",
+        "why": "鲜明感官意象唤起每个人心中故乡。"
+      },
+      "zh-pinyin": {
+        "title": "乡愁 (Xiāngchóu, 1927)",
+        "why": "Huànqǐ měigèrén xīnzhōng gùxiāng."
+      },
+      "ja": {
+        "title": "郷愁 (鄭芝溶, 1927)",
+        "why": "鮮やかな感覚イメージで心の故郷を呼び起こす代表作。"
+      },
+      "es": {
+        "title": "Nostalgia (Jeong Ji-yong, 1927)",
+        "why": "Imágenes sensoriales que despiertan el hogar interior."
+      },
+      "keepOriginal": true
+    },
+    "A Psalm of Life (인생의 시편)": {
+      "en": {
+        "title": "A Psalm of Life (Longfellow)",
+        "why": "Urges acting in the living present rather than dwelling on the past."
+      },
+      "zh": {
+        "title": "人生颂 (朗费罗)",
+        "why": "劝诫珍惜当下、以行动充实生命。"
+      },
+      "zh-pinyin": {
+        "title": "人生颂 (Lǎngfèiluó)",
+        "why": "Zhēnxī dāngxià, yǐ xíngdòng chōngshí shēngmìng."
+      },
+      "ja": {
+        "title": "人生の賛歌 (ロングフェロー)",
+        "why": "過去にとどまらず今を行動で満たすよう励ます詩。"
+      },
+      "es": {
+        "title": "Un salmo de la vida (Longfellow)",
+        "why": "Invita a actuar en el presente en lugar de lamentar el ayer."
+      },
+      "keepOriginal": true
+    },
+    "Still I Rise (그래도 나는 일어선다)": {
+      "en": {
+        "title": "Still I Rise (Maya Angelou)",
+        "why": "Anthem of dignity and resilience rising above prejudice and adversity."
+      },
+      "zh": {
+        "title": "我依然挺立 (玛雅·安吉洛)",
+        "why": "跨越偏见与逆境、尊严再起的韧性颂歌。"
+      },
+      "zh-pinyin": {
+        "title": "我依然挺立 (Mǎyǎ Ānjíluò)",
+        "why": "Kuàyuè piānjiàn yǔ nìjìng de rèn xìng."
+      },
+      "ja": {
+        "title": "それでも私は立ち上がる (マヤ・アンジェロウ)",
+        "why": "偏見と逆境を越えて尊厳とともに立つ回復力の賛歌。"
+      },
+      "es": {
+        "title": "Aun así me levanto (Maya Angelou)",
+        "why": "Himno de dignidad y resiliencia frente a la adversidad."
+      },
+      "keepOriginal": true
+    },
+    "Do Not Go Gentle into That Good Night": {
+      "en": {
+        "title": "Do Not Go Gentle into That Good Night (Dylan Thomas)",
+        "why": "Fierce villanelle urging defiance against fading light."
+      },
+      "zh": {
+        "title": "不要温和地走进那个良夜 (狄兰·托马斯)",
+        "why": "激昂的维拉内尔诗体呼唤在生命终点前不灭光芒。"
+      },
+      "zh-pinyin": {
+        "title": "不要温和地走进那个良夜",
+        "why": "Hūhuàn zài shēngmìng zhōngdiǎn qián bùmiè."
+      },
+      "ja": {
+        "title": "穏やかな夜に大人しく入るな (ディラン・トマス)",
+        "why": "有限の命の前でも消えない意志を叫ぶ名詩。"
+      },
+      "es": {
+        "title": "No entres dócilmente en esa buena noche (Dylan Thomas)",
+        "why": "Vilanela intensa que exhorta a resistir ante el ocaso."
+      },
+      "keepOriginal": true
+    },
+    "To Autumn (가을에게)": {
+      "en": {
+        "title": "To Autumn (John Keats)",
+        "why": "Romantic ode embracing both ripeness and gentle passing."
+      },
+      "zh": {
+        "title": "致秋天 (济慈)",
+        "why": "同时肯定丰盈与消逝的细腻浪漫主义颂歌。"
+      },
+      "zh-pinyin": {
+        "title": "致秋天 (Jìcí)",
+        "why": "Kěndìng fēngyíng yǔ xiāoshì de sònggē."
+      },
+      "ja": {
+        "title": "秋へ (キーツ)",
+        "why": "実りと去りゆく時を同時に肯定する繊細な頌詩。"
+      },
+      "es": {
+        "title": "Al otoño (John Keats)",
+        "why": "Oda romántica que abraza la madurez y lo efímero."
+      },
+      "keepOriginal": true
+    },
+    "I Wandered Lonely as a Cloud (수선화)": {
+      "en": {
+        "title": "I Wandered Lonely as a Cloud (Wordsworth)",
+        "why": "Memories of golden daffodils warm moments of quiet solitude."
+      },
+      "zh": {
+        "title": "水仙花 (华兹华斯)",
+        "why": "自然记忆在独处时刻重新温暖心灵。"
+      },
+      "zh-pinyin": {
+        "title": "水仙花 (Huázīhuásī)",
+        "why": "Zìrán jìyì wēnnuǎn xīnlíng."
+      },
+      "ja": {
+        "title": "水仙 (ワーズワース)",
+        "why": "自然の記憶が孤独な心を再び温める瞬間を記録。"
+      },
+      "es": {
+        "title": "Vagué solitario como una nube (Wordsworth)",
+        "why": "El recuerdo de los narcisos reconforta la soledad."
+      },
+      "keepOriginal": true
+    },
+    "Auguries of Innocence (순수의 전조)": {
+      "en": {
+        "title": "Auguries of Innocence (William Blake)",
+        "why": "Seeing a world in a grain of sand and heaven in a wild flower."
+      },
+      "zh": {
+        "title": "天真的预兆 (布莱克)",
+        "why": "一沙一世界，一花一天堂——想象力的极致凝练。"
+      },
+      "zh-pinyin": {
+        "title": "天真的预兆 (Bùláikè)",
+        "why": "Yī shā yī shìjiè, xiǎngxiànglì de níngliàn."
+      },
+      "ja": {
+        "title": "無垢の予兆 (ブレイク)",
+        "why": "一粒の砂に世界を見る想像力を凝縮した詩句。"
+      },
+      "es": {
+        "title": "Augurios de inocencia (William Blake)",
+        "why": "Ver el universo en un grano de arena."
+      },
+      "keepOriginal": true
+    },
+    "트랜지스터 최초 시연 (1947 · 벨 연구소)": {
+      "en": {
+        "title": "First Transistor Demo (1947 · Bell Labs)",
+        "why": "First switch of the digital civilization powering chips, phones, and AI."
+      },
+      "zh": {
+        "title": "晶体管首次演示 (1947 · 贝尔实验室)",
+        "why": "开启半导体、智能手机与AI时代的第一个开关。"
+      },
+      "zh-pinyin": {
+        "title": "晶体管首次演示 (1947)",
+        "why": "Kāiqǐ shùzì wénmíng de dìyīgè kāiguān."
+      },
+      "ja": {
+        "title": "トランジスタ初実演 (1947 · ベル研究所)",
+        "why": "半導体・スマホ・AIへ続くデジタル文明の最初のスイッチ。"
+      },
+      "es": {
+        "title": "Primera demostración del transistor (1947)",
+        "why": "El primer interruptor de la civilización digital moderna."
+      }
+    },
+    "DNA 이중나선 구조 발표 (1953 · Nature)": {
+      "en": {
+        "title": "DNA Double Helix Published (1953 · Nature)",
+        "why": "Geometry of genetic replication transformed modern biology."
+      },
+      "zh": {
+        "title": "DNA双螺旋结构发表 (1953 · Nature)",
+        "why": "揭示遗传信息复制机制的现代生物学转折点。"
+      },
+      "zh-pinyin": {
+        "title": "DNA双螺旋结构 (1953)",
+        "why": "Jiēshì yíchuán xìnxī fùzhì jīzhì."
+      },
+      "ja": {
+        "title": "DNA二重らせん構造発表 (1953 · Nature)",
+        "why": "遺伝情報の複製原理を解き明かした現代生物学の転換点。"
+      },
+      "es": {
+        "title": "Estructura de doble hélice del ADN (1953)",
+        "why": "Reveló la geometría de la replicación genética."
+      }
+    },
+    "페니실린 발견 (1928 · 세인트 메리 병원)": {
+      "en": {
+        "title": "Discovery of Penicillin (1928)",
+        "why": "Fleming's alert observation of a moldy dish saved hundreds of millions."
+      },
+      "zh": {
+        "title": "青霉素发现 (1928)",
+        "why": "弗莱明敏锐观察污染培养皿，拯救数亿生命。"
+      },
+      "zh-pinyin": {
+        "title": "青霉素发现 (Qīngméisù, 1928)",
+        "why": "Zhěngjiù shùyì shēngmìng."
+      },
+      "ja": {
+        "title": "ペニシリン発見 (1928)",
+        "why": "見過ごさなかった観察が数億人の命を救った。"
+      },
+      "es": {
+        "title": "Descubrimiento de la penicilina (1928)",
+        "why": "Observación fortuita que abrió la era de los antibióticos."
+      }
+    },
+    "일반상대성이론 완성 (1915 · 프로이센 학술원)": {
+      "en": {
+        "title": "General Relativity Completed (1915)",
+        "why": "Redefining gravity as curved spacetime underpins GPS and cosmology."
+      },
+      "zh": {
+        "title": "广义相对论完成 (1915)",
+        "why": "将引力定义为时空弯曲，奠定GPS与宇宙学基础。"
+      },
+      "zh-pinyin": {
+        "title": "广义相对论 (1915)",
+        "why": "Diàndìng GPS yǔ yǔzhòuxué jīchù."
+      },
+      "ja": {
+        "title": "一般相対性理論完成 (1915)",
+        "why": "重力を時空の歪みと再定義しGPSと宇宙論の礎を築いた。"
+      },
+      "es": {
+        "title": "Relatividad general (1915)",
+        "why": "Redefinió la gravedad como curvatura del espacio-tiempo."
+      }
+    },
+    "갈릴레이의 목성 4대 위성 발견 (1610)": {
+      "en": {
+        "title": "Galileo Discovers Jupiter's Four Moons (1610)",
+        "why": "Telescope data overturned the belief that everything orbits Earth."
+      },
+      "zh": {
+        "title": "伽利略发现木星四颗卫星 (1610)",
+        "why": "望远镜观测打破地心说固有观念。"
+      },
+      "zh-pinyin": {
+        "title": "伽利略发现木卫 (1610)",
+        "why": "Dǎpò dìxīnshuō guānniàn."
+      },
+      "ja": {
+        "title": "ガリレオの木星4大衛星発見 (1610)",
+        "why": "望遠鏡観測で天動説の常識を覆した。"
+      },
+      "es": {
+        "title": "Galileo descubre las lunas de Júpiter (1610)",
+        "why": "Datos telescópicos que derribaron el geocentrismo."
+      }
+    },
+    "주기율표 제정 (1869 · 드미트리 멘델레예프)": {
+      "en": {
+        "title": "Periodic Table Formulated (1869)",
+        "why": "Predicted undiscovered elements simply by leaving disciplined blanks."
+      },
+      "zh": {
+        "title": "元素周期表建立 (1869)",
+        "why": "预留空位并精准预测未知元素性质的分类奇迹。"
+      },
+      "zh-pinyin": {
+        "title": "元素周期表 (1869)",
+        "why": "Jīngzhǔn yùcè wèizhī yuánsù."
+      },
+      "ja": {
+        "title": "周期表の制定 (1869)",
+        "why": "未発見の元素の空席まで残して性質を予測した。"
+      },
+      "es": {
+        "title": "Tabla periódica de Mendeléyev (1869)",
+        "why": "Predijo elementos desconocidos dejando espacios ordenados."
+      }
+    },
+    "보이저 1호 성간 공간 진입 (2012 · NASA)": {
+      "en": {
+        "title": "Voyager 1 Enters Interstellar Space (2012)",
+        "why": "Farthest human-made object still transmitting faint signals across space."
+      },
+      "zh": {
+        "title": "旅行者1号进入星际空间 (2012)",
+        "why": "距离地球最远的人造物体至今仍传回微弱信号。"
+      },
+      "zh-pinyin": {
+        "title": "旅行者1号 (2012)",
+        "why": "Rénzào wùtǐ zuìyuǎn de tànsuǒ."
+      },
+      "ja": {
+        "title": "ボイジャー1号の星間空間到達 (2012)",
+        "why": "人類最遠の探査機として今も微弱な電波を送り続ける。"
+      },
+      "es": {
+        "title": "Voyager 1 en el espacio interestelar (2012)",
+        "why": "Objeto humano más lejano aún enviando señales."
+      }
+    },
+    "인간 게놈 프로젝트 초안 완료 (2000~2003)": {
+      "en": {
+        "title": "Human Genome Project Draft Completed (2000–2003)",
+        "why": "Mapped 3 billion base pairs, opening precision medicine and bioinformatics."
+      },
+      "zh": {
+        "title": "人类基因组计划草图完成 (2000–2003)",
+        "why": "破译30亿碱基对图谱，开启精准医学。"
+      },
+      "zh-pinyin": {
+        "title": "人类基因组计划 (2003)",
+        "why": "Kāiqǐ jīngzhǔn yīxué shídài."
+      },
+      "ja": {
+        "title": "ヒトゲノム計画草案完了 (2000–2003)",
+        "why": "30億塩基対の地図を公開し精密医療の扉を開いた。"
+      },
+      "es": {
+        "title": "Borrador del Genoma Humano (2000–2003)",
+        "why": "Mapeó 3.000 millones de pares de bases abriendo la medicina de precisión."
+      }
+    },
+    "중력파 최초 직접 검출 (2015 · LIGO)": {
+      "en": {
+        "title": "First Direct Detection of Gravitational Waves (2015 · LIGO)",
+        "why": "Observed ripples in spacetime a century after Einstein predicted them."
+      },
+      "zh": {
+        "title": "引力波首次直接探测 (2015 · LIGO)",
+        "why": "爱因斯坦预言百年后直接观测到时空涟漪。"
+      },
+      "zh-pinyin": {
+        "title": "引力波首次探测 (2015)",
+        "why": "Zhíjiē guāncè dào shíkōng liányī."
+      },
+      "ja": {
+        "title": "重力波初の直接検出 (2015 · LIGO)",
+        "why": "アインシュタインの予測から100年後に時空のさざ波を観測。"
+      },
+      "es": {
+        "title": "Detección de ondas gravitacionales (2015 · LIGO)",
+        "why": "Captó ondas en el espacio-tiempo predichas por Einstein."
+      }
+    },
+    "월드 와이드 웹 제안서 작성 (1989 · CERN)": {
+      "en": {
+        "title": "World Wide Web Proposal (1989 · CERN)",
+        "why": "Tim Berners-Lee's hypertext memo grew into today's internet ecosystem."
+      },
+      "zh": {
+        "title": "万维网提案 (1989 · CERN)",
+        "why": "一份超文本备忘录成长为今天的互联网生态。"
+      },
+      "zh-pinyin": {
+        "title": "万维网提案 (1989)",
+        "why": "Chéngzhǎng wéi jīntiān de hùliánwǎng."
+      },
+      "ja": {
+        "title": "ワールド・ワイド・ウェブ提案書 (1989 · CERN)",
+        "why": "1通のメモが今日のインターネット生態系となった。"
+      },
+      "es": {
+        "title": "Propuesta de la World Wide Web (1989 · CERN)",
+        "why": "Una nota sobre hipertexto dio origen a la web moderna."
+      }
+    },
+    "블랙홀 그림자 최초 촬영 (2019 · EHT)": {
+      "en": {
+        "title": "First Black Hole Shadow Imaged (2019 · EHT)",
+        "why": "Earth-sized radio interferometer visualized M87*'s event horizon."
+      },
+      "zh": {
+        "title": "首张黑洞阴影影像 (2019 · EHT)",
+        "why": "地球尺度射电干涉网首次可视化黑洞边界。"
+      },
+      "zh-pinyin": {
+        "title": "黑洞阴影影像 (2019)",
+        "why": "Shǒucì kěshìhuà hēidòng biānjiè."
+      },
+      "ja": {
+        "title": "ブラックホールの影初撮影 (2019 · EHT)",
+        "why": "地球規模の電波干渉計で事象の地平面を可視化。"
+      },
+      "es": {
+        "title": "Primera imagen de un agujero negro (2019)",
+        "why": "Visualizó la frontera del agujero negro M87*."
+      }
+    },
+    "청자·종이에 이은 금속활자 인쇄술 (1377 · 직지)": {
+      "en": {
+        "title": "Metal Movable Type Printing — Jikji (1377)",
+        "why": "East Asian information revolution that dramatically lowered knowledge-sharing cost."
+      },
+      "zh": {
+        "title": "金属活字印刷《直指》 (1377)",
+        "why": "大幅降低知识复制成本的东亚信息革命。"
+      },
+      "zh-pinyin": {
+        "title": "金属活字印刷 (1377)",
+        "why": "Jiàngdī zhīshì fùzhì chéngběn."
+      },
+      "ja": {
+        "title": "金属活字印刷術・直指 (1377)",
+        "why": "知識の共有コストを劇的に下げた東アジアの情報革命。"
+      },
+      "es": {
+        "title": "Imprenta de tipos móviles metálicos — Jikji (1377)",
+        "why": "Revolución informativa que abarató la difusión del saber."
+      }
+    },
+    "일반상대성이론 (1915)": {
+      "en": {
+        "title": "General Relativity (1915)",
+        "why": "Foundation of modern cosmology defining gravity as spacetime curvature."
+      },
+      "zh": {
+        "title": "广义相对论 (1915)",
+        "why": "以时空弯曲重构现代宇宙学基石。"
+      },
+      "zh-pinyin": {
+        "title": "广义相对论 (1915)",
+        "why": "Chónggòu xiàndài yǔzhòuxué jīshí."
+      },
+      "ja": {
+        "title": "一般相対性理論 (1915)",
+        "why": "重力を時空の歪みとして現代宇宙論の土台を築いた。"
+      },
+      "es": {
+        "title": "Relatividad general (1915)",
+        "why": "Base de la cosmología moderna."
+      }
+    },
+    "DNA 이중나선 구조 규명 (1953)": {
+      "en": {
+        "title": "DNA Double Helix Elucidated (1953)",
+        "why": "Physical blueprint of genetic transmission sparked the biotech revolution."
+      },
+      "zh": {
+        "title": "DNA双螺旋结构阐明 (1953)",
+        "why": "揭示遗传蓝图，引爆生命科学革命。"
+      },
+      "zh-pinyin": {
+        "title": "DNA双螺旋 (1953)",
+        "why": "Yǐnbào shēngmìng kēxué gémìng."
+      },
+      "ja": {
+        "title": "DNA二重らせん構造解明 (1953)",
+        "why": "遺伝の設計図を解明し生命科学革命を促した。"
+      },
+      "es": {
+        "title": "Descifrado de la doble hélice del ADN (1953)",
+        "why": "Plano físico de la herencia genética."
+      }
+    },
+    "페니실린 발견 (1928)": {
+      "en": {
+        "title": "Penicillin Discovered (1928)",
+        "why": "Insightful observation ushered in the antibiotic era."
+      },
+      "zh": {
+        "title": "发现青霉素 (1928)",
+        "why": "偶然观察开启抗生素时代。"
+      },
+      "zh-pinyin": {
+        "title": "发现青霉素 (1928)",
+        "why": "Kāiqǐ kàngshēngsù shídài."
+      },
+      "ja": {
+        "title": "ペニシリン発見 (1928)",
+        "why": "偶然の発見から抗生物質の時代を開いた。"
+      },
+      "es": {
+        "title": "Descubrimiento de la penicilina (1928)",
+        "why": "Inició la era de los antibióticos."
+      }
+    },
+    "주기율표 제정 (1869)": {
+      "en": {
+        "title": "Periodic Table (1869)",
+        "why": "Ordered elements by periodicity to accurately predict undiscovered ones."
+      },
+      "zh": {
+        "title": "元素周期表制定 (1869)",
+        "why": "排列元素周期并准确预言未知元素。"
+      },
+      "zh-pinyin": {
+        "title": "元素周期表 (1869)",
+        "why": "Zhǔnquè yùyán wèizhī yuánsù."
+      },
+      "ja": {
+        "title": "周期表の制定 (1869)",
+        "why": "元素を周期的に並べ未発見元素を予測。"
+      },
+      "es": {
+        "title": "Tabla periódica (1869)",
+        "why": "Ordenó los elementos y predijo otros aún desconocidos."
+      }
+    },
+    "우주배경복사 발견 (1964)": {
+      "en": {
+        "title": "Cosmic Microwave Background Discovered (1964)",
+        "why": "Captured the microwave afterglow confirming the Big Bang model."
+      },
+      "zh": {
+        "title": "宇宙微波背景辐射发现 (1964)",
+        "why": "捕捉大爆炸余晖，实证现代宇宙起源论。"
+      },
+      "zh-pinyin": {
+        "title": "宇宙背景辐射 (1964)",
+        "why": "Shízhèng dàbàozhà qǐyuánlùn."
+      },
+      "ja": {
+        "title": "宇宙背景放射の発見 (1964)",
+        "why": "ビッグバンの残光を捉え宇宙起源論を実証。"
+      },
+      "es": {
+        "title": "Fondo cósmico de microondas (1964)",
+        "why": "Eco térmico que confirmó la teoría del Big Bang."
+      }
+    },
+    "전자기 유도 법칙 (1831)": {
+      "en": {
+        "title": "Electromagnetic Induction (1831)",
+        "why": "Faraday linked magnetism and current, powering generators and electric grids."
+      },
+      "zh": {
+        "title": "电磁感应定律 (1831)",
+        "why": "法拉第开启发电机与电力文明之路。"
+      },
+      "zh-pinyin": {
+        "title": "电磁感应 (1831)",
+        "why": "Kāiqǐ diànlì wénmíng zhī lù."
+      },
+      "ja": {
+        "title": "電磁誘導の法則 (1831)",
+        "why": "発電機と電気文明の扉を開いたファラデーの発見。"
+      },
+      "es": {
+        "title": "Inducción electromagnética (1831)",
+        "why": "Base de los generadores y la era eléctrica."
+      }
+    },
+    "정보 이론 탄생 (1948)": {
+      "en": {
+        "title": "Birth of Information Theory (1948)",
+        "why": "Shannon quantified information in bits, underpinning digital comms and AI."
+      },
+      "zh": {
+        "title": "信息论诞生 (1948)",
+        "why": "香农以比特量化信息，奠定数字通信与AI基石。"
+      },
+      "zh-pinyin": {
+        "title": "信息论 (1948)",
+        "why": "Diàndìng shùzì tōngxìn yǔ AI jīshí."
+      },
+      "ja": {
+        "title": "情報理論の誕生 (1948)",
+        "why": "情報をビットで定量化しデジタル通信とAIの基盤を構築。"
+      },
+      "es": {
+        "title": "Teoría de la información (1948)",
+        "why": "Shannon cuantificó los datos en bits para la era digital."
+      }
+    },
+    "CRISPR-Cas9 유전자 가위 (2012)": {
+      "en": {
+        "title": "CRISPR-Cas9 Gene Editing (2012)",
+        "why": "Precision genome editing transformed medicine and agricultural science."
+      },
+      "zh": {
+        "title": "CRISPR-Cas9基因编辑 (2012)",
+        "why": "精准基因组编辑重塑医学与农业范式。"
+      },
+      "zh-pinyin": {
+        "title": "基因编辑 (2012)",
+        "why": "Chóngsù yīxué yǔ nóngyè fànshì."
+      },
+      "ja": {
+        "title": "CRISPR-Cas9ゲノム編集 (2012)",
+        "why": "精密な遺伝子編集が医療と農業を変革。"
+      },
+      "es": {
+        "title": "Edición genética CRISPR-Cas9 (2012)",
+        "why": "Herramienta precisa que revolucionó la biotecnología."
+      }
+    },
+    "mRNA 백신 플랫폼": {
+      "en": {
+        "title": "mRNA Vaccine Platform",
+        "why": "Decades of basic research enabled agile pandemic vaccine design."
+      },
+      "zh": {
+        "title": "mRNA疫苗平台",
+        "why": "数十年基础研究革新疫苗设计速度与灵活性。"
+      },
+      "zh-pinyin": {
+        "title": "mRNA疫苗平台",
+        "why": "Géxīn yìmiáo shèjì sùdù."
+      },
+      "ja": {
+        "title": "mRNAワクチン基盤",
+        "why": "長年の基礎研究が迅速なワクチン設計を実現。"
+      },
+      "es": {
+        "title": "Plataforma de vacunas de ARNm",
+        "why": "Décadas de ciencia básica permitieron vacunas rápidas y flexibles."
+      }
+    },
+    "보이저 1호 성간 우주 진입 (2012)": {
+      "en": {
+        "title": "Voyager 1 Crosses Into Interstellar Space (2012)",
+        "why": "First human-made spacecraft to exit the heliosphere."
+      },
+      "zh": {
+        "title": "旅行者1号进入星际宇宙 (2012)",
+        "why": "首艘穿越日球层顶的人造探测器。"
+      },
+      "zh-pinyin": {
+        "title": "旅行者1号 (2012)",
+        "why": "Shǒusōu chuānyuè rìqiúcéng de tàncèqì."
+      },
+      "ja": {
+        "title": "ボイジャー1号の星間宇宙進入 (2012)",
+        "why": "太陽圏を越えた人類初の探査機。"
+      },
+      "es": {
+        "title": "Voyager 1 cruza al espacio interestelar (2012)",
+        "why": "Primera nave humana en abandonar la heliosfera."
+      }
+    },
+    "중력파 직접 검출 (2015)": {
+      "en": {
+        "title": "Direct Detection of Gravitational Waves (2015)",
+        "why": "Measured spacetime ripples from merging black holes."
+      },
+      "zh": {
+        "title": "直接探测引力波 (2015)",
+        "why": "测得黑洞并合产生的时空波纹。"
+      },
+      "zh-pinyin": {
+        "title": "直接探测引力波 (2015)",
+        "why": "Cèdé hēidòng bìnghé bōwén."
+      },
+      "ja": {
+        "title": "重力波直接検出 (2015)",
+        "why": "ブラックホール合体が生んだ時空の波を測定。"
+      },
+      "es": {
+        "title": "Detección directa de ondas gravitacionales (2015)",
+        "why": "Midiendo vibraciones de fusiones de agujeros negros."
+      }
+    },
+    "딥러닝 이미지 인식 도약 (2012)": {
+      "en": {
+        "title": "Deep Learning Breakthrough — AlexNet (2012)",
+        "why": "GPU parallelism and neural nets ignited the modern AI era."
+      },
+      "zh": {
+        "title": "深度学习图像识别突破 (2012)",
+        "why": "GPU并行计算与神经网络开启现代AI时代。"
+      },
+      "zh-pinyin": {
+        "title": "深度学习突破 (2012)",
+        "why": "Kāiqǐ xiàndài AI shídài."
+      },
+      "ja": {
+        "title": "深層学習の飛躍 — AlexNet (2012)",
+        "why": "GPU並列計算と神経網が現代AI時代を開いた。"
+      },
+      "es": {
+        "title": "Salto del aprendizaje profundo — AlexNet (2012)",
+        "why": "GPU y redes neuronales iniciaron la era actual de la IA."
+      }
+    },
+    "지동설 체계화 (1543)": {
+      "en": {
+        "title": "Copernican Heliocentrism (1543)",
+        "why": "Shifted cosmology from Earth-centered to Sun-centered, sparking modern science."
+      },
+      "zh": {
+        "title": "日心说体系化 (1543)",
+        "why": "从地心转向日心，开启近代科学革命。"
+      },
+      "zh-pinyin": {
+        "title": "日心说 (1543)",
+        "why": "Kāiqǐ jìndài kēxué gémìng."
+      },
+      "ja": {
+        "title": "地動説の体系化 (1543)",
+        "why": "太陽中心の世界観が近代科学革命の起点となった。"
+      },
+      "es": {
+        "title": "Heliocentrismo copernicano (1543)",
+        "why": "Inició la revolución científica moderna."
+      }
+    },
+    "만유인력 법칙 (1687)": {
+      "en": {
+        "title": "Universal Gravitation (1687)",
+        "why": "Newton united earthly fall and planetary orbits under one law."
+      },
+      "zh": {
+        "title": "万有引力定律 (1687)",
+        "why": "牛顿以统一法则解释地面落体与天体运行。"
+      },
+      "zh-pinyin": {
+        "title": "万有引力定律 (1687)",
+        "why": "Tǒngyī fǎzé jiěshì tiāntǐ yùnxíng."
+      },
+      "ja": {
+        "title": "万有引力の法則 (1687)",
+        "why": "落下と天体軌道をひとつの法則で統合。"
+      },
+      "es": {
+        "title": "Gravitación universal (1687)",
+        "why": "Newton unificó la caída terrestre y las órbitas celestes."
+      }
+    },
+    "열역학 제2법칙과 엔트로피": {
+      "en": {
+        "title": "Second Law of Thermodynamics & Entropy",
+        "why": "Explains the arrow of time and fundamental limits of energy efficiency."
+      },
+      "zh": {
+        "title": "热力学第二定律与熵",
+        "why": "解释时间之箭与能量效率的根本极限。"
+      },
+      "zh-pinyin": {
+        "title": "熵增定律",
+        "why": "Jiěshì shíjiān zhī jiàn."
+      },
+      "ja": {
+        "title": "熱力学第二法則とエントロピー",
+        "why": "時間の矢とエネルギー効率の限界を示す自然原理。"
+      },
+      "es": {
+        "title": "Segunda ley de la termodinámica",
+        "why": "Explica la flecha del tiempo y el límite de la eficiencia."
+      }
+    },
+    "허블의 우주 팽창 발견 (1929)": {
+      "en": {
+        "title": "Hubble's Expanding Universe (1929)",
+        "why": "Distant galaxies recede faster, establishing the expanding universe model."
+      },
+      "zh": {
+        "title": "哈勃发现宇宙膨胀 (1929)",
+        "why": "遥远星系加速退行，确立膨胀宇宙模型。"
+      },
+      "zh-pinyin": {
+        "title": "宇宙膨胀发现 (1929)",
+        "why": "Quèlì péngzhàng yǔzhòu móxíng."
+      },
+      "ja": {
+        "title": "ハッブルの宇宙膨張発見 (1929)",
+        "why": "遠方銀河の後退観測から膨張宇宙論を確立。"
+      },
+      "es": {
+        "title": "Expansión del universo según Hubble (1929)",
+        "why": "Estableció el modelo de universo en expansión."
+      }
+    },
+    "종양억제 유전자와 세포주기": {
+      "en": {
+        "title": "Tumor Suppressor Genes & Cell Cycle",
+        "why": "Revealed checkpoints governing cell division for cancer diagnosis and therapy."
+      },
+      "zh": {
+        "title": "抑癌基因与细胞周期",
+        "why": "阐明细胞分裂检查机制，为精准抗癌奠基。"
+      },
+      "zh-pinyin": {
+        "title": "抑癌基因与细胞周期",
+        "why": "Wéi jīngzhǔn kàng'ái diànjī."
+      },
+      "ja": {
+        "title": "がん抑制遺伝子と細胞周期",
+        "why": "細胞分裂の監視機構を解明し標的治療の根拠を構築。"
+      },
+      "es": {
+        "title": "Genes supresores de tumores",
+        "why": "Fundamento científico de terapias oncológicas dirigidas."
+      }
+    },
+    "양자 얽힘 실험 검증 (2022 노벨상)": {
+      "en": {
+        "title": "Quantum Entanglement Verified (2022 Nobel)",
+        "why": "Built the experimental foundation for quantum computing and communication."
+      },
+      "zh": {
+        "title": "量子纠缠实验验证 (2022诺奖)",
+        "why": "奠定量子通信与量子计算实验基石。"
+      },
+      "zh-pinyin": {
+        "title": "量子纠缠验证 (2022)",
+        "why": "Diàndìng liàngzǐ jìsuàn jīshí."
+      },
+      "ja": {
+        "title": "量子もつれの実験検証 (2022ノーベル賞)",
+        "why": "量子通信と量子計算の実験的土台を完成。"
+      },
+      "es": {
+        "title": "Entrelazamiento cuántico verificado (Nobel 2022)",
+        "why": "Base experimental de la computación cuántica."
+      }
+    },
+    "지구 판구조론 정립 (1960s)": {
+      "en": {
+        "title": "Plate Tectonics Established (1960s)",
+        "why": "Unified continental drift and seafloor spreading to explain quakes and mountains."
+      },
+      "zh": {
+        "title": "板块构造学说确立 (1960年代)",
+        "why": "整合大陆漂移与海底扩张解释地震与山脉。"
+      },
+      "zh-pinyin": {
+        "title": "板块构造学说 (1960s)",
+        "why": "Jiěshì dìzhèn yǔ shānmài xíngchéng."
+      },
+      "ja": {
+        "title": "プレートテクトニクス確立 (1960年代)",
+        "why": "大陸移動と海底拡大を統合し地震・火山を説明。"
+      },
+      "es": {
+        "title": "Tectónica de placas (años 60)",
+        "why": "Unificó la deriva continental para explicar sismos y cordilleras."
+      }
+    },
+    "트랜지스터 발명 (1947)": {
+      "en": {
+        "title": "Invention of the Transistor (1947)",
+        "why": "Replaced vacuum tubes and launched miniature semiconductor electronics."
+      },
+      "zh": {
+        "title": "晶体管发明 (1947)",
+        "why": "取代电子管，拉开半导体小型化革命。"
+      },
+      "zh-pinyin": {
+        "title": "晶体管发明 (1947)",
+        "why": "Lākāi bàndǎotǐ gémìng."
+      },
+      "ja": {
+        "title": "トランジスタ発明 (1947)",
+        "why": "真空管に代わり半導体小型化革命を開始。"
+      },
+      "es": {
+        "title": "Invención del transistor (1947)",
+        "why": "Sustituyó tubos de vacío e inició la microelectrónica."
+      }
+    },
+    "월드 와이드 웹 공개 (1991)": {
+      "en": {
+        "title": "World Wide Web Released Publicly (1991)",
+        "why": "Hyperlinked documents slashed the cost of sharing human knowledge."
+      },
+      "zh": {
+        "title": "万维网向公众开放 (1991)",
+        "why": "超链接大幅降低人类获取知识的成本。"
+      },
+      "zh-pinyin": {
+        "title": "万维网开放 (1991)",
+        "why": "Jiàngdī huòqǔ zhīshì de chéngběn."
+      },
+      "ja": {
+        "title": "ワールド・ワイド・ウェブ公開 (1991)",
+        "why": "ハイパーリンクで情報アクセス費用を劇的に低減。"
+      },
+      "es": {
+        "title": "Apertura pública de la Web (1991)",
+        "why": "Democratizó el acceso global al conocimiento."
+      }
+    }
+  }
+}

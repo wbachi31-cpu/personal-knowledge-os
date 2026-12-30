@@ -1,0 +1,2907 @@
+{
+  "schemaVersion": "7.05",
+  "scope": "curation-pool-extra-part3 (korean_history, food_culture, archaic_korean, world_history)",
+  "translatedItems": 130,
+  "languages": [
+    "en",
+    "zh",
+    "zh-pinyin",
+    "ja",
+    "es"
+  ],
+  "entries": {
+    "직지심체요절 (直指心體要節, 1377)": {
+      "en": {
+        "title": "Jikji (1377)",
+        "why": "World's oldest extant book printed with movable metal type, 78 years before Gutenberg."
+      },
+      "zh": {
+        "title": "直指心体要节 (1377)",
+        "why": "现存世界最早的金属活字印本，比古腾堡早78年。"
+      },
+      "zh-pinyin": {
+        "title": "直指心体要节 (Zhízhǐ, 1377)",
+        "why": "Shìjiè zuìzǎo de jīnshǔ huózì yìnběn."
+      },
+      "ja": {
+        "title": "直指心体要節 (1377)",
+        "why": "グーテンベルクより78年早い現存世界最古の金属活字本。"
+      },
+      "es": {
+        "title": "Jikji (1377)",
+        "why": "Libro más antiguo impreso con tipos móviles metálicos."
+      }
+    },
+    "석굴암 석굴 (石窟庵, 751년 착공)": {
+      "en": {
+        "title": "Seokguram Grotto (751)",
+        "why": "Granite dome architecture uniting geometric proportion and natural humidity control."
+      },
+      "zh": {
+        "title": "石窟庵 (751)",
+        "why": "融合花岗岩穹顶、几何比例与防潮设计的石造杰作。"
+      },
+      "zh-pinyin": {
+        "title": "石窟庵 (Shíkū'ān, 751)",
+        "why": "Huāgāngyán qióngdǐng yǔ jǐhé bǐlì."
+      },
+      "ja": {
+        "title": "石窟庵 (751)",
+        "why": "花崗岩ドームと幾何学的比例、湿度制御が融合した石造建築。"
+      },
+      "es": {
+        "title": "Gruta de Seokguram (751)",
+        "why": "Obra maestra de granito con proporción geométrica y control térmico."
+      }
+    },
+    "불국사 (佛國寺, 751년 중창)": {
+      "en": {
+        "title": "Bulguksa Temple (751)",
+        "why": "Stone bridges and pagodas map an ascent from earthly life to enlightenment."
+      },
+      "zh": {
+        "title": "佛国寺 (751)",
+        "why": "以石桥与佛塔构筑通往理想佛国的立体空间。"
+      },
+      "zh-pinyin": {
+        "title": "佛国寺 (Fóguósì, 751)",
+        "why": "Shíqiáo yǔ fótǎ gòuzhù lǐxiǎng kōngjiān."
+      },
+      "ja": {
+        "title": "仏国寺 (751)",
+        "why": "石橋と塔で現世から理想世界への階層構造を表現。"
+      },
+      "es": {
+        "title": "Templo Bulguksa (751)",
+        "why": "Puentes y pagodas que simbolizan el ascenso espiritual."
+      }
+    },
+    "조선왕조실록 (朝鮮王朝實錄)": {
+      "en": {
+        "title": "Veritable Records of Joseon",
+        "why": "472-year chronicles kept beyond even the king's reach by independent historians."
+      },
+      "zh": {
+        "title": "朝鲜王朝实录",
+        "why": "由独立史官制度守护472年、连君王亦不得擅阅的编年史。"
+      },
+      "zh-pinyin": {
+        "title": "朝鲜王朝实录 (Cháoxiǎn shílù)",
+        "why": "Dúlì shǐguān zhìdù shǒuhù de biānniánshǐ."
+      },
+      "ja": {
+        "title": "朝鮮王朝実録",
+        "why": "国王でさえ閲覧できなかった独立史官制度の記録遺産。"
+      },
+      "es": {
+        "title": "Anales de la dinastía Joseon",
+        "why": "472 años de crónicas protegidas por historiadores independientes."
+      }
+    },
+    "창덕궁 (昌德宮)과 후원": {
+      "en": {
+        "title": "Changdeokgung Palace & Secret Garden",
+        "why": "Architecture harmoniously following natural ridges and streams without leveling them."
+      },
+      "zh": {
+        "title": "昌德宫与后苑",
+        "why": "顺应山势与水系而建的自然共生宫殿建筑。"
+      },
+      "zh-pinyin": {
+        "title": "昌德宫 (Chāngdégōng)",
+        "why": "Shùnyìng shānshì yǔ shuǐxì de jiànzhù."
+      },
+      "ja": {
+        "title": "昌徳宮と後苑",
+        "why": "地形を削らず山勢と水の流れに寄り添う自然順応建築。"
+      },
+      "es": {
+        "title": "Palacio Changdeokgung y Jardín Secreto",
+        "why": "Arquitectura integrada en las colinas y arroyos naturales."
+      }
+    },
+    "측우기 (測雨器, 1441년)": {
+      "en": {
+        "title": "Cheugugi Rain Gauge (1441)",
+        "why": "Standardized nationwide rainfall measurement enabling data-driven agriculture."
+      },
+      "zh": {
+        "title": "测雨器 (1441)",
+        "why": "全国统一规格记录降雨量的数据化农政工具。"
+      },
+      "zh-pinyin": {
+        "title": "测雨器 (Cèyǔqì, 1441)",
+        "why": "Tǒngyī guīgé de yǔliàng jìlù qìjù."
+      },
+      "ja": {
+        "title": "測雨器 (1441)",
+        "why": "全国の降水量を同一規格で測った世界初の標準雨量計。"
+      },
+      "es": {
+        "title": "Pluviómetro Cheugugi (1441)",
+        "why": "Medición estandarizada nacional de lluvia para la agricultura."
+      }
+    },
+    "앙부일구 (仰釜日晷, 1434년)": {
+      "en": {
+        "title": "Angbuilgu Hemispherical Sundial (1434)",
+        "why": "Public design letting illiterate citizens read time via 12 zodiac animal icons."
+      },
+      "zh": {
+        "title": "仰釜日晷 (1434)",
+        "why": "借十二生肖图像让不识字百姓也能读懂时辰的公共设计。"
+      },
+      "zh-pinyin": {
+        "title": "仰釜日晷 (Yǎngfǔ rìguǐ, 1434)",
+        "why": "Ràng bǎixìng dúdǒng shíchén de gōnggòng shèjì."
+      },
+      "ja": {
+        "title": "仰釜日晷 (1434)",
+        "why": "十二支の絵で文字を知らない民も時刻を読めた公共デザイン。"
+      },
+      "es": {
+        "title": "Reloj solar Angbuilgu (1434)",
+        "why": "Diseño público con iconos del zodiaco para leer la hora."
+      }
+    },
+    "해인사 장경판전 (海印寺 藏經板殿)": {
+      "en": {
+        "title": "Haeinsa Janggyeong Panjeon",
+        "why": "Natural airflow, charcoal, and salt floors preserved woodblocks over 500 years without power."
+      },
+      "zh": {
+        "title": "海印寺藏经板殿",
+        "why": "靠自然风道与炭盐地基免电力保存木板逾五百年。"
+      },
+      "zh-pinyin": {
+        "title": "海印寺藏经板殿",
+        "why": "Zìrán fēngdào bǎocún mùbǎn wǔbǎi nián."
+      },
+      "ja": {
+        "title": "海印寺蔵経板殿",
+        "why": "電気なしで風の道と炭・塩の床により500年以上木版を保存。"
+      },
+      "es": {
+        "title": "Depósitos Janggyeong Panjeon de Haeinsa",
+        "why": "Ventilación natural que preservó tablillas por cinco siglos."
+      }
+    },
+    "동의보감 (東醫寶鑑, 1610년 완성)": {
+      "en": {
+        "title": "Dongui Bogam (1610)",
+        "why": "Heo Jun's encyclopedic guide emphasizing local herbs and preventive public medicine."
+      },
+      "zh": {
+        "title": "东医宝鉴 (1610)",
+        "why": "许浚系统梳理本土药材与预防医学的东亚公共医学典籍。"
+      },
+      "zh-pinyin": {
+        "title": "东医宝鉴 (Dōngyī bǎojiàn, 1610)",
+        "why": "Shūlǐ běntǔ yàocái yǔ yùfáng yīxué."
+      },
+      "ja": {
+        "title": "東医宝鑑 (1610)",
+        "why": "身近な薬材と予防医学を体系化した東アジア公共医学の基準。"
+      },
+      "es": {
+        "title": "Dongui Bogam (1610)",
+        "why": "Enciclopedia médica de Heo Jun centrada en la prevención."
+      }
+    },
+    "백제금동대향로 (百濟金銅大香爐)": {
+      "en": {
+        "title": "Gilt-Bronze Incense Burner of Baekje",
+        "why": "6th-century pinnacle of East Asian metalwork uniting dragons, lotus, and musicians."
+      },
+      "zh": {
+        "title": "百济金铜大香炉",
+        "why": "融合龙、莲花、凤凰与五乐师的东亚金属工艺巅峰。"
+      },
+      "zh-pinyin": {
+        "title": "百济金铜大香炉",
+        "why": "Dōngyà jīnshǔ gōngyì de diānfēng."
+      },
+      "ja": {
+        "title": "百済金銅大香炉",
+        "why": "龍や蓮華・五楽師を精巧に鋳造した東アジア金属工芸の頂点。"
+      },
+      "es": {
+        "title": "Incensario de bronce dorado de Baekje",
+        "why": "Cumbre de la metalurgia de Asia Oriental del siglo VI."
+      }
+    },
+    "신라 금관 (천마총·황남대총 출토)": {
+      "en": {
+        "title": "Golden Crowns of Silla",
+        "why": "Tree-branch and antler motifs testifying to Eurasian steppe cultural exchange."
+      },
+      "zh": {
+        "title": "新罗金冠",
+        "why": "树枝与鹿角纹样见证欧亚草原文明交流。"
+      },
+      "zh-pinyin": {
+        "title": "新罗金冠 (Xīnluó jīnguān)",
+        "why": "Jiànzhèng Ōuyà cǎoyuán wénmíng jiāoliú."
+      },
+      "ja": {
+        "title": "新羅金冠",
+        "why": "樹木や鹿角の意匠がユーラシア草原文化との交流を物語る。"
+      },
+      "es": {
+        "title": "Coronas doradas de Silla",
+        "why": "Motivos que evidencian intercambios con la estepa euroasiática."
+      }
+    },
+    "조선 후기 대동법 (大同法, 1608년 시행)": {
+      "en": {
+        "title": "Uniform Land Tax Law — Daedongbeop (1608)",
+        "why": "Consolidated tribute taxes into rice/cloth by land size, easing peasant burdens."
+      },
+      "zh": {
+        "title": "大同法 (1608)",
+        "why": "将特产贡纳统一为按田亩征米布，促进公平与商业。"
+      },
+      "zh-pinyin": {
+        "title": "大同法 (Dàtóngfǎ, 1608)",
+        "why": "Cùjìn shuìshōu gōngpíng yǔ shāngyè."
+      },
+      "ja": {
+        "title": "大同法 (1608)",
+        "why": "特産物貢納を土地基準の米・布に統一し商業発展を促した。"
+      },
+      "es": {
+        "title": "Ley fiscal Daedongbeop (1608)",
+        "why": "Unificó tributos según superficie de tierra e impulsó el comercio."
+      }
+    },
+    "훈민정음 반포 (1446)": {
+      "en": {
+        "title": "Promulgation of Hunminjeongeum (1446)",
+        "why": "Scientific phonetic alphabet revolution making literacy accessible to everyone."
+      },
+      "zh": {
+        "title": "训民正音颁布 (1446)",
+        "why": "基于发音器官原理创制文字，开启全民识字革命。"
+      },
+      "zh-pinyin": {
+        "title": "训民正音 (1446)",
+        "why": "Kāiqǐ quánmín shízì gémìng."
+      },
+      "ja": {
+        "title": "訓民正音頒布 (1446)",
+        "why": "発音器官の原理に基づく科学的文字で庶民の識字を開いた。"
+      },
+      "es": {
+        "title": "Promulgación del Hunminjeongeum (1446)",
+        "why": "Alfabeto fonético científico diseñado para toda la población."
+      }
+    },
+    "직지심체요절 간행 (1377)": {
+      "en": {
+        "title": "Publication of Jikji (1377)",
+        "why": "Pioneering achievement in world movable metal type printing."
+      },
+      "zh": {
+        "title": "直指心体要节刊行 (1377)",
+        "why": "现存最早金属活字本，印刷文化先驱成就。"
+      },
+      "zh-pinyin": {
+        "title": "直指刊行 (1377)",
+        "why": "Yìnshuā wénhuà xiānqū chéngjiù."
+      },
+      "ja": {
+        "title": "直指心体要節刊行 (1377)",
+        "why": "現存世界最古の金属活字本による印刷文化の先駆け。"
+      },
+      "es": {
+        "title": "Publicación del Jikji (1377)",
+        "why": "Logro pionero de la impresión metálica móvil."
+      }
+    },
+    "대동법 시행 (1608)": {
+      "en": {
+        "title": "Daedongbeop Reform (1608)",
+        "why": "Standardized tribute tax eased burdens and nurtured commerce."
+      },
+      "zh": {
+        "title": "实施大同法 (1608)",
+        "why": "以土地米税减轻负担并激活工商业。"
+      },
+      "zh-pinyin": {
+        "title": "实施大同法 (1608)",
+        "why": "Jiǎnqīng fùdān bìng jīhuó shāngyè."
+      },
+      "ja": {
+        "title": "大同法施行 (1608)",
+        "why": "貢納を米に統一し負担軽減と商工業発展を促進。"
+      },
+      "es": {
+        "title": "Reforma Daedongbeop (1608)",
+        "why": "Alivió la carga fiscal y estimuló la economía."
+      }
+    },
+    "수원 화성 축조 (1796)": {
+      "en": {
+        "title": "Construction of Suwon Hwaseong Fortress (1796)",
+        "why": "Planned UNESCO city integrating Silhak cranes and pulleys."
+      },
+      "zh": {
+        "title": "水原华城筑造 (1796)",
+        "why": "集结举重机等实学工程技术的世界遗产规划城市。"
+      },
+      "zh-pinyin": {
+        "title": "水原华城 (1796)",
+        "why": "Shíxué gōngchéng jìshù de jídàchéng."
+      },
+      "ja": {
+        "title": "水原華城築造 (1796)",
+        "why": "挙重機など実学技術を結集した世界遺産の計画都市。"
+      },
+      "es": {
+        "title": "Fortaleza de Suwon Hwaseong (1796)",
+        "why": "Ciudad planificada con grúas y poleas de la era Silhak."
+      }
+    },
+    "대동여지도 제작 (1861)": {
+      "en": {
+        "title": "Daedongyeojido Map (1861)",
+        "why": "Folding woodblock atlas maximizing precision and field portability."
+      },
+      "zh": {
+        "title": "大东舆地图制作 (1861)",
+        "why": "分折便携的朝鲜最大精密木版地图。"
+      },
+      "zh-pinyin": {
+        "title": "大东舆地图 (1861)",
+        "why": "Jīngmì ér biànxié de dìtú."
+      },
+      "ja": {
+        "title": "大東輿地図制作 (1861)",
+        "why": "折りたたみ式で携帯性を高めた朝鮮最大の精密地図。"
+      },
+      "es": {
+        "title": "Mapa Daedongyeojido (1861)",
+        "why": "Atlas plegable de gran precisión y portabilidad."
+      }
+    },
+    "팔만대장경 조판 (1236~1251)": {
+      "en": {
+        "title": "Tripitaka Koreana Carved (1236–1251)",
+        "why": "Forged national unity through precise woodblock preservation science."
+      },
+      "zh": {
+        "title": "高丽大藏经雕版 (1236–1251)",
+        "why": "战乱中凝聚民心并展现精密木版保存科学。"
+      },
+      "zh-pinyin": {
+        "title": "高丽大藏经 (1236–1251)",
+        "why": "Mùbǎn bǎocún kēxué de diǎnfàn."
+      },
+      "ja": {
+        "title": "高麗八万大蔵経 (1236–1251)",
+        "why": "戦乱の中で結束を図り精密な木版保存科学を実現。"
+      },
+      "es": {
+        "title": "Tripitaka Koreana (1236–1251)",
+        "why": "Preservación xilográfica excepcional nacida en tiempos de guerra."
+      }
+    },
+    "석굴암과 불국사 창건 (8세기)": {
+      "en": {
+        "title": "Seokguram & Bulguksa Founded (8th C.)",
+        "why": "UNESCO sites uniting geometry, engineering, and spiritual artistry."
+      },
+      "zh": {
+        "title": "石窟庵与佛国寺创建 (8世纪)",
+        "why": "融几何建筑科学与艺术美于一体的世界遗产。"
+      },
+      "zh-pinyin": {
+        "title": "石窟庵与佛国寺",
+        "why": "Yìshù měi yǔ kēxué de jiéhé."
+      },
+      "ja": {
+        "title": "石窟庵と仏国寺創建 (8世紀)",
+        "why": "幾何学的比例と建築科学が調和した世界遺産。"
+      },
+      "es": {
+        "title": "Seokguram y Bulguksa (siglo VIII)",
+        "why": "Armonía de ingeniería, geometría y arte budista."
+      }
+    },
+    "첨성대 건립 (7세기)": {
+      "en": {
+        "title": "Cheomseongdae Observatory (7th C.)",
+        "why": "Oldest surviving astronomical observatory in East Asia."
+      },
+      "zh": {
+        "title": "瞻星台建成 (7世纪)",
+        "why": "东亚现存最古天文台，见证观测天空的智慧。"
+      },
+      "zh-pinyin": {
+        "title": "瞻星台 (Zhānxīngtái)",
+        "why": "Dōngyà zuìgǔ de tiānwéntái."
+      },
+      "ja": {
+        "title": "瞻星台建立 (7世紀)",
+        "why": "現存東洋最古の天文台として空の記録を刻んだ遺産。"
+      },
+      "es": {
+        "title": "Observatorio Cheomseongdae (siglo VII)",
+        "why": "Observatorio astronómico más antiguo que se conserva en Asia Oriental."
+      }
+    },
+    "청자 상감 기법 완성 (12세기)": {
+      "en": {
+        "title": "Goryeo Celadon Inlay Technique (12th C.)",
+        "why": "Kingfisher jade glaze and sanggam inlay forged unique ceramic artistry."
+      },
+      "zh": {
+        "title": "高丽青瓷镶嵌技法 (12世纪)",
+        "why": "以翡色釉与镶嵌纹样开创独树一帜的陶瓷艺术。"
+      },
+      "zh-pinyin": {
+        "title": "高丽青瓷 (12世纪)",
+        "why": "Kāichuàng dúshù yīzhì de táocí yìshù."
+      },
+      "ja": {
+        "title": "高麗青磁象嵌技法 (12世紀)",
+        "why": "翡色と象嵌文様で独創的な陶磁芸術を開拓。"
+      },
+      "es": {
+        "title": "Celadón incrustado de Goryeo (siglo XII)",
+        "why": "Esmalte jade único y técnica sanggam en cerámica."
+      }
+    },
+    "경국대전 완성 (1485)": {
+      "en": {
+        "title": "Gyeongguk Daejeon Code (1485)",
+        "why": "Codified governance and law sustaining the Joseon dynasty for 500 years."
+      },
+      "zh": {
+        "title": "经国大典完成 (1485)",
+        "why": "成文化行政法典奠定五百年王朝制度根基。"
+      },
+      "zh-pinyin": {
+        "title": "经国大典 (1485)",
+        "why": "Diàndìng wǔbǎi nián zhìdù gēnjī."
+      },
+      "ja": {
+        "title": "経国大典完成 (1485)",
+        "why": "行政・法律を成文化し500年王朝の制度的基盤を構築。"
+      },
+      "es": {
+        "title": "Código Gyeongguk Daejeon (1485)",
+        "why": "Base legal e institucional de la dinastía Joseon."
+      }
+    },
+    "동의보감 편찬 (1613)": {
+      "en": {
+        "title": "Dongui Bogam Published (1613)",
+        "why": "Systematized East Asian medicine to expand public access to care."
+      },
+      "zh": {
+        "title": "东医宝鉴刊行 (1613)",
+        "why": "体系化东亚医学，提升大众医疗可及性。"
+      },
+      "zh-pinyin": {
+        "title": "东医宝鉴刊行 (1613)",
+        "why": "Tíshēng dàzhòng yīliáo kějínxìng."
+      },
+      "ja": {
+        "title": "東医宝鑑刊行 (1613)",
+        "why": "東アジア医学を体系化し治療アクセスを高めた医書。"
+      },
+      "es": {
+        "title": "Publicación del Dongui Bogam (1613)",
+        "why": "Sistematizó la medicina para ampliar el acceso público."
+      }
+    },
+    "자산어보 저술 (1814)": {
+      "en": {
+        "title": "Jasaneobo Marine Encyclopedia (1814)",
+        "why": "Jeong Yak-jeon pioneered empirical marine ecology off Heuksan Island."
+      },
+      "zh": {
+        "title": "兹山鱼谱著述 (1814)",
+        "why": "丁若铨实地观察分类，开创实证海洋生态学。"
+      },
+      "zh-pinyin": {
+        "title": "兹山鱼谱 (1814)",
+        "why": "Kāichuàng shízhèng hǎiyáng shēngtàixué."
+      },
+      "ja": {
+        "title": "茲山魚譜著述 (1814)",
+        "why": "黒山島の海洋生物を観察・分類した実証的生態学書。"
+      },
+      "es": {
+        "title": "Jasaneobo (1814)",
+        "why": "Tratado pionero de ecología marina basado en observación directa."
+      }
+    },
+    "한산도 대첩 (1592)": {
+      "en": {
+        "title": "Battle of Hansando (1592)",
+        "why": "Decisive naval victory combining Crane Wing formation and terrain mastery."
+      },
+      "zh": {
+        "title": "闲山岛大捷 (1592)",
+        "why": "以鹤翼阵与地形运用夺得制海权的关键海战。"
+      },
+      "zh-pinyin": {
+        "title": "闲山岛大捷 (1592)",
+        "why": "Duódé zhìhǎiquán de guānjiàn hǎizhàn."
+      },
+      "ja": {
+        "title": "閑山島海戦 (1592)",
+        "why": "鶴翼の陣と地形活用で制海権を握った決定的海戦。"
+      },
+      "es": {
+        "title": "Batalla de Hansando (1592)",
+        "why": "Victoria naval clave con la táctica del ala de grulla."
+      }
+    },
+    "국채보상운동 (1907)": {
+      "en": {
+        "title": "National Debt Repayment Movement (1907)",
+        "why": "Grassroots civic thrift campaign defending economic sovereignty."
+      },
+      "zh": {
+        "title": "国债报偿运动 (1907)",
+        "why": "以自发节俭与团结捍卫经济主权的市民运动。"
+      },
+      "zh-pinyin": {
+        "title": "国债报偿运动 (1907)",
+        "why": "Hànwèi jīngjì zhǔquán de shìmín yùndòng."
+      },
+      "ja": {
+        "title": "国債報償運動 (1907)",
+        "why": "自発的な節約と連帯で経済主権を守ろうとした市民運動。"
+      },
+      "es": {
+        "title": "Movimiento de Pago de la Deuda Nacional (1907)",
+        "why": "Participación ciudadana para defender la soberanía económica."
+      }
+    },
+    "3·1 운동 (1919)": {
+      "en": {
+        "title": "March First Independence Movement (1919)",
+        "why": "Nonviolent nationwide rally laying the foundation for the Provisional Government."
+      },
+      "zh": {
+        "title": "三一运动 (1919)",
+        "why": "非暴力抗争奠定民主共和与临时政府基础。"
+      },
+      "zh-pinyin": {
+        "title": "三一运动 (1919)",
+        "why": "Diàndìng mínzhǔ gònghé jīchù."
+      },
+      "ja": {
+        "title": "三・一運動 (1919)",
+        "why": "非暴力の万歳運動が民主共和国と臨時政府の礎を築いた。"
+      },
+      "es": {
+        "title": "Movimiento del 1 de Marzo (1919)",
+        "why": "Movilización pacífica clave hacia la república democrática."
+      }
+    },
+    "한글날 제정 (1926)": {
+      "en": {
+        "title": "Hangeul Day Established (1926)",
+        "why": "Scholars and citizens safeguarded language and identity during colonial rule."
+      },
+      "zh": {
+        "title": "韩文节设立 (1926)",
+        "why": "在艰难岁月中守护语言与文化认同的努力。"
+      },
+      "zh-pinyin": {
+        "title": "韩文节 (1926)",
+        "why": "Shǒuhù yǔyán yǔ wénhuà rèntóng."
+      },
+      "ja": {
+        "title": "ハングル制定記念日 (1926)",
+        "why": "植民地期にも言葉とアイデンティティを守った努力。"
+      },
+      "es": {
+        "title": "Institución del Día del Hangeul (1926)",
+        "why": "Esfuerzo cívico por preservar la lengua y la identidad."
+      }
+    },
+    "앙부일구 설치 (1434)": {
+      "en": {
+        "title": "Angbuilgu Sundial Installed (1434)",
+        "why": "Public sundial allowing every citizen to read time visually."
+      },
+      "zh": {
+        "title": "仰釜日晷设置 (1434)",
+        "why": "人人皆可看图识时的公共日晷。"
+      },
+      "zh-pinyin": {
+        "title": "仰釜日晷设置 (1434)",
+        "why": "Kàntú shíshí de gōnggòng rìguǐ."
+      },
+      "ja": {
+        "title": "仰釜日晷設置 (1434)",
+        "why": "絵で誰もが時刻を知れた公衆日時計。"
+      },
+      "es": {
+        "title": "Instalación del reloj solar Angbuilgu (1434)",
+        "why": "Reloj público visual accesible para todo el pueblo."
+      }
+    },
+    "장영실의 자격루 (1434)": {
+      "en": {
+        "title": "Jang Yeong-sil's Jagyeongnu Water Clock (1434)",
+        "why": "Automated time-announcing water clock—a peak of Joseon engineering."
+      },
+      "zh": {
+        "title": "蒋英实自击漏 (1434)",
+        "why": "结合自动报时装置的朝鲜科技杰作。"
+      },
+      "zh-pinyin": {
+        "title": "自击漏 (Zìjīlòu, 1434)",
+        "why": "Zìdòng bàoshí de kējì jiézuò."
+      },
+      "ja": {
+        "title": "蒋英実の自撃漏 (1434)",
+        "why": "自動時報装置を備えた朝鮮科学技術の白眉。"
+      },
+      "es": {
+        "title": "Reloj de agua Jagyeongnu (1434)",
+        "why": "Mecanismo automatizado cumbre de la ingeniería Joseon."
+      }
+    },
+    "고구려 안악 3호분 벽화": {
+      "en": {
+        "title": "Goguryeo Anak Tomb No. 3 Murals",
+        "why": "Vivid 4th-century window into clothing, music, and daily life."
+      },
+      "zh": {
+        "title": "高句丽安岳3号墓壁画",
+        "why": "生动描绘4世纪服饰、音乐与生活的历史画卷。"
+      },
+      "zh-pinyin": {
+        "title": "安岳3号墓壁画",
+        "why": "Miáohuì gǔdài fúshì yǔ shēnghuó."
+      },
+      "ja": {
+        "title": "高句麗安岳3号墳壁画",
+        "why": "服飾や音楽、暮らしを鮮やかに伝える古代東アジアの窓。"
+      },
+      "es": {
+        "title": "Murales de la tumba Anak n.º 3 de Goguryeo",
+        "why": "Ventana viva a la vestimenta, música y vida del siglo IV."
+      }
+    },
+    "무령왕릉 발굴 (1971)": {
+      "en": {
+        "title": "Tomb of King Muryeong Excavated (1971)",
+        "why": "Brick structure and epitaphs verified Baekje's international ties and art."
+      },
+      "zh": {
+        "title": "武宁王陵发掘 (1971)",
+        "why": "砖室墓与墓志实证百济的国际交流与艺术水平。"
+      },
+      "zh-pinyin": {
+        "title": "武宁王陵发掘 (1971)",
+        "why": "Shízhèng Bǎijì de guójì jiāoliú."
+      },
+      "ja": {
+        "title": "武寧王陵発掘 (1971)",
+        "why": "レンガ墓と誌石が百済の国際交流と芸術水準を立証。"
+      },
+      "es": {
+        "title": "Excavación de la tumba del rey Muryeong (1971)",
+        "why": "Confirmó los lazos internacionales y el arte de Baekje."
+      }
+    },
+    "동지 팥죽 (Patjuk)": {
+      "en": {
+        "title": "Winter Solstice Red Bean Porridge (Patjuk)",
+        "why": "Tradition of sharing warm crimson porridge on the year's longest night."
+      },
+      "zh": {
+        "title": "冬至红豆粥",
+        "why": "在一年最长之夜分享红豆粥、祈福迎新的习俗。"
+      },
+      "zh-pinyin": {
+        "title": "冬至红豆粥 (Dōngzhì hóngdòuzhōu)",
+        "why": "Qífú yíngxīn de chuántǒng xísú."
+      },
+      "ja": {
+        "title": "冬至の小豆粥 (Patjuk)",
+        "why": "一年で最も長い夜に厄を払い福を分かち合う風習。"
+      },
+      "es": {
+        "title": "Gachas de frijol rojo (Patjuk)",
+        "why": "Tradición coreana del solsticio de invierno."
+      }
+    },
+    "냉면 (Naengmyeon)": {
+      "en": {
+        "title": "Naengmyeon (Cold Buckwheat Noodles)",
+        "why": "Once a winter delicacy in heated rooms, now a summer staple."
+      },
+      "zh": {
+        "title": "冷面",
+        "why": "昔日暖炕冬日美味，今成夏日代表面食。"
+      },
+      "zh-pinyin": {
+        "title": "冷面 (Lěngmiàn)",
+        "why": "Xīrì dōngměi, jīnchéng xiàrì zhǔshí."
+      },
+      "ja": {
+        "title": "冷麺",
+        "why": "かつて冬のオンドルで楽しんだ味がいまや夏の定番に。"
+      },
+      "es": {
+        "title": "Naengmyeon (fideos fríos)",
+        "why": "Delicia invernal convertida en clásico del verano."
+      }
+    },
+    "청국장 (Cheonggukjang)": {
+      "en": {
+        "title": "Cheonggukjang (Fast-Fermented Soybean Paste)",
+        "why": "Rich, protein-packed dish fermented in just 2–3 days."
+      },
+      "zh": {
+        "title": "清曲酱",
+        "why": "无需久酿、仅用两三天发酵的高蛋白传统风味。"
+      },
+      "zh-pinyin": {
+        "title": "清曲酱 (Qīngqūjiàng)",
+        "why": "Gāodànbái fājiào chuántǒng fēngwèi."
+      },
+      "ja": {
+        "title": "清麹醤 (チョングッチャン)",
+        "why": "2〜3日の短期発酵で仕上げる高タンパク発酵食文化。"
+      },
+      "es": {
+        "title": "Cheonggukjang (pasta de soja fermentada)",
+        "why": "Fermentación breve y nutritiva de gran aroma."
+      }
+    },
+    "라멘 (Ramen)": {
+      "en": {
+        "title": "Ramen",
+        "why": "Originated from Chinese wheat noodles and branched into rich regional Japanese broths."
+      },
+      "zh": {
+        "title": "拉面",
+        "why": "源于中华面食，经日本地域化发展出丰富汤底体系。"
+      },
+      "zh-pinyin": {
+        "title": "拉面 (Lāmiàn)",
+        "why": "Fāzhǎn chū fēngfù dìyù tāngdǐ."
+      },
+      "ja": {
+        "title": "ラーメン",
+        "why": "中華麺を起源に地域ごとの出汁と麺で独自文化へ分化した。"
+      },
+      "es": {
+        "title": "Ramen",
+        "why": "Evolucionó en caldos y estilos regionales propios."
+      }
+    },
+    "나폴리 피자 (Pizza Napoletana)": {
+      "en": {
+        "title": "Neapolitan Pizza",
+        "why": "UNESCO craft born as a quick, hearty meal for Naples port workers."
+      },
+      "zh": {
+        "title": "那不勒斯披萨",
+        "why": "非遗技艺，诞生于港口劳工的快捷饱腹美食。"
+      },
+      "zh-pinyin": {
+        "title": "那不勒斯披萨",
+        "why": "Dànshēng yú gǎngkǒu láogōng de měishí."
+      },
+      "ja": {
+        "title": "ナポリピッツァ",
+        "why": "新大陸トマトが伝わり港湾労働者の一皿として誕生。"
+      },
+      "es": {
+        "title": "Pizza napolitana",
+        "why": "Patrimonio UNESCO nacido como comida popular portuaria."
+      }
+    },
+    "사워도우 빵 (Sourdough)": {
+      "en": {
+        "title": "Sourdough Bread",
+        "why": "Wild-yeast fermentation practiced for millennia before commercial yeast."
+      },
+      "zh": {
+        "title": "酸面团面包",
+        "why": "商业酵母出现前，以天然野生酵母延续千年的烘焙原型。"
+      },
+      "zh-pinyin": {
+        "title": "酸面团面包 (Suānmiàntuán)",
+        "why": "Yánxù qiānnián de fājiào yuánxíng."
+      },
+      "ja": {
+        "title": "サワードウブレッド",
+        "why": "野生酵母と乳酸菌の共生で数千年続く発酵パンの原点。"
+      },
+      "es": {
+        "title": "Pan de masa madre",
+        "why": "Fermentación natural milenaria previa a la levadura comercial."
+      }
+    },
+    "타코 (Taco)": {
+      "en": {
+        "title": "Taco",
+        "why": "Mesoamerican wisdom of nixtamalizing corn in limewater for richer nutrition."
+      },
+      "zh": {
+        "title": "塔可饼",
+        "why": "源自中美洲碱水煮玉米提高营养的传统智慧。"
+      },
+      "zh-pinyin": {
+        "title": "塔可饼 (Tǎkěbǐng)",
+        "why": "Yùnměi zhōngměizhōu chuántǒng zhìhuì."
+      },
+      "ja": {
+        "title": "タコス",
+        "why": "トウモロコシを石灰水で煮るメソアメリカの知恵。"
+      },
+      "es": {
+        "title": "Taco",
+        "why": "Sabiduría mesoamericana de la nixtamalización del maíz."
+      }
+    },
+    "녹차·다도 (Tea Culture)": {
+      "en": {
+        "title": "Green Tea & Tea Culture",
+        "why": "From meditative hospitality drink to a global maritime trade catalyst."
+      },
+      "zh": {
+        "title": "绿茶与茶道文化",
+        "why": "从禅意待客之饮演变为影响近代海贸的全球商品。"
+      },
+      "zh-pinyin": {
+        "title": "茶道文化 (Chádào)",
+        "why": "Cóng chányì zhī yǐn dào quánqiú shāngpǐn."
+      },
+      "ja": {
+        "title": "緑茶・茶道文化",
+        "why": "瞑想と歓待の飲み物から世界貿易を動かした商品へ。"
+      },
+      "es": {
+        "title": "Té verde y cultura del té",
+        "why": "De bebida meditativa a motor del comercio global."
+      }
+    },
+    "초콜릿 (Cacao / Chocolate)": {
+      "en": {
+        "title": "Cacao & Chocolate",
+        "why": "Bitter ceremonial currency transformed by sugar, milk, and conching."
+      },
+      "zh": {
+        "title": "可可与巧克力",
+        "why": "从昔日货币与苦饮蜕变为全球喜爱的甜品。"
+      },
+      "zh-pinyin": {
+        "title": "可可与巧克力",
+        "why": "Tuìbiàn wéi quánqiú xǐ'ài de tiánpǐn."
+      },
+      "ja": {
+        "title": "カカオ・チョコレート",
+        "why": "かつて貨幣だった苦い実が砂糖やミルクと出会い世界の嗜好品に。"
+      },
+      "es": {
+        "title": "Cacao y chocolate",
+        "why": "De moneda ceremonial amarga a placer global."
+      }
+    },
+    "올리브 오일 (Olive Oil)": {
+      "en": {
+        "title": "Olive Oil",
+        "why": "Liquid gold powering Mediterranean lamps, soap, trade, and cuisine for millennia."
+      },
+      "zh": {
+        "title": "橄榄油",
+        "why": "数千年来支撑地中海饮食、照明与贸易的“液体黄金”。"
+      },
+      "zh-pinyin": {
+        "title": "橄榄油 (Gǎnlǎnyóu)",
+        "why": "Zhīchēng Dìzhōnghǎi de yètǐ huángjīn."
+      },
+      "ja": {
+        "title": "オリーブオイル",
+        "why": "灯りや石鹸、交易として地中海経済を支えた液体の黄金。"
+      },
+      "es": {
+        "title": "Aceite de oliva",
+        "why": "Oro líquido que sostuvo la economía y dieta mediterránea."
+      }
+    },
+    "전통 간장 (Ganjang)": {
+      "en": {
+        "title": "Traditional Soy Sauce (Ganjang)",
+        "why": "Fermented soy brine aged in sun and time forms Korean umami's backbone."
+      },
+      "zh": {
+        "title": "传统韩式酱油",
+        "why": "在阳光与时间中醇化的韩食鲜味骨架。"
+      },
+      "zh-pinyin": {
+        "title": "传统韩式酱油",
+        "why": "Hánshí xiānwèi de gǔjià."
+      },
+      "ja": {
+        "title": "伝統醤油 (カンジャン)",
+        "why": "メジュと塩水が陽光と時を経て生む韓食の旨味の土台。"
+      },
+      "es": {
+        "title": "Salsa de soja tradicional (Ganjang)",
+        "why": "Base del umami coreano fermentada al sol."
+      }
+    },
+    "김치 발효 문화": {
+      "en": {
+        "title": "Kimchi Fermentation Culture",
+        "why": "Seasonal vegetables plus lactic fermentation achieve year-round nutrition."
+      },
+      "zh": {
+        "title": "泡菜发酵文化",
+        "why": "以应季蔬菜结合乳酸菌发酵实现四季均衡营养。"
+      },
+      "zh-pinyin": {
+        "title": "泡菜发酵文化",
+        "why": "Shíxiàn sìjì jūnhéng yíngyǎng."
+      },
+      "ja": {
+        "title": "キムチ発酵文化",
+        "why": "季節の野菜と乳酸発酵で四季の保存と栄養を両立。"
+      },
+      "es": {
+        "title": "Cultura de fermentación del kimchi",
+        "why": "Verduras de estación y lactofermentación para todo el año."
+      }
+    },
+    "된장·간장 장(醬) 문화": {
+      "en": {
+        "title": "Jang Culture (Doenjang & Ganjang)",
+        "why": "UNESCO-listed heritage of soybean fermentation creating deep umami."
+      },
+      "zh": {
+        "title": "韩式酱文化",
+        "why": "入选非遗的大豆发酵传统，构建韩食鲜味核心。"
+      },
+      "zh-pinyin": {
+        "title": "韩式酱文化",
+        "why": "Rùxuǎn fēiyí de dàdòu fājiào."
+      },
+      "ja": {
+        "title": "醤(ジャン)文化",
+        "why": "ユネスコ無形文化遺産にも登録された大豆発酵の伝統。"
+      },
+      "es": {
+        "title": "Cultura de pastas fermentadas (Jang)",
+        "why": "Patrimonio UNESCO basado en la fermentación de soja."
+      }
+    },
+    "비빔밥의 조화와 색감": {
+      "en": {
+        "title": "Harmony & Colors of Bibimbap",
+        "why": "Five-color vegetables, rice, and paste balanced in one inclusive bowl."
+      },
+      "zh": {
+        "title": "拌饭的色彩与和谐",
+        "why": "五色时蔬、米饭与酱料融于一碗的平衡之道。"
+      },
+      "zh-pinyin": {
+        "title": "拌饭的和谐",
+        "why": "Wǔsè shíshū róngyú yīwǎn."
+      },
+      "ja": {
+        "title": "ビビンバの調和と彩り",
+        "why": "五色の野菜とご飯、醤を一つの器で結ぶ食文化。"
+      },
+      "es": {
+        "title": "Armonía y color del bibimbap",
+        "why": "Equilibrio de verduras, arroz y salsa en un solo cuenco."
+      }
+    },
+    "막걸리와 누룩 발효": {
+      "en": {
+        "title": "Makgeolli & Nuruk Fermentation",
+        "why": "Local rice, wild starter, and water brewed for community sharing."
+      },
+      "zh": {
+        "title": "米酒与酒曲发酵",
+        "why": "以大米、传统酒曲与水酿就的地域共享佳酿。"
+      },
+      "zh-pinyin": {
+        "title": "米酒与酒曲",
+        "why": "Gòngxiǎng de chuántǒng jiāniàng."
+      },
+      "ja": {
+        "title": "マッコリと麹発酵",
+        "why": "米と伝統麹、水だけで醸す地域の分かち合いの酒。"
+      },
+      "es": {
+        "title": "Makgeolli y fermentación con nuruk",
+        "why": "Bebida tradicional de arroz compartida en comunidad."
+      }
+    },
+    "냉면의 지역별 분화": {
+      "en": {
+        "title": "Regional Varieties of Naengmyeon",
+        "why": "Pyongyang, Hamhung, and Jinju reflect distinct local climates and tastes."
+      },
+      "zh": {
+        "title": "冷面的地域分化",
+        "why": "平壤、咸兴、晋州折射不同气候与口味。"
+      },
+      "zh-pinyin": {
+        "title": "冷面地域分化",
+        "why": "Zhéshè bùtóng qìhòu yǔ kǒuwèi."
+      },
+      "ja": {
+        "title": "冷麺の地域分化",
+        "why": "平壌・咸興・晋州それぞれが風土と好みを映す。"
+      },
+      "es": {
+        "title": "Variedades regionales de naengmyeon",
+        "why": "Refleja climas y gustos de cada región coreana."
+      }
+    },
+    "설렁탕과 곰탕의 긴 호흡": {
+      "en": {
+        "title": "Seolleongtang & Gomtang Slow Broths",
+        "why": "Hours of simmering restore strength for feasts and daily life."
+      },
+      "zh": {
+        "title": "雪浓汤与牛骨汤",
+        "why": "慢火熬煮的醇厚汤底滋养节庆与日常。"
+      },
+      "zh-pinyin": {
+        "title": "雪浓汤与牛骨汤",
+        "why": "Mànhuǒ áozhǔ de chúnhòu tāngdǐ."
+      },
+      "ja": {
+        "title": "ソルロンタンとコムタン",
+        "why": "長時間煮込む深い旨味で祝宴と日常の活力を支える。"
+      },
+      "es": {
+        "title": "Caldos lentos Seolleongtang y Gomtang",
+        "why": "Cocción prolongada que reconforta el cuerpo y la comunidad."
+      }
+    },
+    "커피의 전파와 카페 문화": {
+      "en": {
+        "title": "Spread of Coffee & Café Culture",
+        "why": "How a roasted bean built coffeehouses as forums for civic debate."
+      },
+      "zh": {
+        "title": "咖啡传播与咖啡馆文化",
+        "why": "咖啡馆如何成为知识分子与市民思想交锋的空间。"
+      },
+      "zh-pinyin": {
+        "title": "咖啡馆文化",
+        "why": "Chéngwéi sīxiǎng jiāofēng de kōngjiān."
+      },
+      "ja": {
+        "title": "コーヒーの伝播とカフェ文化",
+        "why": "一杯の飲み物が知識人と市民の討論空間を生んだ歴史。"
+      },
+      "es": {
+        "title": "Difusión del café y los cafés",
+        "why": "De Etiopía a Europa como espacio de debate ciudadano."
+      }
+    },
+    "차(茶)의 실크로드": {
+      "en": {
+        "title": "The Tea Silk Road",
+        "why": "Expanded from ritual hospitality to global maritime commerce."
+      },
+      "zh": {
+        "title": "茶马与茶叶之路",
+        "why": "从礼仪之饮拓展为全球海洋贸易动力。"
+      },
+      "zh-pinyin": {
+        "title": "茶叶之路",
+        "why": "Tuòzhǎn wéi quánqiú màoyì dònglì."
+      },
+      "ja": {
+        "title": "茶のシルクロード",
+        "why": "歓待の儀礼から海洋航路開拓の原動力へと広がった。"
+      },
+      "es": {
+        "title": "La Ruta de la Seda del Té",
+        "why": "De ceremonia de hospitalidad a motor del comercio marítimo."
+      }
+    },
+    "향신료 무역과 대항해시대": {
+      "en": {
+        "title": "Spice Trade & Age of Discovery",
+        "why": "Pepper, nutmeg, and cloves redrew world maps and trade systems."
+      },
+      "zh": {
+        "title": "香料贸易与大航海时代",
+        "why": "胡椒与丁香重绘世界地图与近代贸易格局。"
+      },
+      "zh-pinyin": {
+        "title": "香料贸易",
+        "why": "Chónghuì shìjiè dìtú yǔ màoyì."
+      },
+      "ja": {
+        "title": "香辛料貿易と大航海時代",
+        "why": "胡椒やナツメグが世界地図と近代交易網を描き直した。"
+      },
+      "es": {
+        "title": "Comercio de especias y Era de los Descubrimientos",
+        "why": "Pimienta y clavo redibujaron los mapas mundiales."
+      }
+    },
+    "올리브유와 지중해 식단": {
+      "en": {
+        "title": "Olive Oil & the Mediterranean Diet",
+        "why": "Plant- and healthy-fat-centered longevity diet shaped by climate."
+      },
+      "zh": {
+        "title": "橄榄油与地中海饮食",
+        "why": "顺应气候风土的蔬果与健康油脂长寿饮食。"
+      },
+      "zh-pinyin": {
+        "title": "地中海饮食",
+        "why": "Shùnyìng qìhòu de chángshòu yǐnshí."
+      },
+      "ja": {
+        "title": "オリーブ油と地中海食",
+        "why": "風土に適応した野菜と良質な脂質の長寿食文化。"
+      },
+      "es": {
+        "title": "Aceite de oliva y dieta mediterránea",
+        "why": "Alimentación longeva adaptada al clima costero."
+      }
+    },
+    "사워도우 천연 발효빵": {
+      "en": {
+        "title": "Natural Sourdough Fermentation",
+        "why": "Oldest leavened staple forged by wild yeast and lactic acid bacteria."
+      },
+      "zh": {
+        "title": "天然发酵酸面包",
+        "why": "野生酵母与乳酸菌共生造就的古老主食。"
+      },
+      "zh-pinyin": {
+        "title": "天然发酵面包",
+        "why": "Gǔlǎo de fājiào zhǔshí."
+      },
+      "ja": {
+        "title": "サワードウ天然発酵パン",
+        "why": "野生酵母と乳酸菌が生む人類最古の発酵主食。"
+      },
+      "es": {
+        "title": "Fermentación natural de masa madre",
+        "why": "El pan levado más antiguo creado por levaduras salvajes."
+      }
+    },
+    "파스타의 진화": {
+      "en": {
+        "title": "Evolution of Pasta",
+        "why": "Drying unlocked portability and storage, making it a global everyday staple."
+      },
+      "zh": {
+        "title": "意大利面的演变",
+        "why": "干燥工艺赋予耐储便携特性，风靡全球。"
+      },
+      "zh-pinyin": {
+        "title": "意大利面演变",
+        "why": "Fēngmǐ quánqiú de rìcháng zhǔshí."
+      },
+      "ja": {
+        "title": "パスタの進化",
+        "why": "乾燥技術で保存性を高め世界中の日常食へ定着。"
+      },
+      "es": {
+        "title": "Evolución de la pasta",
+        "why": "El secado la convirtió en alimento básico universal."
+      }
+    },
+    "초콜릿의 여정": {
+      "en": {
+        "title": "Journey of Chocolate",
+        "why": "From sacred bitter Mesoamerican drink to modern sweet comfort."
+      },
+      "zh": {
+        "title": "巧克力的旅程",
+        "why": "从神圣苦饮化作现代人甜蜜慰藉的历程。"
+      },
+      "zh-pinyin": {
+        "title": "巧克力旅程",
+        "why": "Huàzuò xiàndài tiánmì wèijiè."
+      },
+      "ja": {
+        "title": "チョコレートの旅",
+        "why": "神聖な苦い飲み物から現代の甘い慰めへ。"
+      },
+      "es": {
+        "title": "El viaje del chocolate",
+        "why": "De bebida ritual amarga a dulce universal."
+      }
+    },
+    "소금의 역사": {
+      "en": {
+        "title": "History of Salt",
+        "why": "Essential mineral shaping preservation, taxes, roads, and the word 'salary.'"
+      },
+      "zh": {
+        "title": "盐的历史",
+        "why": "牵动防腐、税收与商道的文明必需矿物。"
+      },
+      "zh-pinyin": {
+        "title": "盐的历史 (Yán de lìshǐ)",
+        "why": "Qiāndòng wénmíng de bìxū kuàngwù."
+      },
+      "ja": {
+        "title": "塩の歴史",
+        "why": "保存や税制、サラリーの語源まで動かした必須鉱物。"
+      },
+      "es": {
+        "title": "Historia de la sal",
+        "why": "Mineral vital que dio nombre al salario y moldeó rutas comerciales."
+      }
+    },
+    "감자의 유럽 전파": {
+      "en": {
+        "title": "Potato Arrives in Europe",
+        "why": "High yields on poor soil reshaped population growth and food security."
+      },
+      "zh": {
+        "title": "马铃薯传入欧洲",
+        "why": "耐瘠高产重塑人口增长与粮食结构。"
+      },
+      "zh-pinyin": {
+        "title": "马铃薯传入欧洲",
+        "why": "Chóngsù rénkǒu yǔ liángshí jiégòu."
+      },
+      "ja": {
+        "title": "ジャガイモの欧州伝播",
+        "why": "痩せた土地での高収量が人口増と食糧構造を革新。"
+      },
+      "es": {
+        "title": "Llegada de la patata a Europa",
+        "why": "Transformó la agricultura y la población europea."
+      }
+    },
+    "토마토의 지중해 정착": {
+      "en": {
+        "title": "Tomato Settles in the Mediterranean",
+        "why": "Once merely ornamental, now iconic in sauces and pizza."
+      },
+      "zh": {
+        "title": "番茄扎根地中海",
+        "why": "从观赏植物跃升为披萨与酱料灵魂。"
+      },
+      "zh-pinyin": {
+        "title": "番茄扎根地中海",
+        "why": "Yuèshēng wéi pīsà línghún."
+      },
+      "ja": {
+        "title": "トマトの地中海定着",
+        "why": "観賞用からピザやソースの象徴へと定着した。"
+      },
+      "es": {
+        "title": "El tomate en el Mediterráneo",
+        "why": "Pasó de planta ornamental a alma de la cocina mediterránea."
+      }
+    },
+    "스시와 에도마에 Fast Food": {
+      "en": {
+        "title": "Sushi & Edomae Fast Food",
+        "why": "Reinvented from fermented preservation into brisk urban Edo street food."
+      },
+      "zh": {
+        "title": "寿司与江户前快餐",
+        "why": "从发酵保存食蜕变为江户市民便捷一餐。"
+      },
+      "zh-pinyin": {
+        "title": "江户前寿司",
+        "why": "Tuìbiàn wéi biànjié yīcān."
+      },
+      "ja": {
+        "title": "寿司と江戸前ファストフード",
+        "why": "発酵保存食から江戸の町人の手軽な一皿へ再誕生。"
+      },
+      "es": {
+        "title": "Sushi y comida rápida de Edo",
+        "why": "De técnica de conservación a clásico urbano ágil."
+      }
+    },
+    "딤섬과 얌차(飮茶) 문화": {
+      "en": {
+        "title": "Dim Sum & Yum Cha Culture",
+        "why": "Unhurried morning conversation shared over tea and small plates."
+      },
+      "zh": {
+        "title": "点心与饮茶文化",
+        "why": "共享茗茶与小碟、慢话家常的早茶时光。"
+      },
+      "zh-pinyin": {
+        "title": "饮茶文化 (Yǐnchá)",
+        "why": "Mànhuà jiācháng de zǎochá shíguāng."
+      },
+      "ja": {
+        "title": "飲茶と点心文化",
+        "why": "お茶と小皿を分け合いながら語らう優雅な朝の習慣。"
+      },
+      "es": {
+        "title": "Dim sum y cultura yum cha",
+        "why": "Conversación matutina pausada en torno al té y platillos."
+      }
+    },
+    "카레의 세계화": {
+      "en": {
+        "title": "Globalization of Curry",
+        "why": "Spice blends adapted uniquely across empire routes to Britain, Japan, and Korea."
+      },
+      "zh": {
+        "title": "咖喱的全球化",
+        "why": "香料调配沿航路与各地食材融合本土化。"
+      },
+      "zh-pinyin": {
+        "title": "咖喱全球化",
+        "why": "Yán hánglù rónghé běntǔhuà."
+      },
+      "ja": {
+        "title": "カレーの世界化",
+        "why": "香辛料の知恵が各地の主食と結びつき定着した。"
+      },
+      "es": {
+        "title": "Globalización del curry",
+        "why": "Mezcla de especias reinterpretada en cada cultura."
+      }
+    },
+    "타코와 옥수수 닉스타말화": {
+      "en": {
+        "title": "Tacos & Corn Nixtamalization",
+        "why": "Indigenous food science unlocking nutrients with alkaline limewater."
+      },
+      "zh": {
+        "title": "塔可与玉米碱煮工艺",
+        "why": "石灰水浸泡释放营养的先民食品科学。"
+      },
+      "zh-pinyin": {
+        "title": "玉米碱煮工艺",
+        "why": "Xiānmín de shípǐn kēxué."
+      },
+      "ja": {
+        "title": "タコスとニシュタマリゼーション",
+        "why": "石灰水で栄養を引き出す先住民の科学が育てた主食。"
+      },
+      "es": {
+        "title": "Tacos y nixtamalización",
+        "why": "Ciencia indígena que libera el valor nutritivo del maíz."
+      }
+    },
+    "바게트와 프랑스 빵 법규": {
+      "en": {
+        "title": "Baguette & French Bread Law",
+        "why": "Artisan rule protecting flour, water, salt, and yeast."
+      },
+      "zh": {
+        "title": "法棍与法国面包法规",
+        "why": "坚守面粉、水、盐、酵母四要素的匠心传统。"
+      },
+      "zh-pinyin": {
+        "title": "法棍与面包法规",
+        "why": "Jiānshǒu sìyàosù de jiàngxīn."
+      },
+      "ja": {
+        "title": "バゲットとフランスのパン法規",
+        "why": "小麦粉・水・塩・酵母の4原則を守る職人文化。"
+      },
+      "es": {
+        "title": "La baguette y la ley francesa del pan",
+        "why": "Normativa artesanal que protege cuatro ingredientes puros."
+      }
+    },
+    "치즈 숙성의 미생물학": {
+      "en": {
+        "title": "Microbiology of Cheese Aging",
+        "why": "Pastoral wisdom concentrating milk's flavor through microbes."
+      },
+      "zh": {
+        "title": "奶酪熟成的微生物学",
+        "why": "减水发酵、借微生物浓缩乳香的牧业智慧。"
+      },
+      "zh-pinyin": {
+        "title": "奶酪熟成",
+        "why": "Nóngsuō rǔxiāng de mùyè zhìhuì."
+      },
+      "ja": {
+        "title": "チーズ熟成の微生物学",
+        "why": "水分を減らし微生物で風味を凝縮する牧畜の知恵。"
+      },
+      "es": {
+        "title": "Microbiología de la maduración del queso",
+        "why": "Sabiduría pastoral que concentra aroma y nutrición."
+      }
+    },
+    "오늘의 옛말·어원: 가늠": {
+      "en": {
+        "title": "Korean Old Word: 가늠 (Ganeum)",
+        "why": "Estimating direction, aim, degree, or scale with careful judgment."
+      },
+      "zh": {
+        "title": "韩语古词：가늠",
+        "why": "瞄准或衡量方向、程度与大小。"
+      },
+      "zh-pinyin": {
+        "title": "韩语古词: 가늠",
+        "why": "Héngliáng fāngxiàng yǔ chéngdù."
+      },
+      "ja": {
+        "title": "韓国の古語：가늠",
+        "why": "方向や程度、大きさを推し量ること。"
+      },
+      "es": {
+        "title": "Palabra coreana: 가늠",
+        "why": "Calcular dirección, medida o proporción."
+      },
+      "keepOriginal": true
+    },
+    "오늘의 옛말·어원: 너나들이": {
+      "en": {
+        "title": "Korean Old Word: 너나들이 (Neonadeuri)",
+        "why": "Close friendship where people speak candidly without rigid formality."
+      },
+      "zh": {
+        "title": "韩语古词：너나들이",
+        "why": "彼此坦诚相待、毫无拘束的知心关系。"
+      },
+      "zh-pinyin": {
+        "title": "韩语古词: 너나들이",
+        "why": "Tǎnchéng xiāngdài de zhīxīn."
+      },
+      "ja": {
+        "title": "韓国の古語：너나들이",
+        "why": "隔てなく本音で話し合える親しい仲。"
+      },
+      "es": {
+        "title": "Palabra coreana: 너나들이",
+        "why": "Amistad cercana y franca sin formalidades."
+      },
+      "keepOriginal": true
+    },
+    "오늘의 옛말·어원: 윤슬": {
+      "en": {
+        "title": "Korean Old Word: 윤슬 (Yunseul)",
+        "why": "Ripples gleaming under sunlight or moonlight."
+      },
+      "zh": {
+        "title": "韩语古词：윤슬",
+        "why": "在日光或月光下闪烁的细碎水波。"
+      },
+      "zh-pinyin": {
+        "title": "韩语古词: 윤슬",
+        "why": "Shǎnshuò de xìsuì shuǐbō."
+      },
+      "ja": {
+        "title": "韓国の古語：윤슬",
+        "why": "日差しや月明かりにきらめくさざ波。"
+      },
+      "es": {
+        "title": "Palabra coreana: 윤슬",
+        "why": "Ondas brillantes bajo el sol o la luna."
+      },
+      "keepOriginal": true
+    },
+    "오늘의 옛말·어원: 아람": {
+      "en": {
+        "title": "Korean Old Word: 아람 (Aram)",
+        "why": "Chestnuts or acorns ripened enough to fall naturally from the tree."
+      },
+      "zh": {
+        "title": "韩语古词：아람",
+        "why": "充分成熟至自然坠落的栗子或橡实。"
+      },
+      "zh-pinyin": {
+        "title": "韩语古词: 아람",
+        "why": "Chōngfèn chéngshú de guǒshí."
+      },
+      "ja": {
+        "title": "韓国の古語：아람",
+        "why": "十分に熟して自然に落ちるほどの実り。"
+      },
+      "es": {
+        "title": "Palabra coreana: 아람",
+        "why": "Fruto maduro que cae por sí mismo."
+      },
+      "keepOriginal": true
+    },
+    "오늘의 옛말·어원: 가온": {
+      "en": {
+        "title": "Korean Old Word: 가온 (Gaon)",
+        "why": "Old Korean root meaning center or middle (ancestor of 가운데)."
+      },
+      "zh": {
+        "title": "韩语古词：가온",
+        "why": "意为“中心、正中”的固有词根。"
+      },
+      "zh-pinyin": {
+        "title": "韩语古词: 가온",
+        "why": "Zhōngxīn yǔ zhèngzhōng."
+      },
+      "ja": {
+        "title": "韓国の古語：가온",
+        "why": "中央・中心を意味する古語。"
+      },
+      "es": {
+        "title": "Palabra coreana: 가온",
+        "why": "Raíz antigua que significa centro."
+      },
+      "keepOriginal": true
+    },
+    "오늘의 옛말·어원: 다솜": {
+      "en": {
+        "title": "Korean Old Word: 다솜 (Dasom)",
+        "why": "Old Korean word for tender, heartfelt love."
+      },
+      "zh": {
+        "title": "韩语古词：다솜",
+        "why": "意为“真挚而怜惜的爱”。"
+      },
+      "zh-pinyin": {
+        "title": "韩语古词: 다솜",
+        "why": "Zhēnzhì de àiyì."
+      },
+      "ja": {
+        "title": "韓国の古語：다솜",
+        "why": "切なく温かい愛情を表す古語。"
+      },
+      "es": {
+        "title": "Palabra coreana: 다솜",
+        "why": "Amor tierno y sincero."
+      },
+      "keepOriginal": true
+    },
+    "오늘의 옛말·어원: 여느": {
+      "en": {
+        "title": "Korean Old Word: 여느 (Yeoneu)",
+        "why": "Ordinary, usual, no different from normal."
+      },
+      "zh": {
+        "title": "韩语古词：여느",
+        "why": "寻常、普通的固有冠形词。"
+      },
+      "zh-pinyin": {
+        "title": "韩语古词: 여느",
+        "why": "Xúncháng pǔtōng."
+      },
+      "ja": {
+        "title": "韓国の古語：여느",
+        "why": "普段通り、ありふれた様子。"
+      },
+      "es": {
+        "title": "Palabra coreana: 여느",
+        "why": "Común u ordinario."
+      },
+      "keepOriginal": true
+    },
+    "오늘의 옛말·어원: 무릇": {
+      "en": {
+        "title": "Korean Old Word: 무릇 (Mureut)",
+        "why": "Generally speaking, in broad principle."
+      },
+      "zh": {
+        "title": "韩语古词：무릇",
+        "why": "大凡、一般而言。"
+      },
+      "zh-pinyin": {
+        "title": "韩语古词: 무릇",
+        "why": "Yībān ér yán."
+      },
+      "ja": {
+        "title": "韓国の古語：무릇",
+        "why": "およそ、一般に言って。"
+      },
+      "es": {
+        "title": "Palabra coreana: 무릇",
+        "why": "En términos generales."
+      },
+      "keepOriginal": true
+    },
+    "오늘의 옛말·어원: 눅눅하다": {
+      "en": {
+        "title": "Korean Old Word: 눅눅하다 (Nungnukada)",
+        "why": "Slightly damp and softened with moisture."
+      },
+      "zh": {
+        "title": "韩语古词：눅눅하다",
+        "why": "微潮发软、略带湿气的触感。"
+      },
+      "zh-pinyin": {
+        "title": "韩语古词: 눅눅하다",
+        "why": "Wēicháo fāruǎn de chùgǎn."
+      },
+      "ja": {
+        "title": "韓国の古語：눅눅하다",
+        "why": "少し湿気を含んでしっとり柔らかい様子。"
+      },
+      "es": {
+        "title": "Palabra coreana: 눅눅하다",
+        "why": "Ligeramente húmedo y blando."
+      },
+      "keepOriginal": true
+    },
+    "오늘의 옛말·어원: 사위다": {
+      "en": {
+        "title": "Korean Old Word: 사위다 (Sawida)",
+        "why": "To fade away gently like embers, heat, or fading light."
+      },
+      "zh": {
+        "title": "韩语古词：사위다",
+        "why": "火光、热气或气息渐渐减弱消逝。"
+      },
+      "zh-pinyin": {
+        "title": "韩语古词: 사위다",
+        "why": "Huǒguāng jiànjiàn jiǎnruò."
+      },
+      "ja": {
+        "title": "韓国の古語：사위다",
+        "why": "火や熱気が次第に弱まり消えてゆくこと。"
+      },
+      "es": {
+        "title": "Palabra coreana: 사위다",
+        "why": "Apagarse poco a poco como una brasa."
+      },
+      "keepOriginal": true
+    },
+    "오늘의 옛말·어원: 아련하다": {
+      "en": {
+        "title": "Korean Old Word: 아련하다 (Aryeonhada)",
+        "why": "Faint, wistful, and tenderly nostalgic."
+      },
+      "zh": {
+        "title": "韩语古词：아련하다",
+        "why": "模糊而带有怀念感的柔美状态。"
+      },
+      "zh-pinyin": {
+        "title": "韩语古词: 아련하다",
+        "why": "Móhú ér dài huáiniàn gǎn."
+      },
+      "ja": {
+        "title": "韓国の古語：아련하다",
+        "why": "かすかで懐かしい余韻を残す様子。"
+      },
+      "es": {
+        "title": "Palabra coreana: 아련하다",
+        "why": "Tenue y suavemente nostálgico."
+      },
+      "keepOriginal": true
+    },
+    "오늘의 옛말·어원: 보듬다": {
+      "en": {
+        "title": "Korean Old Word: 보듬다 (Bodeumda)",
+        "why": "To embrace warmly and gently care for."
+      },
+      "zh": {
+        "title": "韩语古词：보듬다",
+        "why": "紧紧拥抱并温柔呵护。"
+      },
+      "zh-pinyin": {
+        "title": "韩语古词: 보듬다",
+        "why": "Wēnróu yōngbào hēhù."
+      },
+      "ja": {
+        "title": "韓国の古語：보듬다",
+        "why": "温かく抱きしめ労わること。"
+      },
+      "es": {
+        "title": "Palabra coreana: 보듬다",
+        "why": "Abrazar y cuidar con ternura."
+      },
+      "keepOriginal": true
+    },
+    "시나브로": {
+      "en": {
+        "title": "시나브로 (Sinabeuro)",
+        "why": "Little by little without even noticing—subtle rhythm of time."
+      },
+      "zh": {
+        "title": "시나브로",
+        "why": "不知不觉中一点一点地变化。"
+      },
+      "zh-pinyin": {
+        "title": "시나브로",
+        "why": "Bùzhī bùjué yīdiǎn yīdiǎn."
+      },
+      "ja": {
+        "title": "시나브로",
+        "why": "知らぬ間に少しずつ進む時間の表現。"
+      },
+      "es": {
+        "title": "시나브로",
+        "why": "Poco a poco sin advertirlo."
+      },
+      "keepOriginal": true
+    },
+    "윤슬": {
+      "en": {
+        "title": "윤슬 (Yunseul)",
+        "why": "Sunlight or moonlight sparkling on gentle ripples."
+      },
+      "zh": {
+        "title": "윤슬",
+        "why": "光影洒在水面闪烁的波纹。"
+      },
+      "zh-pinyin": {
+        "title": "윤슬",
+        "why": "Shuǐmiàn shǎnshuò bōwén."
+      },
+      "ja": {
+        "title": "윤슬",
+        "why": "光にきらめく穏やかなさざ波。"
+      },
+      "es": {
+        "title": "윤슬",
+        "why": "Destellos sobre pequeñas olas."
+      },
+      "keepOriginal": true
+    },
+    "가람": {
+      "en": {
+        "title": "가람 (Garam)",
+        "why": "Old pure Korean word for a flowing river."
+      },
+      "zh": {
+        "title": "가람",
+        "why": "意指江河的优美古韩语。"
+      },
+      "zh-pinyin": {
+        "title": "가람",
+        "why": "Yìzhǐ jiānghé de gǔcí."
+      },
+      "ja": {
+        "title": "가람",
+        "why": "川を意味する美しい古語。"
+      },
+      "es": {
+        "title": "가람",
+        "why": "Palabra antigua para río."
+      },
+      "keepOriginal": true
+    },
+    "아라": {
+      "en": {
+        "title": "아라 (Ara)",
+        "why": "Old Korean word evoking the wide, deep sea."
+      },
+      "zh": {
+        "title": "아라",
+        "why": "意指广阔大海的古词。"
+      },
+      "zh-pinyin": {
+        "title": "아라",
+        "why": "Yìzhǐ dàhǎi de gǔcí."
+      },
+      "ja": {
+        "title": "아라",
+        "why": "海を意味する古語。"
+      },
+      "es": {
+        "title": "아라",
+        "why": "Palabra antigua para mar."
+      },
+      "keepOriginal": true
+    },
+    "미리내": {
+      "en": {
+        "title": "미리내 (Mirinae)",
+        "why": "Milky Way—literally 'river of the dragon.'"
+      },
+      "zh": {
+        "title": "미리내",
+        "why": "指银河，寓意“龙之江”。"
+      },
+      "zh-pinyin": {
+        "title": "미리내",
+        "why": "Zhǐ yínhé, lóng zhī jiāng."
+      },
+      "ja": {
+        "title": "미리내",
+        "why": "天の川。「龍の川」を意味する固有語。"
+      },
+      "es": {
+        "title": "미리내",
+        "why": "Vía Láctea; río del dragón."
+      },
+      "keepOriginal": true
+    },
+    "너나들이": {
+      "en": {
+        "title": "너나들이 (Neonadeuri)",
+        "why": "Unbounded friendship calling each other simply 'you' and 'I.'"
+      },
+      "zh": {
+        "title": "너나들이",
+        "why": "无拘无束互称“你我”的挚友关系。"
+      },
+      "zh-pinyin": {
+        "title": "너나들이",
+        "why": "Wújū wúshù de zhìyǒu."
+      },
+      "ja": {
+        "title": "너나들이",
+        "why": "気兼ねなく呼び合える親しい間柄。"
+      },
+      "es": {
+        "title": "너나들이",
+        "why": "Amistad cercana sin barreras."
+      },
+      "keepOriginal": true
+    },
+    "도담도담": {
+      "en": {
+        "title": "도담도담 (Dodam-dodam)",
+        "why": "Warm expression for a child growing healthy and cheerful."
+      },
+      "zh": {
+        "title": "도담도담",
+        "why": "形容孩子无灾无病茁壮成长。"
+      },
+      "zh-pinyin": {
+        "title": "도담도담",
+        "why": "Xíngróng háizi zhuózhuàng chéngzhǎng."
+      },
+      "ja": {
+        "title": "도담도담",
+        "why": "子どもが健やかに育つ愛らしい様子。"
+      },
+      "es": {
+        "title": "도담도담",
+        "why": "Crecer sano y alegre."
+      },
+      "keepOriginal": true
+    },
+    "다솜": {
+      "en": {
+        "title": "다솜 (Dasom)",
+        "why": "Tender, affectionate love in old Korean."
+      },
+      "zh": {
+        "title": "다솜",
+        "why": "意为怜惜之爱的古词。"
+      },
+      "zh-pinyin": {
+        "title": "다솜",
+        "why": "Liánxī zhī ài."
+      },
+      "ja": {
+        "title": "다솜",
+        "why": "切ない愛を表す古語。"
+      },
+      "es": {
+        "title": "다솜",
+        "why": "Amor afectuoso en coreano antiguo."
+      },
+      "keepOriginal": true
+    },
+    "새벽녘과 어스름": {
+      "en": {
+        "title": "새벽녘 & 어스름",
+        "why": "Precise Korean words naming the threshold between light and dusk."
+      },
+      "zh": {
+        "title": "새벽녘 与 어스름",
+        "why": "细腻区分拂晓与薄暮交界时刻。"
+      },
+      "zh-pinyin": {
+        "title": "새벽녘 / 어스름",
+        "why": "Qūfēn fúxiǎo yǔ bómù."
+      },
+      "ja": {
+        "title": "새벽녘と어스름",
+        "why": "光と闇が交差する明け方と夕暮れの語彙。"
+      },
+      "es": {
+        "title": "새벽녘 y 어스름",
+        "why": "Matices del alba y el crepúsculo."
+      },
+      "keepOriginal": true
+    },
+    "여우볕": {
+      "en": {
+        "title": "여우볕 (Yeoubyeot)",
+        "why": "Brief patch of sunshine peeking out on an overcast day."
+      },
+      "zh": {
+        "title": "여우볕",
+        "why": "阴天短暂露面又隐去的阳光。"
+      },
+      "zh-pinyin": {
+        "title": "여우볕",
+        "why": "Yīntiān duǎnzàn yángguāng."
+      },
+      "ja": {
+        "title": "여우볕",
+        "why": "曇りの日に一瞬だけ差す日差し。"
+      },
+      "es": {
+        "title": "여우볕",
+        "why": "Rayo fugaz de sol en un día nublado."
+      },
+      "keepOriginal": true
+    },
+    "손시리다 → 시리다": {
+      "en": {
+        "title": "시리다 (Sirida)",
+        "why": "Chilling cold piercing bone—used for both skin and lonely heart."
+      },
+      "zh": {
+        "title": "시리다",
+        "why": "寒意刺骨，兼具触觉与心境。"
+      },
+      "zh-pinyin": {
+        "title": "시리다",
+        "why": "Hányì cìgǔ de gǎnjué."
+      },
+      "ja": {
+        "title": "시리다",
+        "why": "骨身にしみる冷たさと寂しさを表す語。"
+      },
+      "es": {
+        "title": "시리다",
+        "why": "Frío penetrante físico o emocional."
+      },
+      "keepOriginal": true
+    },
+    "안다미로": {
+      "en": {
+        "title": "안다미로 (Andamiro)",
+        "why": "Abundantly full, overflowing the vessel."
+      },
+      "zh": {
+        "title": "안다미로",
+        "why": "盛满溢出容器的丰盈表达。"
+      },
+      "zh-pinyin": {
+        "title": "안다미로",
+        "why": "Shèngmǎn yìchū de fēngyíng."
+      },
+      "ja": {
+        "title": "안다미로",
+        "why": "器からあふれるほどたっぷりな様子。"
+      },
+      "es": {
+        "title": "안다미로",
+        "why": "Tan lleno que se desborda."
+      },
+      "keepOriginal": true
+    },
+    "그루잠": {
+      "en": {
+        "title": "그루잠 (Gurujam)",
+        "why": "Second sleep fallen into after waking once."
+      },
+      "zh": {
+        "title": "그루잠",
+        "why": "醒来后再睡下的回笼觉。"
+      },
+      "zh-pinyin": {
+        "title": "그루잠",
+        "why": "Xǐnglái hòu de huílóngjiào."
+      },
+      "ja": {
+        "title": "그루잠",
+        "why": "一度起きてから再び眠る二度寝。"
+      },
+      "es": {
+        "title": "그루잠",
+        "why": "Volver a dormirse tras despertar."
+      },
+      "keepOriginal": true
+    },
+    "물비늘": {
+      "en": {
+        "title": "물비늘 (Mulbineul)",
+        "why": "Calm sunlit ripples gleaming like fish scales."
+      },
+      "zh": {
+        "title": "물비늘",
+        "why": "阳光下如鱼鳞般闪亮的波光。"
+      },
+      "zh-pinyin": {
+        "title": "물비늘",
+        "why": "Rú yúlín bān de bōguāng."
+      },
+      "ja": {
+        "title": "물비늘",
+        "why": "魚の鱗のようにきらめく穏やかな水面。"
+      },
+      "es": {
+        "title": "물비늘",
+        "why": "Agua que brilla como escamas al sol."
+      },
+      "keepOriginal": true
+    },
+    "바림": {
+      "en": {
+        "title": "바림 (Barim)",
+        "why": "Traditional Korean painting technique of soft color gradation."
+      },
+      "zh": {
+        "title": "바림",
+        "why": "由浓至淡晕染过渡的传统技法。"
+      },
+      "zh-pinyin": {
+        "title": "바림",
+        "why": "Yóu nóng zhì dàn de yùnrǎn."
+      },
+      "ja": {
+        "title": "바림",
+        "why": "濃淡を柔らかくぼかす伝統彩色技法。"
+      },
+      "es": {
+        "title": "바림",
+        "why": "Degradado suave en la pintura tradicional."
+      },
+      "keepOriginal": true
+    },
+    "매무새": {
+      "en": {
+        "title": "매무새 (Maemusae)",
+        "why": "Neat poise of one's clothing, hair, and overall demeanor."
+      },
+      "zh": {
+        "title": "매무새",
+        "why": "仪容整洁利落的整体风度。"
+      },
+      "zh-pinyin": {
+        "title": "매무새",
+        "why": "Yíróng zhěngjié de fēngdù."
+      },
+      "ja": {
+        "title": "매무새",
+        "why": "身なりや態度の整った佇まい。"
+      },
+      "es": {
+        "title": "매무새",
+        "why": "Aseo y porte cuidado de la apariencia."
+      },
+      "keepOriginal": true
+    },
+    "온새미로": {
+      "en": {
+        "title": "온새미로 (Onsaemiro)",
+        "why": "Whole and unsplit—just as nature made it."
+      },
+      "zh": {
+        "title": "온새미로",
+        "why": "未经切割、保持自然本真状态。"
+      },
+      "zh-pinyin": {
+        "title": "온새미로",
+        "why": "Bǎochí zìrán běnzhēn."
+      },
+      "ja": {
+        "title": "온새미로",
+        "why": "割らず分けず自然のままの姿。"
+      },
+      "es": {
+        "title": "온새미로",
+        "why": "Intacto y tal como nació en la naturaleza."
+      },
+      "keepOriginal": true
+    },
+    "마실": {
+      "en": {
+        "title": "마실 (Masil)",
+        "why": "Casual visit to a neighbor's home, reflecting village warmth."
+      },
+      "zh": {
+        "title": "마실",
+        "why": "串门走访邻居的温暖村落文化。"
+      },
+      "zh-pinyin": {
+        "title": "마실",
+        "why": "Chuànmén fǎnglín de wēnnuǎn."
+      },
+      "ja": {
+        "title": "마실",
+        "why": "近所へふらりと遊びに行く温かい習慣。"
+      },
+      "es": {
+        "title": "마실",
+        "why": "Visita cercana a casa del vecino."
+      },
+      "keepOriginal": true
+    },
+    "한울": {
+      "en": {
+        "title": "한울 (Hanul)",
+        "why": "Grand, embracing fence signifying sky, cosmos, and inclusion."
+      },
+      "zh": {
+        "title": "한울",
+        "why": "寓意广阔宇宙与包容的古老词汇。"
+      },
+      "zh-pinyin": {
+        "title": "한울",
+        "why": "Yǔzhòu yǔ bāoróng."
+      },
+      "ja": {
+        "title": "한울",
+        "why": "広い空や宇宙、包容力を意味する語。"
+      },
+      "es": {
+        "title": "한울",
+        "why": "Cielo amplio y abrazo protector."
+      },
+      "keepOriginal": true
+    },
+    "사위다": {
+      "en": {
+        "title": "사위다 (Sawida)",
+        "why": "Subtle fading of flame, glow, or heat."
+      },
+      "zh": {
+        "title": "사위다",
+        "why": "火焰或热度缓缓褪去的细微动作。"
+      },
+      "zh-pinyin": {
+        "title": "사위다",
+        "why": "Huǒyàn huǎnhuǎn tuìqù."
+      },
+      "ja": {
+        "title": "사위다",
+        "why": "炎や熱が静かに薄れてゆく動き。"
+      },
+      "es": {
+        "title": "사위다",
+        "why": "Desvanecerse suavemente el calor o fuego."
+      },
+      "keepOriginal": true
+    },
+    "하늬바람": {
+      "en": {
+        "title": "하늬바람 (Hanuibaram)",
+        "why": "West wind named from seafarers' traditional compass lore."
+      },
+      "zh": {
+        "title": "하늬바람",
+        "why": "源自航海经验的西风古称。"
+      },
+      "zh-pinyin": {
+        "title": "하늬바람",
+        "why": "Yuánzì hánghǎi de xīfēng."
+      },
+      "ja": {
+        "title": "하늬바람",
+        "why": "船乗りの経験から来た西風の名。"
+      },
+      "es": {
+        "title": "하늬바람",
+        "why": "Viento del oeste en la tradición marinera."
+      },
+      "keepOriginal": true
+    },
+    "미국 연방준비법 제정 (Federal Reserve Act, 1913)": {
+      "en": {
+        "title": "Federal Reserve Act (1913)",
+        "why": "Established the modern U.S. central banking framework to stabilize financial panics."
+      },
+      "zh": {
+        "title": "美国联邦储备法 (1913)",
+        "why": "建立现代央行框架以应对周期性金融恐慌。"
+      },
+      "zh-pinyin": {
+        "title": "联邦储备法 (1913)",
+        "why": "Jiànlì xiàndài yāngháng kuàngjià."
+      },
+      "ja": {
+        "title": "連邦準備法制定 (1913)",
+        "why": "金融恐慌への対応として現代中央銀行制度を確立。"
+      },
+      "es": {
+        "title": "Ley de la Reserva Federal (1913)",
+        "why": "Creó el marco del banco central moderno en EE. UU."
+      }
+    },
+    "마그나 카르타 대헌장 서명 (Magna Carta, 1215)": {
+      "en": {
+        "title": "Magna Carta Signed (1215)",
+        "why": "Principle that even the king stands under the law sparked constitutionalism."
+      },
+      "zh": {
+        "title": "大宪章签署 (1215)",
+        "why": "王权亦受法律约束，开启近代立宪主义。"
+      },
+      "zh-pinyin": {
+        "title": "大宪章 (1215)",
+        "why": "Kāiqǐ jìndài lìxiànzhǔyì."
+      },
+      "ja": {
+        "title": "マグナ・カルタ署名 (1215)",
+        "why": "王権も法の下にあるという近代立憲主義の起点。"
+      },
+      "es": {
+        "title": "Carta Magna (1215)",
+        "why": "El poder real queda sometido al imperio de la ley."
+      }
+    },
+    "구텐베르크 금속활자 성서 간행 (1455년경)": {
+      "en": {
+        "title": "Gutenberg Bible Printed (c. 1455)",
+        "why": "Lowered European book costs, fueling Renaissance and Scientific Revolution."
+      },
+      "zh": {
+        "title": "古腾堡圣经印刷 (约1455)",
+        "why": "大幅降低欧洲书籍成本，推动文艺复兴与科学革命。"
+      },
+      "zh-pinyin": {
+        "title": "古腾堡圣经 (1455)",
+        "why": "Tuīdòng Wényì fùxīng yǔ kēxué."
+      },
+      "ja": {
+        "title": "グーテンベルク聖書刊行 (1455頃)",
+        "why": "欧州の知識複製コストを下げルネサンスを加速。"
+      },
+      "es": {
+        "title": "Biblia de Gutenberg (c. 1455)",
+        "why": "Abarató libros e impulsó el Renacimiento."
+      }
+    },
+    "베를린 장벽 붕괴 (Fall of the Berlin Wall, 1989)": {
+      "en": {
+        "title": "Fall of the Berlin Wall (1989)",
+        "why": "Citizens dismantled the Cold War's physical divide across Europe."
+      },
+      "zh": {
+        "title": "柏林墙倒塌 (1989)",
+        "why": "市民亲手推倒分隔欧洲28年的冷战边界。"
+      },
+      "zh-pinyin": {
+        "title": "柏林墙倒塌 (1989)",
+        "why": "Shìmín tuīdǎo lěngzhàn biānjiè."
+      },
+      "ja": {
+        "title": "ベルリンの壁崩壊 (1989)",
+        "why": "冷戦の象徴が市民の手で取り払われた日。"
+      },
+      "es": {
+        "title": "Caída del Muro de Berlín (1989)",
+        "why": "Fin del muro que dividió Europa durante 28 años."
+      }
+    },
+    "브레튼우즈 협정 체결 (Bretton Woods, 1944)": {
+      "en": {
+        "title": "Bretton Woods Agreement (1944)",
+        "why": "Built postwar finance around the IMF, World Bank, and U.S. dollar."
+      },
+      "zh": {
+        "title": "布雷顿森林协定 (1944)",
+        "why": "奠定IMF、世界银行与美元体系的战后金融框架。"
+      },
+      "zh-pinyin": {
+        "title": "布雷顿森林协定 (1944)",
+        "why": "Diàndìng zhànhòu jīnróng kuàngjià."
+      },
+      "ja": {
+        "title": "ブレトン・ウッズ協定 (1944)",
+        "why": "IMF・世界銀行とドル基軸体制の骨格を築いた。"
+      },
+      "es": {
+        "title": "Acuerdo de Bretton Woods (1944)",
+        "why": "Arquitectura financiera de posguerra."
+      }
+    },
+    "세계인권선언 채택 (UDHR, 1948)": {
+      "en": {
+        "title": "Universal Declaration of Human Rights (1948)",
+        "why": "First global consensus affirming equal dignity and freedom for all."
+      },
+      "zh": {
+        "title": "世界人权宣言通过 (1948)",
+        "why": "首次确立人人自由平等的国际共识。"
+      },
+      "zh-pinyin": {
+        "title": "世界人权宣言 (1948)",
+        "why": "Quèlì rénrén píngděng de guójì gòngshí."
+      },
+      "ja": {
+        "title": "世界人権宣言採択 (1948)",
+        "why": "全ての人の自由と平等を掲げた初の国際合意。"
+      },
+      "es": {
+        "title": "Declaración Universal de los Derechos Humanos (1948)",
+        "why": "Primer consenso global sobre dignidad igualitaria."
+      }
+    },
+    "수에즈 운하 개통 (Suez Canal, 1869)": {
+      "en": {
+        "title": "Suez Canal Opens (1869)",
+        "why": "Cut thousands of km between Europe and Asia, transforming maritime trade."
+      },
+      "zh": {
+        "title": "苏伊士运河通航 (1869)",
+        "why": "大幅缩短欧亚航程，重塑全球海运版图。"
+      },
+      "zh-pinyin": {
+        "title": "苏伊士运河 (1869)",
+        "why": "Chóngsù quánqiú hǎiyùn bǎntú."
+      },
+      "ja": {
+        "title": "スエズ運河開通 (1869)",
+        "why": "欧亜航路を大きく短縮し海運地図を書き換えた。"
+      },
+      "es": {
+        "title": "Apertura del canal de Suez (1869)",
+        "why": "Acortó radicalmente las rutas marítimas globales."
+      }
+    },
+    "파나마 운하 개통 (Panama Canal, 1914)": {
+      "en": {
+        "title": "Panama Canal Opens (1914)",
+        "why": "Directly linked Pacific and Atlantic oceans to speed global supply chains."
+      },
+      "zh": {
+        "title": "巴拿马运河通航 (1914)",
+        "why": "直连太平洋与大西洋，加速全球航运。"
+      },
+      "zh-pinyin": {
+        "title": "巴拿马运河 (1914)",
+        "why": "Jiāsù quánqiú gōngyìngliàn."
+      },
+      "ja": {
+        "title": "パナマ運河開通 (1914)",
+        "why": "太平洋と大西洋を結び20世紀物流を革新。"
+      },
+      "es": {
+        "title": "Apertura del canal de Panamá (1914)",
+        "why": "Conectó el Pacífico y el Atlántico para agilizar el comercio."
+      }
+    },
+    "프랑스 인권선언 채택 (1789)": {
+      "en": {
+        "title": "Declaration of the Rights of Man (1789)",
+        "why": "Embedded citizen sovereignty and legal equality into modern constitutions."
+      },
+      "zh": {
+        "title": "法国人权宣言通过 (1789)",
+        "why": "确立公民权与法律面前平等的现代宪政基石。"
+      },
+      "zh-pinyin": {
+        "title": "法国人权宣言 (1789)",
+        "why": "Quèlì xiàndài xiànzhèng jīshí."
+      },
+      "ja": {
+        "title": "フランス人権宣言 (1789)",
+        "why": "国民主権と法の下の平等を近代憲法に刻んだ。"
+      },
+      "es": {
+        "title": "Declaración de los Derechos del Hombre (1789)",
+        "why": "Consagró la soberanía ciudadana y la igualdad legal."
+      }
+    },
+    "비엔나 회의 개최 (Congress of Vienna, 1814~1815)": {
+      "en": {
+        "title": "Congress of Vienna (1814–1815)",
+        "why": "Balance-of-power diplomacy curbing major European wars for nearly a century."
+      },
+      "zh": {
+        "title": "维也纳会议 (1814–1815)",
+        "why": "均势外交维持近百年欧洲和平秩序。"
+      },
+      "zh-pinyin": {
+        "title": "维也纳会议 (1815)",
+        "why": "Jūnshì wàijiāo wéichí hépíng."
+      },
+      "ja": {
+        "title": "ウィーン会議 (1814–1815)",
+        "why": "勢力均衡外交で約1世紀の欧州秩序を維持。"
+      },
+      "es": {
+        "title": "Congreso de Viena (1814–1815)",
+        "why": "Equilibrio diplomático tras las guerras napoleónicas."
+      }
+    },
+    "유럽연합 마스트리흐트 조약 발효 (1993)": {
+      "en": {
+        "title": "Maastricht Treaty Enters into Force (1993)",
+        "why": "Opened the European single market and path to the euro."
+      },
+      "zh": {
+        "title": "马斯特里赫特条约生效 (1993)",
+        "why": "推动欧盟单一市场与欧元诞生的区域整合实验。"
+      },
+      "zh-pinyin": {
+        "title": "马斯特里赫特条约 (1993)",
+        "why": "Tuīdòng Ōuméng yītǐhuà."
+      },
+      "ja": {
+        "title": "マーストリヒト条約発効 (1993)",
+        "why": "単一市場とユーロ創設へと続く地域統合の実験。"
+      },
+      "es": {
+        "title": "Tratado de Maastricht (1993)",
+        "why": "Impulsó el mercado único y la moneda común europea."
+      }
+    },
+    "구텐베르크 금속활자 인쇄 (1450)": {
+      "en": {
+        "title": "Gutenberg Printing Press (1450)",
+        "why": "Cut knowledge-copying costs and sparked Renaissance and Reformation."
+      },
+      "zh": {
+        "title": "古腾堡印刷术 (1450)",
+        "why": "降低知识传播成本，推动思想变革。"
+      },
+      "zh-pinyin": {
+        "title": "古腾堡印刷术 (1450)",
+        "why": "Tuīdòng sīxiǎng biàngé."
+      },
+      "ja": {
+        "title": "グーテンベルク活版印刷 (1450)",
+        "why": "知の複製コストを下げルネサンスを後押し。"
+      },
+      "es": {
+        "title": "Imprenta de Gutenberg (1450)",
+        "why": "Aceleró la difusión del saber en Europa."
+      }
+    },
+    "르네상스의 확산 (14~16세기)": {
+      "en": {
+        "title": "Spread of the Renaissance (14th–16th C.)",
+        "why": "Classical humanism revived art, science, and individual awareness."
+      },
+      "zh": {
+        "title": "文艺复兴传播 (14–16世纪)",
+        "why": "古典人文主义复兴促进艺术与科学绽放。"
+      },
+      "zh-pinyin": {
+        "title": "文艺复兴 (14–16世纪)",
+        "why": "Cùjìn yìshù yǔ kēxué zhànfàng."
+      },
+      "ja": {
+        "title": "ルネサンスの広がり (14–16世紀)",
+        "why": "古典人文主義が芸術と科学、個性を花開かせた。"
+      },
+      "es": {
+        "title": "Difusión del Renacimiento",
+        "why": "Renovó arte, ciencia y conciencia individual."
+      }
+    },
+    "마그나 카르타 제정 (1215)": {
+      "en": {
+        "title": "Magna Carta (1215)",
+        "why": "Laid foundations for rule of law and constitutional limits."
+      },
+      "zh": {
+        "title": "大宪章制定 (1215)",
+        "why": "奠定法治与宪政限权基础。"
+      },
+      "zh-pinyin": {
+        "title": "大宪章 (1215)",
+        "why": "Diàndìng fǎzhì jīchù."
+      },
+      "ja": {
+        "title": "マグナ・カルタ制定 (1215)",
+        "why": "法治と立憲主義の礎を置いた。"
+      },
+      "es": {
+        "title": "Carta Magna (1215)",
+        "why": "Piedra angular del Estado de derecho."
+      }
+    },
+    "산업혁명의 시작 (18세기 후반)": {
+      "en": {
+        "title": "Start of the Industrial Revolution",
+        "why": "Steam power and mechanization reshaped productivity and cities."
+      },
+      "zh": {
+        "title": "工业革命兴起 (18世纪末)",
+        "why": "蒸汽机与机械化重构生产力与都市生活。"
+      },
+      "zh-pinyin": {
+        "title": "工业革命",
+        "why": "Chónggòu shēngchǎnlì yǔ chéngshì."
+      },
+      "ja": {
+        "title": "産業革命の始まり",
+        "why": "蒸気機関と機械化が生産力と都市を一変させた。"
+      },
+      "es": {
+        "title": "Inicio de la Revolución Industrial",
+        "why": "Máquinas de vapor transformaron la producción y las ciudades."
+      }
+    },
+    "프랑스 인권선언 (1789)": {
+      "en": {
+        "title": "French Declaration of Rights (1789)",
+        "why": "Set liberty, equality, and universal rights as modern civic norms."
+      },
+      "zh": {
+        "title": "法国人权宣言 (1789)",
+        "why": "将自由平等确立为现代公民准则。"
+      },
+      "zh-pinyin": {
+        "title": "法国人权宣言 (1789)",
+        "why": "Quèlì zìyóu píngděng zhǔnzé."
+      },
+      "ja": {
+        "title": "フランス人権宣言 (1789)",
+        "why": "自由・平等・普遍的人権を市民社会の基準に。"
+      },
+      "es": {
+        "title": "Declaración de Derechos (1789)",
+        "why": "Fijó libertad e igualdad como base cívica."
+      }
+    },
+    "베스트팔렌 조약 (1648)": {
+      "en": {
+        "title": "Peace of Westphalia (1648)",
+        "why": "Established sovereign nation-states and modern international order."
+      },
+      "zh": {
+        "title": "威斯特伐利亚和约 (1648)",
+        "why": "确立主权国家与现代国际秩序起点。"
+      },
+      "zh-pinyin": {
+        "title": "威斯特伐利亚和约",
+        "why": "Quèlì zhǔquán guójiā zhìxù."
+      },
+      "ja": {
+        "title": "ウェストファリア条約 (1648)",
+        "why": "主権国家概念と近代国際秩序の出発点。"
+      },
+      "es": {
+        "title": "Paz de Westfalia (1648)",
+        "why": "Origen del sistema moderno de Estados soberanos."
+      }
+    },
+    "실크로드 교역망의 형성": {
+      "en": {
+        "title": "Silk Road Trade Network",
+        "why": "Ancient arteries linking silk, paper, spices, religions, and ideas."
+      },
+      "zh": {
+        "title": "丝绸之路形成",
+        "why": "联通丝绸、造纸、宗教与思想的古老动脉。"
+      },
+      "zh-pinyin": {
+        "title": "丝绸之路",
+        "why": "Liántōng shāngmào yǔ sīxiǎng."
+      },
+      "ja": {
+        "title": "シルクロード交易網",
+        "why": "物資のみならず思想や技術が行き交った文明の動脈。"
+      },
+      "es": {
+        "title": "Ruta de la Seda",
+        "why": "Red comercial que unió bienes, religiones e ideas."
+      }
+    },
+    "알렉산드리아 도서관": {
+      "en": {
+        "title": "Library of Alexandria",
+        "why": "Symbol of antiquity's ambition to gather all Mediterranean knowledge."
+      },
+      "zh": {
+        "title": "亚历山大图书馆",
+        "why": "汇聚地中海古典智慧的人类知识象征。"
+      },
+      "zh-pinyin": {
+        "title": "亚历山大图书馆",
+        "why": "Huìjù gǔdiǎn zhìhuì de xiàngzhēng."
+      },
+      "ja": {
+        "title": "アレクサンドリア図書館",
+        "why": "古代地中海の知を集めようとした知的野心の象徴。"
+      },
+      "es": {
+        "title": "Biblioteca de Alejandría",
+        "why": "Emblema del afán antiguo por reunir todo el saber."
+      }
+    },
+    "로마 도로망과 공화정": {
+      "en": {
+        "title": "Roman Roads & Republic",
+        "why": "Standardized infrastructure and law sustaining vast integration."
+      },
+      "zh": {
+        "title": "罗马道路与共和制",
+        "why": "以标准化基建与法律支撑广域文明整合。"
+      },
+      "zh-pinyin": {
+        "title": "罗马道路与共和",
+        "why": "Zhīchēng guǎngyù wénmíng zhěnghé."
+      },
+      "ja": {
+        "title": "ローマ街道網と共和政",
+        "why": "標準化されたインフラと法で広域統合を実現。"
+      },
+      "es": {
+        "title": "Calzadas y República romana",
+        "why": "Infraestructura y derecho que integraron el Mediterráneo."
+      }
+    },
+    "아테네 민주정의 실험 (기원전 5세기)": {
+      "en": {
+        "title": "Athenian Democracy (5th C. BCE)",
+        "why": "Early experiment in direct citizen participation and civic debate."
+      },
+      "zh": {
+        "title": "雅典民主实验 (前5世纪)",
+        "why": "探索公民直接参与与公共辩论的原型。"
+      },
+      "zh-pinyin": {
+        "title": "雅典民主 (前5世纪)",
+        "why": "Gōngmín cānyù de yuánxíng."
+      },
+      "ja": {
+        "title": "アテネ民主政の実験",
+        "why": "市民の直接参加と討論による意思決定の原点。"
+      },
+      "es": {
+        "title": "Democracia ateniense (s. V a. C.)",
+        "why": "Experimento pionero de participación ciudadana directa."
+      }
+    },
+    "메이지 유신 (1868)": {
+      "en": {
+        "title": "Meiji Restoration (1868)",
+        "why": "Modernization reforms that transformed East Asian power balances."
+      },
+      "zh": {
+        "title": "明治维新 (1868)",
+        "why": "近代化改革重塑东亚格局。"
+      },
+      "zh-pinyin": {
+        "title": "明治维新 (1868)",
+        "why": "Chóngsù Dōngyà géjú."
+      },
+      "ja": {
+        "title": "明治維新 (1868)",
+        "why": "近代化と制度改革が東アジアの力関係を転換。"
+      },
+      "es": {
+        "title": "Restauración Meiji (1868)",
+        "why": "Reformas que redefinieron Asia Oriental."
+      }
+    },
+    "브레턴우즈 체제 출범 (1944)": {
+      "en": {
+        "title": "Bretton Woods System (1944)",
+        "why": "IMF, World Bank, and dollar reserve framework after WWII."
+      },
+      "zh": {
+        "title": "布雷顿森林体系 (1944)",
+        "why": "构建战后国际金融与储备货币秩序。"
+      },
+      "zh-pinyin": {
+        "title": "布雷顿森林体系",
+        "why": "Gòujiàn zhànhòu jīnróng zhìxù."
+      },
+      "ja": {
+        "title": "ブレトン・ウッズ体制 (1944)",
+        "why": "戦後グローバル経済の枠組みを構築。"
+      },
+      "es": {
+        "title": "Sistema de Bretton Woods (1944)",
+        "why": "Orden financiero internacional de posguerra."
+      }
+    },
+    "세계인권선언 채택 (1948)": {
+      "en": {
+        "title": "UDHR Adopted (1948)",
+        "why": "Codified shared human dignity standards after the devastation of war."
+      },
+      "zh": {
+        "title": "世界人权宣言 (1948)",
+        "why": "战后首次成文化人类共同尊严标准。"
+      },
+      "zh-pinyin": {
+        "title": "世界人权宣言",
+        "why": "Shǒucì chéngwénhuà zūnyán biāozhǔn."
+      },
+      "ja": {
+        "title": "世界人権宣言採択 (1948)",
+        "why": "戦争の惨禍を経て共通の人権基準を成文化。"
+      },
+      "es": {
+        "title": "Adopción de la DUDH (1948)",
+        "why": "Estándar universal de dignidad humana."
+      }
+    },
+    "유럽연합(EU) 출범과 마스트리흐트 조약 (1992)": {
+      "en": {
+        "title": "EU & Maastricht Treaty (1992)",
+        "why": "Modern experiment turning historical rivalry into shared market and currency."
+      },
+      "zh": {
+        "title": "欧盟成立与条约 (1992)",
+        "why": "跨越历史对立，探索共同市场与货币一体化。"
+      },
+      "zh-pinyin": {
+        "title": "欧盟成立 (1992)",
+        "why": "Tànsuǒ gòngtóng shìchǎng yǔ huòbì."
+      },
+      "ja": {
+        "title": "EU発足とマーストリヒト条約 (1992)",
+        "why": "歴史的対立を越え共同市場と通貨で統合を実験。"
+      },
+      "es": {
+        "title": "Creación de la UE (1992)",
+        "why": "Integración económica tras rivalidades históricas."
+      }
+    },
+    "파나마 운하 개통 (1914)": {
+      "en": {
+        "title": "Panama Canal (1914)",
+        "why": "Slashed transit time and cost between Atlantic and Pacific shipping."
+      },
+      "zh": {
+        "title": "巴拿马运河 (1914)",
+        "why": "大幅缩短两洋海运时间与成本。"
+      },
+      "zh-pinyin": {
+        "title": "巴拿马运河 (1914)",
+        "why": "Suōduǎn liǎngyáng hǎiyùn shíjiān."
+      },
+      "ja": {
+        "title": "パナマ運河開通 (1914)",
+        "why": "大西洋と太平洋を繋ぎ海運時間とコストを短縮。"
+      },
+      "es": {
+        "title": "Canal de Panamá (1914)",
+        "why": "Redujo drásticamente tiempos marítimos."
+      }
+    },
+    "수에즈 운하 개통 (1869)": {
+      "en": {
+        "title": "Suez Canal (1869)",
+        "why": "Maritime shortcut remaining vital to global supply chains."
+      },
+      "zh": {
+        "title": "苏伊士运河 (1869)",
+        "why": "至今仍为全球供应链咽喉的海运捷径。"
+      },
+      "zh-pinyin": {
+        "title": "苏伊士运河 (1869)",
+        "why": "Quánqiú gōngyìngliàn yānhóu."
+      },
+      "ja": {
+        "title": "スエズ運河開通 (1869)",
+        "why": "今も世界供給網の要衝である海上ショートカット。"
+      },
+      "es": {
+        "title": "Canal de Suez (1869)",
+        "why": "Atajo marítimo vital para la cadena global."
+      }
+    },
+    "대서양 횡단 전신 케이블 (1858)": {
+      "en": {
+        "title": "Transatlantic Telegraph Cable (1858)",
+        "why": "Shrank message time from weeks to minutes—first real-time globalization."
+      },
+      "zh": {
+        "title": "跨大西洋电报电缆 (1858)",
+        "why": "将通信从数周缩短至数分钟，开启实时全球化。"
+      },
+      "zh-pinyin": {
+        "title": "跨大西洋电缆 (1858)",
+        "why": "Kāiqǐ shíshí quánqiúhuà."
+      },
+      "ja": {
+        "title": "大西洋横断電信ケーブル (1858)",
+        "why": "通信時間を数週間から数分へ短縮した最初の即時世界化。"
+      },
+      "es": {
+        "title": "Cable telegráfico transatlántico (1858)",
+        "why": "Redujo la comunicación de semanas a minutos."
+      }
+    },
+    "라이트 형제와 항공 시대 (1903)": {
+      "en": {
+        "title": "Wright Brothers & Aviation Age (1903)",
+        "why": "Shrank distance and borders, accelerating global exchange."
+      },
+      "zh": {
+        "title": "莱特兄弟与航空时代 (1903)",
+        "why": "拉近距离与国界，加速人类交流。"
+      },
+      "zh-pinyin": {
+        "title": "航空时代 (1903)",
+        "why": "Jiāsù rénlèi jiāoliú."
+      },
+      "ja": {
+        "title": "ライト兄弟と航空時代 (1903)",
+        "why": "距離と国境の感覚を縮め交流の速度を引き上げた。"
+      },
+      "es": {
+        "title": "Hermanos Wright y la era aérea (1903)",
+        "why": "Aceleró la conexión global."
+      }
+    },
+    "스푸트니크 1호 발사 (1957)": {
+      "en": {
+        "title": "Sputnik 1 Launched (1957)",
+        "why": "Sparked space investment and inaugurated satellite communications."
+      },
+      "zh": {
+        "title": "斯普特尼克1号发射 (1957)",
+        "why": "触发航天热潮并开启卫星通信时代。"
+      },
+      "zh-pinyin": {
+        "title": "斯普特尼克1号 (1957)",
+        "why": "Kāiqǐ wèixīng tōngxìn shídài."
+      },
+      "ja": {
+        "title": "スプートニク1号打上げ (1957)",
+        "why": "宇宙開発競争を促し衛星通信時代を開いた。"
+      },
+      "es": {
+        "title": "Lanzamiento del Sputnik 1 (1957)",
+        "why": "Inició la carrera espacial y las comunicaciones satelitales."
+      }
+    },
+    "아폴로 11호 달 착륙 (1969)": {
+      "en": {
+        "title": "Apollo 11 Moon Landing (1969)",
+        "why": "Hundreds of millions watched live as humanity reached another world."
+      },
+      "zh": {
+        "title": "阿波罗11号登月 (1969)",
+        "why": "全球数亿人共同见证人类踏上月球。"
+      },
+      "zh-pinyin": {
+        "title": "阿波罗11号 (1969)",
+        "why": "Jiànzhèng rénlèi tàshàng yuèqiú."
+      },
+      "ja": {
+        "title": "アポロ11号月面着陸 (1969)",
+        "why": "世界中の数億人が生中継で見守った人類探査の頂点。"
+      },
+      "es": {
+        "title": "Alunizaje del Apolo 11 (1969)",
+        "why": "Cumbre de la exploración transmitida en directo."
+      }
+    },
+    "마셜 플랜 (1948)": {
+      "en": {
+        "title": "Marshall Plan (1948)",
+        "why": "Postwar recovery investment linking economic stability with lasting peace."
+      },
+      "zh": {
+        "title": "马歇尔计划 (1948)",
+        "why": "战后重建投资连接经济稳定与长期和平。"
+      },
+      "zh-pinyin": {
+        "title": "马歇尔计划 (1948)",
+        "why": "Liánjiē jīngjì wěndìng yǔ hépíng."
+      },
+      "ja": {
+        "title": "マーシャル・プラン (1948)",
+        "why": "戦後復興投資が経済安定と平和へ結実した戦略。"
+      },
+      "es": {
+        "title": "Plan Marshall (1948)",
+        "why": "Inversión de posguerra clave para la estabilidad europea."
+      }
+    }
+  }
+}

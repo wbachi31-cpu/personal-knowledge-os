@@ -1,0 +1,858 @@
+{
+  "schemaVersion": "7.04",
+  "scope": "curation-pool-extra",
+  "targetPoolTotal": 428,
+  "translatedItems": 38,
+  "remainingItems": 390,
+  "languages": [
+    "en",
+    "zh",
+    "zh-pinyin",
+    "ja",
+    "es"
+  ],
+  "entries": {
+    "인왕제색도 (仁王霽色圖, 1751)": {
+      "en": {
+        "title": "Clearing After Rain at Mt. Inwang (1751)",
+        "why": "Jeong Seon's bold ink landscape captures monumental rock cliffs emerging after summer rain."
+      },
+      "zh": {
+        "title": "仁王霁色图 (1751)",
+        "why": "郑敾以雄浑水墨描绘雨后放晴的仁王山绝壁，尽显真景山水气韵。"
+      },
+      "zh-pinyin": {
+        "title": "仁王霁色图 (Rénwáng jìsè tú, 1751)",
+        "why": "Zhèng Shàn yǐ xiónghún shuǐmò miáohuì yǔhòu fàngqíng de Rénwángshān juébì."
+      },
+      "ja": {
+        "title": "仁王霽色図 (1751)",
+        "why": "鄭敾が雨上がりの仁王山の岩壁を力強い水墨で描いた真景山水画の傑作。"
+      },
+      "es": {
+        "title": "Despejando tras la lluvia en el monte Inwang (1751)",
+        "why": "Paisaje en tinta de Jeong Seon que retrata los riscos tras la lluvia veraniega."
+      }
+    },
+    "이오지마의 성조기 (1945)": {
+      "en": {
+        "title": "Raising the Flag on Iwo Jima (1945)",
+        "why": "Joe Rosenthal's iconic wartime photograph became a lasting emblem of collective endurance."
+      },
+      "zh": {
+        "title": "硫磺岛升旗 (1945)",
+        "why": "乔·罗森塔尔拍摄的经典战地摄影，成为集体坚韧的象征。"
+      },
+      "zh-pinyin": {
+        "title": "硫磺岛升旗 (Liúhuángdǎo shēngqí, 1945)",
+        "why": "Qiáo Luósēntǎ'ěr pāishè de jīngdiǎn zhàndì shèyǐng."
+      },
+      "ja": {
+        "title": "硫黄島の星条旗 (1945)",
+        "why": "ジョー・ローゼンタールによる歴史的報道写真。"
+      },
+      "es": {
+        "title": "Alzando la bandera en Iwo Jima (1945)",
+        "why": "Fotografía icónica de Joe Rosenthal convertida en símbolo de perseverancia colectiva."
+      }
+    },
+    "Invictus (굴복하지 않는)": {
+      "keepOriginal": true,
+      "en": {
+        "title": "Invictus (Original Verse)",
+        "why": "William Ernest Henley's poem on inner sovereignty amid adversity."
+      },
+      "zh": {
+        "title": "不可征服 (Invictus 原诗)",
+        "why": "亨利关于逆境中保持内心主权的经典诗作。"
+      },
+      "zh-pinyin": {
+        "title": "不可征服 (Bùkě zhēngfú)",
+        "why": "Hēnglì guānyú nìjìng zhōng bǎochí nèixīn zhǔquán de shīzuò."
+      },
+      "ja": {
+        "title": "インヴィクタス (原詩)",
+        "why": "逆境のなかで内面の主権をうたったヘンリーの詩。"
+      },
+      "es": {
+        "title": "Invictus (Verso original)",
+        "why": "Poema de Henley sobre la soberanía interior frente a la adversidad."
+      }
+    },
+    "제임스 웹 우주망원경 발사 (2021)": {
+      "en": {
+        "title": "James Webb Space Telescope Launch (2021)",
+        "why": "Infrared deep-space observatory unveiling the earliest galaxies after the Big Bang."
+      },
+      "zh": {
+        "title": "詹姆斯·韦布空间望远镜发射 (2021)",
+        "why": "红外深空天文台，揭示大爆炸后最早期的星系形成。"
+      },
+      "zh-pinyin": {
+        "title": "詹姆斯·韦布望远镜发射 (2021)",
+        "why": "Hóngwài shēnkōng tiānwéntái, jiēshì zuìzǎoqī xīngxì."
+      },
+      "ja": {
+        "title": "ジェイムズ・ウェッブ宇宙望遠鏡打ち上げ (2021)",
+        "why": "赤外線観測で初期宇宙の銀河を明らかにした宇宙望遠鏡。"
+      },
+      "es": {
+        "title": "Lanzamiento del Telescopio Espacial James Webb (2021)",
+        "why": "Observatorio infrarrojo que revela las galaxias más antiguas del universo."
+      }
+    },
+    "빅터 프랭클 (Viktor Frankl)": {
+      "en": {
+        "title": "Viktor Frankl",
+        "why": "Psychiatrist and author of Man's Search for Meaning on choosing one's attitude in suffering."
+      },
+      "zh": {
+        "title": "维克多·弗兰克尔",
+        "why": "精神病学家，《活出生命的意义》作者，强调在苦难中选择态度。"
+      },
+      "zh-pinyin": {
+        "title": "维克多·弗兰克尔 (Wéikèduō Fúlánkè'ěr)",
+        "why": "Jīngshénbìngxuéjiā, qiángdiào zài kǔnàn zhōng xuǎnzé tàidù."
+      },
+      "ja": {
+        "title": "ヴィクトール・フランクル",
+        "why": "『夜と霧』の著者。苦難の中でも態度を選ぶ自由を説いた。"
+      },
+      "es": {
+        "title": "Viktor Frankl",
+        "why": "Psiquiatra autor de El hombre en busca de sentido."
+      }
+    },
+    "프랜시스 베이컨 (Francis Bacon)": {
+      "en": {
+        "title": "Francis Bacon",
+        "why": "Pioneer of empiricism and the scientific method who argued knowledge must be tested."
+      },
+      "zh": {
+        "title": "弗朗西斯·培根",
+        "why": "经验主义与科学方法先驱，主张知识须经检验。"
+      },
+      "zh-pinyin": {
+        "title": "弗朗西斯·培根 (Fúlǎngxīsī Péigēn)",
+        "why": "Jīngyànzhǔyì yǔ kēxué fāngfǎ xiānqū."
+      },
+      "ja": {
+        "title": "フランシス・ベーコン",
+        "why": "経験論と科学的方法の祖。検証による知の確立を説いた。"
+      },
+      "es": {
+        "title": "Francis Bacon",
+        "why": "Pionero del empirismo y del método científico experimental."
+      }
+    },
+    "인생은 아름다워 (Life Is Beautiful, 1997)": {
+      "en": {
+        "title": "Life Is Beautiful (1997)",
+        "why": "Roberto Benigni's tragicomedy about humor and paternal love protecting a child amid horror."
+      },
+      "zh": {
+        "title": "美丽人生 (1997)",
+        "why": "贝尼尼执导的悲喜剧，讲述父爱与幽默如何在苦难中守护童心。"
+      },
+      "zh-pinyin": {
+        "title": "美丽人生 (Měilì rénshēng, 1997)",
+        "why": "Jiǎngshù fù'ài yǔ yōumò rúhé zài kǔnàn zhōng shǒuhù tóngxīn."
+      },
+      "ja": {
+        "title": "ライフ・イズ・ビューティフル (1997)",
+        "why": "過酷な現実の中でユーモアと父性愛で息子を守り抜く感動作。"
+      },
+      "es": {
+        "title": "La vida es bella (1997)",
+        "why": "Tragicomedia de Roberto Benigni sobre el amor paternal en tiempos oscuros."
+      }
+    },
+    "나우시카 (Nausicaä of the Valley of the Wind)": {
+      "en": {
+        "title": "Nausicaä of the Valley of the Wind",
+        "why": "Hayao Miyazaki's ecological epic exploring courage and coexistence with a poisoned world."
+      },
+      "zh": {
+        "title": "风之谷 (Nausicaä)",
+        "why": "宫崎骏探讨生态危机、勇气与自然共生的史诗作品。"
+      },
+      "zh-pinyin": {
+        "title": "风之谷 (Fēng zhī gǔ)",
+        "why": "Gōngqí Jùn tàntǎo shēngtài wēijī yǔ zìrán gòngshēng de shǐshī."
+      },
+      "ja": {
+        "title": "風の谷のナウシカ",
+        "why": "汚染された世界との共生と勇気を描いた宮崎駿の代表作。"
+      },
+      "es": {
+        "title": "Nausicaä del Valle del Viento",
+        "why": "Epopeya ecológica de Hayao Miyazaki sobre el valor y la convivencia."
+      }
+    },
+    "측우기 발명 (1441)": {
+      "en": {
+        "title": "Invention of the Cheugugi Rain Gauge (1441)",
+        "why": "Joseon's standardized rain gauge created for nationwide agricultural planning."
+      },
+      "zh": {
+        "title": "测雨器发明 (1441)",
+        "why": "朝鲜王朝为全国农业规划而创制的标准化雨量器。"
+      },
+      "zh-pinyin": {
+        "title": "测雨器发明 (Cèyǔqì fāmíng, 1441)",
+        "why": "Cháoxiǎn wángcháo chuàngzhì de biāozhǔnhuà yǔliàngqì."
+      },
+      "ja": {
+        "title": "測雨器の発明 (1441)",
+        "why": "朝鮮時代に全国的な農業管理のために作られた世界初の規格化雨量計。"
+      },
+      "es": {
+        "title": "Invención del pluviómetro Cheugugi (1441)",
+        "why": "Pluviómetro estandarizado de la dinastía Joseon para planificar las cosechas."
+      }
+    },
+    "카레·커리 (Curry & Spices)": {
+      "en": {
+        "title": "Curry & Spices",
+        "why": "Originating from South Indian masala blends, curry spread globally via maritime trade and evolved into distinct regional dishes from Britain and Japan to Korea."
+      },
+      "zh": {
+        "title": "咖喱与香料文化",
+        "why": "源于南印度马萨拉香料调配，经航海贸易传至英国、日本与韩国，演化为各具特色的地域料理。"
+      },
+      "zh-pinyin": {
+        "title": "咖喱与香料 (Gālí yǔ xiāngliào)",
+        "why": "Yuányú Nán Yìndù mǎsàlā xiāngliào, jīng hánghǎi màoyì chuánbiàn quánqiú."
+      },
+      "ja": {
+        "title": "カレーとスパイス文化",
+        "why": "南インドのマサラ調合を起源とし、大航海時代を経て英国・日本・韓国の家庭料理へと独自に進化した。"
+      },
+      "es": {
+        "title": "Curry y especias",
+        "why": "Originado en las mezclas masala del sur de la India, se difundió por el comercio marítimo y evolucionó en versiones locales en todo el mundo."
+      }
+    },
+    "오늘의 옛말·어원: 안다미로": {
+      "keepOriginal": true,
+      "en": {
+        "title": "Korean Old Word: 안다미로 (Andamiro)",
+        "why": "A pure Korean expression meaning 'so full that it overflows the vessel.'"
+      },
+      "zh": {
+        "title": "韩语古词：안다미로 (Andamiro)",
+        "why": "纯韩语词汇，意为“盛得满满当当、几乎溢出容器”。"
+      },
+      "zh-pinyin": {
+        "title": "韩语古词 (Hányǔ gǔcí): 안다미로",
+        "why": "Yì wéi shèng de mǎnmǎndāngdāng, jīhū yìchū."
+      },
+      "ja": {
+        "title": "韓国の古語：안다미로 (アンダミロ)",
+        "why": "「器からあふれるほどたっぷり盛られた様子」を表す固有語。"
+      },
+      "es": {
+        "title": "Palabra coreana antigua: 안다미로",
+        "why": "Expresión coreana pura que significa 'tan lleno que se desborda del recipiente'."
+      }
+    },
+    "마르코 폴로 동방견문록 구술 (1298년경)": {
+      "en": {
+        "title": "Marco Polo's Travels Dictated (c. 1298)",
+        "why": "Account of the Silk Road and Yuan China that sparked European curiosity about Asia."
+      },
+      "zh": {
+        "title": "马可·波罗口述《东方见闻录》 (约1298)",
+        "why": "记录丝绸之路与元朝见闻，激发欧洲对东方的向往。"
+      },
+      "zh-pinyin": {
+        "title": "马可·波罗游记 (1298)",
+        "why": "Jìlù sīchóuzhīlù yǔ Yuáncháo jiànwén."
+      },
+      "ja": {
+        "title": "マルコ・ポーロ『東方見聞録』口述 (1298頃)",
+        "why": "シルクロードと元朝の記録が欧州の東方関心を大きく広げた。"
+      },
+      "es": {
+        "title": "Los viajes de Marco Polo (c. 1298)",
+        "why": "Relato sobre la Ruta de la Seda que despertó el interés europeo por Asia."
+      }
+    },
+    "밤을 지새우는 사람들 (Nighthawks, 1942)": {
+      "en": {
+        "title": "Nighthawks (1942)",
+        "why": "Edward Hopper's stark diner scene exploring quiet urban solitude under neon light."
+      },
+      "zh": {
+        "title": "夜游者 (Nighthawks, 1942)",
+        "why": "爱德华·霍珀笔下深夜餐馆里静谧而疏离的都市孤独。"
+      },
+      "zh-pinyin": {
+        "title": "夜游者 (Yèyóuzhě, 1942)",
+        "why": "Huòpò bǐxià shēnyè cānguǎn de dūshì gūdú."
+      },
+      "ja": {
+        "title": "ナイトホークス (1942)",
+        "why": "深夜のダイナーに漂う静かな都市の孤独を描いたホッパーの代表作。"
+      },
+      "es": {
+        "title": "Noctámbulos (Nighthawks, 1942)",
+        "why": "Escena urbana de Edward Hopper que evoca la soledad bajo la luz del neón."
+      }
+    },
+    "카리나 성운 우주 절벽 (Cosmic Cliffs, 2022)": {
+      "en": {
+        "title": "Carina Nebula Cosmic Cliffs (2022)",
+        "why": "Webb telescope image revealing star-forming dust ridges in unprecedented infrared detail."
+      },
+      "zh": {
+        "title": "船底座星云宇宙悬崖 (2022)",
+        "why": "韦布望远镜捕捉到的恒星诞生区高清红外影像。"
+      },
+      "zh-pinyin": {
+        "title": "船底座星云 (Chuándǐzuò xīngyún, 2022)",
+        "why": "Wéibù wàngyuǎnjìng bǔzhuō de héngxīng dànshēng qū."
+      },
+      "ja": {
+        "title": "カリーナ星雲 宇宙の崖 (2022)",
+        "why": "ウェッブ望遠鏡が捉えた星形成領域の高精細赤外線画像。"
+      },
+      "es": {
+        "title": "Acantilados Cósmicos de Carina (2022)",
+        "why": "Imagen infrarroja del Webb que revela zonas de formación estelar."
+      }
+    },
+    "The Waste Land (황무지)": {
+      "keepOriginal": true,
+      "en": {
+        "title": "The Waste Land (T. S. Eliot, 1922)",
+        "why": "Modernist landmark reflecting post-WWI fragmentation and cultural renewal."
+      },
+      "zh": {
+        "title": "荒原 (The Waste Land, 1922)",
+        "why": "艾略特现代主义代表诗作，折射一战后的精神碎片与重构。"
+      },
+      "zh-pinyin": {
+        "title": "荒原 (Huāngyuán, 1922)",
+        "why": "Àilüètè xiàndàizhǔyì dàibiǎo shīzuò."
+      },
+      "ja": {
+        "title": "荒地 (The Waste Land, 1922)",
+        "why": "第一次大戦後の精神的断片化を描いたT・S・エリオットの現代詩。"
+      },
+      "es": {
+        "title": "La tierra baldía (1922)",
+        "why": "Poema modernista de T. S. Eliot sobre la fragmentación tras la guerra."
+      }
+    },
+    "화성 탐사 로버 큐리오시티 착륙 (2012 · NASA)": {
+      "en": {
+        "title": "Mars Rover Curiosity Landing (2012 · NASA)",
+        "why": "Precision sky-crane landing that opened long-term exploration of Gale Crater."
+      },
+      "zh": {
+        "title": "好奇号火星车着陆 (2012 · NASA)",
+        "why": "精密空中起重机着陆开启对盖尔撞击坑的长期探测。"
+      },
+      "zh-pinyin": {
+        "title": "好奇号火星车 (2012)",
+        "why": "Kāiqǐ duì Gài'ěr zhuàngjīkēng de chángqī tàncè."
+      },
+      "ja": {
+        "title": "火星探査車キュリオシティ着陸 (2012 · NASA)",
+        "why": "精密着陸技術でゲール・クレーターの長期探査を実現。"
+      },
+      "es": {
+        "title": "Aterrizaje del rover Curiosity en Marte (2012)",
+        "why": "Descenso de precisión que inició la exploración prolongada del cráter Gale."
+      }
+    },
+    "미셸 드 몽테뉴 (Michel de Montaigne)": {
+      "en": {
+        "title": "Michel de Montaigne",
+        "why": "Creator of the modern essay, practicing candid self-reflection and intellectual humility."
+      },
+      "zh": {
+        "title": "米歇尔·德·蒙田",
+        "why": "现代随笔之父，倡导坦诚自省与理智谦逊。"
+      },
+      "zh-pinyin": {
+        "title": "蒙田 (Méngtián)",
+        "why": "Xiàndài suíbǐ zhī fù, chàngdǎo zìxǐng."
+      },
+      "ja": {
+        "title": "ミシェル・ド・モンテーニュ",
+        "why": "近代エッセイの祖。率直な自己省察と知的な謙虚さを重んじた。"
+      },
+      "es": {
+        "title": "Michel de Montaigne",
+        "why": "Creador del ensayo moderno, defensor de la autoobservación sincera."
+      }
+    },
+    "마크 트웨인 (Mark Twain)": {
+      "en": {
+        "title": "Mark Twain",
+        "why": "American satirist whose wit exposed social pretension with warmth and clarity."
+      },
+      "zh": {
+        "title": "马克·吐温",
+        "why": "美国讽刺文学大师，以机智与温情揭露社会虚伪。"
+      },
+      "zh-pinyin": {
+        "title": "马克·吐温 (Mǎkè Tǔwēn)",
+        "why": "Měiguó fěngcì wénxué dàshī."
+      },
+      "ja": {
+        "title": "マーク・トウェイン",
+        "why": "鋭い風刺と温かさで人間社会を描いた米国の文豪。"
+      },
+      "es": {
+        "title": "Mark Twain",
+        "why": "Satírico estadounidense que retrató la sociedad con ingenio y cercanía."
+      }
+    },
+    "라라랜드 (La La Land, 2016)": {
+      "en": {
+        "title": "La La Land (2016)",
+        "why": "Bittersweet musical about ambition, timing, and the cost of pursuing dreams."
+      },
+      "zh": {
+        "title": "爱乐之城 (2016)",
+        "why": "关于梦想、时机与取舍的苦乐参半歌舞片。"
+      },
+      "zh-pinyin": {
+        "title": "爱乐之城 (Àiyuè zhī chéng, 2016)",
+        "why": "Guānyú mèngxiǎng yǔ qǔshě de gēwǔpiàn."
+      },
+      "ja": {
+        "title": "ラ・ラ・ランド (2016)",
+        "why": "夢を追う野心と人生の選択を描いたほろ苦いミュージカル。"
+      },
+      "es": {
+        "title": "La La Land (2016)",
+        "why": "Musical agridulce sobre la ambición, el tiempo y los sueños."
+      }
+    },
+    "기생수 (Parasyte)": {
+      "en": {
+        "title": "Parasyte (Kiseijuu)",
+        "why": "Sci-fi manga questioning human coexistence, empathy, and what makes us human."
+      },
+      "zh": {
+        "title": "寄生兽 (Parasyte)",
+        "why": "探讨共生、共情与人性边界的经典科幻漫画。"
+      },
+      "zh-pinyin": {
+        "title": "寄生兽 (Jìshēngshòu)",
+        "why": "Tàntǎo gòngshēng yǔ rénxìng biānjiè de kēhuàn mànhuà."
+      },
+      "ja": {
+        "title": "寄生獣",
+        "why": "人間とは何か、共生とは何かを鋭く問うSF漫画の金字塔。"
+      },
+      "es": {
+        "title": "Parasyte (Kiseijuu)",
+        "why": "Manga de ciencia ficción que reflexiona sobre la empatía y la condición humana."
+      }
+    },
+    "거북선 (龜船, 1592년 실전 배치)": {
+      "en": {
+        "title": "Turtle Ship (Geobukseon, 1592)",
+        "why": "Armored Joseon warship engineered under Admiral Yi Sun-sin for decisive naval tactics."
+      },
+      "zh": {
+        "title": "龟船 (1592年实战部署)",
+        "why": "李舜臣麾下用于海战突破的朝鲜装甲战舰。"
+      },
+      "zh-pinyin": {
+        "title": "龟船 (Guīchuán, 1592)",
+        "why": "Lǐ Shùnchén zhǐhuī de zhuāngjiǎ zhànjiàn."
+      },
+      "ja": {
+        "title": "亀甲船 (1592年実戦投入)",
+        "why": "李舜臣のもとで運用された朝鮮水軍の装甲軍船。"
+      },
+      "es": {
+        "title": "Barco tortuga (Geobukseon, 1592)",
+        "why": "Navío acorazado coreano clave en las tácticas navales de Yi Sun-sin."
+      }
+    },
+    "바게트 (Baguette de Tradition)": {
+      "en": {
+        "title": "Baguette (Traditional French Bread)",
+        "why": "France's 1993 bread decree safeguards four simple ingredients: flour, water, salt, and yeast."
+      },
+      "zh": {
+        "title": "法棍面包与法国面包法规",
+        "why": "法国1993年法规守护面粉、水、盐、酵母四种纯粹原料的传统法棍。"
+      },
+      "zh-pinyin": {
+        "title": "法棍面包 (Fǎgùn miànbāo)",
+        "why": "Shǒuhù miànfěn, shuǐ, yán, jiàomǔ sì zhǒng yuánliào."
+      },
+      "ja": {
+        "title": "バゲットとフランスのパン法規",
+        "why": "小麦粉・水・塩・酵母の4材料を守る1993年の伝統製法規定。"
+      },
+      "es": {
+        "title": "Baguette tradicional francesa",
+        "why": "El decreto francés de 1993 protege sus cuatro ingredientes básicos."
+      }
+    },
+    "오늘의 옛말·어원: 그루잠": {
+      "keepOriginal": true,
+      "en": {
+        "title": "Korean Old Word: 그루잠 (Gurujam)",
+        "why": "A warm Korean word for the second nap taken right after waking up once."
+      },
+      "zh": {
+        "title": "韩语古词：그루잠 (Gurujam)",
+        "why": "指醒来一次后又重新睡下的“回笼觉”。"
+      },
+      "zh-pinyin": {
+        "title": "韩语古词: 그루잠",
+        "why": "Zhǐ xǐnglái yícì hòu yòu shuì de huílóngjiào."
+      },
+      "ja": {
+        "title": "韓国の古語：그루잠 (クルジャム)",
+        "why": "一度目覚めたあとにもう一度眠る「二度寝」を表す固有語。"
+      },
+      "es": {
+        "title": "Palabra coreana antigua: 그루잠",
+        "why": "Palabra coreana para la segunda siesta tras despertarse una vez."
+      }
+    },
+    "베스트팔렌 조약 체결 (Peace of Westphalia, 1648)": {
+      "en": {
+        "title": "Peace of Westphalia (1648)",
+        "why": "Treaties ending the Thirty Years' War that laid foundations of modern state sovereignty."
+      },
+      "zh": {
+        "title": "威斯特伐利亚和约 (1648)",
+        "why": "结束三十年战争，奠定现代主权国家体系基础。"
+      },
+      "zh-pinyin": {
+        "title": "威斯特伐利亚和约 (1648)",
+        "why": "Diàndìng xiàndài zhǔquán guójiā tǐxì jīchǔ."
+      },
+      "ja": {
+        "title": "ウェストファリア条約 (1648)",
+        "why": "三十年戦争を終結させ、近代主権国家体制の礎を築いた。"
+      },
+      "es": {
+        "title": "Paz de Westfalia (1648)",
+        "why": "Tratados que pusieron fin a la Guerra de los Treinta Años y definieron la soberanía moderna."
+      }
+    },
+    "금강전도 (金剛全圖, 1734)": {
+      "en": {
+        "title": "Complete View of Mt. Geumgang (1734)",
+        "why": "Jeong Seon's circular aerial composition balancing granite peaks and forested valleys."
+      },
+      "zh": {
+        "title": "金刚全图 (1734)",
+        "why": "郑敾以圆形俯瞰构图统揽金刚山奇峰与幽谷。"
+      },
+      "zh-pinyin": {
+        "title": "金刚全图 (Jīngāng quántú, 1734)",
+        "why": "Zhèng Shàn yǐ yuánxíng gòutú miáohuì Jīngāngshān."
+      },
+      "ja": {
+        "title": "金剛全図 (1734)",
+        "why": "鄭敾が円形構図で金剛山の全景を一幅に収めた名画。"
+      },
+      "es": {
+        "title": "Vista completa del monte Geumgang (1734)",
+        "why": "Composición circular de Jeong Seon que reúne picos y valles."
+      }
+    },
+    "카라치 마운틴의 밤하늘 (Webb First Deep Field, 2022)": {
+      "en": {
+        "title": "Webb's First Deep Field (SMACS 0723, 2022)",
+        "why": "Deepest infrared glimpse of thousands of distant galaxies magnified by gravity."
+      },
+      "zh": {
+        "title": "韦布首次深场影像 (SMACS 0723, 2022)",
+        "why": "引力透镜放大下的最深红外星系群影像。"
+      },
+      "zh-pinyin": {
+        "title": "韦布首次深场 (SMACS 0723, 2022)",
+        "why": "Yǐnlì tòujìng xià de yuǎnfāng xīngxì yǐngxiàng."
+      },
+      "ja": {
+        "title": "ウェッブ初のディープフィールド (2022)",
+        "why": "重力レンズ越しに数千の遠方銀河を捉えた最深赤外線画像。"
+      },
+      "es": {
+        "title": "Primer campo profundo del Webb (2022)",
+        "why": "Vista infrarroja de miles de galaxias lejanas amplificadas por gravedad."
+      }
+    },
+    "Stopping by Woods on a Snowy Evening": {
+      "keepOriginal": true,
+      "en": {
+        "title": "Stopping by Woods on a Snowy Evening (Robert Frost)",
+        "why": "Quiet meditation balancing natural stillness against promises to keep."
+      },
+      "zh": {
+        "title": "雪夜林边驻足 (罗伯特·弗罗斯特)",
+        "why": "在静谧雪林与应守的承诺之间沉思人生责任。"
+      },
+      "zh-pinyin": {
+        "title": "雪夜林边驻足 (Xuěyè línbiān zhùzú)",
+        "why": "Zài jìngmì xuělín yǔ chéngnuò zhījiān chénsī."
+      },
+      "ja": {
+        "title": "雪の夕べ森のそばに立ち止まって (ロバート・フロスト)",
+        "why": "静寂の雪森と果たすべき約束の対比を描く名詩。"
+      },
+      "es": {
+        "title": "Deteniéndome junto al bosque en una tarde nevada",
+        "why": "Reflexión de Robert Frost entre la calma natural y el deber."
+      }
+    },
+    "라이트 형제 최초 동력 비행 (1903 · 키티호크)": {
+      "en": {
+        "title": "Wright Brothers' First Powered Flight (1903)",
+        "why": "Twelve-second flight at Kitty Hawk that ushered in modern aviation."
+      },
+      "zh": {
+        "title": "莱特兄弟首次动力飞行 (1903)",
+        "why": "小鹰镇12秒的飞行开启了现代航空时代。"
+      },
+      "zh-pinyin": {
+        "title": "莱特兄弟首飞 (1903)",
+        "why": "Kāiqǐ le xiàndài hángkōng shídài."
+      },
+      "ja": {
+        "title": "ライト兄弟の初動力飛行 (1903)",
+        "why": "キティホークでの12秒間の飛行が現代航空史を開いた。"
+      },
+      "es": {
+        "title": "Primer vuelo motorizado de los hermanos Wright (1903)",
+        "why": "Doce segundos en Kitty Hawk que iniciaron la aviación moderna."
+      }
+    },
+    "임마누엘 칸트 (Immanuel Kant)": {
+      "en": {
+        "title": "Immanuel Kant",
+        "why": "Enlightenment philosopher known for the categorical imperative and critique of reason."
+      },
+      "zh": {
+        "title": "伊曼努尔·康德",
+        "why": "启蒙哲学巨匠，提出绝对命令与理性批判。"
+      },
+      "zh-pinyin": {
+        "title": "康德 (Kāngdé)",
+        "why": "Qǐméng zhéxué dàshī, tíchū juéduì mìnglìng."
+      },
+      "ja": {
+        "title": "イマヌエル・カント",
+        "why": "定言命法と理性批判で近代哲学を築いた思想家。"
+      },
+      "es": {
+        "title": "Immanuel Kant",
+        "why": "Filósofo de la Ilustración célebre por el imperativo categórico."
+      }
+    },
+    "레오나르도 다 빈치 (Leonardo da Vinci)": {
+      "en": {
+        "title": "Leonardo da Vinci",
+        "why": "Renaissance polymath uniting close observation, anatomy, engineering, and painting."
+      },
+      "zh": {
+        "title": "列奥纳多·达·芬奇",
+        "why": "文艺复兴通才，融合观察、解剖、工程与绘画。"
+      },
+      "zh-pinyin": {
+        "title": "达·芬奇 (Dá Fēnqí)",
+        "why": "Wényì fùxīng tōngcái, rónghé kēxué yǔ yìshù."
+      },
+      "ja": {
+        "title": "レオナルド・ダ・ヴィンチ",
+        "why": "観察・解剖学・工学・芸術を結びつけたルネサンスの万能人。"
+      },
+      "es": {
+        "title": "Leonardo da Vinci",
+        "why": "Polímata del Renacimiento que unió ciencia, ingeniería y arte."
+      }
+    },
+    "퍼펙트 데이즈 (Perfect Days, 2023)": {
+      "en": {
+        "title": "Perfect Days (2023)",
+        "why": "Wim Wenders' serene portrait of finding quiet beauty in everyday Tokyo routines."
+      },
+      "zh": {
+        "title": "完美的日子 (2023)",
+        "why": "维姆·文德斯描绘在东京日常中发现静谧之美的影片。"
+      },
+      "zh-pinyin": {
+        "title": "完美的日子 (Wánměi de rìzi, 2023)",
+        "why": "Zài Dōngjīng rìcháng zhōng fāxiàn jìngmì zhī měi."
+      },
+      "ja": {
+        "title": "パーフェクト・デイズ (2023)",
+        "why": "東京のささやかな日常に宿る美しさを描いた静かな名作。"
+      },
+      "es": {
+        "title": "Días perfectos (2023)",
+        "why": "Retrato sereno de Wim Wenders sobre la belleza en la rutina diaria."
+      }
+    },
+    "3월의 라이온 (March Comes in Like a Lion)": {
+      "en": {
+        "title": "March Comes in Like a Lion",
+        "why": "Chica Umino's tender story of a young shogi pro healing through human warmth."
+      },
+      "zh": {
+        "title": "3月的狮子",
+        "why": "羽海野千花描绘年轻将棋棋士在温情中走出孤独的故事。"
+      },
+      "zh-pinyin": {
+        "title": "3月的狮子 (Sānyuè de shīzi)",
+        "why": "Niánqīng jiàngqí qíshì zài wēnqíng zhōng zhìyù gūdú."
+      },
+      "ja": {
+        "title": "3月のライオン",
+        "why": "孤独な若き将棋棋士が人の温かさに触れて再生する物語。"
+      },
+      "es": {
+        "title": "March Comes in Like a Lion",
+        "why": "Historia cálida sobre un joven jugador de shogi que sana con afecto."
+      }
+    },
+    "종묘 (宗廟)와 종묘제례악": {
+      "en": {
+        "title": "Jongmyo Shrine & Royal Ancestral Ritual Music",
+        "why": "Minimalist Joseon royal shrine in Seoul whose restraint and stillness embody timeless dignity. UNESCO World Heritage."
+      },
+      "zh": {
+        "title": "宗庙与宗庙祭礼乐",
+        "why": "位于首尔的朝鲜王室宗庙，以克制而庄重的直线与留白凝聚数百年历史气韵（世界遗产）。"
+      },
+      "zh-pinyin": {
+        "title": "宗庙与宗庙祭礼乐 (Zōngmiào yǔ jìlǐyuè)",
+        "why": "Yǐ kèzhì zhuāngzhòng de zhíxiàn yǔ liúbái níngjù lìshǐ qìyùn."
+      },
+      "ja": {
+        "title": "宗廟と宗廟祭礼楽",
+        "why": "装飾を削ぎ落とした直線と静謐な余白が時を宿す朝鮮王室の廟（世界遺産）。"
+      },
+      "es": {
+        "title": "Santuario de Jongmyo y música ritual",
+        "why": "Santuario real de Joseon en Seúl cuya sobriedad y silencio encarnan una dignidad atemporal."
+      }
+    },
+    "마파두부 (麻婆豆腐)": {
+      "en": {
+        "title": "Mapo Tofu",
+        "why": "Sichuan classic balancing numbing peppercorn, chili oil, and silky tofu."
+      },
+      "zh": {
+        "title": "麻婆豆腐",
+        "why": "麻辣鲜香与嫩滑豆腐交融的经典川菜代表。"
+      },
+      "zh-pinyin": {
+        "title": "麻婆豆腐 (Mápó dòufu)",
+        "why": "Málà xiānxiāng de jīngdiǎn Chuāncài."
+      },
+      "ja": {
+        "title": "麻婆豆腐",
+        "why": "花椒の痺れとラー油の辛味が滑らかな豆腐に調和する四川料理の代表。"
+      },
+      "es": {
+        "title": "Mapo Tofu",
+        "why": "Clásico de Sichuan que equilibra pimienta numbing, aceite picante y tofu sedoso."
+      }
+    },
+    "꽃샘추위": {
+      "keepOriginal": true,
+      "en": {
+        "title": "Korean Seasonal Word: 꽃샘추위 (Kkot-saem-chuwi)",
+        "why": "Late spring cold snap — literally 'cold weather jealous of blooming flowers.'"
+      },
+      "zh": {
+        "title": "韩语季节词：꽃샘추위 (倒春寒)",
+        "why": "字面意为“嫉妒花开的春寒”，指早春骤冷天气。"
+      },
+      "zh-pinyin": {
+        "title": "韩语季节词: 꽃샘추위 (dàochūnhán)",
+        "why": "Zìmiàn yì wéi jídù huākāi de chūnhán."
+      },
+      "ja": {
+        "title": "韓国の季節語：꽃샘추위 (花冷え)",
+        "why": "直訳は「花の開花を妬む寒さ」。春先の戻り寒波を表す。"
+      },
+      "es": {
+        "title": "Expresión estacional coreana: 꽃샘추위",
+        "why": "Frío tardío de primavera; literalmente 'el frío que envidia a las flores'."
+      }
+    },
+    "일본 메이지 유신 시작 (Meiji Restoration, 1868)": {
+      "en": {
+        "title": "Start of the Meiji Restoration (1868)",
+        "why": "Rapid institutional modernization that reshaped East Asian geopolitics."
+      },
+      "zh": {
+        "title": "日本明治维新开始 (1868)",
+        "why": "迅速的制度现代化深刻改变了东亚地缘格局。"
+      },
+      "zh-pinyin": {
+        "title": "明治维新 (Míngzhì wéixīn, 1868)",
+        "why": "Shēnkè gǎibiàn le Dōngyà dìyuán géjú."
+      },
+      "ja": {
+        "title": "明治維新の始まり (1868)",
+        "why": "急速な近代化によって東アジアの国際秩序を大きく転換した。"
+      },
+      "es": {
+        "title": "Inicio de la Restauración Meiji (1868)",
+        "why": "Modernización institucional acelerada que transformó Asia Oriental."
+      }
+    },
+    "이터널 선샤인 (Eternal Sunshine, 2004)": {
+      "en": {
+        "title": "Eternal Sunshine of the Spotless Mind (2004)",
+        "why": "Michel Gondry's meditation on memory, heartbreak, and why even painful memories shape us."
+      },
+      "zh": {
+        "title": "暖暖内含光 (2004)",
+        "why": "探讨记忆、失恋与成长——痛苦记忆同样塑造了我们。"
+      },
+      "zh-pinyin": {
+        "title": "暖暖内含光 (2004)",
+        "why": "Tàntǎo jìyì yǔ chéngzhǎng de diànyǐng."
+      },
+      "ja": {
+        "title": "エターナル・サンシャイン (2004)",
+        "why": "痛い記憶さえも関係と成長の一部であると描く名作。"
+      },
+      "es": {
+        "title": "¡Olvídate de mí! (2004)",
+        "why": "Reflexión de Michel Gondry sobre la memoria y el amor."
+      }
+    },
+    "조선왕조실록 보존": {
+      "en": {
+        "title": "Preservation of the Veritable Records of Joseon",
+        "why": "472 years of uninterrupted royal chronicles inscribed on UNESCO Memory of the World."
+      },
+      "zh": {
+        "title": "朝鲜王朝实录保存",
+        "why": "横跨472年的编年体王室记录，入选世界记忆名录。"
+      },
+      "zh-pinyin": {
+        "title": "朝鲜王朝实录 (Cháoxiǎn shílù)",
+        "why": "Héngkuà 472 nián de biānniántǐ shǐliào."
+      },
+      "ja": {
+        "title": "朝鮮王朝実録の保存",
+        "why": "472年間にわたる編年体記録。ユネスコ世界の記憶に登録。"
+      },
+      "es": {
+        "title": "Conservación de los Anales de la dinastía Joseon",
+        "why": "472 años de crónicas reales inscritas en la Memoria del Mundo de la UNESCO."
+      }
+    }
+  }
+}

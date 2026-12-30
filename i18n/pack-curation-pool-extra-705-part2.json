@@ -1,0 +1,2698 @@
+{
+  "schemaVersion": "7.05",
+  "scope": "curation-pool-extra-part2 (quote1, quote2, movie, manga)",
+  "translatedItems": 122,
+  "languages": [
+    "en",
+    "zh",
+    "zh-pinyin",
+    "ja",
+    "es"
+  ],
+  "entries": {
+    "피터 드러커 (Peter Drucker)": {
+      "en": {
+        "title": "Peter Drucker",
+        "why": "The best way to predict the future is to create it."
+      },
+      "zh": {
+        "title": "彼得·德鲁克",
+        "why": "预测未来的最好方式，就是亲手创造未来。"
+      },
+      "zh-pinyin": {
+        "title": "彼得·德鲁克 (Bǐdé Délǔkè)",
+        "why": "Yùcè wèilái de zuìhǎo fāngshì shì chuàngzào wèilái."
+      },
+      "ja": {
+        "title": "ピーター・ドラッカー",
+        "why": "未来を予測する最良の方法は、それを自ら創り出すことだ。"
+      },
+      "es": {
+        "title": "Peter Drucker",
+        "why": "La mejor forma de predecir el futuro es crearlo."
+      }
+    },
+    "에픽테토스 (Epictetus)": {
+      "en": {
+        "title": "Epictetus",
+        "why": "It is not what happens to you, but how you react to it that matters."
+      },
+      "zh": {
+        "title": "爱比克泰德",
+        "why": "重要的不是发生了什么，而是你如何回应。"
+      },
+      "zh-pinyin": {
+        "title": "爱比克泰德 (Àibǐkètàidé)",
+        "why": "Zhòngyào de shì nǐ rúhé huíyìng."
+      },
+      "ja": {
+        "title": "エピクテトス",
+        "why": "重要なのは何が起きたかではなく、どう反応するかだ。"
+      },
+      "es": {
+        "title": "Epicteto",
+        "why": "No importa lo que te ocurre, sino cómo reaccionas ante ello."
+      }
+    },
+    "아리스토텔레스 (Aristotle)": {
+      "en": {
+        "title": "Aristotle",
+        "why": "Excellence is not an act, but a habit repeated every day."
+      },
+      "zh": {
+        "title": "亚里士多德",
+        "why": "卓越不是一次行动，而是一种反复养成的习惯。"
+      },
+      "zh-pinyin": {
+        "title": "亚里士多德 (Yàlǐshìduōdé)",
+        "why": "Zhuóyuè bùshì xíngdòng, érshì xíguàn."
+      },
+      "ja": {
+        "title": "アリストテレス",
+        "why": "卓越さとは単一の行為ではなく、繰り返す習慣である。"
+      },
+      "es": {
+        "title": "Aristóteles",
+        "why": "La excelencia no es un acto, sino un hábito constante."
+      }
+    },
+    "장자 (Zhuangzi)": {
+      "en": {
+        "title": "Zhuangzi",
+        "why": "You cannot speak of the ocean to a well frog—perspective shapes understanding."
+      },
+      "zh": {
+        "title": "庄子",
+        "why": "井蛙不可以语于海者——眼界决定了理解的边界。"
+      },
+      "zh-pinyin": {
+        "title": "庄子 (Zhuāngzǐ)",
+        "why": "Jǐngwā bùkěyǐ yǔ yú hǎi zhě."
+      },
+      "ja": {
+        "title": "荘子",
+        "why": "井の中の蛙には海を語れない。視野が理解の器を決める。"
+      },
+      "es": {
+        "title": "Zhuangzi",
+        "why": "No se puede hablar del océano a una rana que vive en un pozo."
+      }
+    },
+    "노자 (Laozi)": {
+      "en": {
+        "title": "Laozi",
+        "why": "A journey of a thousand miles begins with a single step."
+      },
+      "zh": {
+        "title": "老子",
+        "why": "千里之行，始于足下。"
+      },
+      "zh-pinyin": {
+        "title": "老子 (Lǎozǐ)",
+        "why": "Qiānlǐ zhī xíng, shǐ yú zúxià."
+      },
+      "ja": {
+        "title": "老子",
+        "why": "千里の道も一歩から始まる。"
+      },
+      "es": {
+        "title": "Laozi",
+        "why": "Un viaje de mil millas comienza con un solo paso."
+      }
+    },
+    "손자 (Sun Tzu)": {
+      "en": {
+        "title": "Sun Tzu",
+        "why": "Know yourself and your rival, and you need not fear a hundred battles."
+      },
+      "zh": {
+        "title": "孙子",
+        "why": "知彼知己，百战不殆。"
+      },
+      "zh-pinyin": {
+        "title": "孙子 (Sūnzǐ)",
+        "why": "Zhībǐ zhījǐ, bǎizhàn bùdài."
+      },
+      "ja": {
+        "title": "孫子",
+        "why": "彼を知り己を知れば、百戦して危うからず。"
+      },
+      "es": {
+        "title": "Sun Tzu",
+        "why": "Conoce al enemigo y conócete a ti mismo y no temerás cien batallas."
+      }
+    },
+    "투키디데스 (Thucydides)": {
+      "en": {
+        "title": "Thucydides",
+        "why": "The secret to happiness is freedom, and the secret to freedom is courage."
+      },
+      "zh": {
+        "title": "修昔底德",
+        "why": "幸福的秘诀在于自由，自由的秘诀在于勇气。"
+      },
+      "zh-pinyin": {
+        "title": "修昔底德 (Xiūxīdǐdé)",
+        "why": "Xìngfú zàiyú zìyóu, zìyóu zàiyú yǒngqì."
+      },
+      "ja": {
+        "title": "トゥキュディデス",
+        "why": "幸福の秘訣は自由であり、自由の秘訣は勇気である。"
+      },
+      "es": {
+        "title": "Tucídides",
+        "why": "El secreto de la felicidad es la libertad, y el de la libertad es el valor."
+      }
+    },
+    "정약용 (Jeong Yak-yong)": {
+      "en": {
+        "title": "Jeong Yak-yong (Dasan)",
+        "why": "Integrity is the core duty of public service and the root of all good."
+      },
+      "zh": {
+        "title": "丁若镛",
+        "why": "清廉乃为政之本，亦为诸善之源。"
+      },
+      "zh-pinyin": {
+        "title": "丁若镛 (Dīng Ruòyōng)",
+        "why": "Qīnglián nǎi wéizhèng zhī běn."
+      },
+      "ja": {
+        "title": "丁若鏞",
+        "why": "清廉は公職者の本務であり、すべての善の根源である。"
+      },
+      "es": {
+        "title": "Jeong Yak-yong",
+        "why": "La integridad es el deber esencial y la raíz de todo bien."
+      }
+    },
+    "존 메이너드 케인스 (John Maynard Keynes)": {
+      "en": {
+        "title": "John Maynard Keynes",
+        "why": "In the long run we are all dead—policy must also answer the present."
+      },
+      "zh": {
+        "title": "凯恩斯",
+        "why": "从长期看我们都会死去——政策亦须回应当下。"
+      },
+      "zh-pinyin": {
+        "title": "凯恩斯 (Kǎi'ēnsī)",
+        "why": "Zhèngcè yì xū huíyìng dāngxià."
+      },
+      "ja": {
+        "title": "ケインズ",
+        "why": "長期的には我々はみな死んでいる。今の現実に向き合うべきだ。"
+      },
+      "es": {
+        "title": "John Maynard Keynes",
+        "why": "A largo plazo todos estaremos muertos; hay que atender el presente."
+      }
+    },
+    "조지프 슘페터 (Joseph Schumpeter)": {
+      "en": {
+        "title": "Joseph Schumpeter",
+        "why": "Creative destruction is the essential engine of capitalism."
+      },
+      "zh": {
+        "title": "约瑟夫·熊彼特",
+        "why": "创造性破坏是资本主义演进的本质动力。"
+      },
+      "zh-pinyin": {
+        "title": "熊彼特 (Xióngbǐtè)",
+        "why": "Chuàngzàoxìng pòhuài shì zīběnzhǔyì běnzhì."
+      },
+      "ja": {
+        "title": "シュンペーター",
+        "why": "創造的破壊こそ資本主義の本質的な事実である。"
+      },
+      "es": {
+        "title": "Joseph Schumpeter",
+        "why": "La destrucción creativa es el motor esencial del capitalismo."
+      }
+    },
+    "애덤 스미스 (Adam Smith)": {
+      "en": {
+        "title": "Adam Smith",
+        "why": "The real tragedy of poverty is often the poverty of aspiration."
+      },
+      "zh": {
+        "title": "亚当·斯密",
+        "why": "贫穷真正的悲剧往往是抱负的匮乏。"
+      },
+      "zh-pinyin": {
+        "title": "亚当·斯密 (Yàdāng Sīmì)",
+        "why": "Pínqióng de bēijù shì bàofù kuìfá."
+      },
+      "ja": {
+        "title": "アダム・スミス",
+        "why": "貧しさの本当の悲劇は志の貧しさにある。"
+      },
+      "es": {
+        "title": "Adam Smith",
+        "why": "La verdadera tragedia de la pobreza es la falta de aspiraciones."
+      }
+    },
+    "조지 오웰 (George Orwell)": {
+      "en": {
+        "title": "George Orwell",
+        "why": "Liberty means the right to tell people what they do not want to hear."
+      },
+      "zh": {
+        "title": "乔治·奥威尔",
+        "why": "自由意味着说出人们不愿听到的真相的权利。"
+      },
+      "zh-pinyin": {
+        "title": "乔治·奥威尔 (Àowēi'ěr)",
+        "why": "Shuōchū rénmen bùyuàn tīng de zhēnxiàng."
+      },
+      "ja": {
+        "title": "ジョージ・オーウェル",
+        "why": "自由とは、人が聞きたくない真実を語る権利のことだ。"
+      },
+      "es": {
+        "title": "George Orwell",
+        "why": "La libertad es el derecho a decir lo que otros no quieren oír."
+      }
+    },
+    "찰스 다윈 (Charles Darwin)": {
+      "en": {
+        "title": "Charles Darwin",
+        "why": "Not the strongest survives, but the one most responsive to change."
+      },
+      "zh": {
+        "title": "查尔斯·达尔文",
+        "why": "存活下来的不是最强者，而是最能适应变化者。"
+      },
+      "zh-pinyin": {
+        "title": "达尔文 (Dá'ěrwén)",
+        "why": "Zuì néng shìyìng biànhuà zhě cún huó."
+      },
+      "ja": {
+        "title": "チャールズ・ダーウィン",
+        "why": "生き残るのは最も強い種ではなく、変化に適応する種だ。"
+      },
+      "es": {
+        "title": "Charles Darwin",
+        "why": "No sobrevive el más fuerte, sino quien mejor se adapta al cambio."
+      }
+    },
+    "마르쿠스 아우렐리우스 (Marcus Aurelius)": {
+      "en": {
+        "title": "Marcus Aurelius",
+        "why": "Power lies in governing our judgment, not controlling outside events."
+      },
+      "zh": {
+        "title": "马可·奥勒留",
+        "why": "真正的力量在于主宰自己的判断，而非强求外物。"
+      },
+      "zh-pinyin": {
+        "title": "奥勒留 (Àolèliú)",
+        "why": "Zhǔzǎi zìjǐ de pànduàn."
+      },
+      "ja": {
+        "title": "マルクス・アウレリウス",
+        "why": "外的な出来事ではなく、それを解釈する判断を律する力。"
+      },
+      "es": {
+        "title": "Marco Aurelio",
+        "why": "El poder reside en gobernar el propio juicio."
+      }
+    },
+    "세네카 (Seneca)": {
+      "en": {
+        "title": "Seneca",
+        "why": "We are not short of time, only short of deliberate focus."
+      },
+      "zh": {
+        "title": "塞涅卡",
+        "why": "我们不缺时间，缺的是有意识的专注。"
+      },
+      "zh-pinyin": {
+        "title": "塞涅卡 (Sāinièkǎ)",
+        "why": "Quē de shì yǒu yìshí de zhuānzhù."
+      },
+      "ja": {
+        "title": "セネカ",
+        "why": "時間が足りないのではなく、意図的に使う集中が足りない。"
+      },
+      "es": {
+        "title": "Séneca",
+        "why": "No nos falta tiempo, nos falta enfoque deliberado."
+      }
+    },
+    "소크라테스 (Socrates)": {
+      "en": {
+        "title": "Socrates",
+        "why": "An unexamined life drifts; good questions spark true growth."
+      },
+      "zh": {
+        "title": "苏格拉底",
+        "why": "未经审视的人生易失方向，好问题是成长起点。"
+      },
+      "zh-pinyin": {
+        "title": "苏格拉底 (Sūgélādǐ)",
+        "why": "Hǎo wèntí shì chéngzhǎng qǐdiǎn."
+      },
+      "ja": {
+        "title": "ソクラテス",
+        "why": "省みない生は迷いやすく、良い問いが成長の始まり。"
+      },
+      "es": {
+        "title": "Sócrates",
+        "why": "Una vida sin examen pierde el rumbo; las buenas preguntas abren camino."
+      }
+    },
+    "블레즈 파스칼 (Blaise Pascal)": {
+      "en": {
+        "title": "Blaise Pascal",
+        "why": "Many troubles stem from an inability to sit quietly in a room alone."
+      },
+      "zh": {
+        "title": "布莱兹·帕斯卡",
+        "why": "人的许多烦恼源自无法在静室独处思考。"
+      },
+      "zh-pinyin": {
+        "title": "帕斯卡 (Pàsīkǎ)",
+        "why": "Yùanzì wúfǎ zài jìngshì dúchǔ."
+      },
+      "ja": {
+        "title": "ブレーズ・パスカル",
+        "why": "人間の多くの悩みは静かな部屋で一人思索できないことから始まる。"
+      },
+      "es": {
+        "title": "Blaise Pascal",
+        "why": "Muchos males nacen de no saber estar a solas en silencio."
+      }
+    },
+    "바루흐 스피노자 (Baruch Spinoza)": {
+      "en": {
+        "title": "Baruch Spinoza",
+        "why": "Strive first to understand rather than to mock or lament."
+      },
+      "zh": {
+        "title": "斯宾诺莎",
+        "why": "先努力理解，而非嘲笑或哀叹。"
+      },
+      "zh-pinyin": {
+        "title": "斯宾诺莎 (Sībīnnuòshā)",
+        "why": "Xiān nǔlì lǐjiě ér fēi cháoxiào."
+      },
+      "ja": {
+        "title": "バールーフ・スピノザ",
+        "why": "嘲笑したり嘆いたりする前に、まず理解しようと努める理性の勇気。"
+      },
+      "es": {
+        "title": "Baruch Spinoza",
+        "why": "Antes de juzgar o lamentar, esfuérzate por comprender."
+      }
+    },
+    "랄프 왈도 에머슨 (Ralph Waldo Emerson)": {
+      "en": {
+        "title": "Ralph Waldo Emerson",
+        "why": "Self-reliance grows from listening to inner principles over applause."
+      },
+      "zh": {
+        "title": "爱默生",
+        "why": "自信源于倾听内心原则，而非追逐掌声。"
+      },
+      "zh-pinyin": {
+        "title": "爱默生 (Àimòshēng)",
+        "why": "Zìxìn yuányú qīngtīng nèixīn yuánzé."
+      },
+      "ja": {
+        "title": "エマーソン",
+        "why": "自己信頼は喝采ではなく内なる原則に耳を澄ますことから育つ。"
+      },
+      "es": {
+        "title": "Ralph Waldo Emerson",
+        "why": "La confianza nace de escuchar principios internos, no aplausos."
+      }
+    },
+    "헨리 데이비드 소로 (Henry David Thoreau)": {
+      "en": {
+        "title": "Henry David Thoreau",
+        "why": "Simplifying life clarifies what truly matters in our time."
+      },
+      "zh": {
+        "title": "梭罗",
+        "why": "生活越简约，真正重要的本质越清晰。"
+      },
+      "zh-pinyin": {
+        "title": "梭罗 (Suōluó)",
+        "why": "Shēnghuó yuè jiǎnyuē, běnzhì yuè qīngxī."
+      },
+      "ja": {
+        "title": "ソロー",
+        "why": "暮らしを簡素にするほど、本当に大切なものが鮮明になる。"
+      },
+      "es": {
+        "title": "Henry David Thoreau",
+        "why": "Simplificar la vida hace visible lo verdaderamente esencial."
+      }
+    },
+    "리처드 파인만 (Richard Feynman)": {
+      "en": {
+        "title": "Richard Feynman",
+        "why": "If you cannot explain it simply, you do not understand it well enough."
+      },
+      "zh": {
+        "title": "理查德·费曼",
+        "why": "若无法用最简单的话讲清，说明尚未真正理解。"
+      },
+      "zh-pinyin": {
+        "title": "费曼 (Fèimàn)",
+        "why": "Yòng jiǎndān huà jiǎngqīng cái shì lǐjiě."
+      },
+      "ja": {
+        "title": "リチャード・ファインマン",
+        "why": "平易に説明できないなら、まだ本質を十分には理解していない。"
+      },
+      "es": {
+        "title": "Richard Feynman",
+        "why": "Si no puedes explicarlo con sencillez, aún no lo comprendes bien."
+      }
+    },
+    "마리 퀴리 (Marie Curie)": {
+      "en": {
+        "title": "Marie Curie",
+        "why": "Nothing in life is to be feared—only to be understood."
+      },
+      "zh": {
+        "title": "居里夫人",
+        "why": "恐惧源于未知，拓展理解便能减少恐惧。"
+      },
+      "zh-pinyin": {
+        "title": "居里夫人 (Jūlǐ fūrén)",
+        "why": "Kǒngjù yuányú wèizhī, lǐjiě jiǎnshǎo kǒngjù."
+      },
+      "ja": {
+        "title": "マリ・キュリー",
+        "why": "恐れは無知から生まれ、探求を深めるほど恐れは減る。"
+      },
+      "es": {
+        "title": "Marie Curie",
+        "why": "Nada debe temerse en la vida, solo comprenderse."
+      }
+    },
+    "정약용 (다산)": {
+      "en": {
+        "title": "Jeong Yak-yong (Dasan)",
+        "why": "Practical inquiry and disciplined note-taking create ahead-of-its-time insight."
+      },
+      "zh": {
+        "title": "丁若镛 (茶山)",
+        "why": "实事求是与坚持笔记成就超越时代的洞察。"
+      },
+      "zh-pinyin": {
+        "title": "丁若镛 (茶山)",
+        "why": "Shíshì qiúshì yǔ bǐjì chéngjiù dòngchá."
+      },
+      "ja": {
+        "title": "丁若鏞 (茶山)",
+        "why": "実事求是とたゆまぬメモ習慣が時代を先取る洞察を生む。"
+      },
+      "es": {
+        "title": "Jeong Yak-yong (Dasan)",
+        "why": "La investigación práctica y las notas constantes forjan visión."
+      }
+    },
+    "이순신": {
+      "en": {
+        "title": "Admiral Yi Sun-sin",
+        "why": "Preparation and daily logs (Nanjung Ilgi) forge steady judgment in crisis."
+      },
+      "zh": {
+        "title": "李舜臣",
+        "why": "准备与日记记录铸就危机中沉稳的判断力。"
+      },
+      "zh-pinyin": {
+        "title": "李舜臣 (Lǐ Shùnchén)",
+        "why": "Zhǔnbèi yǔ rìjì zhùjiù chénwěn pànduàn."
+      },
+      "ja": {
+        "title": "李舜臣",
+        "why": "備えと記録（乱中日記）が危機に揺るがない判断をつくる。"
+      },
+      "es": {
+        "title": "Almirante Yi Sun-sin",
+        "why": "La preparación y el diario forjan juicio firme en la crisis."
+      }
+    },
+    "세종대왕": {
+      "en": {
+        "title": "King Sejong the Great",
+        "why": "Inclusive innovation creates accessible tools anyone can learn and read."
+      },
+      "zh": {
+        "title": "世宗大王",
+        "why": "创造人人易读易学的工具，体现包容式创新。"
+      },
+      "zh-pinyin": {
+        "title": "世宗大王 (Shìzōng Dàwáng)",
+        "why": "Tǐxiàn bāoróng shì chuàngxīn."
+      },
+      "ja": {
+        "title": "世宗大王",
+        "why": "誰もが読み学べる道具を作った包摂的革新のリーダーシップ。"
+      },
+      "es": {
+        "title": "Rey Sejong el Grande",
+        "why": "Innovación inclusiva que crea herramientas accesibles para todos."
+      }
+    },
+    "김구": {
+      "en": {
+        "title": "Kim Koo",
+        "why": "The true strength is cultural power that brings joy and benefits others."
+      },
+      "zh": {
+        "title": "金九",
+        "why": "文化之力才是令人幸福并利他共荣的真正力量。"
+      },
+      "zh-pinyin": {
+        "title": "金九 (Jīn Jiǔ)",
+        "why": "Wénhuà zhī lì cái shì zhēnzhèng lìliàng."
+      },
+      "ja": {
+        "title": "金九",
+        "why": "文化の力こそ自らを幸せにし他者を利する真の力。"
+      },
+      "es": {
+        "title": "Kim Koo",
+        "why": "La fuerza de la cultura trae felicidad propia y bien común."
+      }
+    },
+    "헬렌 켈러 (Helen Keller)": {
+      "en": {
+        "title": "Helen Keller",
+        "why": "Alone we can do little; together we travel farther and stronger."
+      },
+      "zh": {
+        "title": "海伦·凯勒",
+        "why": "独行或许快，同行才能走得更远更稳。"
+      },
+      "zh-pinyin": {
+        "title": "海伦·凯勒 (Hǎilún Kǎilè)",
+        "why": "Tóngxíng cái néng zǒu de gèngyuǎn."
+      },
+      "ja": {
+        "title": "ヘレン・ケラー",
+        "why": "一人よりも共に歩むとき、より遠く強く進める。"
+      },
+      "es": {
+        "title": "Helen Keller",
+        "why": "Juntos llegamos más lejos y con mayor firmeza."
+      }
+    },
+    "아우구스티누스 (Augustine)": {
+      "en": {
+        "title": "Augustine of Hippo",
+        "why": "Habit is the quiet structure holding us up when willpower fades."
+      },
+      "zh": {
+        "title": "奥古斯丁",
+        "why": "当意志松懈时，习惯是默默托举我们的结构。"
+      },
+      "zh-pinyin": {
+        "title": "奥古斯丁 (Àogǔsīdīng)",
+        "why": "Xíguàn shì mò mò tuōjǔ de jiégòu."
+      },
+      "ja": {
+        "title": "アウグスティヌス",
+        "why": "習慣は意志が緩んだ時に支えてくれる静かな構造。"
+      },
+      "es": {
+        "title": "San Agustín",
+        "why": "El hábito es la estructura silenciosa cuando flaquea la voluntad."
+      }
+    },
+    "공자 (Confucius)": {
+      "en": {
+        "title": "Confucius",
+        "why": "Is it not a joy to learn and regularly practice what you have learned?"
+      },
+      "zh": {
+        "title": "孔子",
+        "why": "学而时习之，不亦说乎——持续复习的本质。"
+      },
+      "zh-pinyin": {
+        "title": "孔子 (Kǒngzǐ)",
+        "why": "Xué ér shí xí zhī, bùyì yuè hū."
+      },
+      "ja": {
+        "title": "孔子",
+        "why": "学びて時にこれを習う、またよろこばしからずや。"
+      },
+      "es": {
+        "title": "Confucio",
+        "why": "Qué alegría aprender y repasar constantemente lo aprendido."
+      }
+    },
+    "데카르트 (René Descartes)": {
+      "en": {
+        "title": "René Descartes",
+        "why": "Habits of doubt and verification lay the first stone of solid knowledge."
+      },
+      "zh": {
+        "title": "笛卡尔",
+        "why": "怀疑与验证的习惯奠定坚实知识的第一块砖。"
+      },
+      "zh-pinyin": {
+        "title": "笛卡尔 (Díkǎ'ěr)",
+        "why": "Huáiyí yǔ yànzhèng diàndìng zhīshì."
+      },
+      "ja": {
+        "title": "ルネ・デカルト",
+        "why": "疑いと検証の習慣が確かな知の最初の礎になる。"
+      },
+      "es": {
+        "title": "René Descartes",
+        "why": "La duda metódica y la verificación cimientan el conocimiento."
+      }
+    },
+    "넬슨 만델라 (Nelson Mandela)": {
+      "en": {
+        "title": "Nelson Mandela",
+        "why": "It always seems impossible until it is done."
+      },
+      "zh": {
+        "title": "纳尔逊·曼德拉",
+        "why": "在做成之前，一切似乎总是不可能的。"
+      },
+      "zh-pinyin": {
+        "title": "曼德拉 (Màndélā)",
+        "why": "Zuòchéng zhīqián yīqiè sìhū bùkěnéng."
+      },
+      "ja": {
+        "title": "ネルソン・マンデラ",
+        "why": "やり遂げるまでは、何事も不可能に見えるものだ。"
+      },
+      "es": {
+        "title": "Nelson Mandela",
+        "why": "Siempre parece imposible hasta que se logra."
+      }
+    },
+    "이븐 할둔 (Ibn Khaldun)": {
+      "en": {
+        "title": "Ibn Khaldun",
+        "why": "The past resembles the future more than one drop of water resembles another."
+      },
+      "zh": {
+        "title": "伊本·赫勒敦",
+        "why": "过去与未来的相似，胜过水滴之间的相像。"
+      },
+      "zh-pinyin": {
+        "title": "伊本·赫勒敦",
+        "why": "Guòqù yǔ wèilái de xiāngsì."
+      },
+      "ja": {
+        "title": "イブン・ハルドゥーン",
+        "why": "過去は水滴同士以上に未来と似通っている。"
+      },
+      "es": {
+        "title": "Ibn Jaldún",
+        "why": "El pasado se parece al futuro más que dos gotas de agua."
+      }
+    },
+    "잘랄루딘 루미 (Rumi)": {
+      "en": {
+        "title": "Rumi",
+        "why": "Yesterday I was clever to change the world; today I am wise to change myself."
+      },
+      "zh": {
+        "title": "鲁米",
+        "why": "昨日我聪明，想改变世界；今日我智慧，选择改变自己。"
+      },
+      "zh-pinyin": {
+        "title": "鲁米 (Lǔmǐ)",
+        "why": "Jīnrì wǒ zhìhuì, xuǎnzé gǎibiàn zìjǐ."
+      },
+      "ja": {
+        "title": "ルーミー",
+        "why": "昨日は世界を変えようとした。今日は自分を変えている。"
+      },
+      "es": {
+        "title": "Rumi",
+        "why": "Ayer quise cambiar el mundo; hoy soy sabio y me cambio a mí mismo."
+      }
+    },
+    "버지니아 울프 (Virginia Woolf)": {
+      "en": {
+        "title": "Virginia Woolf",
+        "why": "A woman must have money and a room of her own to write fiction."
+      },
+      "zh": {
+        "title": "弗吉尼亚·伍尔夫",
+        "why": "女性若要写作，必须拥有金钱和一间属于自己的房间。"
+      },
+      "zh-pinyin": {
+        "title": "伍尔夫 (Wǔ'ěrfū)",
+        "why": "Yǒu jīnqián yǔ shǔyú zìjǐ de fángjiān."
+      },
+      "ja": {
+        "title": "ヴァージニア・ウルフ",
+        "why": "創作するにはお金と自分だけの部屋が必要だ。"
+      },
+      "es": {
+        "title": "Virginia Woolf",
+        "why": "Para escribir se necesita independencia y una habitación propia."
+      }
+    },
+    "한나 아렌트 (Hannah Arendt)": {
+      "en": {
+        "title": "Hannah Arendt",
+        "why": "There are no dangerous thoughts; thinking itself is dangerous."
+      },
+      "zh": {
+        "title": "汉娜·阿伦特",
+        "why": "没有危险的思想，思考本身就是危险的。"
+      },
+      "zh-pinyin": {
+        "title": "阿伦特 (Ālúntè)",
+        "why": "Sīkǎo běnshēn jiùshì wēixiǎn de."
+      },
+      "ja": {
+        "title": "ハンナ・アーレント",
+        "why": "危険な思想はない。思考すること自体が危険なのだ。"
+      },
+      "es": {
+        "title": "Hannah Arendt",
+        "why": "No hay pensamientos peligrosos; pensar en sí es arriesgado."
+      }
+    },
+    "라빈드라나트 타고르 (Rabindranath Tagore)": {
+      "en": {
+        "title": "Rabindranath Tagore",
+        "why": "You cannot cross the sea merely by standing and staring at the water."
+      },
+      "zh": {
+        "title": "泰戈尔",
+        "why": "只站在岸边凝望海水，永远无法渡过大海。"
+      },
+      "zh-pinyin": {
+        "title": "泰戈尔 (Tàigē'ěr)",
+        "why": "Zhǐ wàng hǎishuǐ wúfǎ dùguò dàhǎi."
+      },
+      "ja": {
+        "title": "タゴール",
+        "why": "海を見つめて立っているだけでは決して渡れない。"
+      },
+      "es": {
+        "title": "Rabindranath Tagore",
+        "why": "No cruzarás el mar solo mirando el agua."
+      }
+    },
+    "호르헤 루이스 보르헤스 (Jorge Luis Borges)": {
+      "en": {
+        "title": "Jorge Luis Borges",
+        "why": "I have always imagined that Paradise will be a kind of library."
+      },
+      "zh": {
+        "title": "博尔赫斯",
+        "why": "我一直想象天堂会是一座图书馆。"
+      },
+      "zh-pinyin": {
+        "title": "博尔赫斯 (Bó'ěrhèsī)",
+        "why": "Tiāntáng huì shì yīzuò túshūguǎn."
+      },
+      "ja": {
+        "title": "ホルヘ・ルイス・ボルヘス",
+        "why": "天国とは一種の図書館のようなものだと想像してきた。"
+      },
+      "es": {
+        "title": "Jorge Luis Borges",
+        "why": "Siempre imaginé el paraíso como una especie de biblioteca."
+      }
+    },
+    "왕가리 마타이 (Wangari Maathai)": {
+      "en": {
+        "title": "Wangari Maathai",
+        "why": "It is the little things citizens do that make the difference."
+      },
+      "zh": {
+        "title": "旺加里·马塔伊",
+        "why": "真正带来改变的，是公民们持续的小小实践。"
+      },
+      "zh-pinyin": {
+        "title": "马塔伊 (Mǎtǎyī)",
+        "why": "Gōngmín de xiǎoxiǎo shíjiàn dài lái gǎibiàn."
+      },
+      "ja": {
+        "title": "ワンガリ・マータイ",
+        "why": "変化を生み出すのは市民の小さな実践だ。"
+      },
+      "es": {
+        "title": "Wangari Maathai",
+        "why": "Son las pequeñas acciones ciudadanas las que marcan la diferencia."
+      }
+    },
+    "시몬 드 보부아르 (Simone de Beauvoir)": {
+      "en": {
+        "title": "Simone de Beauvoir",
+        "why": "Change your life today. Act now, without delay."
+      },
+      "zh": {
+        "title": "西蒙娜·德·波伏娃",
+        "why": "今天就改变生活，不要把未来赌在等待上。"
+      },
+      "zh-pinyin": {
+        "title": "波伏娃 (Bōfúwá)",
+        "why": "Jīntiān jiù gǎibiàn shēnghuó."
+      },
+      "ja": {
+        "title": "ボーヴォワール",
+        "why": "今日人生を変えよ。先延ばしせず今すぐ行動せよ。"
+      },
+      "es": {
+        "title": "Simone de Beauvoir",
+        "why": "Cambia tu vida hoy; actúa ahora sin demora."
+      }
+    },
+    "마하트마 간디 (Mahatma Gandhi)": {
+      "en": {
+        "title": "Mahatma Gandhi",
+        "why": "Strength does not come from physical capacity, but from indomitable will."
+      },
+      "zh": {
+        "title": "圣雄甘地",
+        "why": "力量不来自体力，而来自不屈的意志。"
+      },
+      "zh-pinyin": {
+        "title": "甘地 (Gāndì)",
+        "why": "Lìliàng láizì bùqū de yìzhì."
+      },
+      "ja": {
+        "title": "マハトマ・ガンジー",
+        "why": "力は肉体ではなく不屈の意志から生まれる。"
+      },
+      "es": {
+        "title": "Mahatma Gandhi",
+        "why": "La fuerza nace de una voluntad indomable."
+      }
+    },
+    "프리다 칼로 (Frida Kahlo)": {
+      "en": {
+        "title": "Frida Kahlo",
+        "why": "Feet, what do I need you for when I have wings to fly?"
+      },
+      "zh": {
+        "title": "弗里达·卡罗",
+        "why": "既然拥有飞翔的翅膀，何必依赖双足？"
+      },
+      "zh-pinyin": {
+        "title": "弗里达 (Fúlǐdá)",
+        "why": "Yǒngyǒu fēixiáng de chìbǎng."
+      },
+      "ja": {
+        "title": "フリーダ・カーロ",
+        "why": "飛ぶ翼があるのに、なぜ足が必要だろう。"
+      },
+      "es": {
+        "title": "Frida Kahlo",
+        "why": "Pies, ¿para qué los quiero si tengo alas para volar?"
+      }
+    },
+    "스티브 잡스 (Steve Jobs)": {
+      "en": {
+        "title": "Steve Jobs",
+        "why": "Stay hungry, stay foolish."
+      },
+      "zh": {
+        "title": "史蒂夫·乔布斯",
+        "why": "求知若饥，虚心若愚。"
+      },
+      "zh-pinyin": {
+        "title": "乔布斯 (Qiáobùsī)",
+        "why": "Qiúzhī ruò jī, xūxīn ruò yú."
+      },
+      "ja": {
+        "title": "スティーブ・ジョブズ",
+        "why": "ハングリーであれ、愚か者であれ。"
+      },
+      "es": {
+        "title": "Steve Jobs",
+        "why": "Mantente hambriento, mantente insensato."
+      }
+    },
+    "세네카 (Seneca) — 시간의 절제": {
+      "en": {
+        "title": "Seneca — On the Shortness of Life",
+        "why": "Life is not short; we simply waste much of what we are given."
+      },
+      "zh": {
+        "title": "塞涅卡 — 论生命之短暂",
+        "why": "并非生命短暂，而是我们浪费了太多时间。"
+      },
+      "zh-pinyin": {
+        "title": "塞涅卡 — 珍惜时间",
+        "why": "Bìngfēi shēngmìng duǎnzàn, érshì làngfèi."
+      },
+      "ja": {
+        "title": "セネカ — 人生の短さについて",
+        "why": "人生が短いのではない。多くを浪費しているだけだ。"
+      },
+      "es": {
+        "title": "Séneca — Brevedad de la vida",
+        "why": "La vida no es corta; desperdiciamos gran parte de ella."
+      }
+    },
+    "벤저민 프랭클린 (Benjamin Franklin)": {
+      "en": {
+        "title": "Benjamin Franklin",
+        "why": "An investment in knowledge pays the best interest."
+      },
+      "zh": {
+        "title": "本杰明·富兰克林",
+        "why": "对知识的投资能带来最丰厚的回报。"
+      },
+      "zh-pinyin": {
+        "title": "富兰克林 (Fùlánkèlín)",
+        "why": "Zhīshì tóuzī huíbào zuì fēnghòu."
+      },
+      "ja": {
+        "title": "ベンジャミン・フランクリン",
+        "why": "知識への投資が最も高い利子を生む。"
+      },
+      "es": {
+        "title": "Benjamin Franklin",
+        "why": "Invertir en conocimiento produce el mejor interés."
+      }
+    },
+    "알베르트 아인슈타인 (Albert Einstein) — 단순함": {
+      "en": {
+        "title": "Albert Einstein — Simplicity",
+        "why": "Everything should be made as simple as possible, but not simpler."
+      },
+      "zh": {
+        "title": "爱因斯坦 — 谈简约",
+        "why": "一切应尽可能简单，但不能过于简单。"
+      },
+      "zh-pinyin": {
+        "title": "爱因斯坦 (Àiyīnsītǎn)",
+        "why": "Jǐnkěnéng jiǎndān, dàn bù guòjiǎn."
+      },
+      "ja": {
+        "title": "アインシュタイン — 単純さ",
+        "why": "できる限り単純にせよ。ただし単純すぎない程度に。"
+      },
+      "es": {
+        "title": "Albert Einstein — Simplicidad",
+        "why": "Haz todo tan simple como sea posible, pero no más simple."
+      }
+    },
+    "마르쿠스 아우렐리우스 — 장애물": {
+      "en": {
+        "title": "Marcus Aurelius — The Obstacle",
+        "why": "What stands in the way becomes the way."
+      },
+      "zh": {
+        "title": "马可·奥勒留 — 障碍即道路",
+        "why": "阻碍行动的障碍，本身就会成为前进的道路。"
+      },
+      "zh-pinyin": {
+        "title": "奥勒留 — 障碍即道路",
+        "why": "Zhàng'ài běnshēn chéngwéi dàolù."
+      },
+      "ja": {
+        "title": "マルクス・アウレリウス — 障害",
+        "why": "行動を阻む障害そのものが道になる。"
+      },
+      "es": {
+        "title": "Marco Aurelio — El obstáculo",
+        "why": "Lo que se interpone en el camino se convierte en el camino."
+      }
+    },
+    "공자 — 온고지신": {
+      "en": {
+        "title": "Confucius — Learn the Old to Know the New",
+        "why": "Reviewing the old to grasp the new makes one fit to teach."
+      },
+      "zh": {
+        "title": "孔子 — 温故知新",
+        "why": "温故而知新，可以为师矣。"
+      },
+      "zh-pinyin": {
+        "title": "孔子 — 温故知新",
+        "why": "Wēngù ér zhīxīn, kěyǐ wéi shī yǐ."
+      },
+      "ja": {
+        "title": "孔子 — 温故知新",
+        "why": "古きを温ねて新しきを知れば師となれる。"
+      },
+      "es": {
+        "title": "Confucio — Aprender del pasado",
+        "why": "Repasar lo antiguo para comprender lo nuevo."
+      }
+    },
+    "루트비히 비트겐슈타인 (Ludwig Wittgenstein)": {
+      "en": {
+        "title": "Ludwig Wittgenstein",
+        "why": "The limits of my language mean the limits of my world."
+      },
+      "zh": {
+        "title": "维特根斯坦",
+        "why": "我的语言的界限，就是我的世界的界限。"
+      },
+      "zh-pinyin": {
+        "title": "维特根斯坦",
+        "why": "Yǔyán de jièxiàn jiùshì shìjiè de jièxiàn."
+      },
+      "ja": {
+        "title": "ヴィトゲンシュタイン",
+        "why": "私の言語の限界は私の世界の限界を意味する。"
+      },
+      "es": {
+        "title": "Ludwig Wittgenstein",
+        "why": "Los límites de mi lenguaje son los límites de mi mundo."
+      }
+    },
+    "칼 세이건 (Carl Sagan)": {
+      "en": {
+        "title": "Carl Sagan",
+        "why": "Knowing the cosmos' vastness deepens kindness and the value of record-keeping."
+      },
+      "zh": {
+        "title": "卡尔·萨根",
+        "why": "越了解宇宙之辽阔，越珍视彼此的善意与记录。"
+      },
+      "zh-pinyin": {
+        "title": "卡尔·萨根 (Sàgēn)",
+        "why": "Zhēnshì shànyì yǔ jìlù."
+      },
+      "ja": {
+        "title": "カール・セーガン",
+        "why": "宇宙の広大さを知るほど優しさと記録の価値が増す。"
+      },
+      "es": {
+        "title": "Carl Sagan",
+        "why": "La inmensidad del cosmos nos enseña bondad y humildad."
+      }
+    },
+    "워런 버핏 (Warren Buffett)": {
+      "en": {
+        "title": "Warren Buffett",
+        "why": "Compounding works in knowledge, trust, and daily habits—not just money."
+      },
+      "zh": {
+        "title": "沃伦·巴菲特",
+        "why": "复利不仅作用于财富，也作用于知识、信任与习惯。"
+      },
+      "zh-pinyin": {
+        "title": "巴菲特 (Bāfēitè)",
+        "why": "Fùlì yě zuòyòng yú zhīshì yǔ xíguàn."
+      },
+      "ja": {
+        "title": "ウォーレン・バフェット",
+        "why": "複利はお金だけでなく知識や信頼、毎日の習慣にも働く。"
+      },
+      "es": {
+        "title": "Warren Buffett",
+        "why": "El interés compuesto también opera en el saber y los hábitos."
+      }
+    },
+    "찰리 멍거 (Charlie Munger)": {
+      "en": {
+        "title": "Charlie Munger",
+        "why": "Weaving mental models across disciplines avoids single-lens blind spots."
+      },
+      "zh": {
+        "title": "查理·芒格",
+        "why": "串联多学科思维模型，避免单一视角的盲区。"
+      },
+      "zh-pinyin": {
+        "title": "查理·芒格 (Mánggé)",
+        "why": "Duō xuékē sīwéi móxíng."
+      },
+      "ja": {
+        "title": "チャーリー・マンガー",
+        "why": "多様な学問のメンタルモデルを結び単一視点の盲点を避ける。"
+      },
+      "es": {
+        "title": "Charlie Munger",
+        "why": "Combinar modelos mentales evita puntos ciegos."
+      }
+    },
+    "폴 그레이엄 (Paul Graham)": {
+      "en": {
+        "title": "Paul Graham",
+        "why": "Writing reveals where your thinking is fuzzy and where it stands firm."
+      },
+      "zh": {
+        "title": "保罗·格雷厄姆",
+        "why": "唯有动笔写作，才能看清思路的模糊与坚实之处。"
+      },
+      "zh-pinyin": {
+        "title": "保罗·格雷厄姆",
+        "why": "Xiězuò ràng sīlù qīngxī."
+      },
+      "ja": {
+        "title": "ポール・グレアム",
+        "why": "書いてみて初めて思考の曖昧さと確かさが見える。"
+      },
+      "es": {
+        "title": "Paul Graham",
+        "why": "Escribir muestra dónde el pensamiento es difuso o sólido."
+      }
+    },
+    "어니스트 헤밍웨이 (Ernest Hemingway)": {
+      "en": {
+        "title": "Ernest Hemingway",
+        "why": "One honest, precise sentence outlives grand flourishes."
+      },
+      "zh": {
+        "title": "海明威",
+        "why": "比起华丽辞藻，诚实而准确的一句话更长久。"
+      },
+      "zh-pinyin": {
+        "title": "海明威 (Hǎimíngwēi)",
+        "why": "Chéngshí zhǔnquè de yījù huà."
+      },
+      "ja": {
+        "title": "アーネスト・ヘミングウェイ",
+        "why": "大仰な装飾よりも誠実で正確な一文が長く残る。"
+      },
+      "es": {
+        "title": "Ernest Hemingway",
+        "why": "Una sola frase honesta perdura más que el adorno."
+      }
+    },
+    "마르셀 프루스트 (Marcel Proust)": {
+      "en": {
+        "title": "Marcel Proust",
+        "why": "Real discovery lies not in seeking new landscapes, but in having new eyes."
+      },
+      "zh": {
+        "title": "普鲁斯特",
+        "why": "真正的发现之旅不是寻找新风景，而是拥有新眼光。"
+      },
+      "zh-pinyin": {
+        "title": "普鲁斯特 (Pǔlǔsītè)",
+        "why": "Yōngyǒu kàn shìjiè de xīn yǎnguāng."
+      },
+      "ja": {
+        "title": "マルセル・プルースト",
+        "why": "真の発見は新風景を探すことではなく新しい目を持つこと。"
+      },
+      "es": {
+        "title": "Marcel Proust",
+        "why": "El verdadero viaje consiste en mirar con ojos nuevos."
+      }
+    },
+    "라이너 마리아 릴케 (Rainer Maria Rilke)": {
+      "en": {
+        "title": "Rainer Maria Rilke",
+        "why": "Learn to love the questions themselves rather than rushing for answers."
+      },
+      "zh": {
+        "title": "里尔克",
+        "why": "与其急于寻找答案，不如学会热爱问题本身。"
+      },
+      "zh-pinyin": {
+        "title": "里尔克 (Lǐ'ěrkè)",
+        "why": "Xuéhuì rè'ài wèntí běnshēn."
+      },
+      "ja": {
+        "title": "ライナー・マリア・リルケ",
+        "why": "答えを急ぐより問いそのものを愛して生きる姿勢。"
+      },
+      "es": {
+        "title": "Rainer Maria Rilke",
+        "why": "Aprende a amar las preguntas mismas antes que las respuestas."
+      }
+    },
+    "프란츠 카프카 (Franz Kafka)": {
+      "en": {
+        "title": "Franz Kafka",
+        "why": "A good book must be the axe for the frozen sea within us."
+      },
+      "zh": {
+        "title": "卡夫卡",
+        "why": "好书应是劈开我们心中冰封之海的斧头。"
+      },
+      "zh-pinyin": {
+        "title": "卡夫卡 (Kǎfūkǎ)",
+        "why": "Pīkāi xīnzhōng bīngfēng zhī hǎi."
+      },
+      "ja": {
+        "title": "フランツ・カフカ",
+        "why": "良書とは我々の内なる凍った海を砕く斧であるべきだ。"
+      },
+      "es": {
+        "title": "Franz Kafka",
+        "why": "Un buen libro debe ser el hacha para el mar helado interior."
+      }
+    },
+    "알베르 카뮈 (Albert Camus)": {
+      "en": {
+        "title": "Albert Camus",
+        "why": "In the midst of winter, I found there was within me an invincible summer."
+      },
+      "zh": {
+        "title": "加缪",
+        "why": "在隆冬之中，我终于发现内心藏着不可战胜的夏天。"
+      },
+      "zh-pinyin": {
+        "title": "加缪 (Jiāmiù)",
+        "why": "Nèixīn cángzhe bùkě zhànshèng de xiàtiān."
+      },
+      "ja": {
+        "title": "アルベール・カミュ",
+        "why": "真冬のただ中で、内なる不屈の夏を見いだす。"
+      },
+      "es": {
+        "title": "Albert Camus",
+        "why": "En pleno invierno descubrí en mí un verano invencible."
+      }
+    },
+    "수전 손택 (Susan Sontag)": {
+      "en": {
+        "title": "Susan Sontag",
+        "why": "Train yourself to perceive and sense things plainly amid floods of interpretation."
+      },
+      "zh": {
+        "title": "苏珊·桑塔格",
+        "why": "在解释泛滥的时代，训练如实感知与观察。"
+      },
+      "zh-pinyin": {
+        "title": "桑塔格 (Sāngtǎgé)",
+        "why": "Xùnliàn rúshí gǎnzhī yǔ guānchá."
+      },
+      "ja": {
+        "title": "スーザン・ソンタグ",
+        "why": "解釈の洪水のなかで対象をありのまま感じ取る訓練。"
+      },
+      "es": {
+        "title": "Susan Sontag",
+        "why": "Entrena la mirada para sentir las cosas tal como son."
+      }
+    },
+    "인셉션 (Inception, 2010)": {
+      "en": {
+        "title": "Inception (2010)",
+        "why": "An idea is resilient and contagious—shaping reality from within."
+      },
+      "zh": {
+        "title": "盗梦空间 (2010)",
+        "why": "一个念头极具韧性与感染力，能从内部重塑现实。"
+      },
+      "zh-pinyin": {
+        "title": "盗梦空间 (Dàomèng kōngjiān, 2010)",
+        "why": "Yīgè niàntóu chóngsù xiànshí."
+      },
+      "ja": {
+        "title": "インセプション (2010)",
+        "why": "アイデアはウイルスに似て強靭で、現実を内側から変える。"
+      },
+      "es": {
+        "title": "Origen / Inception (2010)",
+        "why": "Una idea es resistente y capaz de moldear la realidad."
+      }
+    },
+    "쇼생크 탈출 (The Shawshank Redemption, 1994)": {
+      "en": {
+        "title": "The Shawshank Redemption (1994)",
+        "why": "Hope is a good thing—maybe the best—and no good thing ever dies."
+      },
+      "zh": {
+        "title": "肖申克的救赎 (1994)",
+        "why": "希望是美好的，也许是人间至善，美好的事物永不消逝。"
+      },
+      "zh-pinyin": {
+        "title": "肖申克的救赎 (1994)",
+        "why": "Xīwàng shì měihǎo de, yǒngbù xiāoshì."
+      },
+      "ja": {
+        "title": "ショーシャンクの空に (1994)",
+        "why": "希望は素晴らしいもの。良いものは決して消えない。"
+      },
+      "es": {
+        "title": "Cadena perpetua (1994)",
+        "why": "La esperanza es algo bueno y nada bueno muere jamás."
+      }
+    },
+    "죽은 시인의 사회 (Dead Poets Society, 1989)": {
+      "en": {
+        "title": "Dead Poets Society (1989)",
+        "why": "Carpe diem—seize the day and make your life extraordinary."
+      },
+      "zh": {
+        "title": "死亡诗社 (1989)",
+        "why": "及时行乐，抓住当下，让你的人生非同凡响。"
+      },
+      "zh-pinyin": {
+        "title": "死亡诗社 (1989)",
+        "why": "Zhuāzhù dāngxià, rénshēng fēitóng fánxiǎng."
+      },
+      "ja": {
+        "title": "いまを生きる (1989)",
+        "why": "カルペ・ディエム。今を掴み、人生を非凡なものに。"
+      },
+      "es": {
+        "title": "El club de los poetas muertos (1989)",
+        "why": "Carpe diem: aprovecha el día y haz extraordinaria tu vida."
+      }
+    },
+    "인터스텔라 (Interstellar, 2014)": {
+      "en": {
+        "title": "Interstellar (2014)",
+        "why": "We used to look up at the sky and wonder about our place in the stars."
+      },
+      "zh": {
+        "title": "星际穿越 (2014)",
+        "why": "我们曾仰望星空，思考自己在星海中的位置。"
+      },
+      "zh-pinyin": {
+        "title": "星际穿越 (2014)",
+        "why": "Yǎngwàng xīngkōng, sīkǎo wèizhì."
+      },
+      "ja": {
+        "title": "インターステラー (2014)",
+        "why": "かつて人類は夜空を見上げ、星々の間の居場所を想った。"
+      },
+      "es": {
+        "title": "Interstellar (2014)",
+        "why": "Antes mirábamos al cielo preguntándonos nuestro lugar entre estrellas."
+      }
+    },
+    "굿 윌 헌팅 (Good Will Hunting, 1997)": {
+      "en": {
+        "title": "Good Will Hunting (1997)",
+        "why": "Hard times wake us up to the good things we stopped noticing."
+      },
+      "zh": {
+        "title": "心灵捕手 (1997)",
+        "why": "低谷会唤醒你，让你看见曾忽略的美好。"
+      },
+      "zh-pinyin": {
+        "title": "心灵捕手 (1997)",
+        "why": "Dīgǔ ràng nǐ kànjiàn céng hūlüè de měihǎo."
+      },
+      "ja": {
+        "title": "グッド・ウィル・ハンティング (1997)",
+        "why": "苦しい時こそ見過ごしていた大切なものに気づかせてくれる。"
+      },
+      "es": {
+        "title": "El indomable Will Hunting (1997)",
+        "why": "Los momentos difíciles despiertan hacia lo bueno olvidado."
+      }
+    },
+    "센과 치히로의 행방불명 (2001)": {
+      "en": {
+        "title": "Spirited Away (2001)",
+        "why": "Once you meet someone, you never truly forget them—only struggle to recall."
+      },
+      "zh": {
+        "title": "千与千寻 (2001)",
+        "why": "曾经发生过的事不可能忘记，只是想不起来而已。"
+      },
+      "zh-pinyin": {
+        "title": "千与千寻 (Qiān yǔ Qiānxún, 2001)",
+        "why": "Měi yīcì xiāngyù dōu bùhuì wàngjì."
+      },
+      "ja": {
+        "title": "千と千尋の神隠し (2001)",
+        "why": "一度あったことは忘れないものさ。思い出せないだけで。"
+      },
+      "es": {
+        "title": "El viaje de Chihiro (2001)",
+        "why": "Quien conoces nunca se olvida, solo cuesta recordarlo."
+      }
+    },
+    "포레스트 검프 (Forrest Gump, 1994)": {
+      "en": {
+        "title": "Forrest Gump (1994)",
+        "why": "Life is like a box of chocolates—you never know what you will get."
+      },
+      "zh": {
+        "title": "阿甘正传 (1994)",
+        "why": "人生就像一盒巧克力，你永远不知道下一颗是什么。"
+      },
+      "zh-pinyin": {
+        "title": "阿甘正传 (1994)",
+        "why": "Rénshēng jiùxiàng yī hé qiǎokèlì."
+      },
+      "ja": {
+        "title": "フォレスト・ガンプ (1994)",
+        "why": "人生はチョコレートの箱のようなもの。開けるまで分からない。"
+      },
+      "es": {
+        "title": "Forrest Gump (1994)",
+        "why": "La vida es como una caja de bombones."
+      }
+    },
+    "머니볼 (Moneyball, 2011)": {
+      "en": {
+        "title": "Moneyball (2011)",
+        "why": "Adapt or die—rethinking convention through evidence and data."
+      },
+      "zh": {
+        "title": "点球成金 (2011)",
+        "why": "要么适应，要么淘汰——用数据重构传统。"
+      },
+      "zh-pinyin": {
+        "title": "点球成金 (2011)",
+        "why": "Yòng shùjù chónggòu chuántǒng."
+      },
+      "ja": {
+        "title": "マネーボール (2011)",
+        "why": "適応するか消えるか。データで常識を塗り替えた実話。"
+      },
+      "es": {
+        "title": "Moneyball (2011)",
+        "why": "Adáptate o muere: reinventar las reglas mediante datos."
+      }
+    },
+    "그랜드 부다페스트 호텔 (2014)": {
+      "en": {
+        "title": "The Grand Budapest Hotel (2014)",
+        "why": "Faint glimmers of civilization endure even in barbaric times."
+      },
+      "zh": {
+        "title": "布达佩斯大饭店 (2014)",
+        "why": "即使在野蛮年代，文明的微光依然存留。"
+      },
+      "zh-pinyin": {
+        "title": "布达佩斯大饭店 (2014)",
+        "why": "Wénmíng de wēiguāng yīrán cúnliú."
+      },
+      "ja": {
+        "title": "グランド・ブダペスト・ホテル (2014)",
+        "why": "野蛮な時代にもなお微かな文明の光は残っている。"
+      },
+      "es": {
+        "title": "El gran hotel Budapest (2014)",
+        "why": "Destellos de civilización perduran incluso en tiempos oscuros."
+      }
+    },
+    "다크 나이트 (The Dark Knight, 2008)": {
+      "en": {
+        "title": "The Dark Knight (2008)",
+        "why": "The night is always darkest just before the dawn."
+      },
+      "zh": {
+        "title": "蝙蝠侠：黑暗骑士 (2008)",
+        "why": "黎明之前往往是最黑暗的时刻。"
+      },
+      "zh-pinyin": {
+        "title": "黑暗骑士 (2008)",
+        "why": "Límíng zhīqián zuì hēi'àn."
+      },
+      "ja": {
+        "title": "ダークナイト (2008)",
+        "why": "夜明け前が一番暗い。"
+      },
+      "es": {
+        "title": "El caballero oscuro (2008)",
+        "why": "La noche es más oscura justo antes del amanecer."
+      }
+    },
+    "소울 (Soul, 2020)": {
+      "en": {
+        "title": "Soul (2020)",
+        "why": "Your spark is not a fixed purpose—it is simply readiness to live."
+      },
+      "zh": {
+        "title": "心灵奇旅 (2020)",
+        "why": "火花不是既定目标，而是准备好好生活的信号。"
+      },
+      "zh-pinyin": {
+        "title": "心灵奇旅 (2020)",
+        "why": "Huǒhuā shì zhǔnbèi shēnghuó de xìnhào."
+      },
+      "ja": {
+        "title": "ソウルフル・ワールド (2020)",
+        "why": "きらめきは目的ではなく、生きる準備ができた合図だ。"
+      },
+      "es": {
+        "title": "Soul (2020)",
+        "why": "La chispa no es un propósito fijo, sino las ganas de vivir."
+      }
+    },
+    "반지의 제왕: 반지 원정대 (2001)": {
+      "en": {
+        "title": "The Fellowship of the Ring (2001)",
+        "why": "All we have to decide is what to do with the time given to us."
+      },
+      "zh": {
+        "title": "指环王：护戒使者 (2001)",
+        "why": "我们能决定的，是如何度过被赋予的时间。"
+      },
+      "zh-pinyin": {
+        "title": "指环王 (2001)",
+        "why": "Rúhé dùguò bèi fùyǔ de shíjiān."
+      },
+      "ja": {
+        "title": "ロード・オブ・ザ・リング (2001)",
+        "why": "我々が決められるのは与えられた時間をどう使うかだけだ。"
+      },
+      "es": {
+        "title": "La Comunidad del Anillo (2001)",
+        "why": "Solo decidimos qué hacer con el tiempo que se nos da."
+      }
+    },
+    "컨택트 (Arrival, 2016)": {
+      "en": {
+        "title": "Arrival (2016)",
+        "why": "Language is not merely a tool—it reshapes how we perceive time."
+      },
+      "zh": {
+        "title": "降临 (2016)",
+        "why": "语言不仅是工具，更重塑我们感知时间的方式。"
+      },
+      "zh-pinyin": {
+        "title": "降临 (Jiànglín, 2016)",
+        "why": "Yǔyán chóngsù gǎnzhī shíjiān."
+      },
+      "ja": {
+        "title": "メッセージ (2016)",
+        "why": "言語は単なる伝達手段ではなく時間認識そのものを変える。"
+      },
+      "es": {
+        "title": "La llegada (2016)",
+        "why": "El lenguaje transforma cómo percibimos el tiempo."
+      }
+    },
+    "트루먼 쇼 (The Truman Show, 1998)": {
+      "en": {
+        "title": "The Truman Show (1998)",
+        "why": "Courage and free will to step beyond a scripted world into reality."
+      },
+      "zh": {
+        "title": "楚门的世界 (1998)",
+        "why": "走出被编排的剧本、迈向真实世界的勇气。"
+      },
+      "zh-pinyin": {
+        "title": "楚门的世界 (1998)",
+        "why": "Zǒuchū bèi biānpái de jùběn."
+      },
+      "ja": {
+        "title": "トゥルーマン・ショー (1998)",
+        "why": "与えられた台本を越え本物の世界へ踏み出す自由意志。"
+      },
+      "es": {
+        "title": "El show de Truman (1998)",
+        "why": "El valor de salir de un guion impuesto hacia la realidad."
+      }
+    },
+    "기생충 (Parasite, 2019)": {
+      "en": {
+        "title": "Parasite (2019)",
+        "why": "Bong Joon-ho dissects class and space with razor-sharp humor and genre shifts."
+      },
+      "zh": {
+        "title": "寄生虫 (2019)",
+        "why": "奉俊昊以犀利幽默与类型转换剖析阶层与空间界线。"
+      },
+      "zh-pinyin": {
+        "title": "寄生虫 (Jìshēngchóng, 2019)",
+        "why": "Pōuxī jiēcéng yǔ kōngjiān jièxiàn."
+      },
+      "ja": {
+        "title": "パラサイト 半地下の家族 (2019)",
+        "why": "階級と空間の線を鋭いユーモアと展開で描いた傑作。"
+      },
+      "es": {
+        "title": "Parásitos (2019)",
+        "why": "Bong Joon-ho disecciona clase y espacio con ingenio mordaz."
+      }
+    },
+    "살인의 추억 (2003)": {
+      "en": {
+        "title": "Memories of Murder (2003)",
+        "why": "Captures human helplessness before an unresolved truth and its era."
+      },
+      "zh": {
+        "title": "杀人回忆 (2003)",
+        "why": "细腻刻画时代氛围与未解真相前的无力感。"
+      },
+      "zh-pinyin": {
+        "title": "杀人回忆 (2003)",
+        "why": "Kèhuà wèijiě zhēnxiàng qián de wúlì."
+      },
+      "ja": {
+        "title": "殺人の追憶 (2003)",
+        "why": "時代の空気と未完の真実の前に立つ無力感を描く。"
+      },
+      "es": {
+        "title": "Memories of Murder (2003)",
+        "why": "Retrata la impotencia humana ante una verdad inconclusa."
+      }
+    },
+    "올드보이 (2003)": {
+      "en": {
+        "title": "Oldboy (2003)",
+        "why": "Intense mise-en-scène twisting memory, vengeance, and the right question."
+      },
+      "zh": {
+        "title": "老男孩 (2003)",
+        "why": "强烈视听调度反转记忆与复仇的追问。"
+      },
+      "zh-pinyin": {
+        "title": "老男孩 (2003)",
+        "why": "Fǎnzhuǎn jìyì yǔ fùchóu de zhuīwèn."
+      },
+      "ja": {
+        "title": "オールド・ボーイ (2003)",
+        "why": "記憶と復讐の連鎖の中で問いの向きを反転させる演出。"
+      },
+      "es": {
+        "title": "Oldboy (2003)",
+        "why": "Puesta en escena intensa sobre memoria y venganza."
+      }
+    },
+    "헤어질 결심 (2022)": {
+      "en": {
+        "title": "Decision to Leave (2022)",
+        "why": "Builds quiet emotional tension through gaze, translation, and silence."
+      },
+      "zh": {
+        "title": "分手的决心 (2022)",
+        "why": "以凝视、翻译与留白层层堆叠情感张力。"
+      },
+      "zh-pinyin": {
+        "title": "分手的决心 (2022)",
+        "why": "Yǐ níngshì yǔ liúbái duīdié qínggǎn."
+      },
+      "ja": {
+        "title": "別れる決心 (2022)",
+        "why": "視線・翻訳・余白の間合いで感情の揺らぎを積み上げる。"
+      },
+      "es": {
+        "title": "Decision to Leave (2022)",
+        "why": "Tensión emocional construida con miradas y silencios."
+      }
+    },
+    "위플래쉬 (Whiplash, 2014)": {
+      "en": {
+        "title": "Whiplash (2014)",
+        "why": "Explores the razor edge where perfectionism drives—or destroys—growth."
+      },
+      "zh": {
+        "title": "爆裂鼓手 (2014)",
+        "why": "探索执念与完美主义推动亦或摧毁成长的边界。"
+      },
+      "zh-pinyin": {
+        "title": "爆裂鼓手 (2014)",
+        "why": "Wánměizhǔyì de tuīdòng yǔ cuīhuǐ."
+      },
+      "ja": {
+        "title": "セッション (2014)",
+        "why": "完璧主義が成長を促すと同時に壊す境界線を描く。"
+      },
+      "es": {
+        "title": "Whiplash (2014)",
+        "why": "El filo entre la obsesión que impulsa y la que destruye."
+      }
+    },
+    "월-E (WALL-E, 2008)": {
+      "en": {
+        "title": "WALL-E (2008)",
+        "why": "Visual storytelling expressing curiosity and care almost without words."
+      },
+      "zh": {
+        "title": "机器人总动员 (2008)",
+        "why": "无需对白便能传递好奇心与守护的视觉叙事。"
+      },
+      "zh-pinyin": {
+        "title": "机器人总动员 (2008)",
+        "why": "Chuándì hàoqíxīn yǔ shǒuhù."
+      },
+      "ja": {
+        "title": "ウォーリー (2008)",
+        "why": "セリフなくして好奇心と思いやりを伝える映像表現。"
+      },
+      "es": {
+        "title": "WALL-E (2008)",
+        "why": "Narración visual sobre curiosidad y cuidado sin apenas diálogos."
+      }
+    },
+    "어바웃 타임 (About Time, 2013)": {
+      "en": {
+        "title": "About Time (2013)",
+        "why": "Learning to live an ordinary day fully instead of reliving it."
+      },
+      "zh": {
+        "title": "时空恋旅人 (2013)",
+        "why": "学会全心活好每一个平凡的日子。"
+      },
+      "zh-pinyin": {
+        "title": "时空恋旅人 (2013)",
+        "why": "Quánxīn huóhǎo píngfán de rìzi."
+      },
+      "ja": {
+        "title": "アバウト・タイム (2013)",
+        "why": "やり直す代わりに平凡な一日を丸ごと生きる術。"
+      },
+      "es": {
+        "title": "Una cuestión de tiempo (2013)",
+        "why": "Aprender a vivir plenamente un día ordinario."
+      }
+    },
+    "시네마 천국 (Cinema Paradiso, 1988)": {
+      "en": {
+        "title": "Cinema Paradiso (1988)",
+        "why": "How memory, mentors, and art warmly sustain a lifetime."
+      },
+      "zh": {
+        "title": "天堂电影院 (1988)",
+        "why": "记忆、恩师与艺术如何温柔支撑一生。"
+      },
+      "zh-pinyin": {
+        "title": "天堂电影院 (1988)",
+        "why": "Jìyì yǔ yìshù zhīchēng yīshēng."
+      },
+      "ja": {
+        "title": "ニュー・シネマ・パラダイス (1988)",
+        "why": "記憶と師、芸術が人の一生を温かく支える物語。"
+      },
+      "es": {
+        "title": "Cinema Paradiso (1988)",
+        "why": "Cómo la memoria, los maestros y el arte sostienen una vida."
+      }
+    },
+    "패터슨 (Paterson, 2016)": {
+      "en": {
+        "title": "Paterson (2016)",
+        "why": "Finding quiet poetry within the gentle rhythm of everyday routine."
+      },
+      "zh": {
+        "title": "帕特森 (2016)",
+        "why": "在重复日常的节奏中发现静谧诗意。"
+      },
+      "zh-pinyin": {
+        "title": "帕特森 (2016)",
+        "why": "Zài chóngfù rìcháng zhōng fāxiàn shīyì."
+      },
+      "ja": {
+        "title": "パターソン (2016)",
+        "why": "繰り返す日常のなかに詩を見つける観察のリズム。"
+      },
+      "es": {
+        "title": "Paterson (2016)",
+        "why": "Hallar poesía en el ritmo tranquilo de la rutina diaria."
+      }
+    },
+    "굿나잇 앤 굿럭 (2005)": {
+      "en": {
+        "title": "Good Night, and Good Luck (2005)",
+        "why": "Courage to uphold journalistic integrity during uneasy eras."
+      },
+      "zh": {
+        "title": "晚安，好运 (2005)",
+        "why": "在艰难时代坚守新闻原则与追问的勇气。"
+      },
+      "zh-pinyin": {
+        "title": "晚安，好运 (2005)",
+        "why": "Jiānshǒu xīnwén yuánzé de yǒngqì."
+      },
+      "ja": {
+        "title": "グッドナイト＆グッドラック (2005)",
+        "why": "不穏な時代にも報道の原則を貫く勇気。"
+      },
+      "es": {
+        "title": "Buenas noches, y buena suerte (2005)",
+        "why": "Defensa del rigor periodístico frente a la presión."
+      }
+    },
+    "스포트라이트 (Spotlight, 2015)": {
+      "en": {
+        "title": "Spotlight (2015)",
+        "why": "Persistent fact-checking and teamwork break systemic silence."
+      },
+      "zh": {
+        "title": "聚焦 (2015)",
+        "why": "执着核实与团队协作打破结构性沉默。"
+      },
+      "zh-pinyin": {
+        "title": "聚焦 (Jùjiāo, 2015)",
+        "why": "Héshí yǔ xiézuò dǎpò chénmò."
+      },
+      "ja": {
+        "title": "スポットライト (2015)",
+        "why": "粘り強い事実確認と協業が構造的な沈黙を破る。"
+      },
+      "es": {
+        "title": "Spotlight (2015)",
+        "why": "Verificación tenaz y trabajo en equipo rompen el silencio."
+      }
+    },
+    "빌리 엘리어트 (Billy Elliot, 2000)": {
+      "en": {
+        "title": "Billy Elliot (2000)",
+        "why": "Breaking prejudice to find one's own voice through dance."
+      },
+      "zh": {
+        "title": "跳出我天地 (2000)",
+        "why": "跨越偏见、借舞蹈寻找自我声音的成长能量。"
+      },
+      "zh-pinyin": {
+        "title": "跳出我天地 (2000)",
+        "why": "Jiè wǔdǎo xúnzhǎo zìwǒ shēngyīn."
+      },
+      "ja": {
+        "title": "リトル・ダンサー (2000)",
+        "why": "偏見を越え踊りで自分の声を見つける成長物語。"
+      },
+      "es": {
+        "title": "Billy Elliot (2000)",
+        "why": "Superar prejuicios para hallar voz propia en la danza."
+      }
+    },
+    "인턴 (The Intern, 2015)": {
+      "en": {
+        "title": "The Intern (2015)",
+        "why": "Experience, humility, and mutual trust transform workplace culture."
+      },
+      "zh": {
+        "title": "实习生 (2015)",
+        "why": "经验、谦逊与跨代信任温暖职场文化。"
+      },
+      "zh-pinyin": {
+        "title": "实习生 (2015)",
+        "why": "Kuàdài xìnrèn wēnnuǎn zhíchǎng."
+      },
+      "ja": {
+        "title": "マイ・インターン (2015)",
+        "why": "経験と謙虚さ、世代を超えた信頼が職場を変える。"
+      },
+      "es": {
+        "title": "El becario (2015)",
+        "why": "Experiencia y humildad renuevan la cultura laboral."
+      }
+    },
+    "히든 피겨스 (Hidden Figures, 2016)": {
+      "en": {
+        "title": "Hidden Figures (2016)",
+        "why": "True story of women mathematicians who plotted humanity's spaceflight orbits."
+      },
+      "zh": {
+        "title": "隐藏人物 (2016)",
+        "why": "在幕后计算人类航天轨道的女性科学家真实故事。"
+      },
+      "zh-pinyin": {
+        "title": "隐藏人物 (2016)",
+        "why": "Jìsuàn hángtiān guǐdào de nǚ kēxuéjiā."
+      },
+      "ja": {
+        "title": "ドリーム (2016)",
+        "why": "見えない場所で宇宙船の軌道を計算した女性科学者たちの実話。"
+      },
+      "es": {
+        "title": "Figuras ocultas (2016)",
+        "why": "Matemáticas que calcularon las órbitas de la carrera espacial."
+      }
+    },
+    "소셜 네트워크 (The Social Network, 2010)": {
+      "en": {
+        "title": "The Social Network (2010)",
+        "why": "Ambition, execution, and fractured trust behind a giant platform."
+      },
+      "zh": {
+        "title": "社交网络 (2010)",
+        "why": "执行力与信任裂痕共同塑造庞大平台。"
+      },
+      "zh-pinyin": {
+        "title": "社交网络 (2010)",
+        "why": "Zhíxínglì yǔ xìnrèn lièhén."
+      },
+      "ja": {
+        "title": "ソーシャル・ネットワーク (2010)",
+        "why": "実行力と信頼の亀裂が生んだ巨大プラットフォームの光と影。"
+      },
+      "es": {
+        "title": "La red social (2010)",
+        "why": "Ambición y confianza quebrada tras una plataforma global."
+      }
+    },
+    "마션 (The Martian, 2015)": {
+      "en": {
+        "title": "The Martian (2015)",
+        "why": "Scientific optimism: break every overwhelming problem down and solve one by one."
+      },
+      "zh": {
+        "title": "火星救援 (2015)",
+        "why": "科学乐观主义：把绝境拆解成逐一解决的问题。"
+      },
+      "zh-pinyin": {
+        "title": "火星救援 (2015)",
+        "why": "Bǎ juéjìng chāijiě chéng kějiě wèntí."
+      },
+      "ja": {
+        "title": "オデッセイ (2015)",
+        "why": "絶望の前で課題を一つずつ分解し解決する科学的楽観。"
+      },
+      "es": {
+        "title": "Marte (2015)",
+        "why": "Optimismo científico para resolver cada obstáculo paso a paso."
+      }
+    },
+    "그녀 (Her, 2013)": {
+      "en": {
+        "title": "Her (2013)",
+        "why": "As technology grows refined, human vulnerability and warmth matter even more."
+      },
+      "zh": {
+        "title": "她 (2013)",
+        "why": "技术越精致，人类关系的脆弱与温度越显珍贵。"
+      },
+      "zh-pinyin": {
+        "title": "她 (Tā, 2013)",
+        "why": "Rénlèi wēndù yuè xiǎn zhēnguì."
+      },
+      "ja": {
+        "title": "her／世界でひとつの彼女 (2013)",
+        "why": "技術が洗練されるほど人の弱さと温かさが際立つ。"
+      },
+      "es": {
+        "title": "Her (2013)",
+        "why": "Cuanto más avanza la técnica, más vale el calor humano."
+      }
+    },
+    "슬램덩크 (SLAM DUNK)": {
+      "en": {
+        "title": "Slam Dunk",
+        "why": "The moment you give up is the moment the game is truly over."
+      },
+      "zh": {
+        "title": "灌篮高手",
+        "why": "放弃的那一刻，比赛就提前结束了。"
+      },
+      "zh-pinyin": {
+        "title": "灌篮高手 (Guànlán gāoshǒu)",
+        "why": "Fàngqì de nà yīkè bǐsài jiéshù."
+      },
+      "ja": {
+        "title": "スラムダンク",
+        "why": "あきらめたらそこで試合終了ですよ。"
+      },
+      "es": {
+        "title": "Slam Dunk",
+        "why": "En el instante en que te rindes, el partido termina."
+      }
+    },
+    "베르세르크 (Berserk)": {
+      "en": {
+        "title": "Berserk",
+        "why": "Unyielding human will enduring hardship for one's path and companions."
+      },
+      "zh": {
+        "title": "剑风传奇",
+        "why": "为自我之路与同伴不屈坚持的人性赞歌。"
+      },
+      "zh-pinyin": {
+        "title": "剑风传奇",
+        "why": "Wèi tóngbàn bùqū jiānchí."
+      },
+      "ja": {
+        "title": "ベルセルク",
+        "why": "己の道と仲間のために折れない意志で耐え抜く人間賛歌。"
+      },
+      "es": {
+        "title": "Berserk",
+        "why": "Voluntad inquebrantable frente a la adversidad."
+      }
+    },
+    "우주형제 (Space Brothers)": {
+      "en": {
+        "title": "Space Brothers",
+        "why": "A bit of failure is fine—what matters is redesigning and never stopping."
+      },
+      "zh": {
+        "title": "宇宙兄弟",
+        "why": "小失败不可怕，真正重要的是不停重新设计并前进。"
+      },
+      "zh-pinyin": {
+        "title": "宇宙兄弟 (Yǔzhòu xiōngdì)",
+        "why": "Chóngxīn shèjì bìng bùtíng qiánjìn."
+      },
+      "ja": {
+        "title": "宇宙兄弟",
+        "why": "少しの失敗ならむしろ幸い。止まらず設計し直すこと。"
+      },
+      "es": {
+        "title": "Space Brothers",
+        "why": "Fallar un poco es parte de rediseñar el camino."
+      }
+    },
+    "빈란드 사가 (Vinland Saga)": {
+      "en": {
+        "title": "Vinland Saga",
+        "why": "A true warrior needs no sword."
+      },
+      "zh": {
+        "title": "海盗战记",
+        "why": "真正的战士不需要剑。"
+      },
+      "zh-pinyin": {
+        "title": "海盗战记",
+        "why": "Zhēnzhèng de zhànshì bù xūyào jiàn."
+      },
+      "ja": {
+        "title": "ヴィンランド・サガ",
+        "why": "本当の戦士に剣はいらない。"
+      },
+      "es": {
+        "title": "Vinland Saga",
+        "why": "Un verdadero guerrero no necesita espada."
+      }
+    },
+    "귀멸의 칼날 (Kimetsu no Yaiba)": {
+      "en": {
+        "title": "Demon Slayer (Kimetsu no Yaiba)",
+        "why": "Set your heart ablaze, grit your teeth, and move forward."
+      },
+      "zh": {
+        "title": "鬼灭之刃",
+        "why": "燃烧心灵，咬紧牙关向前迈进。"
+      },
+      "zh-pinyin": {
+        "title": "鬼灭之刃 (Guǐmiè zhī rèn)",
+        "why": "Ránshāo xīnlíng xiàngqián màijìn."
+      },
+      "ja": {
+        "title": "鬼滅の刃",
+        "why": "心を燃やせ。歯を食いしばって前を向け。"
+      },
+      "es": {
+        "title": "Guardianes de la noche",
+        "why": "Enciende tu corazón y sigue avanzando."
+      }
+    },
+    "바가본드 (Vagabond)": {
+      "en": {
+        "title": "Vagabond",
+        "why": "Maturity found in emptying the mind and observing, beyond mere sword skill."
+      },
+      "zh": {
+        "title": "浪客行",
+        "why": "超越剑锋锋芒，以空明之心观察世界的成长史。"
+      },
+      "zh-pinyin": {
+        "title": "浪客行 (Làngkèxíng)",
+        "why": "Yǐ kōngmíng zhī xīn guānchá shìjiè."
+      },
+      "ja": {
+        "title": "バガボンド",
+        "why": "剣の強さを超え、心を空にして世界を観る成熟の物語。"
+      },
+      "es": {
+        "title": "Vagabond",
+        "why": "Madurez que trasciende la fuerza bruta mediante la observación."
+      }
+    },
+    "나루토 (NARUTO)": {
+      "en": {
+        "title": "Naruto",
+        "why": "Those who break rules stumble, but those who abandon friends pay a higher price."
+      },
+      "zh": {
+        "title": "火影忍者",
+        "why": "违背规则者会受罚，背弃同伴者付出更大代价。"
+      },
+      "zh-pinyin": {
+        "title": "火影忍者 (Huǒyǐng rěnzhě)",
+        "why": "Zhēnshì tóngbàn de jībàn."
+      },
+      "ja": {
+        "title": "NARUTO -ナルト-",
+        "why": "仲間を大切にできない奴はそれ以上のクズだ。"
+      },
+      "es": {
+        "title": "Naruto",
+        "why": "La lealtad a los compañeros vale más que cualquier regla."
+      }
+    },
+    "하이큐!! (HAIKYU!!)": {
+      "en": {
+        "title": "Haikyu!!",
+        "why": "Talent is something you make bloom; instinct is something you polish."
+      },
+      "zh": {
+        "title": "排球少年!!",
+        "why": "才能是可以绽放的，球感是可以打磨的。"
+      },
+      "zh-pinyin": {
+        "title": "排球少年!!",
+        "why": "Cáinéng kěyǐ zhànfàng, qiúgǎn kěyǐ dǎmó."
+      },
+      "ja": {
+        "title": "ハイキュー!!",
+        "why": "才能は開花させるもの、センスは磨くもの。"
+      },
+      "es": {
+        "title": "Haikyu!!",
+        "why": "El talento florece y el instinto se pule con práctica."
+      }
+    },
+    "20세기 소년 (20th Century Boys)": {
+      "en": {
+        "title": "20th Century Boys",
+        "why": "Mystery warning how small lies and silence erode a community over time."
+      },
+      "zh": {
+        "title": "20世纪少年",
+        "why": "警示微小谎言与沉默如何逐渐侵蚀共同体。"
+      },
+      "zh-pinyin": {
+        "title": "20世纪少年",
+        "why": "Jǐngshì chénmò rúhé qīnshí gòngtóngtǐ."
+      },
+      "ja": {
+        "title": "20世紀少年",
+        "why": "小さな嘘と沈黙が積み重なり共同体を揺るがす警告の物語。"
+      },
+      "es": {
+        "title": "20th Century Boys",
+        "why": "Advierte cómo pequeñas mentiras y silencios erosionan la sociedad."
+      }
+    },
+    "진격의 거인 (Attack on Titan)": {
+      "en": {
+        "title": "Attack on Titan",
+        "why": "Modern fable weighing comfort inside the walls against the price of truth."
+      },
+      "zh": {
+        "title": "进击的巨人",
+        "why": "在墙内安稳与墙外真相之间拷问自由的代价。"
+      },
+      "zh-pinyin": {
+        "title": "进击的巨人",
+        "why": "Kǎowèn zìyóu de dàijià."
+      },
+      "ja": {
+        "title": "進撃の巨人",
+        "why": "壁の中の安穏と壁外の真実の間で自由の代償を問う。"
+      },
+      "es": {
+        "title": "Ataque a los titanes",
+        "why": "Fábula moderna sobre el precio de la libertad y la verdad."
+      }
+    },
+    "헌터×헌터 (Hunter × Hunter)": {
+      "en": {
+        "title": "Hunter × Hunter",
+        "why": "Enjoy the little detours—they matter even more than the destination."
+      },
+      "zh": {
+        "title": "全职猎人",
+        "why": "比终点更重要的，是沿途遇见的风景与小插曲。"
+      },
+      "zh-pinyin": {
+        "title": "全职猎人",
+        "why": "Bǐ zhōngdiǎn gèng zhòngyào de shì yántú."
+      },
+      "ja": {
+        "title": "HUNTER×HUNTER",
+        "why": "目的地より大切な道草を楽しめる心。"
+      },
+      "es": {
+        "title": "Hunter × Hunter",
+        "why": "Los desvíos del camino importan más que la meta."
+      }
+    },
+    "미생 (未生)": {
+      "en": {
+        "title": "Misaeng (Incomplete Life)",
+        "why": "The road is open to everyone, yet not everyone can walk it."
+      },
+      "zh": {
+        "title": "未生",
+        "why": "路向所有人敞开，却并非人人都能拥有。"
+      },
+      "zh-pinyin": {
+        "title": "未生 (Wèishēng)",
+        "why": "Lù xiàng suǒyǒu rén chǎngkāi."
+      },
+      "ja": {
+        "title": "ミセン -未生-",
+        "why": "道は皆に開かれているが、誰もがその道を持てるわけではない。"
+      },
+      "es": {
+        "title": "Misaeng",
+        "why": "El camino está abierto, pero no todos logran recorrerlo."
+      }
+    },
+    "플라네테스 (Planetes)": {
+      "en": {
+        "title": "Planetes",
+        "why": "Hard sci-fi told from the eyes of orbital debris collectors."
+      },
+      "zh": {
+        "title": "星空清理者",
+        "why": "聚焦轨道垃圾回收工视角的硬科幻佳作。"
+      },
+      "zh-pinyin": {
+        "title": "星空清理者",
+        "why": "Jùjiāo guǐdào lājī huíshōugōng."
+      },
+      "ja": {
+        "title": "プラネテス",
+        "why": "宇宙開発の裏側でデブリを回収する労働者の視点。"
+      },
+      "es": {
+        "title": "Planetes",
+        "why": "Ciencia ficción realista desde los recolectores espaciales."
+      }
+    },
+    "원펀맨 (One-Punch Man)": {
+      "en": {
+        "title": "One-Punch Man",
+        "why": "Playful fable showing disciplined repetition breaks limits."
+      },
+      "zh": {
+        "title": "一拳超人",
+        "why": "以幽默寓言展现持之以恒超越极限。"
+      },
+      "zh-pinyin": {
+        "title": "一拳超人",
+        "why": "Chízhī yǐ héng chāoyuè jíxiàn."
+      },
+      "ja": {
+        "title": "ワンパンマン",
+        "why": "地道な努力の反復が限界を超えるという痛快な寓話。"
+      },
+      "es": {
+        "title": "One-Punch Man",
+        "why": "Fábula divertida sobre cómo la constancia rompe límites."
+      }
+    },
+    "드래곤볼 (Dragon Ball)": {
+      "en": {
+        "title": "Dragon Ball",
+        "why": "Archetype of shonen storytelling: keep training to surpass yesterday's self."
+      },
+      "zh": {
+        "title": "龙珠",
+        "why": "不断修炼、超越昨日自我的少年漫画原型。"
+      },
+      "zh-pinyin": {
+        "title": "龙珠 (Lóngzhū)",
+        "why": "Chāoyuè zuórì zìwǒ de jīngdiǎn."
+      },
+      "ja": {
+        "title": "ドラゴンボール",
+        "why": "昨日の自分を超えるため鍛錬を止めない少年漫画の原点。"
+      },
+      "es": {
+        "title": "Dragon Ball",
+        "why": "Entrenamiento constante para superar el propio límite."
+      }
+    },
+    "플루토 (PLUTO)": {
+      "en": {
+        "title": "Pluto",
+        "why": "Mystery questioning human dignity amid advanced AI and cycles of hatred."
+      },
+      "zh": {
+        "title": "冥王",
+        "why": "在高度AI与仇恨循环中追问人类尊严。"
+      },
+      "zh-pinyin": {
+        "title": "冥王 (Míngwáng)",
+        "why": "Zài AI shídài zhuīwèn rénlèi zūnyán."
+      },
+      "ja": {
+        "title": "PLUTO",
+        "why": "高度なAIと憎悪の連鎖のなかで人間の尊厳を問う。"
+      },
+      "es": {
+        "title": "Pluto",
+        "why": "Misterio sobre dignidad humana en la era de la inteligencia artificial."
+      }
+    },
+    "몬스터 (Monster)": {
+      "en": {
+        "title": "Monster",
+        "why": "Weighty thriller probing the value of every human life and moral boundaries."
+      },
+      "zh": {
+        "title": "怪物",
+        "why": "深沉探讨生命价值与善恶边界的悬疑神作。"
+      },
+      "zh-pinyin": {
+        "title": "怪物 (Guàiwù)",
+        "why": "Tàntǎo shēngmìng jiàzhí yǔ shàn'è."
+      },
+      "ja": {
+        "title": "MONSTER",
+        "why": "命の価値と善悪の境界を重厚に描くサスペンス。"
+      },
+      "es": {
+        "title": "Monster",
+        "why": "Thriller profundo sobre el valor de la vida humana."
+      }
+    },
+    "배가본드 (Vagabond)": {
+      "en": {
+        "title": "Vagabond",
+        "why": "A brush-and-ink quest asking what true strength truly means."
+      },
+      "zh": {
+        "title": "浪客行",
+        "why": "以笔墨与留白反复追问真正强大之含义。"
+      },
+      "zh-pinyin": {
+        "title": "浪客行",
+        "why": "Zhuīwèn zhēnzhèng qiángdà zhī hán yì."
+      },
+      "ja": {
+        "title": "バガボンド",
+        "why": "筆と余白で本当の強さとは何かを問い続ける求道記。"
+      },
+      "es": {
+        "title": "Vagabond",
+        "why": "Búsqueda artística sobre el verdadero significado de la fuerza."
+      }
+    },
+    "강철의 연금술사 (Fullmetal Alchemist)": {
+      "en": {
+        "title": "Fullmetal Alchemist",
+        "why": "A tightly woven tale of responsibility, sacrifice, and equivalent exchange."
+      },
+      "zh": {
+        "title": "钢之炼金术师",
+        "why": "围绕等价交换法则诠释责任、牺牲与人性。"
+      },
+      "zh-pinyin": {
+        "title": "钢之炼金术师",
+        "why": "Děngjià jiāohuàn yǔ zérèn."
+      },
+      "ja": {
+        "title": "鋼の錬金術師",
+        "why": "等価交換の上で責任と人間性を描き切った完結作。"
+      },
+      "es": {
+        "title": "Fullmetal Alchemist",
+        "why": "Obra redonda sobre sacrificio, deber y equivalencia."
+      }
+    },
+    "원피스 (One Piece)": {
+      "en": {
+        "title": "One Piece",
+        "why": "Vast adventure binding freedom and promises among friends."
+      },
+      "zh": {
+        "title": "航海王",
+        "why": "以宏大世界观串联自由与伙伴之约。"
+      },
+      "zh-pinyin": {
+        "title": "航海王 (Hánghǎiwáng)",
+        "why": "Zìyóu yǔ huǒbàn de yuēdìng."
+      },
+      "ja": {
+        "title": "ONE PIECE",
+        "why": "自由と仲間の約束を壮大な世界観で紡ぐ冒険劇。"
+      },
+      "es": {
+        "title": "One Piece",
+        "why": "Gran aventura sobre libertad y promesas entre amigos."
+      }
+    },
+    "미생 (Misaeng)": {
+      "en": {
+        "title": "Misaeng",
+        "why": "Korean workplace drama grounded in the strategic patience of Go."
+      },
+      "zh": {
+        "title": "未生 (韩国漫画)",
+        "why": "以围棋思维细腻描摹职场人的坚持与成长。"
+      },
+      "zh-pinyin": {
+        "title": "未生 (Misaeng)",
+        "why": "Wéiqí sīwéi miáomó zhíchǎng chéngzhǎng."
+      },
+      "ja": {
+        "title": "ミセン -未生-",
+        "why": "囲碁の読み合いで職場人の粘りと成長をリアルに描写。"
+      },
+      "es": {
+        "title": "Misaeng",
+        "why": "Estrategia del Go aplicada a la perseverancia laboral."
+      }
+    },
+    "송곳": {
+      "en": {
+        "title": "Awl (Songgot)",
+        "why": "Calm yet razor-sharp look at everyday rights and solidarity."
+      },
+      "zh": {
+        "title": "锥子",
+        "why": "冷静而犀利地凝视日常权利与团结。"
+      },
+      "zh-pinyin": {
+        "title": "锥子 (Zhuīzi)",
+        "why": "Níngshì rìcháng quánlì yǔ tuánjié."
+      },
+      "ja": {
+        "title": "錐 (ソングォッ)",
+        "why": "日常の権利と連帯を静かかつ鋭く描く社会派漫画。"
+      },
+      "es": {
+        "title": "Awl (Songgot)",
+        "why": "Mirada aguda sobre derechos cotidianos y solidaridad."
+      }
+    },
+    "장송의 프리렌 (Frieren)": {
+      "en": {
+        "title": "Frieren: Beyond Journey's End",
+        "why": "Reflective fantasy exploring memory and time after the hero's quest ends."
+      },
+      "zh": {
+        "title": "葬送的芙莉莲",
+        "why": "在勇者冒险落幕后回望记忆与时间的温度。"
+      },
+      "zh-pinyin": {
+        "title": "葬送的芙莉莲",
+        "why": "Huíwàng jìyì yǔ shíjiān de wēndù."
+      },
+      "ja": {
+        "title": "葬送のフリーレン",
+        "why": "冒険が終わった後に記憶と時間の意味を辿る静かな物語。"
+      },
+      "es": {
+        "title": "Frieren",
+        "why": "Fantasía serena sobre la memoria y el paso del tiempo."
+      }
+    },
+    "충사 (Mushishi)": {
+      "en": {
+        "title": "Mushishi",
+        "why": "Quiet philosophical vignettes on the delicate balance between nature and humans."
+      },
+      "zh": {
+        "title": "虫师",
+        "why": "以宁静短篇描绘自然与人的微妙共生。"
+      },
+      "zh-pinyin": {
+        "title": "虫师 (Chóngshī)",
+        "why": "Zìrán yǔ rén de wēimiào gòngshēng."
+      },
+      "ja": {
+        "title": "蟲師",
+        "why": "自然と人間の繊細な均衡を静かな短編で描く。"
+      },
+      "es": {
+        "title": "Mushishi",
+        "why": "Relatos serenos sobre el equilibrio entre naturaleza y humanidad."
+      }
+    },
+    "바쿠만 (Bakuman)": {
+      "en": {
+        "title": "Bakuman",
+        "why": "Captures the relentless creative routine, rivalry, and partnership of manga makers."
+      },
+      "zh": {
+        "title": "爆漫王",
+        "why": "生动记录创作者的日常节奏、竞争与协作。"
+      },
+      "zh-pinyin": {
+        "title": "爆漫王",
+        "why": "Chuàngzuòzhě de jiézòu yǔ xiézuò."
+      },
+      "ja": {
+        "title": "バクマン。",
+        "why": "創作者の堅実な作業習慣と競争・協力を活写。"
+      },
+      "es": {
+        "title": "Bakuman",
+        "why": "Retrata la constancia creativa, la rivalidad y el equipo."
+      }
+    },
+    "블루 피리어드 (Blue Period)": {
+      "en": {
+        "title": "Blue Period",
+        "why": "Fierce journey discovering one's visual voice after starting art late."
+      },
+      "zh": {
+        "title": "蓝色时期",
+        "why": "晚起步美术生寻找自我表达语言的炽热记录。"
+      },
+      "zh-pinyin": {
+        "title": "蓝色时期",
+        "why": "Xúnzhǎo zìwǒ biǎodá yǔyán."
+      },
+      "ja": {
+        "title": "ブルーピリオド",
+        "why": "遅咲きで美術を始め表現言語を探す熱い記録。"
+      },
+      "es": {
+        "title": "Blue Period",
+        "why": "Búsqueda intensa de voz artística propia."
+      }
+    },
+    "요츠바랑! (Yotsuba&!)": {
+      "en": {
+        "title": "Yotsuba&!",
+        "why": "Lighthearted joy of discovering small everyday wonders through a child's eyes."
+      },
+      "zh": {
+        "title": "四叶妹妹！",
+        "why": "借孩子之眼轻快捕捉平凡日常中的小发现。"
+      },
+      "zh-pinyin": {
+        "title": "四叶妹妹！",
+        "why": "Bǔzhuō rìcháng de xiǎo fāxiàn."
+      },
+      "ja": {
+        "title": "よつばと！",
+        "why": "子どもの目で日常の小さな発見を軽やかに描く。"
+      },
+      "es": {
+        "title": "¡Yotsuba!",
+        "why": "Pequeños asombros cotidianos vistos con ojos de niña."
+      }
+    },
+    "은수저 (Silver Spoon)": {
+      "en": {
+        "title": "Silver Spoon",
+        "why": "Coming of age through the sweat and responsibility of agricultural school."
+      },
+      "zh": {
+        "title": "银之匙",
+        "why": "在农校的汗水与生命重量中成长。"
+      },
+      "zh-pinyin": {
+        "title": "银之匙",
+        "why": "Zài shēngmìng zhòngliàng zhōng chéngzhǎng."
+      },
+      "ja": {
+        "title": "銀の匙",
+        "why": "農業高校の汗と命の重みを通して大人になる過程。"
+      },
+      "es": {
+        "title": "Silver Spoon",
+        "why": "Madurez aprendida en una escuela agrícola."
+      }
+    },
+    "치하야후루 (Chihayafuru)": {
+      "en": {
+        "title": "Chihayafuru",
+        "why": "Fuses classical poetry with competitive karuta, focus, and teamwork."
+      },
+      "zh": {
+        "title": "花牌情缘",
+        "why": "融合古典和歌与竞技歌牌的专注与团队美学。"
+      },
+      "zh-pinyin": {
+        "title": "花牌情缘",
+        "why": "Zhuānzhù yǔ tuánduì měixué."
+      },
+      "ja": {
+        "title": "ちはやふる",
+        "why": "古典歌と競技かるたが織りなす没入とチームワーク。"
+      },
+      "es": {
+        "title": "Chihayafuru",
+        "why": "Poesía clásica y cartas competitivas con pasión de equipo."
+      }
+    },
+    "나우시카 (Nausicaä)": {
+      "en": {
+        "title": "Nausicaä (Manga)",
+        "why": "Original ecological masterwork refusing to abandon coexistence."
+      },
+      "zh": {
+        "title": "风之谷 (漫画原作)",
+        "why": "在破败生态中仍不放弃共生之路的经典原作。"
+      },
+      "zh-pinyin": {
+        "title": "风之谷 (漫画)",
+        "why": "Bù fàngqì gòngshēng zhī lù."
+      },
+      "ja": {
+        "title": "風の谷のナウシカ (原作)",
+        "why": "壊れた生態系の中でも共生を諦めない傑作。"
+      },
+      "es": {
+        "title": "Nausicaä (Manga)",
+        "why": "Obra original que defiende la convivencia ecológica."
+      }
+    },
+    "체스·바둑의 서사, 히카루의 바둑": {
+      "en": {
+        "title": "Hikaru's Go (Hikaru no Go)",
+        "why": "Timeless rivalry and the beauty of a single move across generations."
+      },
+      "zh": {
+        "title": "棋魂",
+        "why": "跨越世代的胜负执念与落子美学。"
+      },
+      "zh-pinyin": {
+        "title": "棋魂 (Qíhún)",
+        "why": "Kuàyuè shìdài de luòzǐ měixué."
+      },
+      "ja": {
+        "title": "ヒカルの碁",
+        "why": "世代を越えて継がれる勝負と一手の美学。"
+      },
+      "es": {
+        "title": "Hikaru no Go",
+        "why": "Pasión por el Go y la belleza de una jugada precisa."
+      }
+    },
+    "공각기동대 (Ghost in the Shell)": {
+      "en": {
+        "title": "Ghost in the Shell",
+        "why": "Visionary sci-fi questioning consciousness and identity in a networked era."
+      },
+      "zh": {
+        "title": "攻壳机动队",
+        "why": "先驱性追问网络时代意识与身份边界。"
+      },
+      "zh-pinyin": {
+        "title": "攻壳机动队",
+        "why": "Zhuīwèn wǎngluò shídài yìshí."
+      },
+      "ja": {
+        "title": "攻殻機動隊",
+        "why": "機械と意識、ネットワーク時代のアイデンティティを問う。"
+      },
+      "es": {
+        "title": "Ghost in the Shell",
+        "why": "Ciencia ficción pionera sobre conciencia e identidad digital."
+      }
+    },
+    "아키라 (Akira)": {
+      "en": {
+        "title": "Akira",
+        "why": "Hyper-detailed cityscapes and kinetic pacing that transformed global comics."
+      },
+      "zh": {
+        "title": "阿基拉",
+        "why": "精密都市描绘与震撼分镜改变世界漫画史。"
+      },
+      "zh-pinyin": {
+        "title": "阿基拉",
+        "why": "Gǎibiàn shìjiè mànhuàshǐ."
+      },
+      "ja": {
+        "title": "AKIRA",
+        "why": "緻密な都市描写と圧倒的演出で世界の漫画・アニメを変えた。"
+      },
+      "es": {
+        "title": "Akira",
+        "why": "Obra visionaria que transformó el manga y la animación."
+      }
+    }
+  }
+}
